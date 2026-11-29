@@ -5212,7 +5212,7 @@ function weakestTopic(){
 }
 function selectTopics(keys){ store.sel=[...keys]; save(); renderChips(); topicsChanged(); }
 const ACCS=[["🎩","Top hat"],["👑","Crown"],["🕶️","Sunglasses"],["🎀","Bow"],["🧣","Scarf"],["🎓","Graduation cap"],["🌸","Flower"],["⭐","Gold star"],
-  ["🥽","Pair of safety goggles"],["🥼","Lab coat"],["🧪","Test tube"],["🔬","Microscope"],["🧬","DNA helix"],["🧠","Brain badge"],["⚗️","Chemistry flask"],["🩺","Stethoscope"],["🧲","Magnet (for fMRI!)"],["📋","Clipboard of results"]];
+  ["🥽","Safety goggles"],["🥼","Lab coat"],["🧪","Test tube"],["🔬","Microscope"],["🧬","DNA helix"],["🧠","Brain badge"],["⚗️","Chemistry flask"],["🩺","Stethoscope"],["🧲","Magnet (for fMRI!)"],["📋","Clipboard of results"]];
 const boxReady = () => { const dd=G.daily[today()]; return !!(dd&&dd.done) && (!G.box || G.box.d!==today()); };
 function openBox(){
   if(!boxReady()) return; const r=Math.random(); let pz;
@@ -5220,7 +5220,7 @@ function openBox(){
   G.acc=G.acc||{own:[], on:""}; const accLeft=ACCS.filter(a=>!G.acc.own.includes(a[0]));
   if(r<.25 && trials.length){ const th=trials[Math.floor(Math.random()*trials.length)]; G.trial={k:th.k, until:Date.now()+864e5, prev:G.skin||""}; G.skin=th.k; applySkin(); pz={ic:"🎨", h:`24-hour theme: ${th.name}`, s:`It's yours until this time tomorrow. Reach level ${th.lvl} to keep it for good.`}; }
   else if(r<.42 && G.freeze<2){ G.freeze++; pz={ic:"🧊", h:"A streak freeze", s:"It saves your streak if you miss a day."}; }
-  else if(r<.65 && accLeft.length){ const a=accLeft[Math.floor(Math.random()*accLeft.length)]; G.acc.own.push(a[0]); G.acc.on=a[0]; pz={ic:a[0], h:`A ${a[1].toLowerCase()} for ${G.pet.name}`, s:`${G.pet.name} is wearing it now. Tap the accessory on your pet strip to change it.`}; }
+  else if(r<.65 && accLeft.length){ const a=accLeft[Math.floor(Math.random()*accLeft.length)]; G.acc.own.push(a[0]); G.acc.on=a[0]; pz={ic:a[0], h:`New accessory: ${a[1].replace(/^Pair of /,"")} for ${G.pet.name}`, s:`${G.pet.name} is wearing it now. Tap the accessory on your pet strip to change it.`}; }
   else { const xp=[25,30,40,50,75][Math.floor(Math.random()*5)]; addXP(xp,false); pz={ic:"✨", h:`+${xp} bonus XP`, s:"Come back tomorrow for another box."}; }
   G.box={d:today(), p:pz.h}; save(); track("mystery_box", pz.h); petHud(); renderPlan();
   const el=document.createElement("div"); el.className="rep-ov";
