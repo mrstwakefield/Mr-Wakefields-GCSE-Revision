@@ -491,7 +491,7 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
 .wk-dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted);margin:0 2px 0 0;vertical-align:middle}.wk-dot.on{background:var(--good);border-color:var(--good)}.wk-dot.now{outline:2px solid var(--ink);outline-offset:1px}
 .cc-bar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.cc-bar u{display:block;height:100%;background:var(--good)}
 .plan-nudge{display:block;width:100%;font-size:13px;color:var(--muted);margin-top:4px}
-.ps-art{position:relative}.ps-acc{position:absolute;top:-2px;left:50%;transform:translateX(-50%);font-size:26px;line-height:1;display:block;cursor:pointer;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.pet-acc{pointer-events:none}.ps-art{position:relative}.ps-acc{position:absolute;top:-2px;left:50%;transform:translateX(-50%);font-size:26px;line-height:1;display:block;cursor:pointer;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .box-sheet{text-align:center}.box-ic{font-size:64px;animation:boxPop .6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes boxPop{from{transform:scale(.2) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
 .rem-row{display:flex;align-items:center;gap:10px;font-weight:600;margin:8px 0}.rem-row input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -4614,11 +4614,12 @@ function petSVG(stage, mood, px, kind){
   const eyes = custom || (petEye(ex1,ey,sleepy,mood==="asleep")+petEye(ex2,ey,sleepy,mood==="asleep"));
   const bow = stage===2 ? `<path d="M${nx-8} ${ny} l8 -5 l8 5 l-8 5z" fill="#E11D74"/>` : "";
   const badge = stage>=3 && a.ch ? `<g transform="translate(${a.ch[0]} ${a.ch[1]})"><circle r="7" fill="#E2B53E"/><path d="M0 -4 l1.2 2.6 2.8 .3 -2.1 1.9 .6 2.8 -2.5 -1.4 -2.5 1.4 .6 -2.8 -2.1 -1.9 2.8 -.3z" fill="#fff"/></g>` : "";
-  const glasses = stage>=4 ? `<g stroke="#2A2230" stroke-width="2.2" fill="none"><circle cx="${ex1}" cy="${ey}" r="8"/><circle cx="${ex2}" cy="${ey}" r="8"/><path d="M${ex1+8} ${ey} H${ex2-8}"/></g>` : "";
-  const cap = stage>=5 ? `<g><path d="M${hx-24} ${hy} l24 -10 l24 10 l-24 10z" fill="#1E2233"/><rect x="${hx-12}" y="${hy}" width="24" height="9" fill="#1E2233"/><path d="M${hx+24} ${hy} v12" stroke="#E2B53E" stroke-width="2"/><circle cx="${hx+24}" cy="${hy+13}" r="2.5" fill="#E2B53E"/></g>` : "";
+  const mainPet = !kind || kind===petKind(), accOn = mainPet && G.acc && G.acc.on && ACC_POS[G.acc.on];
+  const glasses = stage>=4 && !(accOn && accOn[0]==="eyes") ? `<g stroke="#2A2230" stroke-width="2.2" fill="none"><circle cx="${ex1}" cy="${ey}" r="8"/><circle cx="${ex2}" cy="${ey}" r="8"/><path d="M${ex1+8} ${ey} H${ex2-8}"/></g>` : "";
+  const cap = stage>=5 && !(accOn && accOn[0]==="head" && !["🎀","🌸"].includes(G.acc.on)) ? `<g><path d="M${hx-24} ${hy} l24 -10 l24 10 l-24 10z" fill="#1E2233"/><rect x="${hx-12}" y="${hy}" width="24" height="9" fill="#1E2233"/><path d="M${hx+24} ${hy} v12" stroke="#E2B53E" stroke-width="2"/><circle cx="${hx+24}" cy="${hy+13}" r="2.5" fill="#E2B53E"/></g>` : "";
   return `<svg class="pet-svg ${mood} pet-${kind}" viewBox="0 0 160 120" width="${px}" height="${px*.75}" role="img" aria-label="Your ${esc(PETS[kind].noun)}, ${esc(petStageName(stage,kind))}, ${mood}">
     <g class="pet-body"><g transform="translate(80 118) scale(${sc}) translate(-80 -118)">
-      ${A.body(stage)}${A.face(mood)}${eyes}${glasses}${A.noMouth?"":petMouth(mx,my,happy)}${bow}${badge}${cap}
+      ${A.body(stage)}${A.face(mood)}${eyes}${glasses}${A.noMouth?"":petMouth(mx,my,happy)}${bow}${badge}${cap}${accOn?accSVG(a):""}
     </g></g>
     ${sleepy?`<g class="pet-z" fill="#7B8BB8" font-family="var(--display)" font-weight="800"><text x="102" y="42" font-size="15">z</text><text x="114" y="31" font-size="19">Z</text>${mood==="asleep"?'<text x="128" y="22" font-size="22">Z</text>':""}</g>`:""}
     ${mood==="ecstatic"?`<g class="pet-spark" font-size="16"><text x="12" y="24">✨</text><text x="128" y="44">🎉</text></g>`:""}
@@ -4634,7 +4635,7 @@ function petPickerHTML(){
 function petBoxHTML(){
   const p=petInit(), P=petOf(), st=petStage(), mood=petMood(), n=petAnswers(petKind()), S=petStagesFor(petKind()), next=S[st+1];
   const td=(G.hist||{})[today()]||0, treats=Math.min(3,Math.floor(td/10));
-  return `<div class="box pet-box"><button class="pet-art" id="petArt" type="button" aria-label="Tap ${esc(p.name)} to make ${P.pr[0]} dance">${petSVG(st,mood,220)}<span class="pa-acc" aria-hidden="true">${G.acc&&G.acc.on?G.acc.on:""}</span></button>
+  return `<div class="box pet-box"><button class="pet-art" id="petArt" type="button" aria-label="Tap ${esc(p.name)} to make ${P.pr[0]} dance">${petSVG(st,mood,220)}</button>
     <div class="pet-info"><h3 style="margin:0">${P.icon} <span id="petName">${esc(p.name)}</span> <button class="linkbtn" id="petRename" style="font-size:14px">Rename</button></h3>
       <p class="muted" style="margin:2px 0 8px">${esc(P.title)} · ${esc(petStageName(st))}${next?` · ${next[0]-n} more answers to become a ${esc(petStageName(st+1).toLowerCase())}`:" · fully grown legend 🎓"}</p>
       ${next?`<div class="xpbar" style="margin-bottom:10px"><i style="width:${(n-S[st][0])/(next[0]-S[st][0])*100}%"></i></div>`:""}
@@ -4679,7 +4680,7 @@ function wirePet(){
 }
 function petHud(){ const b=$("#petStrip"); if(!b||TEACHER) return; petInit(); const P=petOf(), m=petMood(), st=petStage(), td=(G.hist||{})[today()]||0, treats=Math.min(3,Math.floor(td/10));
   b.hidden=false; b.className="petstrip "+m;
-  b.innerHTML=`<span class="ps-art">${petSVG(st,m,120)}${G.acc&&G.acc.on?`<span class="ps-acc" aria-hidden="true">${G.acc.on}</span>`:""}</span><span class="ps-txt">${petLine(m)}</span><span class="ps-cheese" aria-label="${treats} of 3 ${P.treat[1].toLowerCase()} today">${P.treat[0].repeat(treats)}${`<i>${P.treat[0]}</i>`.repeat(3-treats)}</span>`;
+  b.innerHTML=`<span class="ps-art">${petSVG(st,m,120)}</span><span class="ps-txt">${petLine(m)}</span><span class="ps-cheese" aria-label="${treats} of 3 ${P.treat[1].toLowerCase()} today">${P.treat[0].repeat(treats)}${`<i>${P.treat[0]}</i>`.repeat(3-treats)}</span>`;
   b.setAttribute("aria-label",`${G.pet.name} the ${P.noun}: ${petMsg(m)} Open progress`); }
 function petCheck(){
   if(TEACHER) return; const p=petInit(), P=petOf(), st=petStage(), m=petMood(), [him,he]=P.pr, He=he[0].toUpperCase()+he.slice(1);
@@ -5215,6 +5216,16 @@ function weakestTopic(){
   return topicStats().filter(s=>cand.includes(s.key)).sort((a,b)=>a.k-b.k || a.l-b.l)[0].key;
 }
 function selectTopics(keys){ store.sel=[...keys]; save(); renderChips(); topicsChanged(); }
+const ACC_POS={"🎩":["head",0,-12,30,0],"👑":["head",0,-9,24,0],"🕶️":["eyes",0,1,30,0],"🎀":["head",17,2,18,20],"🧣":["neck",0,2,28,0],"🎓":["head",0,-8,28,-8],"🌸":["head",-18,3,16,-15],"⭐":["chest",0,0,16,0],
+  "🥽":["eyes",0,0,32,0],"🥼":["body",0,0,38,0],"🧪":["paw",0,-4,22,-25],"🔬":["front",0,0,34,0],"🧬":["float",0,0,22,15],"🧠":["chest",0,0,16,0],"⚗️":["side",0,0,26,0],"🩺":["neck",0,3,24,0],"🧲":["paw",0,-2,22,-35],"📋":["paw",-2,0,24,-10]};
+/** The accessory drawn inside the pet's SVG, placed relative to that animal's head, eyes and neck. */
+function accSVG(a){
+  const acc=G.acc&&G.acc.on, P=acc&&ACC_POS[acc]; if(!P) return "";
+  const [ex1,ex2,ey]=a.e, [hx,hy]=a.hd, [nx,ny]=a.nk;
+  const at={head:[hx,hy], eyes:[(ex1+ex2)/2,ey], neck:[nx,ny], chest:a.ch||[nx,ny+12], body:[nx+20,ny+16], paw:[nx-24,ny+16], front:[nx-40,108], side:[nx+58,108], float:[hx+38,hy+6]}[P[0]];
+  const x=at[0]+P[1], y=at[1]+P[2];
+  return `<text class="pet-acc" x="${x}" y="${y}" font-size="${P[3]}" text-anchor="middle" dominant-baseline="central"${P[4]?` transform="rotate(${P[4]} ${x} ${y})"`:""}>${acc}</text>`;
+}
 const ACCS=[["🎩","Top hat"],["👑","Crown"],["🕶️","Sunglasses"],["🎀","Bow"],["🧣","Scarf"],["🎓","Graduation cap"],["🌸","Flower"],["⭐","Gold star"],
   ["🥽","Safety goggles"],["🥼","Lab coat"],["🧪","Test tube"],["🔬","Microscope"],["🧬","DNA helix"],["🧠","Brain badge"],["⚗️","Chemistry flask"],["🩺","Stethoscope"],["🧲","Magnet (for fMRI!)"],["📋","Clipboard of results"]];
 const boxReady = () => { if(DEMO) return true; const dd=G.daily[today()]; return !!(dd&&dd.done) && (!G.box || G.box.d!==today()); };
@@ -5224,7 +5235,7 @@ function openBox(){
   G.acc=G.acc||{own:[], on:""}; const accLeft=ACCS.filter(a=>!G.acc.own.includes(a[0]));
   if(r<.25 && trials.length){ const th=trials[Math.floor(Math.random()*trials.length)]; G.trial={k:th.k, until:Date.now()+864e5, prev:G.skin||""}; G.skin=th.k; applySkin(); pz={ic:"🎨", h:`24-hour theme: ${th.name}`, s:`It's yours until this time tomorrow. Reach level ${th.lvl} to keep it for good.`}; }
   else if(r<.42 && G.freeze<2){ G.freeze++; pz={ic:"🧊", h:"A streak freeze", s:"It saves your streak if you miss a day."}; }
-  else if(r<.65 && accLeft.length){ const a=accLeft[Math.floor(Math.random()*accLeft.length)]; G.acc.own.push(a[0]); G.acc.on=a[0]; pz={ic:a[0], h:`New accessory: ${a[1].replace(/^Pair of /,"")} for ${G.pet.name}`, s:`${G.pet.name} is wearing it now. Tap the accessory on your pet strip to change it.`}; }
+  else if(r<.65 && accLeft.length){ const a=accLeft[Math.floor(Math.random()*accLeft.length)]; G.acc.own.push(a[0]); G.acc.on=a[0]; pz={ic:a[0], h:`New accessory: ${a[1].replace(/^Pair of /,"")} for ${G.pet.name}`, s:`${G.pet.name} is wearing it now. Change accessories on the Progress tab.`}; }
   else { const xp=[25,30,40,50,75][Math.floor(Math.random()*5)]; addXP(xp,false); pz={ic:"✨", h:`+${xp} bonus XP`, s:"Come back tomorrow for another box."}; }
   G.box={d:today(), p:pz.h}; save(); track("mystery_box", pz.h); petHud(); renderPlan();
   const el=document.createElement("div"); el.className="rep-ov";
@@ -5318,7 +5329,7 @@ function renderPlan(){
 }
 $("#mockTopics").onclick=()=>selectTopics(MOCK_TOPICS);
 setTimeout(classFetch, 1500);
-document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("[data-acc]"); if(b && G.acc){ G.acc.on=b.dataset.acc; save(); petHud(); document.querySelectorAll("[data-acc]").forEach(x=>{ const on=x.dataset.acc===G.acc.on; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on); }); const pa=document.querySelector(".pa-acc"); if(pa) pa.textContent=G.acc.on; return; } });
+document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("[data-acc]"); if(b && G.acc){ G.acc.on=b.dataset.acc; save(); petHud(); document.querySelectorAll("[data-acc]").forEach(x=>{ const on=x.dataset.acc===G.acc.on; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on); }); const pa=document.getElementById("petArt"); if(pa){ try{ pa.innerHTML=petSVG(petStage(), petMood(), 220); }catch(err){} } return; } });
 document.addEventListener("click", e=>{ const a=e.target.closest && e.target.closest(".ps-acc"); if(a){ e.preventDefault(); e.stopPropagation(); cycleAcc(); } }, true);
 if(!mockPeriod()) $("#mockTopics").hidden=true;
 
