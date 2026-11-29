@@ -1016,6 +1016,36 @@ body.fx-tickpad{padding-bottom:32px}
 .fx-retro .soma{fill:rgba(57,255,20,.12);stroke:rgba(57,255,20,.35);stroke-width:1.5}
 .fx-retro .pulse{filter:url(#fxGlow)}
 /* ---- 500 in a row: Adrenaline Rush (fight or flight) ---- */
+:root[data-skin="ramadan"]{--paper:#0B1E2D;--card:#13304A;--ink:#F3F6FF;--muted:#A8BCD0;--line:#24476A;--soft:#18395A;--good:#F2C14E;--good-bg:#3A3214;--warn:#FF9A8A;--warn-bg:#3D1C1C;color-scheme:dark}
+:root[data-skin="ramadan"] .h1t::after{content:" 🌙"}
+:root[data-skin="eid"]{--paper:#0E3B2E;--card:#145040;--ink:#FFF8E7;--muted:#CFE3D6;--line:#23684F;--soft:#1A5A47;--good:#F2C14E;--good-bg:#3D3414;--warn:#FFA48A;--warn-bg:#4A2018;color-scheme:dark}
+:root[data-skin="eid"] .h1t::after{content:" ✨"}
+:root[data-skin="diwali"]{--paper:#2A0E3A;--card:#3A1650;--ink:#FFF3E0;--muted:#E2C2E8;--line:#5A2A72;--soft:#4A1E62;--good:#FFB627;--good-bg:#4A3210;--warn:#FF7A8A;--warn-bg:#4A1830;color-scheme:dark}
+:root[data-skin="diwali"] .h1t::after{content:" 🪔"}
+:root[data-skin="lny"]{--paper:#5C0F12;--card:#761619;--ink:#FFF2D6;--muted:#F2C9A8;--line:#9A2A22;--soft:#6A1418;--good:#FFD45C;--good-bg:#5A4214;--warn:#FFB3A6;--warn-bg:#4A1010;color-scheme:dark}
+:root[data-skin="lny"] .h1t::after{content:" 🧧"}
+:root[data-skin="hanukkah"]{--paper:#0E2244;--card:#16305C;--ink:#F2F6FF;--muted:#AFC0DE;--line:#2A4A80;--soft:#1C3A6E;--good:#9EC8FF;--good-bg:#1E3660;--warn:#FFB0B8;--warn-bg:#3E1E2E;color-scheme:dark}
+:root[data-skin="hanukkah"] .h1t::after{content:" 🕎"}
+:root[data-skin="easter"]{--paper:#FFF7FB;--card:#FFFFFF;--ink:#3A2140;--muted:#8A6A8E;--line:#F1DDEB;--soft:#FBEAF4;--good:#2E8B57;--good-bg:#DDF3E8;--warn:#B04A2A;--warn-bg:#FBE4DA}
+:root[data-skin="easter"] .h1t::after{content:" 🐣"}
+:root[data-skin="holi"]{--paper:#FFFDF6;--card:#FFFFFF;--ink:#2A1A3A;--muted:#6E5A80;--line:#F0E4D0;--soft:#FFF2DC;--good:#1A8A5A;--good-bg:#DDF3E8;--warn:#C0392B;--warn-bg:#FBE0DA}
+:root[data-skin="holi"] .h1t{color:#E8338A;text-shadow:3px 3px 0 #FFD23F,6px 6px 0 #2EC4B6}
+:root[data-skin="holi"] .h1t::after{content:" 🌈";text-shadow:none}
+:root[data-skin="vaisakhi"]{--paper:#FFF6DC;--card:#FFFDF3;--ink:#3A2A08;--muted:#7A6430;--line:#EED9A0;--soft:#FBEBC0;--good:#2E7D32;--good-bg:#DCEFD8;--warn:#B8541C;--warn-bg:#FBE2D2}
+:root[data-skin="vaisakhi"] .h1t::after{content:" 🌾"}
+:root[data-skin="halloween"]{--paper:#1A1020;--card:#2A1830;--ink:#FFEFD6;--muted:#CDB3A8;--line:#4A2A40;--soft:#33203A;--good:#FF9F1C;--good-bg:#3D2A10;--warn:#FF6B6B;--warn-bg:#3D1418;color-scheme:dark}
+:root[data-skin="halloween"] .h1t::after{content:" 🎃"}
+.fes-moon{position:absolute;top:7vh;right:5vw;font-size:96px;line-height:1;filter:drop-shadow(0 0 26px rgba(255,236,170,.7));animation:fesBob 8s ease-in-out infinite}
+@keyframes fesBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.fes-hang{position:absolute;left:0;right:0;top:0;height:130px}
+.fes-hang span{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;font-size:30px;transform-origin:50% 0;animation:fesSwing 3.2s ease-in-out var(--d) infinite alternate;filter:drop-shadow(0 0 10px rgba(255,190,90,.55))}
+.fes-hang span:nth-child(even){font-size:24px}.fes-hang i{display:block;width:1.5px;height:34px;background:rgba(255,255,255,.35)}.fes-hang span:nth-child(even) i{height:58px}
+@keyframes fesSwing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.fes-row{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:space-around;font-size:30px}
+.fes-row span{animation:fesFlicker 1.6s ease-in-out var(--d) infinite alternate;filter:drop-shadow(0 0 12px rgba(255,190,80,.8))}
+@keyframes fesFlicker{0%{opacity:.75;transform:scale(.96)}100%{opacity:1;transform:scale(1.04)}}
+.nc-hol{background:linear-gradient(135deg,var(--soft),var(--good-bg));border-color:var(--good)}
+@media (prefers-reduced-motion:reduce){.fes-moon,.fes-hang span,.fes-row span{animation:none}}
 :root[data-skin="santa"]{--paper:#0F2A3D;--card:#173B54;--ink:#F4FAFF;--muted:#B9CCDA;--line:#2A5370;--soft:#1D4562;--good:#7FE0A8;--good-bg:#173F33;--warn:#FF8A80;--warn-bg:#4A1E22;color-scheme:dark}
 :root[data-skin="santa"] body{background-image:linear-gradient(180deg,transparent 70%,rgba(255,255,255,.07) 70%)}
 :root[data-skin="santa"] .h1t{color:#FFFFFF}:root[data-skin="santa"] .h1t::after{content:" 🎅"}
@@ -2524,6 +2554,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified}
   if(td0===60 || td0===100) setTimeout(()=>toast("🥱", td0===60?"Your brain's getting tired":"Time for a rest!", td0===60?"60 answers today, so XP is halved from now. Short daily sessions beat cramming (the spacing effect). Come back tomorrow for full XP!":"100 answers today: XP is now a quarter. Your brain remembers far more from 10 minutes every day than from one huge session.", true), 400);
   G.hist[t]=td0+1;
   if(td0===0) weekCheck();
+  holCheck();
   if(NY_YEAR()){ const ny="ny"+NY_YEAR(); G.acc=G.acc||{own:[], on:""}; if(!G.acc.own.includes(ny)){ G.acc.own.push(ny); G.acc.on=ny; setTimeout(()=>{ toast("🥳","Happy New Year!",`You've unlocked the ${NY_YEAR()} glasses for ${G.pet.name}. They're on now. Change accessories on the Progress tab.`); confetti(220); petHud(); },700); } }
   if(td0+1===10 && missedYesterday()) setTimeout(()=>{ toast("😊", `${G.pet.name} is happy again!`, "Thanks for coming back. See you tomorrow?"); petHud(); }, 600);
   if(topic && TMAP[topic]){ G.tacc=G.tacc||{}; const ta=G.tacc[topic]=G.tacc[topic]||[0,0]; ta[1]++; if(ok) ta[0]++; }   // per-topic accuracy for Weak spots
@@ -2677,6 +2708,15 @@ const THEMES = [
   {k:"bell", name:"Bell Curve", note:"Research methods: a normal distribution, with the mean, median and mode all in the middle", lvl:96, sw:["#F3F1FF","#1D1A3A","#5B4BD6"]},
   {k:"fount", name:"The Fount", note:"The very top: you've drunk from the Fount of Knowledge and Wisdom. Level 100: the showiest theme of all", lvl:100, sw:["#06221F","#EAF7F2","#F2C14E"]},
   {k:"santa", name:"🎅 Santa's Slopes", note:"Seasonal: hit your daily goal between 11 December and 5 January to earn it. It's only around over the holidays", season:true, lvl:0, sw:["#0F2A3D","#F4FAFF","#E53935"]},
+  {k:"ramadan", name:"🌙 Ramadan Nights", note:"Seasonal: answer 10 questions during Ramadan to unlock it", hol:"ramadan", lvl:0, sw:["#0B1E2D","#F3F6FF","#F2C14E"]},
+  {k:"eid", name:"✨ Eid Mubarak", note:"Seasonal: answer 10 questions during Eid to unlock it", hol:"eid", lvl:0, sw:["#0E3B2E","#FFF8E7","#F2C14E"]},
+  {k:"diwali", name:"🪔 Festival of Lights", note:"Seasonal: answer 10 questions during Diwali to unlock it", hol:"diwali", lvl:0, sw:["#2A0E3A","#FFF3E0","#FFB627"]},
+  {k:"lny", name:"🏮 Lunar New Year", note:"Seasonal: answer 10 questions during Lunar New Year to unlock it", hol:"lny", lvl:0, sw:["#5C0F12","#FFF2D6","#FFD45C"]},
+  {k:"hanukkah", name:"🕎 Hanukkah Lights", note:"Seasonal: answer 10 questions during Hanukkah to unlock it", hol:"hanukkah", lvl:0, sw:["#0E2244","#F2F6FF","#9EC8FF"]},
+  {k:"easter", name:"🐣 Spring Eggs", note:"Seasonal: answer 10 questions over Easter to unlock it", hol:"easter", lvl:0, sw:["#FFF7FB","#3A2140","#E77FB3"]},
+  {k:"holi", name:"🌈 Holi Colours", note:"Seasonal: answer 10 questions during Holi to unlock it", hol:"holi", lvl:0, sw:["#FFFDF6","#2A1A3A","#FF4FA3"]},
+  {k:"vaisakhi", name:"🌾 Vaisakhi Harvest", note:"Seasonal: answer 10 questions around Vaisakhi to unlock it", hol:"vaisakhi", lvl:0, sw:["#FFF6DC","#3A2A08","#F2A900"]},
+  {k:"halloween", name:"🎃 Spooky Season", note:"Seasonal: answer 10 questions in Halloween week to unlock it", hol:"halloween", lvl:0, sw:["#1A1020","#FFEFD6","#FF9F1C"]},
   {k:"habit", name:"🌱 Habit Formed", note:"7 days in a row: practice strengthens the connections between neurons (Hebb)", days:7, lvl:0, sw:["#EAF7EE","#12301F","#1E8A4C"]},
   {k:"consolidated", name:"🧠 Consolidated", note:"A month of daily revision: your memories are consolidating into long-term memory", days:30, lvl:0, sw:["#0E1430","#EEF0FF","#7CE0C3"]},
   {k:"myelin", name:"⚡ Myelinated", note:"Two months: practice coats axons in myelin, so messages travel faster", days:60, lvl:0, sw:["#1B1020","#FFF0E6","#FFB454"]},
@@ -2731,7 +2771,7 @@ const sealDone = k => { const s=SEALS[k]; if(!s) return true; const [a,b]=s.prog
 const themeMine = th => !th.year || DEMO || th.year===YR;
 const trialOn = th => !!(G.trial && G.trial.k===th.k && Date.now()<G.trial.until);
 const inSeason = () => { const md=today().slice(5); return md>="12-11" || md<="01-05"; };
-const themeOpen = th => DEMO ? true : trialOn(th) ? true : !themeMine(th) ? false : th.season ? inSeason() && !!(G.flags||{}).santa : th.days ? (G.best||0) >= th.days : th.streak ? (G.st.combo||0) >= th.streak : th.pet ? (()=>{ try{ return petUnlocked(th.pet); }catch(e){ return true; } })() : th.scroll ? !!G.scrolls[th.scroll] && sealDone(th.k) : th.secret ? !!G.flags.keeper : lvlFor(G.xp)>=th.lvl;
+const themeOpen = th => DEMO ? true : trialOn(th) ? true : !themeMine(th) ? false : th.season ? inSeason() && !!(G.flags||{}).santa : th.hol ? holEarned(HOLS.find(x=>x.id===th.hol)) : th.days ? (G.best||0) >= th.days : th.streak ? (G.st.combo||0) >= th.streak : th.pet ? (()=>{ try{ return petUnlocked(th.pet); }catch(e){ return true; } })() : th.scroll ? !!G.scrolls[th.scroll] && sealDone(th.k) : th.secret ? !!G.flags.keeper : lvlFor(G.xp)>=th.lvl;
 function checkSeals(){
   if(typeof TEACHER!=="undefined" && TEACHER) return; G.seals=G.seals||{};
   THEMES.filter(t=>t.scroll && G.scrolls[t.scroll] && !G.seals[t.k] && sealDone(t.k)).forEach((t,i)=>{
@@ -2941,6 +2981,26 @@ const THEME_FX={
       w.addEventListener("animationiteration", e=>{ if(e.animationName!=="chDraw") return; i=(i+1)%words.length; w.querySelector("text").textContent=words[i]; }); } },
 };
 
+function festiveFX(el, c){
+  if(c.stars) fxCanvas(el, starScene(c.stars, false));
+  if(c.moon) el.insertAdjacentHTML("beforeend", `<span class="fes-moon">${c.moon}</span>`);
+  if(c.hang){ let s='<div class="fes-hang">'; for(let i=0;i<9;i++) s+=`<span style="--d:${(i%3)*.5}s;left:${4+i*11.5}%"><i></i>${c.hang}</span>`; el.insertAdjacentHTML("beforeend", s+"</div>"); }
+  if(c.row){ let s='<div class="fes-row">'; for(let i=0;i<c.row[1];i++) s+=`<span style="--d:${(i%4)*.35}s">${c.row[0]}</span>`; el.insertAdjacentHTML("beforeend", s+"</div>"); }
+  if(c.rise){ fxEvery(c.riseMs||2200, ()=>fxRise(el, pick(c.rise), Math.round(rnd(18,34)), rnd(12,19).toFixed(1))); for(let i=0;i<3;i++) fxLater(i*600, ()=>fxRise(el, pick(c.rise), 26, 15)); }
+  if(c.sparkle) fxEvery(800, ()=>pfAdd({shape:"star", x:rnd(0,innerWidth), y:rnd(0,innerHeight*.85), size:rnd(2,4.5), col:c.sparkle, glow:c.sparkle, max:60, alpha:.9}));
+  if(c.powder) fxEvery(1700, ()=>{ const x=rnd(40,innerWidth-40), y=rnd(60,innerHeight-60), col=pick(c.powder); for(let i=0;i<28;i++){ const a=Math.random()*6.283, s=rnd(.5,3.6); pfAdd({x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, drag:.94, g:.01, size:rnd(3,9), col, alpha:.55, max:rnd(70,110)}); } });
+}
+Object.assign(THEME_FX, {
+  ramadan:{start(el){ festiveFX(el,{stars:140, moon:"🌙", hang:"🏮"}); }},
+  eid:{start(el){ festiveFX(el,{stars:90, hang:"🏮", sparkle:"#F2C14E"}); }},
+  diwali:{start(el){ festiveFX(el,{row:["🪔",14], sparkle:"#FFB627", rise:["✨","🪔","✨"], riseMs:2600}); }},
+  lny:{start(el){ festiveFX(el,{hang:"🏮", sparkle:"#FFD45C", rise:["🧧","✨","🧧","🎆"], riseMs:2800}); }},
+  hanukkah:{start(el){ festiveFX(el,{stars:110, row:["🕯️",9], sparkle:"#CFE4FF"}); }},
+  easter:{start(el){ festiveFX(el,{rise:["🥚","🐣","🌷","🌼","🥚","🐰"], riseMs:1800}); }},
+  holi:{start(el){ festiveFX(el,{powder:["#FF4FA3","#FFD23F","#2EC4B6","#7B5BE0","#FF7A00","#2E86FF"]}); }},
+  vaisakhi:{start(el){ festiveFX(el,{rise:["🌼","🌾","🌼","🌻"], riseMs:2000, sparkle:"#F2A900"}); }},
+  halloween:{start(el){ festiveFX(el,{moon:"🌕", rise:["🦇","🦇","👻","🦇","🕸️"], riseMs:2000}); }},
+});
 THEME_FX.santa={ start(el){   // falling snow, a snowy hill and Santa skiing around the background
   let F=[]; fxCanvas(el, { init(W,H){ F=[]; const n=Math.round(Math.min(220,Math.max(80,W*H/7000))); for(let i=0;i<n;i++) F.push({x:Math.random()*W, y:Math.random()*H, r:.8+Math.random()*2.2, v:.3+Math.random()*.9, p:Math.random()*6.28}); },
     draw(x,W,H,t){ x.clearRect(0,0,W,H); x.fillStyle="rgba(255,255,255,.85)"; F.forEach(f=>{ f.y+=f.v; f.x+=Math.sin(t*.01+f.p)*.4; if(f.y>H+4){ f.y=-4; f.x=Math.random()*W; } x.beginPath(); x.arc(f.x,f.y,f.r,0,6.283); x.fill(); }); } });
@@ -5219,7 +5279,8 @@ function weakestTopic(){
 }
 function selectTopics(keys){ store.sel=[...keys]; save(); renderChips(); topicsChanged(); }
 const ACC_POS={"🎩":["head",0,-12,30,0],"👑":["head",0,-9,24,0],"🕶️":["eyes",0,1,30,0],"🎀":["head",17,2,18,20],"🧣":["neck",0,2,28,0],"🎓":["head",0,-8,28,-8],"🌸":["head",-18,3,16,-15],"⭐":["chest",0,0,16,0],
-  "🥽":["eyes",0,0,32,0],"🥼":["body",0,0,38,0],"🧪":["paw",0,-4,22,-25],"🔬":["front",0,0,34,0],"🧬":["float",0,0,22,15],"🧠":["chest",0,0,16,0],"⚗️":["side",0,0,26,0],"🩺":["neck",0,3,24,0],"🧲":["paw",0,-2,22,-35],"📋":["paw",-2,0,24,-10]};
+  "🥽":["eyes",0,0,32,0],"🥼":["body",0,0,38,0],"🧪":["paw",0,-4,22,-25],"🔬":["front",0,0,34,0],"🧬":["float",0,0,22,15],"🧠":["chest",0,0,16,0],"⚗️":["side",0,0,26,0],"🩺":["neck",0,3,24,0],"🧲":["paw",0,-2,22,-35],"📋":["paw",-2,0,24,-10],
+  "🌙":["float",0,0,24,-15],"🏮":["paw",0,0,24,0],"🪔":["front",0,0,30,0],"🧧":["paw",0,-2,22,-10],"🕎":["front",0,-4,32,0],"🐣":["front",0,0,28,0],"🌈":["float",0,2,26,0],"🌾":["paw",0,-6,26,-15],"🎃":["side",0,0,28,0],"🎄":["side",0,-6,32,0]};
 const accPos = acc => acc ? (ACC_POS[acc] || (/^ny\d{4}$/.test(acc) ? ["eyes",0,0,0,0] : null)) : null;
 /** The accessory drawn inside the pet's SVG, placed relative to that animal's head, eyes and neck. */
 function accSVG(a){
@@ -5235,15 +5296,45 @@ function accSVG(a){
 }
 const ACCS=[["🎩","Top hat"],["👑","Crown"],["🕶️","Sunglasses"],["🎀","Bow"],["🧣","Scarf"],["🎓","Graduation cap"],["🌸","Flower"],["⭐","Gold star"],
   ["🥽","Safety goggles"],["🥼","Lab coat"],["🧪","Test tube"],["🔬","Microscope"],["🧬","DNA helix"],["🧠","Brain badge"],["⚗️","Chemistry flask"],["🩺","Stethoscope"],["🧲","Magnet (for fMRI!)"],["📋","Clipboard of results"]];
+/* ---- Holidays: during each one, 10 answers unlock a pet accessory (kept for good) and a festive theme (only during the holiday).
+   Dates up to 2030. Islamic dates depend on the moon, so their windows have a day or two of leeway. ---- */
+const HOLS = [
+  {id:"ramadan", name:"Ramadan", greet:"Ramadan Mubarak 🌙", acc:["🌙","Crescent moon"], theme:"ramadan", win:[["2027-02-07","2027-03-08"],["2028-01-27","2028-02-25"],["2029-01-15","2029-02-13"],["2030-01-04","2030-02-02"]]},
+  {id:"eid", name:"Eid", greet:"Eid Mubarak ✨", acc:["🏮","Eid lantern"], theme:"eid", win:[["2027-03-08","2027-03-13"],["2027-05-15","2027-05-20"],["2028-02-25","2028-03-01"],["2028-05-04","2028-05-09"],["2029-02-13","2029-02-18"],["2029-04-23","2029-04-28"],["2030-02-03","2030-02-08"],["2030-04-12","2030-04-17"]]},
+  {id:"diwali", name:"Diwali", greet:"Happy Diwali 🪔", acc:["🪔","Diya lamp"], theme:"diwali", win:[["2026-11-06","2026-11-11"],["2027-10-27","2027-11-01"],["2028-10-15","2028-10-20"],["2029-11-03","2029-11-08"],["2030-10-24","2030-10-29"]]},
+  {id:"lny", name:"Lunar New Year", greet:"Happy Lunar New Year 🧧", acc:["🧧","Red envelope"], theme:"lny", win:[["2027-02-05","2027-02-14"],["2028-01-25","2028-02-03"],["2029-02-12","2029-02-21"],["2030-02-02","2030-02-11"]]},
+  {id:"hanukkah", name:"Hanukkah", greet:"Happy Hanukkah 🕎", acc:["🕎","Menorah"], theme:"hanukkah", win:[["2026-12-04","2026-12-12"],["2027-12-24","2028-01-01"],["2028-12-12","2028-12-20"],["2029-12-01","2029-12-09"],["2030-12-20","2030-12-28"]]},
+  {id:"easter", name:"Easter", greet:"Happy Easter 🐣", acc:["🐣","Easter chick"], theme:"easter", win:[["2027-03-26","2027-04-04"],["2028-04-14","2028-04-23"],["2029-03-30","2029-04-08"],["2030-04-19","2030-04-28"]]},
+  {id:"holi", name:"Holi", greet:"Happy Holi 🌈", acc:["🌈","Holi rainbow"], theme:"holi", win:[["2027-03-21","2027-03-24"],["2028-03-10","2028-03-13"],["2029-02-28","2029-03-03"],["2030-03-19","2030-03-22"]]},
+  {id:"vaisakhi", name:"Vaisakhi", greet:"Happy Vaisakhi 🌾", acc:["🌾","Wheat sheaf"], theme:"vaisakhi", yearly:["04-12","04-16"]},
+  {id:"halloween", name:"Halloween", greet:"Happy Halloween 🎃", acc:["🎃","Pumpkin"], theme:"halloween", yearly:["10-24","10-31"]},
+  {id:"christmas", name:"Christmas", greet:"Merry Christmas 🎄", acc:["🎄","Christmas tree"], theme:null, yearly:["12-11","12-26"]},
+];
+/** The window a holiday is in today (its start date, used as a key), or null. */
+function holWin(hl){ const t=today();
+  if(hl.yearly){ const y=t.slice(0,4), s=y+"-"+hl.yearly[0], e=y+"-"+hl.yearly[1]; return t>=s && t<=e ? s : null; }
+  const w=hl.win.find(([s,e])=>t>=s && t<=e); return w ? w[0] : null; }
+const holsNow = () => HOLS.filter(holWin);
+const HOL_BY_THEME = Object.fromEntries(HOLS.filter(x=>x.theme).map(x=>[x.theme,x]));
+const holEarned = hl => { const w=holWin(hl); return !!(w && G.hols && G.hols[hl.id]===w); };
+function holCheck(){
+  if((G.hist[today()]||0) < 10) return;
+  holsNow().forEach(hl=>{ if(holEarned(hl)) return; G.hols=G.hols||{}; G.hols[hl.id]=holWin(hl); G.acc=G.acc||{own:[], on:""};
+    const newAcc=!G.acc.own.includes(hl.acc[0]); if(newAcc){ G.acc.own.push(hl.acc[0]); G.acc.on=hl.acc[0]; }
+    const th=hl.theme && THEMES.find(x=>x.k===hl.theme);
+    setTimeout(()=>{ toast(hl.greet.split(" ").pop(), hl.greet.replace(/ \S+$/,"")+"!", `You've unlocked ${newAcc?`the ${hl.acc[1].toLowerCase()} for ${G.pet.name}`:""}${newAcc&&th?" and ":""}${th?`the ${th.name} theme (Progress → Themes, while ${hl.name} lasts)`:""}.`); confetti(200); petHud(); renderPlan(); }, 900); });
+}
 /** New Year glasses: a new pair every year, earned by revising between 31 December and 7 January. */
 const NY_YEAR = () => { const t=today(), md=t.slice(5); return md>="12-31" ? +t.slice(0,4)+1 : md<="01-07" ? +t.slice(0,4) : 0; };
 const NY_NEXT = () => NY_YEAR() || +today().slice(0,4)+1;
 for(let y=2027; y<=Math.max(2027, NY_YEAR()||+today().slice(0,4)); y++) ACCS.push(["ny"+y, y+" New Year glasses"]);
+HOLS.forEach(hl=>ACCS.push(hl.acc));
+const HOL_ACC = new Set(HOLS.map(hl=>hl.acc[0]));
 const boxReady = () => { if(DEMO) return true; const dd=G.daily[today()]; return !!(dd&&dd.done) && (!G.box || G.box.d!==today()); };
 function openBox(){
   if(!boxReady()) return; const r=Math.random(); let pz;
   const trials=THEMES.filter(th=>th.lvl>0 && !th.secret && !th.pet && !th.streak && !th.days && themeMine(th) && !themeOpen(th));
-  G.acc=G.acc||{own:[], on:""}; const accLeft=ACCS.filter(a=>!/^ny/.test(a[0]) && !G.acc.own.includes(a[0]));
+  G.acc=G.acc||{own:[], on:""}; const accLeft=ACCS.filter(a=>!/^ny/.test(a[0]) && !HOL_ACC.has(a[0]) && !G.acc.own.includes(a[0]));
   if(r<.25 && trials.length){ const th=trials[Math.floor(Math.random()*trials.length)]; G.trial={k:th.k, until:Date.now()+864e5, prev:G.skin||""}; G.skin=th.k; applySkin(); pz={ic:"🎨", h:`24-hour theme: ${th.name}`, s:`It's yours until this time tomorrow. Reach level ${th.lvl} to keep it for good.`}; }
   else if(r<.42 && G.freeze<2){ G.freeze++; pz={ic:"🧊", h:"A streak freeze", s:"It saves your streak if you miss a day."}; }
   else if(r<.65 && accLeft.length){ const a=accLeft[Math.floor(Math.random()*accLeft.length)]; G.acc.own.push(a[0]); G.acc.on=a[0]; pz={ic:a[0], h:`New accessory: ${a[1].replace(/^Pair of /,"")} for ${G.pet.name}`, s:`${G.pet.name} is wearing it now. Change accessories on the Progress tab.`}; }
@@ -5324,6 +5415,8 @@ function renderPlan(){
       out.push(`<div class="nudge-card"><span class="nc-ic">🗓️</span><span><b>This week: ${wa} day${wa===1?"":"s"}</b> ${wd.map(x=>`<i class="wk-dot ${(G.hist||{})[x]>0?"on":""} ${x===today()?"now":""}" title="${x}"></i>`).join("")}<small>${wa>=7?"Perfect week! 🌟":wa>=4?`4-day bonus earned ✓ · 7 days for +250 XP`:`${4-wa} more day${4-wa===1?"":"s"} for +100 XP`}</small></span></div>`);
       if(boxReady()) out.push(`<button class="nudge-card nc-box" id="planBox"><span class="nc-ic">🎁</span><span><b>Mystery box ready!</b><small>You did the Daily 10, so open today's box</small></span></button>`);
       else if(!(G.daily[today()]&&G.daily[today()].done)) out.push(`<button class="nudge-card" id="planBoxLock"><span class="nc-ic">🎁</span><span><b>Mystery box</b><small>Play the Daily 10 to open today's box</small></span></button>`);
+      holsNow().forEach(hl=>{ const th=hl.theme && THEMES.find(x=>x.k===hl.theme), got=holEarned(hl);
+        out.push(`<div class="nudge-card nc-hol"><span class="nc-ic">${hl.greet.split(" ").pop()}</span><span><b>${esc(hl.greet.replace(/ \S+$/,""))}!</b><small>${got?`✓ You've unlocked the ${esc(hl.acc[1].toLowerCase())}${th?" and the "+esc(th.name)+" theme":""}.`:`Answer 10 questions today to unlock the ${esc(hl.acc[1].toLowerCase())} ${hl.acc[0]}${th?" and the "+esc(th.name)+" theme":""}.`}</small></span></div>`); });
       if(fd) out.push(`<button class="nudge-card nc-fade" id="planFade" data-t="${esc(fd.k)}"><span class="nc-ic">📉</span><span><b>${esc(TMAP[fd.k].name)} is fading</b><small>${fd.n} cards due a review before you forget them</small></span></button>`);
       out.push(classHTML());
       out.push(`<button class="nudge-card" id="planRemind"><span class="nc-ic">⏰</span><span><b>${G.remind?"Reminder set for "+esc(G.remind):"Remind me daily"}</b><small>${G.remind?"Tap to change the time":"Add a 10-minute reminder to your calendar"}</small></span></button>`);
@@ -6136,13 +6229,25 @@ function scrollBoxHTML(){
     </div>`;
 }
 function themeCard(th){ const open=themeOpen(th), on=(G.skin||"")===th.k;
-  return `<button class="theme ${on?"on":""}" data-skin="${th.k}" ${open?"":"disabled"} aria-pressed="${on}"><span class="sw">${th.sw.map(c=>`<i style="background:${c}"></i>`).join("")}</span><b>${esc(th.name)}</b>${th.year?`<span class="th-year">${th.year==="y10"?"Year 10 only":"Year 11 only"}</span>`:""}<span>${open?(on?"✓ In use":"Tap to use"):th.streak?`🔒 Get ${th.streak.toLocaleString()} right in a row (best so far: ${(G.st.combo||0).toLocaleString()})`:th.season?(inSeason()?"🎄 Hit today's daily goal to earn it (until 5 Jan)":"🎄 Seasonal: 11 Dec to 5 Jan"):th.days?`🔒 ${th.days>=365?"1-year":th.days>=30?Math.round(th.days/30)+"-month":th.days+"-day"} daily streak (best so far: ${G.best||0} day${(G.best||0)===1?"":"s"})`:th.pet?`🔒 Unlock ${esc(PETS[th.pet].title)} (${esc(petNeed(th.pet))})`:th.scroll?"🔒 "+esc(SEALS[th.k].text):"🔒 Level "+th.lvl}</span></button>`; }
+  return `<button class="theme ${on?"on":""}" data-skin="${th.k}" ${open?"":"disabled"} aria-pressed="${on}"><span class="sw">${th.sw.map(c=>`<i style="background:${c}"></i>`).join("")}</span><b>${esc(th.name)}</b>${th.year?`<span class="th-year">${th.year==="y10"?"Year 10 only":"Year 11 only"}</span>`:""}<span>${open?(on?"✓ In use":"Tap to use"):th.streak?`🔒 Get ${th.streak.toLocaleString()} right in a row (best so far: ${(G.st.combo||0).toLocaleString()})`:th.hol?(()=>{ const hl=HOLS.find(x=>x.id===th.hol), s=holSoon(hl); return holWin(hl)?`🎉 Answer 10 questions today to unlock it`:s?`🗓️ Unlocks during ${esc(hl.name)} (from ${niceDate(s)})`:`🗓️ Comes back for ${esc(hl.name)}`; })():th.season?(inSeason()?"🎄 Hit today's daily goal to earn it (until 5 Jan)":"🎄 Seasonal: 11 Dec to 5 Jan"):th.days?`🔒 ${th.days>=365?"1-year":th.days>=30?Math.round(th.days/30)+"-month":th.days+"-day"} daily streak (best so far: ${G.best||0} day${(G.best||0)===1?"":"s"})`:th.pet?`🔒 Unlock ${esc(PETS[th.pet].title)} (${esc(petNeed(th.pet))})`:th.scroll?"🔒 "+esc(SEALS[th.k].text):"🔒 Level "+th.lvl}</span></button>`; }
+/** "Still to unlock" only shows what's coming up: the next 3 level themes, the next streak themes, and seasonal ones from 2 weeks before. */
+function holSoon(hl){ const t=today(), lim=dayNum(t)+14;
+  const starts = hl.yearly ? [t.slice(0,4)+"-"+hl.yearly[0], (+t.slice(0,4)+1)+"-"+hl.yearly[0]] : hl.win.map(w=>w[0]);
+  return starts.find(s=>s>t && dayNum(s)<=lim) || null; }
+function themesNext(){
+  const locked=THEMES.filter(th=>!th.secret && themeMine(th) && !themeOpen(th));
+  const lvl=locked.filter(th=>th.lvl>0 && !th.hol && !th.season && !th.days && !th.streak && !th.pet).sort((a,b)=>a.lvl-b.lvl).slice(0,3);
+  const days=locked.filter(th=>th.days).sort((a,b)=>a.days-b.days).slice(0,1);
+  const combo=locked.filter(th=>th.streak).sort((a,b)=>a.streak-b.streak).slice(0,1);
+  const seasonal=locked.filter(th=>th.hol ? (()=>{ const hl=HOLS.find(x=>x.id===th.hol); return holWin(hl) || holSoon(hl); })() : th.season ? (inSeason() || today().slice(5)>="11-27") : false);
+  return [...seasonal, ...lvl, ...days, ...combo];
+}
 function themesHTML(){
-  const mine=THEMES.filter(th=>themeOpen(th)), sealed=THEMES.filter(th=>th.scroll && G.scrolls[th.scroll] && !themeOpen(th)), next=THEMES.filter(th=>!th.secret && themeMine(th) && !themeOpen(th));
+  const mine=THEMES.filter(th=>themeOpen(th)), sealed=THEMES.filter(th=>th.scroll && G.scrolls[th.scroll] && !themeOpen(th)), next=themesNext();
   const hiddenSecrets=THEMES.filter(th=>th.secret && !themeOpen(th) && !(th.scroll && G.scrolls[th.scroll])).length;
   return `<div class="box"><h3>🎨 Your themes <small>${mine.length} unlocked · tap one to use it</small></h3><div class="themes">${mine.map(themeCard).join("")}</div></div>
     ${sealed.length?`<div class="box"><h3>🔒 Sealed secret themes <small>You found these in secret scrolls. Break the seal to unlock them</small></h3><div class="themes">${sealed.map(themeCard).join("")}</div></div>`:""}
-    ${next.length?`<div class="box"><h3>⬆️ Still to unlock <small>Level up, or keep a daily streak going, to earn these</small></h3><div class="themes">${next.map(themeCard).join("")}</div></div>`:""}
+    ${next.length?`<div class="box"><h3>⬆️ Coming up next <small>Level up, keep a daily streak going, or look out for festivals</small></h3><div class="themes">${next.map(themeCard).join("")}</div></div>`:""}
     ${hiddenSecrets?`<p class="muted" style="text-align:center;font-size:15px">✨ ${hiddenSecrets} more secret theme${hiddenSecrets===1?" is":"s are"} hidden in the 📜 Secret scrolls…</p>`:""}`;
 }
 function sealHTML(t){
