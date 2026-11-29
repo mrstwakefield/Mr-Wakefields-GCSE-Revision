@@ -1033,6 +1033,16 @@ body.fx-tickpad{padding-bottom:32px}
 :root[data-skin="holi"] .h1t::after{content:" 🌈";text-shadow:none}
 :root[data-skin="vaisakhi"]{--paper:#FFF6DC;--card:#FFFDF3;--ink:#3A2A08;--muted:#7A6430;--line:#EED9A0;--soft:#FBEBC0;--good:#2E7D32;--good-bg:#DCEFD8;--warn:#B8541C;--warn-bg:#FBE2D2}
 :root[data-skin="vaisakhi"] .h1t::after{content:" 🌾"}
+:root[data-skin="xmas"]{--paper:#1E3A2B;--card:#26483A;--ink:#FFF6E8;--muted:#CFE0D2;--line:#3A6050;--soft:#2E5444;--good:#FFC857;--good-bg:#4A3E18;--warn:#FF8A80;--warn-bg:#4A1E22;color-scheme:dark}
+:root[data-skin="xmas"] .h1t::after{content:" 🎄"}
+:root[data-skin="xmas"] .hud,:root[data-skin="xmas"] .tabs{border-top:4px solid #C62828}
+.fes-lights{position:absolute;left:0;right:0;top:0;height:40px}
+.fes-lights svg{position:absolute;inset:0;width:100%;height:40px}
+.fes-lights i{position:absolute;width:11px;height:15px;border-radius:50% 50% 45% 45%;transform:translateX(-50%);animation:fesTwinkle 1.4s ease-in-out var(--d) infinite alternate;box-shadow:0 0 12px 3px currentColor;background:currentColor}
+@keyframes fesTwinkle{from{opacity:.45}to{opacity:1}}
+.fes-float{position:absolute;line-height:1;animation:fesDrift var(--t) ease-in-out var(--dl) infinite alternate;filter:drop-shadow(0 0 14px rgba(255,140,30,.55))}
+@keyframes fesDrift{0%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(var(--dx),-22px) rotate(6deg)}100%{transform:translate(calc(var(--dx) * -1),10px) rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.fes-lights i,.fes-float{animation:none}}
 :root[data-skin="halloween"]{--paper:#1A1020;--card:#2A1830;--ink:#FFEFD6;--muted:#CDB3A8;--line:#4A2A40;--soft:#33203A;--good:#FF9F1C;--good-bg:#3D2A10;--warn:#FF6B6B;--warn-bg:#3D1418;color-scheme:dark}
 :root[data-skin="halloween"] .h1t::after{content:" 🎃"}
 .fes-moon{position:absolute;top:7vh;right:5vw;font-size:96px;line-height:1;filter:drop-shadow(0 0 26px rgba(255,236,170,.7));animation:fesBob 8s ease-in-out infinite}
@@ -1051,8 +1061,7 @@ body.fx-tickpad{padding-bottom:32px}
 :root[data-skin="santa"] .h1t{color:#FFFFFF}:root[data-skin="santa"] .h1t::after{content:" 🎅"}
 :root[data-skin="santa"] .hud,:root[data-skin="santa"] .tabs{border-top:4px solid #E53935}
 .santa-hill{position:absolute;left:-10%;right:-10%;bottom:-18vh;height:42vh;border-radius:50% 50% 0 0/40% 40% 0 0;background:linear-gradient(#F4FAFF,#CFE3F2)}
-.fx-quiet .santa-ski{z-index:-1}
-.santa-ski{position:fixed;z-index:39;pointer-events:none;left:0;top:0;width:64px;height:64px;animation:santaRun 26s linear infinite;will-change:transform}
+.santa-ski{position:fixed;z-index:-1;pointer-events:none;left:0;top:0;width:64px;height:64px;animation:santaRun 26s linear infinite;will-change:transform}
 .santa-ski .sk-b{position:absolute;left:8px;top:0;font-size:46px;line-height:1}
 .santa-ski .sk-s{position:absolute;left:0;top:50px;width:64px;height:5px;border-radius:3px;background:#8B4A1E;box-shadow:0 7px 0 #8B4A1E}
 .santa-ski .sk-p{position:absolute;left:44px;top:14px;width:3px;height:44px;background:#5A5A5A;transform:rotate(25deg);transform-origin:top}
@@ -2534,7 +2543,6 @@ function goalMet(){
   toast("🎯","Daily goal smashed! +50 XP", G.streak>1?`🔥 ${G.streak}-day streak`:"Streak started. Come back tomorrow to build it.");
   addXP(50,false);
   if(G.streak%7===0 && G.freeze<2){ G.freeze++; setTimeout(()=>toast("🧊","Streak freeze earned","It saves your streak if you miss a day."),1200); }
-  if(inSeason() && !G.flags.santa){ G.flags.santa=1; setTimeout(()=>{ toast("🎅","Santa's Slopes unlocked!","A festive theme for the holidays. Switch to it in Progress → Themes (until 5 January)."); confetti(200); },3000); }
   const th=THEMES.find(x=>x.days===G.streak && G.streak===G.best); if(th) setTimeout(()=>{ toast("🔥",`${G.streak}-day streak!`,`New theme unlocked: ${th.name}. Switch to it in Progress → Themes.`); confetti(220); },2200);
 }
 function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified}){
@@ -2554,7 +2562,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified}
   if(td0===60 || td0===100) setTimeout(()=>toast("🥱", td0===60?"Your brain's getting tired":"Time for a rest!", td0===60?"60 answers today, so XP is halved from now. Short daily sessions beat cramming (the spacing effect). Come back tomorrow for full XP!":"100 answers today: XP is now a quarter. Your brain remembers far more from 10 minutes every day than from one huge session.", true), 400);
   G.hist[t]=td0+1;
   if(td0===0) weekCheck();
-  holCheck();
+  holCheck(); santaCheck();
   if(NY_YEAR()){ const ny="ny"+NY_YEAR(); G.acc=G.acc||{own:[], on:""}; if(!G.acc.own.includes(ny)){ G.acc.own.push(ny); G.acc.on=ny; setTimeout(()=>{ toast("🥳","Happy New Year!",`You've unlocked the ${NY_YEAR()} glasses for ${G.pet.name}. They're on now. Change accessories on the Progress tab.`); confetti(220); petHud(); },700); } }
   if(td0+1===10 && missedYesterday()) setTimeout(()=>{ toast("😊", `${G.pet.name} is happy again!`, "Thanks for coming back. See you tomorrow?"); petHud(); }, 600);
   if(topic && TMAP[topic]){ G.tacc=G.tacc||{}; const ta=G.tacc[topic]=G.tacc[topic]||[0,0]; ta[1]++; if(ok) ta[0]++; }   // per-topic accuracy for Weak spots
@@ -2707,7 +2715,7 @@ const THEMES = [
   {k:"pinkpen", name:"Wakefield's Pink Pen", lvl:92, sw:["#FFF4F8","#3A0D22","#E0418A"]},
   {k:"bell", name:"Bell Curve", note:"Research methods: a normal distribution, with the mean, median and mode all in the middle", lvl:96, sw:["#F3F1FF","#1D1A3A","#5B4BD6"]},
   {k:"fount", name:"The Fount", note:"The very top: you've drunk from the Fount of Knowledge and Wisdom. Level 100: the showiest theme of all", lvl:100, sw:["#06221F","#EAF7F2","#F2C14E"]},
-  {k:"santa", name:"🎅 Santa's Slopes", note:"Seasonal: hit your daily goal between 11 December and 5 January to earn it. It's only around over the holidays", season:true, lvl:0, sw:["#0F2A3D","#F4FAFF","#E53935"]},
+  {k:"santa", name:"🎅 Santa's Slopes", note:"Christmas challenge: answer 250 questions between 11 December and 5 January to earn it. It's only around over the holidays", season:true, lvl:0, sw:["#0F2A3D","#F4FAFF","#E53935"]},
   {k:"ramadan", name:"🌙 Ramadan Nights", note:"Seasonal: answer 10 questions during Ramadan to unlock it", hol:"ramadan", lvl:0, sw:["#0B1E2D","#F3F6FF","#F2C14E"]},
   {k:"eid", name:"✨ Eid Mubarak", note:"Seasonal: answer 10 questions during Eid to unlock it", hol:"eid", lvl:0, sw:["#0E3B2E","#FFF8E7","#F2C14E"]},
   {k:"diwali", name:"🪔 Festival of Lights", note:"Seasonal: answer 10 questions during Diwali to unlock it", hol:"diwali", lvl:0, sw:["#2A0E3A","#FFF3E0","#FFB627"]},
@@ -2716,6 +2724,7 @@ const THEMES = [
   {k:"easter", name:"🐣 Spring Eggs", note:"Seasonal: answer 10 questions over Easter to unlock it", hol:"easter", lvl:0, sw:["#FFF7FB","#3A2140","#E77FB3"]},
   {k:"holi", name:"🌈 Holi Colours", note:"Seasonal: answer 10 questions during Holi to unlock it", hol:"holi", lvl:0, sw:["#FFFDF6","#2A1A3A","#FF4FA3"]},
   {k:"vaisakhi", name:"🌾 Vaisakhi Harvest", note:"Seasonal: answer 10 questions around Vaisakhi to unlock it", hol:"vaisakhi", lvl:0, sw:["#FFF6DC","#3A2A08","#F2A900"]},
+  {k:"xmas", name:"🎄 Christmas Cosy", note:"Seasonal: answer 10 questions between 11 and 26 December to unlock it", hol:"christmas", lvl:0, sw:["#1E3A2B","#FFF6E8","#FFC857"]},
   {k:"halloween", name:"🎃 Spooky Season", note:"Seasonal: answer 10 questions in Halloween week to unlock it", hol:"halloween", lvl:0, sw:["#1A1020","#FFEFD6","#FF9F1C"]},
   {k:"habit", name:"🌱 Habit Formed", note:"7 days in a row: practice strengthens the connections between neurons (Hebb)", days:7, lvl:0, sw:["#EAF7EE","#12301F","#1E8A4C"]},
   {k:"consolidated", name:"🧠 Consolidated", note:"A month of daily revision: your memories are consolidating into long-term memory", days:30, lvl:0, sw:["#0E1430","#EEF0FF","#7CE0C3"]},
@@ -2771,7 +2780,12 @@ const sealDone = k => { const s=SEALS[k]; if(!s) return true; const [a,b]=s.prog
 const themeMine = th => !th.year || DEMO || th.year===YR;
 const trialOn = th => !!(G.trial && G.trial.k===th.k && Date.now()<G.trial.until);
 const inSeason = () => { const md=today().slice(5); return md>="12-11" || md<="01-05"; };
-const themeOpen = th => DEMO ? true : trialOn(th) ? true : !themeMine(th) ? false : th.season ? inSeason() && !!(G.flags||{}).santa : th.hol ? holEarned(HOLS.find(x=>x.id===th.hol)) : th.days ? (G.best||0) >= th.days : th.streak ? (G.st.combo||0) >= th.streak : th.pet ? (()=>{ try{ return petUnlocked(th.pet); }catch(e){ return true; } })() : th.scroll ? !!G.scrolls[th.scroll] && sealDone(th.k) : th.secret ? !!G.flags.keeper : lvlFor(G.xp)>=th.lvl;
+const SANTA_GOAL = 250;
+const santaKey = () => { const t=today(); return t.slice(5)>="12-11" ? +t.slice(0,4) : +t.slice(0,4)-1; };
+function santaCount(){ const y=santaKey(), s=y+"-12-11", e=(y+1)+"-01-05"; return Object.entries(G.hist||{}).reduce((n,[d,c])=>d>=s && d<=e ? n+(c||0) : n, 0); }
+function santaCheck(){ if(!inSeason() || G.santaY===santaKey() || santaCount()<SANTA_GOAL) return; G.santaY=santaKey(); save();
+  setTimeout(()=>{ toast("🎅","Santa's challenge complete!",`${SANTA_GOAL} questions over the holidays. Santa's Slopes is unlocked until 5 January (Progress → Themes).`); confetti(240); },1200); }
+const themeOpen = th => DEMO ? true : trialOn(th) ? true : !themeMine(th) ? false : th.season ? inSeason() && (G.santaY===santaKey() || DEMO) : th.hol ? holEarned(HOLS.find(x=>x.id===th.hol)) : th.days ? (G.best||0) >= th.days : th.streak ? (G.st.combo||0) >= th.streak : th.pet ? (()=>{ try{ return petUnlocked(th.pet); }catch(e){ return true; } })() : th.scroll ? !!G.scrolls[th.scroll] && sealDone(th.k) : th.secret ? !!G.flags.keeper : lvlFor(G.xp)>=th.lvl;
 function checkSeals(){
   if(typeof TEACHER!=="undefined" && TEACHER) return; G.seals=G.seals||{};
   THEMES.filter(t=>t.scroll && G.scrolls[t.scroll] && !G.seals[t.k] && sealDone(t.k)).forEach((t,i)=>{
@@ -2987,6 +3001,12 @@ function festiveFX(el, c){
   if(c.hang){ let s='<div class="fes-hang">'; for(let i=0;i<9;i++) s+=`<span style="--d:${(i%3)*.5}s;left:${4+i*11.5}%"><i></i>${c.hang}</span>`; el.insertAdjacentHTML("beforeend", s+"</div>"); }
   if(c.row){ let s='<div class="fes-row">'; for(let i=0;i<c.row[1];i++) s+=`<span style="--d:${(i%4)*.35}s">${c.row[0]}</span>`; el.insertAdjacentHTML("beforeend", s+"</div>"); }
   if(c.rise){ fxEvery(c.riseMs||2200, ()=>fxRise(el, pick(c.rise), Math.round(rnd(18,34)), rnd(12,19).toFixed(1))); for(let i=0;i<3;i++) fxLater(i*600, ()=>fxRise(el, pick(c.rise), 26, 15)); }
+  if(c.snow){ let F=[]; fxCanvas(el, { init(W,H){ F=[]; const n=Math.round(Math.min(c.snow,Math.max(60,W*H/9000))); for(let i=0;i<n;i++) F.push({x:Math.random()*W, y:Math.random()*H, r:.8+Math.random()*2, v:.25+Math.random()*.7, p:Math.random()*6.28}); },
+    draw(x,W,H,t){ x.clearRect(0,0,W,H); x.fillStyle="rgba(255,255,255,.85)"; F.forEach(f=>{ f.y+=f.v; f.x+=Math.sin(t*.01+f.p)*.35; if(f.y>H+4){ f.y=-4; f.x=Math.random()*W; } x.beginPath(); x.arc(f.x,f.y,f.r,0,6.283); x.fill(); }); } }); }
+  if(c.lights){ const cols=["#FF4D4D","#FFD23F","#3DDC84","#4DA8FF","#FF7AE0"], n=24; let s='<div class="fes-lights"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="M0 6 Q125 30 250 6 T500 6 T750 6 T1000 6" fill="none" stroke="#2B3A2E" stroke-width="2"/></svg>';
+    for(let i=0;i<n;i++){ const x=(i+.5)/n, y=6+24*Math.abs(Math.sin(x*Math.PI*4))*.9; s+=`<i style="left:${(x*100).toFixed(2)}%;top:${(y+2).toFixed(1)}px;color:${cols[i%cols.length]};--d:${(i%5)*.3}s"></i>`; }
+    el.insertAdjacentHTML("beforeend", s+"</div>"); }
+  if(c.float){ let s=""; for(let i=0;i<c.float[1];i++) s+=`<span class="fes-float" style="left:${rnd(2,88).toFixed(0)}vw;top:${rnd(12,82).toFixed(0)}vh;font-size:${rnd(30,58).toFixed(0)}px;--t:${rnd(5,9).toFixed(1)}s;--dl:-${rnd(0,8).toFixed(1)}s;--dx:${rnd(-40,40).toFixed(0)}px">${c.float[0]}</span>`; el.insertAdjacentHTML("beforeend", s); }
   if(c.sparkle) fxEvery(800, ()=>pfAdd({shape:"star", x:rnd(0,innerWidth), y:rnd(0,innerHeight*.85), size:rnd(2,4.5), col:c.sparkle, glow:c.sparkle, max:60, alpha:.9}));
   if(c.powder) fxEvery(1700, ()=>{ const x=rnd(40,innerWidth-40), y=rnd(60,innerHeight-60), col=pick(c.powder); for(let i=0;i<28;i++){ const a=Math.random()*6.283, s=rnd(.5,3.6); pfAdd({x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, drag:.94, g:.01, size:rnd(3,9), col, alpha:.55, max:rnd(70,110)}); } });
 }
@@ -2999,7 +3019,8 @@ Object.assign(THEME_FX, {
   easter:{start(el){ festiveFX(el,{rise:["🥚","🐣","🌷","🌼","🥚","🐰"], riseMs:1800}); }},
   holi:{start(el){ festiveFX(el,{powder:["#FF4FA3","#FFD23F","#2EC4B6","#7B5BE0","#FF7A00","#2E86FF"]}); }},
   vaisakhi:{start(el){ festiveFX(el,{rise:["🌼","🌾","🌼","🌻"], riseMs:2000, sparkle:"#F2A900"}); }},
-  halloween:{start(el){ festiveFX(el,{moon:"🌕", rise:["🦇","🦇","👻","🦇","🕸️"], riseMs:2000}); }},
+  halloween:{start(el){ festiveFX(el,{moon:"🌕", float:["🎃",7], rise:["🦇","🦇","👻","🦇","🕸️"], riseMs:2200}); }},
+  xmas:{start(el){ festiveFX(el,{snow:160, lights:true, rise:["🎁","⭐","🎁","🔔","🦌"], riseMs:2600}); }},
 });
 THEME_FX.santa={ start(el){   // falling snow, a snowy hill and Santa skiing around the background
   let F=[]; fxCanvas(el, { init(W,H){ F=[]; const n=Math.round(Math.min(220,Math.max(80,W*H/7000))); for(let i=0;i<n;i++) F.push({x:Math.random()*W, y:Math.random()*H, r:.8+Math.random()*2.2, v:.3+Math.random()*.9, p:Math.random()*6.28}); },
@@ -5308,7 +5329,7 @@ const HOLS = [
   {id:"holi", name:"Holi", greet:"Happy Holi 🌈", acc:["🌈","Holi rainbow"], theme:"holi", win:[["2027-03-21","2027-03-24"],["2028-03-10","2028-03-13"],["2029-02-28","2029-03-03"],["2030-03-19","2030-03-22"]]},
   {id:"vaisakhi", name:"Vaisakhi", greet:"Happy Vaisakhi 🌾", acc:["🌾","Wheat sheaf"], theme:"vaisakhi", yearly:["04-12","04-16"]},
   {id:"halloween", name:"Halloween", greet:"Happy Halloween 🎃", acc:["🎃","Pumpkin"], theme:"halloween", yearly:["10-24","10-31"]},
-  {id:"christmas", name:"Christmas", greet:"Merry Christmas 🎄", acc:["🎄","Christmas tree"], theme:null, yearly:["12-11","12-26"]},
+  {id:"christmas", name:"Christmas", greet:"Merry Christmas 🎄", acc:["🎄","Christmas tree"], theme:"xmas", yearly:["12-11","12-26"]},
 ];
 /** The window a holiday is in today (its start date, used as a key), or null. */
 function holWin(hl){ const t=today();
@@ -5417,6 +5438,8 @@ function renderPlan(){
       else if(!(G.daily[today()]&&G.daily[today()].done)) out.push(`<button class="nudge-card" id="planBoxLock"><span class="nc-ic">🎁</span><span><b>Mystery box</b><small>Play the Daily 10 to open today's box</small></span></button>`);
       holsNow().forEach(hl=>{ const th=hl.theme && THEMES.find(x=>x.k===hl.theme), got=holEarned(hl);
         out.push(`<div class="nudge-card nc-hol"><span class="nc-ic">${hl.greet.split(" ").pop()}</span><span><b>${esc(hl.greet.replace(/ \S+$/,""))}!</b><small>${got?`✓ You've unlocked the ${esc(hl.acc[1].toLowerCase())}${th?" and the "+esc(th.name)+" theme":""}.`:`Answer 10 questions today to unlock the ${esc(hl.acc[1].toLowerCase())} ${hl.acc[0]}${th?" and the "+esc(th.name)+" theme":""}.`}</small></span></div>`); });
+      if(inSeason()){ const sc=santaCount(), done=G.santaY===santaKey();
+        out.push(`<div class="nudge-card nc-hol"><span class="nc-ic">🎅</span><span><b>Santa's challenge${done?" complete! ✓":""}</b><small>${done?"Santa's Slopes is yours until 5 January.":`${Math.min(sc,SANTA_GOAL)}/${SANTA_GOAL} questions between 11 Dec and 5 Jan to unlock Santa's Slopes`}</small>${done?"":`<i class="cc-bar"><u style="width:${Math.min(100,sc/SANTA_GOAL*100)}%"></u></i>`}</span></div>`); }
       if(fd) out.push(`<button class="nudge-card nc-fade" id="planFade" data-t="${esc(fd.k)}"><span class="nc-ic">📉</span><span><b>${esc(TMAP[fd.k].name)} is fading</b><small>${fd.n} cards due a review before you forget them</small></span></button>`);
       out.push(classHTML());
       out.push(`<button class="nudge-card" id="planRemind"><span class="nc-ic">⏰</span><span><b>${G.remind?"Reminder set for "+esc(G.remind):"Remind me daily"}</b><small>${G.remind?"Tap to change the time":"Add a 10-minute reminder to your calendar"}</small></span></button>`);
@@ -6229,7 +6252,7 @@ function scrollBoxHTML(){
     </div>`;
 }
 function themeCard(th){ const open=themeOpen(th), on=(G.skin||"")===th.k;
-  return `<button class="theme ${on?"on":""}" data-skin="${th.k}" ${open?"":"disabled"} aria-pressed="${on}"><span class="sw">${th.sw.map(c=>`<i style="background:${c}"></i>`).join("")}</span><b>${esc(th.name)}</b>${th.year?`<span class="th-year">${th.year==="y10"?"Year 10 only":"Year 11 only"}</span>`:""}<span>${open?(on?"✓ In use":"Tap to use"):th.streak?`🔒 Get ${th.streak.toLocaleString()} right in a row (best so far: ${(G.st.combo||0).toLocaleString()})`:th.hol?(()=>{ const hl=HOLS.find(x=>x.id===th.hol), s=holSoon(hl); return holWin(hl)?`🎉 Answer 10 questions today to unlock it`:s?`🗓️ Unlocks during ${esc(hl.name)} (from ${niceDate(s)})`:`🗓️ Comes back for ${esc(hl.name)}`; })():th.season?(inSeason()?"🎄 Hit today's daily goal to earn it (until 5 Jan)":"🎄 Seasonal: 11 Dec to 5 Jan"):th.days?`🔒 ${th.days>=365?"1-year":th.days>=30?Math.round(th.days/30)+"-month":th.days+"-day"} daily streak (best so far: ${G.best||0} day${(G.best||0)===1?"":"s"})`:th.pet?`🔒 Unlock ${esc(PETS[th.pet].title)} (${esc(petNeed(th.pet))})`:th.scroll?"🔒 "+esc(SEALS[th.k].text):"🔒 Level "+th.lvl}</span></button>`; }
+  return `<button class="theme ${on?"on":""}" data-skin="${th.k}" ${open?"":"disabled"} aria-pressed="${on}"><span class="sw">${th.sw.map(c=>`<i style="background:${c}"></i>`).join("")}</span><b>${esc(th.name)}</b>${th.year?`<span class="th-year">${th.year==="y10"?"Year 10 only":"Year 11 only"}</span>`:""}<span>${open?(on?"✓ In use":"Tap to use"):th.streak?`🔒 Get ${th.streak.toLocaleString()} right in a row (best so far: ${(G.st.combo||0).toLocaleString()})`:th.hol?(()=>{ const hl=HOLS.find(x=>x.id===th.hol), s=holSoon(hl); return holWin(hl)?`🎉 Answer 10 questions today to unlock it`:s?`🗓️ Unlocks during ${esc(hl.name)} (from ${niceDate(s)})`:`🗓️ Comes back for ${esc(hl.name)}`; })():th.season?(inSeason()?`🎅 Challenge: answer ${SANTA_GOAL} questions between 11 Dec and 5 Jan (${santaCount()}/${SANTA_GOAL})`:`🎅 Christmas challenge: ${SANTA_GOAL} questions between 11 Dec and 5 Jan`):th.days?`🔒 ${th.days>=365?"1-year":th.days>=30?Math.round(th.days/30)+"-month":th.days+"-day"} daily streak (best so far: ${G.best||0} day${(G.best||0)===1?"":"s"})`:th.pet?`🔒 Unlock ${esc(PETS[th.pet].title)} (${esc(petNeed(th.pet))})`:th.scroll?"🔒 "+esc(SEALS[th.k].text):"🔒 Level "+th.lvl}</span></button>`; }
 /** "Still to unlock" only shows what's coming up: the next 3 level themes, the next streak themes, and seasonal ones from 2 weeks before. */
 function holSoon(hl){ const t=today(), lim=dayNum(t)+14;
   const starts = hl.yearly ? [t.slice(0,4)+"-"+hl.yearly[0], (+t.slice(0,4)+1)+"-"+hl.yearly[0]] : hl.win.map(w=>w[0]);
