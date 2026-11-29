@@ -2731,7 +2731,7 @@ const THEMES = [
   {k:"myelin", name:"⚡ Myelinated", note:"Two months: practice coats axons in myelin, so messages travel faster", days:60, lvl:0, sw:["#1B1020","#FFF0E6","#FFB454"]},
   {k:"plasticity", name:"🌌 Plasticity", note:"Three months: your brain has literally rewired itself", days:90, lvl:0, sw:["#070B1F","#EAF0FF","#8FB8FF"]},
   {k:"sage", name:"🏆 Six-Month Sage", note:"Half a year of daily revision. Legendary.", days:180, lvl:0, sw:["#FBF6E8","#2C2410","#9A7414"]},
-  {k:"fountyear", name:"👑 Year of the Fount", note:"A whole year, every single day", days:365, lvl:0, sw:["#14061F","#FFF4D6","#F2C14E"]},
+  {k:"fountyear", name:"👑 Year of the Fount", note:"A whole year, every single day. Fireworks!", days:365, lvl:0, sw:["#14061F","#FFF4D6","#F2C14E"]},
   {k:"adrenaline", name:"💓 Adrenaline Rush", note:"Brain & neuro: fight or flight. Your heart races, and so does the screen", streak:500, lvl:0, sw:["#1A0306","#FFE9E6","#FF2D3D"]},
   {k:"mindblown", name:"🤯 Mind Blown", note:"Perception: a full-on visual illusion. 1,000 right in a row, you legend", streak:1000, lvl:0, sw:["#0B0716","#FFFFFF","#FF3CAC"]},
   // year-group themes: only that year can unlock them
@@ -2995,6 +2995,20 @@ const THEME_FX={
       w.addEventListener("animationiteration", e=>{ if(e.animationName!=="chDraw") return; i=(i+1)%words.length; w.querySelector("text").textContent=words[i]; }); } },
 };
 
+/** Fireworks: rockets climb, burst into coloured sparks that fall and fade. */
+function fireworksFX(el){
+  let R=[], S=[], next=20; const cols=["#F2C14E","#FF5E8A","#4DA8FF","#7CF29A","#C58BFF","#FFFFFF","#FF9F1C"];
+  fxCanvas(el, { draw(x,W,H,t){
+    x.globalCompositeOperation="destination-out"; x.fillStyle="rgba(0,0,0,.22)"; x.fillRect(0,0,W,H); x.globalCompositeOperation="lighter";   // fading trails
+    if(--next<=0){ next=Math.round(rnd(16,42)); const tx=rnd(W*.08,W*.92); R.push({x:tx+rnd(-40,40), y:H+5, vx:rnd(-.6,.6), vy:-rnd(H*.0135,H*.0175), ty:rnd(H*.08,H*.42), c:pick(cols)}); }
+    R=R.filter(r=>{ r.x+=r.vx; r.y+=r.vy; r.vy+=.06; x.fillStyle=r.c; x.globalAlpha=.9; x.beginPath(); x.arc(r.x,r.y,2.2,0,6.283); x.fill();
+      if(r.y<=r.ty || r.vy>=-1){ const n=Math.round(rnd(70,110)), c2=Math.random()<.35?pick(cols):r.c, ring=Math.random()<.15;
+        for(let i=0;i<n;i++){ const a=i/n*6.283, s=ring?4.6:rnd(1.5,6); S.push({x:r.x, y:r.y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, life:0, max:rnd(60,95), c:Math.random()<.5?r.c:c2}); } return false; } return true; });
+    S=S.filter(s=>{ s.life++; s.vx*=.975; s.vy=s.vy*.975+.045; s.x+=s.vx; s.y+=s.vy; const a=1-s.life/s.max; if(a<=0) return false;
+      x.globalAlpha=a; x.fillStyle=s.c; x.beginPath(); x.arc(s.x,s.y,2.3,0,6.283); x.fill(); return true; });
+    if(S.length>1400) S.splice(0,S.length-1400);
+    x.globalAlpha=1; x.globalCompositeOperation="source-over"; } });
+}
 function festiveFX(el, c){
   if(c.stars) fxCanvas(el, starScene(c.stars, false));
   if(c.moon) el.insertAdjacentHTML("beforeend", `<span class="fes-moon">${c.moon}</span>`);
@@ -3027,7 +3041,7 @@ THEME_FX.santa={ start(el){   // falling snow, a snowy hill and Santa skiing aro
     draw(x,W,H,t){ x.clearRect(0,0,W,H); x.fillStyle="rgba(255,255,255,.85)"; F.forEach(f=>{ f.y+=f.v; f.x+=Math.sin(t*.01+f.p)*.4; if(f.y>H+4){ f.y=-4; f.x=Math.random()*W; } x.beginPath(); x.arc(f.x,f.y,f.r,0,6.283); x.fill(); }); } });
   el.insertAdjacentHTML("beforeend",'<div class="santa-hill"></div>');
   fxExtra('<div class="santa-ski" aria-hidden="true"><span class="sk-s"></span><span class="sk-p"></span><span class="sk-b">🎅</span></div>'); } };
-Object.assign(THEME_FX, {habit:THEME_FX.neon, myelin:THEME_FX.spark, plasticity:THEME_FX.midnight, sage:THEME_FX.gold, fountyear:THEME_FX.inner,
+Object.assign(THEME_FX, {habit:THEME_FX.neon, myelin:THEME_FX.spark, plasticity:THEME_FX.midnight, sage:THEME_FX.gold, fountyear:{start(el){ fxFront(el); fireworksFX(el); }},
   consolidated:{start(el){ el.classList.add("fx-aurora"); THEME_FX.aurora.start(el); }}});
 const FX={kind:null, el:null, timer:null, timers:[], extra:[], cleanup:[]};
 function fxStop(){ cancelAnimationFrame(FX.raf); const S=THEME_FX[FX.kind]; if(S && S.stop) S.stop(); FX.timers.forEach(t=>{ clearInterval(t); clearTimeout(t); }); FX.timers=[]; FX.extra.forEach(e=>e.remove()); FX.extra=[]; FX.cleanup.forEach(f=>f()); FX.cleanup=[]; clearInterval(FX.timer); FX.timer=null; clearInterval(FX.stamp); FX.stamp=null; document.querySelectorAll('.wm-stamp').forEach(e=>e.remove()); if(FX.el) FX.el.remove(); FX.el=null; FX.kind=null; fountStop(); }
