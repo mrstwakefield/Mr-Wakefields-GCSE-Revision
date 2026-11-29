@@ -59,8 +59,29 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu("Fount").addItem("Refresh summary and charts", "buildCharts").addToUi();
 }
 
-function doGet() {
+function doGet(e) {
+  if (e && e.parameter && e.parameter.stats) {   // the site's weekly class challenge: totals only, nothing about any student
+    let out = { ok: 1, week: {}, last: {} };
+    try { out = weekStats_(); } catch (err) {}
+    return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+  }
   return ContentService.createTextOutput("The Fount analytics endpoint is working.");
+}
+
+/** Questions answered this week (Monday to today) and last week, by year group, from the Daily tab. */
+function weekStats_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName("Daily"), out = { ok: 1, week: { all: 0 }, last: { all: 0 } };
+  if (!sh || sh.getLastRow() < 2) return out;
+  const tz = Session.getScriptTimeZone(), now = new Date(), f = d => Utilities.formatDate(d, tz, "yyyy-MM-dd");
+  const dow = (Number(Utilities.formatDate(now, tz, "u")) + 6) % 7;   // 0 = Monday
+  const mon = new Date(now.getTime() - dow * 864e5), lastMon = new Date(mon.getTime() - 7 * 864e5);
+  const m0 = f(mon), l0 = f(lastMon), t0 = f(now);
+  sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues().forEach(r => {
+    const d = r[0] instanceof Date ? f(r[0]) : String(r[0]), y = String(r[1] || "") || "other", n = Number(r[2]) || 0;
+    const b = d >= m0 && d <= t0 ? out.week : d >= l0 && d < m0 ? out.last : null;
+    if (!b) return; b[y] = (b[y] || 0) + n; b.all += n;
+  });
+  out.from = m0; return out;
 }
 
 function doPost(e) {

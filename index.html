@@ -478,6 +478,21 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .rare-chip small{color:var(--muted);margin-left:4px;font-variant-numeric:tabular-nums}.rare-chip.mine{background:var(--tc);color:#fff}.rare-chip.mine small{color:rgba(255,255,255,.85)}
 @media (max-width:560px){.rare-wrap{grid-template-columns:1fr}.rare-gauge{position:static;grid-template-columns:auto auto auto;align-items:center;justify-content:start;gap:10px}.rg-water{width:150px;height:18px;background:linear-gradient(90deg,#BFE3FF,#3A6FD8 40%,#1B2A6B 75%,#120A2E)}.rg-water span{display:none}.rg-water i{bottom:0;height:auto!important;width:var(--w);border-bottom:0;border-right:3px solid #FFD54A}}
 
+.plan-extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.nudge-card{display:flex;align-items:center;gap:10px;flex:1 1 230px;min-width:0;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--ink);font:inherit;font-size:14px;line-height:1.3}
+button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)}
+.nudge-card b{display:block}.nudge-card small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.nc-ic{font-size:22px;flex:none}
+.nc-box{background:linear-gradient(135deg,#FFE7A3,#FFC2D6);color:#2B1A00;border-color:#E8B44A;animation:ncBox 1.6s ease-in-out infinite}.nc-box small{color:#5B4520}
+@keyframes ncBox{0%,100%{transform:none}50%{transform:translateY(-2px)}}
+.nc-fade{border-color:var(--warn)}
+.wk-dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted);margin:0 2px 0 0;vertical-align:middle}.wk-dot.on{background:var(--good);border-color:var(--good)}.wk-dot.now{outline:2px solid var(--ink);outline-offset:1px}
+.cc-bar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.cc-bar u{display:block;height:100%;background:var(--good)}
+.plan-nudge{display:block;width:100%;font-size:13px;color:var(--muted);margin-top:4px}
+.ps-art{position:relative}.ps-acc{position:absolute;top:-2px;left:50%;transform:translateX(-50%);font-size:26px;line-height:1;display:block;cursor:pointer;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.box-sheet{text-align:center}.box-ic{font-size:64px;animation:boxPop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes boxPop{from{transform:scale(.2) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+.rem-row{display:flex;align-items:center;gap:10px;font-weight:600;margin:8px 0}.rem-row input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.nc-box,.box-ic{animation:none}}
 .learn-card{background:var(--card);color:var(--ink);border-radius:20px;max-width:520px;width:100%;padding:20px 22px;box-shadow:0 24px 70px rgba(0,0,0,.4);border-top:7px solid var(--c);display:grid;gap:10px;max-height:calc(100vh - 32px);overflow:auto;animation:lcPop .25s ease-out}
 .learn-card h3{margin:0;font-family:var(--display);font-size:20px}.lc-top{display:flex;justify-content:space-between;align-items:center;font-size:13px}
 .lc-tag{font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.06em;font-size:12px}
@@ -997,6 +1012,38 @@ body.fx-tickpad{padding-bottom:32px}
 .fx-retro .soma{fill:rgba(57,255,20,.12);stroke:rgba(57,255,20,.35);stroke-width:1.5}
 .fx-retro .pulse{filter:url(#fxGlow)}
 /* ---- 500 in a row: Adrenaline Rush (fight or flight) ---- */
+:root[data-skin="santa"]{--paper:#0F2A3D;--card:#173B54;--ink:#F4FAFF;--muted:#B9CCDA;--line:#2A5370;--soft:#1D4562;--good:#7FE0A8;--good-bg:#173F33;--warn:#FF8A80;--warn-bg:#4A1E22;color-scheme:dark}
+:root[data-skin="santa"] body{background-image:linear-gradient(180deg,transparent 70%,rgba(255,255,255,.07) 70%)}
+:root[data-skin="santa"] .h1t{color:#FFFFFF}:root[data-skin="santa"] .h1t::after{content:" 🎅"}
+:root[data-skin="santa"] .hud,:root[data-skin="santa"] .tabs{border-top:4px solid #E53935}
+.santa-hill{position:absolute;left:-10%;right:-10%;bottom:-18vh;height:42vh;border-radius:50% 50% 0 0/40% 40% 0 0;background:linear-gradient(#F4FAFF,#CFE3F2)}
+.fx-quiet .santa-ski{z-index:-1}
+.santa-ski{position:fixed;z-index:39;pointer-events:none;left:0;top:0;width:64px;height:64px;animation:santaRun 26s linear infinite;will-change:transform}
+.santa-ski .sk-b{position:absolute;left:8px;top:0;font-size:46px;line-height:1}
+.santa-ski .sk-s{position:absolute;left:0;top:50px;width:64px;height:5px;border-radius:3px;background:#8B4A1E;box-shadow:0 7px 0 #8B4A1E}
+.santa-ski .sk-p{position:absolute;left:44px;top:14px;width:3px;height:44px;background:#5A5A5A;transform:rotate(25deg);transform-origin:top}
+@keyframes santaRun{
+  0%{transform:translate(-90px,58vh) rotate(9deg);opacity:1}
+  44%{transform:translate(calc(100vw + 20px),82vh) rotate(9deg);opacity:1}
+  45%{transform:translate(calc(100vw + 90px),82vh) rotate(9deg);opacity:0}
+  50%{transform:translate(calc(100vw + 90px),14vh) scaleX(-1) rotate(9deg);opacity:0}
+  51%{transform:translate(calc(100vw + 20px),14vh) scaleX(-1) rotate(9deg);opacity:1}
+  95%{transform:translate(-90px,36vh) scaleX(-1) rotate(9deg);opacity:1}
+  96%{transform:translate(-120px,36vh) scaleX(-1) rotate(9deg);opacity:0}
+  100%{transform:translate(-90px,58vh) rotate(9deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.santa-ski{animation:none;transform:translate(20px,70vh)}}
+:root[data-skin="habit"]{--paper:#EAF7EE;--card:#FFFFFF;--ink:#12301F;--muted:#4F6F5C;--line:#CDE6D5;--soft:#DDF0E3;--good:#1E8A4C;--good-bg:#D8F1E2;--warn:#A24B18;--warn-bg:#FBE7D9}
+:root[data-skin="habit"] .h1t::after{content:" 🌱"}
+:root[data-skin="consolidated"]{--paper:#0E1430;--card:#182046;--ink:#EEF0FF;--muted:#A9B0D6;--line:#2B3566;--soft:#20295A;--good:#7CE0C3;--good-bg:#173A3A;--warn:#FF8FA3;--warn-bg:#3A1A2A;color-scheme:dark}
+:root[data-skin="consolidated"] .h1t::after{content:" 🧠"}
+:root[data-skin="myelin"]{--paper:#1B1020;--card:#271830;--ink:#FFF0E6;--muted:#D3B4A8;--line:#45283F;--soft:#33203A;--good:#FFB454;--good-bg:#3D2A12;--warn:#FF6B6B;--warn-bg:#3D1418;color-scheme:dark}
+:root[data-skin="myelin"] .h1t::after{content:" ⚡"}
+:root[data-skin="plasticity"]{--paper:#070B1F;--card:#111735;--ink:#EAF0FF;--muted:#9FA8D0;--line:#252E5C;--soft:#19214A;--good:#8FB8FF;--good-bg:#18264A;--warn:#FF9AA8;--warn-bg:#3A1A2A;color-scheme:dark}
+:root[data-skin="plasticity"] .h1t::after{content:" 🌌"}
+:root[data-skin="sage"]{--paper:#FBF6E8;--card:#FFFDF6;--ink:#2C2410;--muted:#7A6A45;--line:#EBDDB8;--soft:#F4EBD2;--good:#8A6812;--good-bg:#F3E6BF;--warn:#A24B18;--warn-bg:#FBE7D9}
+:root[data-skin="sage"] .h1t::after{content:" 🏆"}
+:root[data-skin="fountyear"]{--paper:#14061F;--card:#22102F;--ink:#FFF4D6;--muted:#D8BE8A;--line:#4A2A55;--soft:#2E1840;--good:#F2C14E;--good-bg:#3D2E10;--warn:#FF7A8A;--warn-bg:#3D1420;color-scheme:dark}
+:root[data-skin="fountyear"] .h1t::after{content:" 👑"}
 :root[data-skin="adrenaline"]{--paper:#1A0306;--card:rgba(40,6,12,.88);--ink:#FFE9E6;--muted:#E7A9A3;--line:rgba(255,45,61,.35);--soft:rgba(70,10,20,.7);--good:#FFB020;--good-bg:#3D2508;--warn:#FF5A6A;--warn-bg:#3D0C14;color-scheme:dark}
 :root[data-skin="adrenaline"] body{background:radial-gradient(ellipse at 50% 120%,#5A0A14 0%,#1A0306 60%);background-attachment:fixed}
 :root[data-skin="adrenaline"] .h1t{background:linear-gradient(90deg,#FF2D3D,#FFB020,#FF2D3D);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fountShine 3s linear infinite, adrGlowT 1.1s ease-in-out infinite}
@@ -2436,6 +2483,15 @@ function checkStreak(){
   }
   save();
 }
+/* ---- daily-use nudges ---- */
+const ymdOf = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function weekDays(){ const d=new Date(today()+"T12:00:00"), back=(d.getDay()+6)%7, out=[]; for(let i=0;i<7;i++){ const x=new Date(d); x.setDate(d.getDate()-back+i); out.push(ymdOf(x)); } return out; }
+const weekActive = () => weekDays().filter(x=>(G.hist||{})[x]>0).length;
+function weekCheck(){ const wk=weekDays()[0], n=weekActive(); G.wk=G.wk||{};
+  if(n>=4 && !G.wk[wk+":4"]){ G.wk[wk+":4"]=1; setTimeout(()=>{ toast("🗓️","4-day week! +100 XP","Revising on 4 different days this week. Little and often wins."); addXP(100,false); confetti(90); save(); },900); }
+  if(n>=7 && !G.wk[wk+":7"]){ G.wk[wk+":7"]=1; setTimeout(()=>{ toast("🌟","Perfect week! +250 XP","Every single day this week. Your memory will thank you in May."); addXP(250,false); confetti(200); save(); },1500); }
+  Object.keys(G.wk).forEach(k=>{ if(k.slice(0,10) < weekDays()[0].slice(0,8)+"01" && Object.keys(G.wk).length>20) delete G.wk[k]; }); }
+function missedYesterday(){ const y=new Date(today()+"T12:00:00"); y.setDate(y.getDate()-1); const ys=ymdOf(y), h=G.hist||{}; return !h[ys] && Object.keys(h).some(d=>d<ys && h[d]>0); }
 function goalMet(){
   const t=today();
   G.streak = (G.last && dayNum(t)-dayNum(G.last)===1) ? G.streak+1 : 1;
@@ -2444,6 +2500,8 @@ function goalMet(){
   toast("🎯","Daily goal smashed! +50 XP", G.streak>1?`🔥 ${G.streak}-day streak`:"Streak started. Come back tomorrow to build it.");
   addXP(50,false);
   if(G.streak%7===0 && G.freeze<2){ G.freeze++; setTimeout(()=>toast("🧊","Streak freeze earned","It saves your streak if you miss a day."),1200); }
+  if(inSeason() && !G.flags.santa){ G.flags.santa=1; setTimeout(()=>{ toast("🎅","Santa's Slopes unlocked!","A festive theme for the holidays. Switch to it in Progress → Themes (until 5 January)."); confetti(200); },3000); }
+  const th=THEMES.find(x=>x.days===G.streak && G.streak===G.best); if(th) setTimeout(()=>{ toast("🔥",`${G.streak}-day streak!`,`New theme unlocked: ${th.name}. Switch to it in Progress → Themes.`); confetti(220); },2200);
 }
 function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified}){
   checkStreak(); anAnswer(mode, ok);
@@ -2457,12 +2515,16 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified}
   let mult = (ok && !unverified ? comboMult() : 1) * ((x2 || topic==="Exam skills") ? 2 : 1) * eventMult(topic, boss);   // exam skills always earn double XP
   if(gold && ok){ mult*=5; G.st.gold++; }
   if(mode==="arcade") mult*=gotdMult();   // game of the day: double XP
-  const xp=Math.round(base*mult)+(review?5:0);
-  G.hist[t]=(G.hist[t]||0)+1;
+  const td0=G.hist[t]||0, tired = td0>=100 ? .25 : td0>=60 ? .5 : 1;   // spacing effect: big one-day sessions earn less
+  const xp=Math.max(1, Math.round(base*mult*tired))+(review?5:0);
+  if(td0===60 || td0===100) setTimeout(()=>toast("🥱", td0===60?"Your brain's getting tired":"Time for a rest!", td0===60?"60 answers today, so XP is halved from now. Short daily sessions beat cramming (the spacing effect). Come back tomorrow for full XP!":"100 answers today: XP is now a quarter. Your brain remembers far more from 10 minutes every day than from one huge session.", true), 400);
+  G.hist[t]=td0+1;
+  if(td0===0) weekCheck();
+  if(td0+1===10 && missedYesterday()) setTimeout(()=>{ toast("😊", `${G.pet.name} is happy again!`, "Thanks for coming back. See you tomorrow?"); petHud(); }, 600);
   if(topic && TMAP[topic]){ G.tacc=G.tacc||{}; const ta=G.tacc[topic]=G.tacc[topic]||[0,0]; ta[1]++; if(ok) ta[0]++; }   // per-topic accuracy for Weak spots
   if(topic){ if(!G.tday || G.tday.d!==t) G.tday={d:t, c:{}}; G.tday.c[topic]=(G.tday.c[topic]||0)+1; }
   if(gold && ok){ sfx("gold"); confetti(70); } else sfx(ok?"ok":"no");
-  addXP(xp, el, "+"+xp+" XP"+(mult>1?"  ×"+mult:""));
+  addXP(xp, el, "+"+xp+" XP"+(mult>1?"  ×"+mult:"")+(tired<1?" 🥱":""));
   if(!ok) floater("+"+xp+" XP for honesty", el, "meh");
   bumpCombo(ok);
   if(G.hist[t]>=G.goal && G.last!==t) goalMet();
@@ -2609,6 +2671,13 @@ const THEMES = [
   {k:"pinkpen", name:"Wakefield's Pink Pen", lvl:92, sw:["#FFF4F8","#3A0D22","#E0418A"]},
   {k:"bell", name:"Bell Curve", note:"Research methods: a normal distribution, with the mean, median and mode all in the middle", lvl:96, sw:["#F3F1FF","#1D1A3A","#5B4BD6"]},
   {k:"fount", name:"The Fount", note:"The very top: you've drunk from the Fount of Knowledge and Wisdom. Level 100: the showiest theme of all", lvl:100, sw:["#06221F","#EAF7F2","#F2C14E"]},
+  {k:"santa", name:"🎅 Santa's Slopes", note:"Seasonal: hit your daily goal between 11 December and 5 January to earn it. It's only around over the holidays", season:true, lvl:0, sw:["#0F2A3D","#F4FAFF","#E53935"]},
+  {k:"habit", name:"🌱 Habit Formed", note:"7 days in a row: practice strengthens the connections between neurons (Hebb)", days:7, lvl:0, sw:["#EAF7EE","#12301F","#1E8A4C"]},
+  {k:"consolidated", name:"🧠 Consolidated", note:"A month of daily revision: your memories are consolidating into long-term memory", days:30, lvl:0, sw:["#0E1430","#EEF0FF","#7CE0C3"]},
+  {k:"myelin", name:"⚡ Myelinated", note:"Two months: practice coats axons in myelin, so messages travel faster", days:60, lvl:0, sw:["#1B1020","#FFF0E6","#FFB454"]},
+  {k:"plasticity", name:"🌌 Plasticity", note:"Three months: your brain has literally rewired itself", days:90, lvl:0, sw:["#070B1F","#EAF0FF","#8FB8FF"]},
+  {k:"sage", name:"🏆 Six-Month Sage", note:"Half a year of daily revision. Legendary.", days:180, lvl:0, sw:["#FBF6E8","#2C2410","#9A7414"]},
+  {k:"fountyear", name:"👑 Year of the Fount", note:"A whole year, every single day", days:365, lvl:0, sw:["#14061F","#FFF4D6","#F2C14E"]},
   {k:"adrenaline", name:"💓 Adrenaline Rush", note:"Brain & neuro: fight or flight. Your heart races, and so does the screen", streak:500, lvl:0, sw:["#1A0306","#FFE9E6","#FF2D3D"]},
   {k:"mindblown", name:"🤯 Mind Blown", note:"Perception: a full-on visual illusion. 1,000 right in a row, you legend", streak:1000, lvl:0, sw:["#0B0716","#FFFFFF","#FF3CAC"]},
   // year-group themes: only that year can unlock them
@@ -2655,7 +2724,9 @@ const SEALS = {
 };
 const sealDone = k => { const s=SEALS[k]; if(!s) return true; const [a,b]=s.prog(); return a>=b; };
 const themeMine = th => !th.year || DEMO || th.year===YR;
-const themeOpen = th => DEMO ? true : !themeMine(th) ? false : th.streak ? (G.st.combo||0) >= th.streak : th.pet ? (()=>{ try{ return petUnlocked(th.pet); }catch(e){ return true; } })() : th.scroll ? !!G.scrolls[th.scroll] && sealDone(th.k) : th.secret ? !!G.flags.keeper : lvlFor(G.xp)>=th.lvl;
+const trialOn = th => !!(G.trial && G.trial.k===th.k && Date.now()<G.trial.until);
+const inSeason = () => { const md=today().slice(5); return md>="12-11" || md<="01-05"; };
+const themeOpen = th => DEMO ? true : trialOn(th) ? true : !themeMine(th) ? false : th.season ? inSeason() && !!(G.flags||{}).santa : th.days ? (G.best||0) >= th.days : th.streak ? (G.st.combo||0) >= th.streak : th.pet ? (()=>{ try{ return petUnlocked(th.pet); }catch(e){ return true; } })() : th.scroll ? !!G.scrolls[th.scroll] && sealDone(th.k) : th.secret ? !!G.flags.keeper : lvlFor(G.xp)>=th.lvl;
 function checkSeals(){
   if(typeof TEACHER!=="undefined" && TEACHER) return; G.seals=G.seals||{};
   THEMES.filter(t=>t.scroll && G.scrolls[t.scroll] && !G.seals[t.k] && sealDone(t.k)).forEach((t,i)=>{
@@ -2865,6 +2936,13 @@ const THEME_FX={
       w.addEventListener("animationiteration", e=>{ if(e.animationName!=="chDraw") return; i=(i+1)%words.length; w.querySelector("text").textContent=words[i]; }); } },
 };
 
+THEME_FX.santa={ start(el){   // falling snow, a snowy hill and Santa skiing around the background
+  let F=[]; fxCanvas(el, { init(W,H){ F=[]; const n=Math.round(Math.min(220,Math.max(80,W*H/7000))); for(let i=0;i<n;i++) F.push({x:Math.random()*W, y:Math.random()*H, r:.8+Math.random()*2.2, v:.3+Math.random()*.9, p:Math.random()*6.28}); },
+    draw(x,W,H,t){ x.clearRect(0,0,W,H); x.fillStyle="rgba(255,255,255,.85)"; F.forEach(f=>{ f.y+=f.v; f.x+=Math.sin(t*.01+f.p)*.4; if(f.y>H+4){ f.y=-4; f.x=Math.random()*W; } x.beginPath(); x.arc(f.x,f.y,f.r,0,6.283); x.fill(); }); } });
+  el.insertAdjacentHTML("beforeend",'<div class="santa-hill"></div>');
+  fxExtra('<div class="santa-ski" aria-hidden="true"><span class="sk-s"></span><span class="sk-p"></span><span class="sk-b">🎅</span></div>'); } };
+Object.assign(THEME_FX, {habit:THEME_FX.neon, myelin:THEME_FX.spark, plasticity:THEME_FX.midnight, sage:THEME_FX.gold, fountyear:THEME_FX.inner,
+  consolidated:{start(el){ el.classList.add("fx-aurora"); THEME_FX.aurora.start(el); }}});
 const FX={kind:null, el:null, timer:null, timers:[], extra:[], cleanup:[]};
 function fxStop(){ cancelAnimationFrame(FX.raf); const S=THEME_FX[FX.kind]; if(S && S.stop) S.stop(); FX.timers.forEach(t=>{ clearInterval(t); clearTimeout(t); }); FX.timers=[]; FX.extra.forEach(e=>e.remove()); FX.extra=[]; FX.cleanup.forEach(f=>f()); FX.cleanup=[]; clearInterval(FX.timer); FX.timer=null; clearInterval(FX.stamp); FX.stamp=null; document.querySelectorAll('.wm-stamp').forEach(e=>e.remove()); if(FX.el) FX.el.remove(); FX.el=null; FX.kind=null; fountStop(); }
 function fxStart(kind){
@@ -2936,7 +3014,8 @@ document.addEventListener("click",e=>{ if(FX.kind==="snowdome" && FX.el && FX.el
 function fxSync(){ const k=document.documentElement.dataset.skin||"", want=(["fount","retro","petalien","adrenaline","mindblown","wakefield","snowdome"].includes(k) || THEME_FX[k])?k:null; if(want!==FX.kind){ if(want) fxStart(want); else fxStop(); } }
 new MutationObserver(fxSync).observe(document.documentElement,{attributes:true, attributeFilter:["data-skin"]});
 setTimeout(fxSync,0);
-function applySkin(){ const k=G.skin||""; const th=THEMES.find(t=>t.k===k); if(k && th && themeOpen(th)) document.documentElement.dataset.skin=k; else delete document.documentElement.dataset.skin; }
+function applySkin(){ if(G.trial && Date.now()>=G.trial.until){ if(G.skin===G.trial.k){ G.skin=G.trial.prev||""; setTimeout(()=>toast("🎨","Your 24-hour theme has ended","Open tomorrow's mystery box for another prize!",true),1500); } delete G.trial; save(); }
+  const k=G.skin||""; const th=THEMES.find(t=>t.k===k); if(k && th && themeOpen(th)) document.documentElement.dataset.skin=k; else delete document.documentElement.dataset.skin; }
 applySkin();
 
 /* ---- HUD ---- */
@@ -3278,7 +3357,7 @@ function renderArcade(){
   if(arc.mode==="daily"){
     const dd=G.daily[today()];
     head=`<p class="score">${dd.score}/10</p><p class="muted">Daily 10 #${dailyNo()} · ${fmtTime(dd.time)}</p>`;
-    extra=`<div class="share" id="shareTxt">${esc(shareText())}</div><br><button class="btn ghost" id="copyShare">Copy result</button> ${navigator.share?'<button class="btn ghost" id="nativeShare">Share…</button> ':""}`;
+    extra=`<div class="share" id="shareTxt">${esc(shareText())}</div><br>${boxReady()?'<button class="btn" id="boxGo">🎁 Open your mystery box</button> ':""}<button class="btn ghost" id="copyShare">Copy result</button> ${navigator.share?'<button class="btn ghost" id="nativeShare">Share…</button> ':""}`;
   }
   if(arc.mode==="boss"){ const B=BOSSES[arc.boss], win=arc.hp<=0;
     head = win ? `<div class="boss-ico big">${B.icon}</div><p class="score" style="font-size:48px">Victory!</p><p class="muted">You defeated ${esc(B.name)}${arc.hard?" on 🔥 hard mode":""}${arc.lives===3?" without losing a life 👑":` with ${arc.lives} li${arc.lives>1?"ves":"fe"} left`}.</p>`
@@ -3292,6 +3371,7 @@ function renderArcade(){
   $("#arcMenu").onclick=()=>{ arc.phase = arc.mode==="boss" ? "bossmenu" : "menu"; renderArcade(); };
   const c=$("#copyShare"); if(c) c.onclick=()=>{ navigator.clipboard && navigator.clipboard.writeText(shareText()).then(()=>{ c.textContent="Copied ✓"; }).catch(()=>{}); };
   const ns=$("#nativeShare"); if(ns) ns.onclick=()=>{ navigator.share({text:shareText()}).catch(()=>{}); };
+  const bg=$("#boxGo"); if(bg) bg.onclick=()=>{ openBox(); bg.remove(); };
 }
 function fmtTime(ms){ const s=Math.round(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
 function untilMidnight(){ const n=new Date(), m=new Date(n); m.setHours(24,0,0,0); const h=Math.floor((m-n)/36e5), mi=Math.floor((m-n)%36e5/6e4); return h?`${h}h ${mi}m`:`${mi}m`; }
@@ -4419,7 +4499,7 @@ function petDaysAway(){ const days=Object.keys(G.hist||{}).filter(d=>G.hist[d]>0
 function petMood(){
   const away=petDaysAway(), td=(G.hist||{})[today()]||0;
   if(away<0) return "new";
-  if(away===0) return td>=G.goal ? "ecstatic" : "happy";
+  if(away===0){ if(td>=60) return "tired"; if(td<10 && missedYesterday()) return "missed"; return td>=G.goal ? "ecstatic" : "happy"; }
   if(away===1) return "waiting";
   if(away===2) return "sleepy";
   return "asleep";
@@ -4430,6 +4510,8 @@ function petMsg(m){ const P=petOf(), [him,he]=P.pr, He=he[0].toUpperCase()+he.sl
     happy:`is happy you're revising today. Hit your goal to make ${him} ${dance}!`,
     waiting:`is waiting for you. Answer a few questions to keep ${him} happy.`,
     sleepy:`is getting sleepy… 😴 ${He} misses you. Revise today to perk ${him} up.`,
+    missed:`missed you yesterday… 🥺 Answer 10 questions to cheer ${him} up (${Math.min((G.hist||{})[today()]||0,10)}/10).`,
+    tired:`is getting tired 🥱 Short daily sessions work best (the spacing effect). Come back tomorrow for full XP!`,
     asleep:`has fallen fast asleep 💤 Answer some questions to wake ${him} up!`}[m]; }
 const PET_MSG = new Proxy({}, {get:(_,m)=>petMsg(m)});   // old name, kept so older code still works
 function petEye(x, y, sleepy, asleep, r){ r=r||4.4;
@@ -4522,6 +4604,7 @@ const PET_ART = {
 };
 function petSVG(stage, mood, px, kind){
   kind = kind || petKind(); const A=PET_ART[kind]||PET_ART.rat, a=A.a;
+  mood = mood==="tired" ? "sleepy" : mood==="missed" ? "waiting" : mood;
   const sc=.62+stage*.076, sleepy=mood==="sleepy"||mood==="asleep", happy=mood==="ecstatic"||mood==="happy"||mood==="new";
   const [ex1,ex2,ey]=a.e, [mx,my]=a.m, [hx,hy]=a.hd, [nx,ny]=a.nk;
   const custom = A.eyes && !sleepy ? A.eyes(mood) : null;
@@ -4592,7 +4675,7 @@ function wirePet(){
 }
 function petHud(){ const b=$("#petStrip"); if(!b||TEACHER) return; petInit(); const P=petOf(), m=petMood(), st=petStage(), td=(G.hist||{})[today()]||0, treats=Math.min(3,Math.floor(td/10));
   b.hidden=false; b.className="petstrip "+m;
-  b.innerHTML=`<span class="ps-art">${petSVG(st,m,120)}</span><span class="ps-txt">${petLine(m)}</span><span class="ps-cheese" aria-label="${treats} of 3 ${P.treat[1].toLowerCase()} today">${P.treat[0].repeat(treats)}${`<i>${P.treat[0]}</i>`.repeat(3-treats)}</span>`;
+  b.innerHTML=`<span class="ps-art">${petSVG(st,m,120)}${G.acc&&G.acc.on?`<span class="ps-acc" aria-hidden="true">${G.acc.on}</span>`:""}</span><span class="ps-txt">${petLine(m)}</span><span class="ps-cheese" aria-label="${treats} of 3 ${P.treat[1].toLowerCase()} today">${P.treat[0].repeat(treats)}${`<i>${P.treat[0]}</i>`.repeat(3-treats)}</span>`;
   b.setAttribute("aria-label",`${G.pet.name} the ${P.noun}: ${petMsg(m)} Open progress`); }
 function petCheck(){
   if(TEACHER) return; const p=petInit(), P=petOf(), st=petStage(), m=petMood(), [him,he]=P.pr, He=he[0].toUpperCase()+he.slice(1);
@@ -4957,16 +5040,16 @@ function tRender(){
       <tbody>${rs.map(r=>`<tr><td>${esc(r.name)}</td>${r.k.map(v=>`<td style="background:${heatCol(v)}">${v}%</td>`).join("")}</tr>`).join("")}
       <tr class="t-avg"><td>Class average</td>${topicAvg.map(t=>`<td style="background:${heatCol(t.v)}">${t.v}%</td>`).join("")}</tr></tbody></table></div></div>
     <div class="box"><h3>Class table <small>Click a heading to sort</small></h3>
-      <div class="t-scroll"><table class="t-table"><thead><tr>${th("name","Student")}${th("year","Year")}${th("level","Level")}${th("stage","Stage")}${th("xp","XP")}${th("known","Cards known")}${th("acc","Accuracy")}${th("streak","Streak")}${th("act14","Days active (14d)")}${th("bosses","Bosses")}${th("qs","Answered")}${th("date","Report date")}</tr></thead>
-      <tbody>${rs.map(r=>`<tr class="${r.act7===0?"t-inactive":""}"><td>${esc(r.name)}</td><td>${r.year==="y10"?"10":r.year==="y11"?"11":"–"}</td><td>${r.level}</td><td title="${r.lockedT.length?"Locked: "+esc(r.lockedT.join(", ")):""}">${STAGE_STEP?(r.stage>100/STAGE_STEP?"All done":"Stage "+r.stage):"–"}${r.lockedT.length?` <span class="muted">🔒${r.lockedT.length}</span>`:""}</td><td>${r.xp.toLocaleString()}</td><td>${r.known}</td><td>${r.acc}%</td><td>${r.streak} <span class="muted">(best ${r.best})</span></td><td>${r.act14}</td><td>${r.bosses}/9</td><td>${r.qs.toLocaleString()}</td><td>${r.date}</td></tr>`).join("")}</tbody></table></div>
+      <div class="t-scroll"><table class="t-table"><thead><tr>${th("name","Student")}${th("year","Year")}${th("level","Level")}${th("stage","Stage")}${th("xp","XP")}${th("known","Cards known")}${th("acc","Accuracy")}${th("streak","Streak")}${th("act7","Days active (7d)")}${th("act14","Days active (14d)")}${th("bosses","Bosses")}${th("qs","Answered")}${th("date","Report date")}</tr></thead>
+      <tbody>${rs.map(r=>`<tr class="${r.act7===0?"t-inactive":""}"><td>${esc(r.name)}</td><td>${r.year==="y10"?"10":r.year==="y11"?"11":"–"}</td><td>${r.level}</td><td title="${r.lockedT.length?"Locked: "+esc(r.lockedT.join(", ")):""}">${STAGE_STEP?(r.stage>100/STAGE_STEP?"All done":"Stage "+r.stage):"–"}${r.lockedT.length?` <span class="muted">🔒${r.lockedT.length}</span>`:""}</td><td>${r.xp.toLocaleString()}</td><td>${r.known}</td><td>${r.acc}%</td><td>${r.streak} <span class="muted">(best ${r.best})</span></td><td class="${r.act7>=4?"t-good":""}">${r.act7}${r.act7>=4?" ⭐":""}</td><td>${r.act14}</td><td>${r.bosses}/9</td><td>${r.qs.toLocaleString()}</td><td>${r.date}</td></tr>`).join("")}</tbody></table></div>
       <div class="card-actions t-noprint"><button class="btn ghost" id="tCsv">⬇️ Export CSV</button></div></div>
     ${tReportsHTML(rs)}`;
   wireYear();
   out.querySelectorAll(".t-sort").forEach(b=>b.onclick=()=>{ const k=b.dataset.k; T.sort = {key:k, dir: T.sort.key===k ? -T.sort.dir : (k==="name"?1:-1)}; tRender(); });
   $("#tCsv").onclick=()=>{
-    const head=["Student","Year","Level","Stage","Locked topics","XP","Cards known","Accuracy %","Streak","Best streak","Days active (14d)","Bosses defeated","Questions answered","Report date",...TOPICS.map(t=>TMAP[t.key].name+" % known"),...TOPICS.map(t=>TMAP[t.key].name+" % still learning")];
+    const head=["Student","Year","Level","Stage","Locked topics","XP","Cards known","Accuracy %","Streak","Best streak","Days active (7d)","Days active (14d)","Bosses defeated","Questions answered","Report date",...TOPICS.map(t=>TMAP[t.key].name+" % known"),...TOPICS.map(t=>TMAP[t.key].name+" % still learning")];
     const q = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g,'""')}"` : v;
-    const rows=rs.map(r=>[r.name,r.year==="y10"?10:r.year==="y11"?11:"",r.level,r.stage,r.lockedT.join("; "),r.xp,r.known,r.acc,r.streak,r.best,r.act14,r.bosses,r.qs,r.date,...r.k,...r.l].map(q).join(","));
+    const rows=rs.map(r=>[r.name,r.year==="y10"?10:r.year==="y11"?11:"",r.level,r.stage,r.lockedT.join("; "),r.xp,r.known,r.acc,r.streak,r.best,r.act7,r.act14,r.bosses,r.qs,r.date,...r.k,...r.l].map(q).join(","));
     const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([[head.map(q).join(","),...rows].join("\n")],{type:"text/csv"})); a.download=`class-progress-${today()}.csv`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
   };
 }
@@ -5128,6 +5211,54 @@ function weakestTopic(){
   return topicStats().filter(s=>cand.includes(s.key)).sort((a,b)=>a.k-b.k || a.l-b.l)[0].key;
 }
 function selectTopics(keys){ store.sel=[...keys]; save(); renderChips(); topicsChanged(); }
+const ACCS=[["🎩","Top hat"],["👑","Crown"],["🕶️","Sunglasses"],["🎀","Bow"],["🧣","Scarf"],["🎓","Graduation cap"],["🌸","Flower"],["⭐","Gold star"]];
+const boxReady = () => { const dd=G.daily[today()]; return !!(dd&&dd.done) && (!G.box || G.box.d!==today()); };
+function openBox(){
+  if(!boxReady()) return; const r=Math.random(); let pz;
+  const trials=THEMES.filter(th=>th.lvl>0 && !th.secret && !th.pet && !th.streak && !th.days && themeMine(th) && !themeOpen(th));
+  G.acc=G.acc||{own:[], on:""}; const accLeft=ACCS.filter(a=>!G.acc.own.includes(a[0]));
+  if(r<.25 && trials.length){ const th=trials[Math.floor(Math.random()*trials.length)]; G.trial={k:th.k, until:Date.now()+864e5, prev:G.skin||""}; G.skin=th.k; applySkin(); pz={ic:"🎨", h:`24-hour theme: ${th.name}`, s:`It's yours until this time tomorrow. Reach level ${th.lvl} to keep it for good.`}; }
+  else if(r<.42 && G.freeze<2){ G.freeze++; pz={ic:"🧊", h:"A streak freeze", s:"It saves your streak if you miss a day."}; }
+  else if(r<.65 && accLeft.length){ const a=accLeft[Math.floor(Math.random()*accLeft.length)]; G.acc.own.push(a[0]); G.acc.on=a[0]; pz={ic:a[0], h:`A ${a[1].toLowerCase()} for ${G.pet.name}`, s:`${G.pet.name} is wearing it now. Tap the accessory on your pet strip to change it.`}; }
+  else { const xp=[25,30,40,50,75][Math.floor(Math.random()*5)]; addXP(xp,false); pz={ic:"✨", h:`+${xp} bonus XP`, s:"Come back tomorrow for another box."}; }
+  G.box={d:today(), p:pz.h}; save(); track("mystery_box", pz.h); petHud(); renderPlan();
+  const el=document.createElement("div"); el.className="rep-ov";
+  el.innerHTML=`<div class="rep-sheet box-sheet" role="dialog" aria-modal="true" aria-labelledby="boxH"><div class="box-ic">${pz.ic}</div><h3 id="boxH">${esc(pz.h)}</h3><p class="muted">${esc(pz.s)}</p><div class="rep-foot"><button class="btn" id="boxOk">Nice!</button></div></div>`;
+  document.body.appendChild(el); confetti(140); sfx("badge");
+  const close=()=>el.remove(); el.onclick=e=>{ if(e.target===el) close(); }; el.querySelector("#boxOk").onclick=close; el.querySelector("#boxOk").focus();
+}
+function cycleAcc(){ if(!G.acc||!G.acc.own.length) return; const all=["",...G.acc.own], i=all.indexOf(G.acc.on); G.acc.on=all[(i+1)%all.length]; save(); petHud(); }
+function openReminder(){
+  const el=document.createElement("div"); el.className="rep-ov";
+  el.innerHTML=`<div class="rep-sheet" role="dialog" aria-modal="true" aria-labelledby="remH"><h3 id="remH">⏰ Daily revision reminder</h3>
+    <p class="muted">This adds a 10-minute reminder to your phone or computer calendar, every day at the time you pick. Little and often beats cramming.</p>
+    <label class="rem-row">Remind me at <input type="time" id="remT" value="${esc(G.remind||"17:00")}"></label>
+    <p class="muted" style="font-size:13px">After you tap the button, open the file that downloads and choose “Add” or “Add all”.</p>
+    <div class="rep-foot"><button class="btn ghost" id="remX">Cancel</button><button class="btn" id="remGo">Add to my calendar</button></div></div>`;
+  document.body.appendChild(el); const close=()=>el.remove(); el.onclick=e=>{ if(e.target===el) close(); }; el.querySelector("#remX").onclick=close;
+  el.querySelector("#remGo").onclick=()=>{ const t=(el.querySelector("#remT").value||"17:00").replace(":",""), d=today().replace(/-/g,""), url=location.origin+location.pathname;
+    const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+    const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Fount//Daily revision//EN","BEGIN:VEVENT",`UID:fount-${Date.now()}-${Math.random().toString(36).slice(2,8)}@fount`,`DTSTAMP:${stamp}`,`DTSTART:${d}T${t}00`,"DURATION:PT10M","RRULE:FREQ=DAILY",
+      "SUMMARY:🧠 10 minutes on the Fount",`DESCRIPTION:Little and often beats cramming. ${url}`,`URL:${url}`,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Time for 10 minutes of psychology revision","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"})); a.download="fount-daily-reminder.ics"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000);
+    G.remind=el.querySelector("#remT").value; save(); track("reminder_set", G.remind); close(); toast("⏰","Reminder file downloaded","Open it to add the daily reminder to your calendar.",true); renderPlan(); };
+}
+function fadingTopic(){ let best=null; TOPICS.forEach(t=>{ if(!taught(t.key)) return; const n=DATA.filter(d=>d.t===t.key && isDue(d.id)).length; if(n>=5 && (!best || n>best.n)) best={k:t.key, n}; }); return best; }
+function examNudge(days){
+  return days>150 ? "5 a day now beats 50 a day in May." : days>90 ? "Little and often: 10 minutes a day keeps every topic fresh." : days>30 ? "Spaced practice beats cramming. Keep your fading topics topped up." : days>7 ? "Final stretch: mix a few topics every day rather than cramming one." : "Sleep locks memories in. Revise little and often, then rest.";
+}
+const CLASS_KEY="fount-class";
+function classData(){ try{ const x=JSON.parse(localStorage.getItem(CLASS_KEY)||"null"); return x && x.data; }catch(e){ return null; } }
+function classFetch(){
+  if(!ANALYTICS_URL || TEACHER || DEMO || location.protocol==="file:") return;
+  try{ const x=JSON.parse(localStorage.getItem(CLASS_KEY)||"null"); if(x && Date.now()-x.t < 60*60*1000) return; }catch(e){}
+  fetch(ANALYTICS_URL+(ANALYTICS_URL.includes("?")?"&":"?")+"stats=1").then(r=>r.json()).then(data=>{ if(!data||!data.ok) return; try{ localStorage.setItem(CLASS_KEY, JSON.stringify({t:Date.now(), data})); }catch(e){} renderPlan(); }).catch(()=>{});
+}
+function classHTML(){
+  const c=classData(); if(!c || !c.week) return ""; const y=YEAR||"all", n=(c.week[y]||0), last=(c.last||{})[y]||0; if(n+last<50) return "";
+  const goal=Math.max(500, Math.ceil(Math.max(last*1.1, n+200)/500)*500), who=YEAR?YEAR_NAME(YEAR):"Everyone";
+  return `<div class="nudge-card class-ch"><span class="nc-ic">🏫</span><span><b>This week ${esc(who)} answered ${n.toLocaleString()} questions.</b> Can we beat ${goal.toLocaleString()}?<i class="cc-bar"><u style="width:${Math.min(100,n/goal*100)}%"></u></i></span></div>`;
+}
 function renderPlan(){
   const el=$("#plan"); if(!el || TEACHER) return;
   const t=today();
@@ -5140,6 +5271,7 @@ function renderPlan(){
     count = days===0 ? `<span>🍀 <b>Today: ${esc(next.name)}.</b> Good luck!</span>`
       : `<span><b class="plan-days">${next.mock?"🎯":"⏳"} ${days}</b> day${days===1?"":"s"} to your <b>${esc(next.name)}</b> <span class="muted">(${niceDate(next.d)}${next.sub?" · "+esc(next.sub):""})</span></span>`;
     if(next.mock) count+=`<button class="btn ghost plan-btn" id="planMock">Revise mock topics</button>`;
+    if(days>0) count+=`<span class="plan-nudge">💡 ${esc(examNudge(days))}</span>`;
   }
   const dueAll=DATA.filter(d=>isDue(d.id)).length, dd=G.daily[t], weakN=(G.tday&&G.tday.d===t&&G.tday.c[weak])||0;
   const tasks=[
@@ -5160,14 +5292,28 @@ function renderPlan(){
   el.innerHTML=`<button class="plan-go" id="planGo"><span class="pg-ic" aria-hidden="true">${go.ic}</span><span><b>${go.h}</b><small>${go.s}</small></span></button>
     <div class="plan-count">${count}</div>
     <div class="plan-tasks"><b class="plan-h">Today's plan</b>${tasks.map(x=>`<button class="task ${x.done?"done":""}" id="${x.id}" ${x.done&&x.id==="planDaily"?"disabled":""}><span class="tick">${x.done?"✅":"⬜"}</span><span>${x.txt}</span></button>`).join("")}
-    <span class="plan-bonus ${all?"got":""}">${all?`✓ +${PLAN_BONUS} XP earned`:`All 3 = +${PLAN_BONUS} XP`}</span></div>`;
+    <span class="plan-bonus ${all?"got":""}">${all?`✓ +${PLAN_BONUS} XP earned`:`All 3 = +${PLAN_BONUS} XP`}</span></div>
+    ${(()=>{ const wd=weekDays(), wa=weekActive(), fd=fadingTopic(), out=[];
+      out.push(`<div class="nudge-card"><span class="nc-ic">🗓️</span><span><b>This week: ${wa} day${wa===1?"":"s"}</b> ${wd.map(x=>`<i class="wk-dot ${(G.hist||{})[x]>0?"on":""} ${x===today()?"now":""}" title="${x}"></i>`).join("")}<small>${wa>=7?"Perfect week! 🌟":wa>=4?`4-day bonus earned ✓ · 7 days for +250 XP`:`${4-wa} more day${4-wa===1?"":"s"} for +100 XP`}</small></span></div>`);
+      if(boxReady()) out.push(`<button class="nudge-card nc-box" id="planBox"><span class="nc-ic">🎁</span><span><b>Mystery box ready!</b><small>You did the Daily 10, so open today's box</small></span></button>`);
+      else if(!(G.daily[today()]&&G.daily[today()].done)) out.push(`<button class="nudge-card" id="planBoxLock"><span class="nc-ic">🎁</span><span><b>Mystery box</b><small>Play the Daily 10 to open today's box</small></span></button>`);
+      if(fd) out.push(`<button class="nudge-card nc-fade" id="planFade" data-t="${esc(fd.k)}"><span class="nc-ic">📉</span><span><b>${esc(TMAP[fd.k].name)} is fading</b><small>${fd.n} cards due a review before you forget them</small></span></button>`);
+      out.push(classHTML());
+      out.push(`<button class="nudge-card" id="planRemind"><span class="nc-ic">⏰</span><span><b>${G.remind?"Reminder set for "+esc(G.remind):"Remind me daily"}</b><small>${G.remind?"Tap to change the time":"Add a 10-minute reminder to your calendar"}</small></span></button>`);
+      return `<div class="plan-extra">${out.join("")}</div>`; })()}`;
   const m=$("#planMock"); if(m) m.onclick=()=>{ selectTopics(MOCK_TOPICS); toast("🎯","Mock topics selected","Everything except Language, thought & communication."); };
   $("#planDue").onclick=()=>{ if(!dueAll) return; selectTopics(TOPICS.map(x=>x.key)); goTab("cards"); setFilter("due"); };
   $("#planDaily").onclick=()=>{ goTab("arcade"); startArc("daily"); };
+  const pb=$("#planBox"); if(pb) pb.onclick=openBox;
+  const pbl=$("#planBoxLock"); if(pbl) pbl.onclick=()=>{ goTab("arcade"); startArc("daily"); };
+  const pf=$("#planFade"); if(pf) pf.onclick=()=>{ selectTopics([pf.dataset.t]); goTab("cards"); setFilter("due"); };
+  $("#planRemind").onclick=openReminder;
   $("#planGo").onclick=()=>{ track("start_revising", go.s.replace(/<[^>]*>/g,"")); go.f(); };
   $("#planWeak").onclick=()=>{ selectTopics([weak]); goTab("cards"); setFilter("notknown"); $("#cardArea").scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); };
 }
 $("#mockTopics").onclick=()=>selectTopics(MOCK_TOPICS);
+setTimeout(classFetch, 1500);
+document.addEventListener("click", e=>{ const a=e.target.closest && e.target.closest(".ps-acc"); if(a){ e.preventDefault(); e.stopPropagation(); cycleAcc(); } }, true);
 if(!mockPeriod()) $("#mockTopics").hidden=true;
 
 /* ================= 9-MARK EXTENDED ANSWER PRACTICE (content) =================
@@ -5962,13 +6108,13 @@ function scrollBoxHTML(){
     </div>`;
 }
 function themeCard(th){ const open=themeOpen(th), on=(G.skin||"")===th.k;
-  return `<button class="theme ${on?"on":""}" data-skin="${th.k}" ${open?"":"disabled"} aria-pressed="${on}"><span class="sw">${th.sw.map(c=>`<i style="background:${c}"></i>`).join("")}</span><b>${esc(th.name)}</b>${th.year?`<span class="th-year">${th.year==="y10"?"Year 10 only":"Year 11 only"}</span>`:""}<span>${open?(on?"✓ In use":"Tap to use"):th.streak?`🔒 Get ${th.streak.toLocaleString()} right in a row (best so far: ${(G.st.combo||0).toLocaleString()})`:th.pet?`🔒 Unlock ${esc(PETS[th.pet].title)} (${esc(petNeed(th.pet))})`:th.scroll?"🔒 "+esc(SEALS[th.k].text):"🔒 Level "+th.lvl}</span></button>`; }
+  return `<button class="theme ${on?"on":""}" data-skin="${th.k}" ${open?"":"disabled"} aria-pressed="${on}"><span class="sw">${th.sw.map(c=>`<i style="background:${c}"></i>`).join("")}</span><b>${esc(th.name)}</b>${th.year?`<span class="th-year">${th.year==="y10"?"Year 10 only":"Year 11 only"}</span>`:""}<span>${open?(on?"✓ In use":"Tap to use"):th.streak?`🔒 Get ${th.streak.toLocaleString()} right in a row (best so far: ${(G.st.combo||0).toLocaleString()})`:th.season?(inSeason()?"🎄 Hit today's daily goal to earn it (until 5 Jan)":"🎄 Seasonal: 11 Dec to 5 Jan"):th.days?`🔒 ${th.days>=365?"1-year":th.days>=30?Math.round(th.days/30)+"-month":th.days+"-day"} daily streak (best so far: ${G.best||0} day${(G.best||0)===1?"":"s"})`:th.pet?`🔒 Unlock ${esc(PETS[th.pet].title)} (${esc(petNeed(th.pet))})`:th.scroll?"🔒 "+esc(SEALS[th.k].text):"🔒 Level "+th.lvl}</span></button>`; }
 function themesHTML(){
   const mine=THEMES.filter(th=>themeOpen(th)), sealed=THEMES.filter(th=>th.scroll && G.scrolls[th.scroll] && !themeOpen(th)), next=THEMES.filter(th=>!th.secret && themeMine(th) && !themeOpen(th));
   const hiddenSecrets=THEMES.filter(th=>th.secret && !themeOpen(th) && !(th.scroll && G.scrolls[th.scroll])).length;
   return `<div class="box"><h3>🎨 Your themes <small>${mine.length} unlocked · tap one to use it</small></h3><div class="themes">${mine.map(themeCard).join("")}</div></div>
     ${sealed.length?`<div class="box"><h3>🔒 Sealed secret themes <small>You found these in secret scrolls. Break the seal to unlock them</small></h3><div class="themes">${sealed.map(themeCard).join("")}</div></div>`:""}
-    ${next.length?`<div class="box"><h3>⬆️ Still to unlock <small>Level up to earn these</small></h3><div class="themes">${next.map(themeCard).join("")}</div></div>`:""}
+    ${next.length?`<div class="box"><h3>⬆️ Still to unlock <small>Level up, or keep a daily streak going, to earn these</small></h3><div class="themes">${next.map(themeCard).join("")}</div></div>`:""}
     ${hiddenSecrets?`<p class="muted" style="text-align:center;font-size:15px">✨ ${hiddenSecrets} more secret theme${hiddenSecrets===1?" is":"s are"} hidden in the 📜 Secret scrolls…</p>`:""}`;
 }
 function sealHTML(t){
