@@ -2524,7 +2524,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified}
   if(td0===60 || td0===100) setTimeout(()=>toast("🥱", td0===60?"Your brain's getting tired":"Time for a rest!", td0===60?"60 answers today, so XP is halved from now. Short daily sessions beat cramming (the spacing effect). Come back tomorrow for full XP!":"100 answers today: XP is now a quarter. Your brain remembers far more from 10 minutes every day than from one huge session.", true), 400);
   G.hist[t]=td0+1;
   if(td0===0) weekCheck();
-  if(NY_WINDOW()){ G.acc=G.acc||{own:[], on:""}; if(!G.acc.own.includes("2027")){ G.acc.own.push("2027"); G.acc.on="2027"; setTimeout(()=>{ toast("🥳","Happy New Year!",`You've unlocked the 2027 glasses for ${G.pet.name}. They're on now. Change accessories on the Progress tab.`); confetti(220); petHud(); },700); } }
+  if(NY_YEAR()){ const ny="ny"+NY_YEAR(); G.acc=G.acc||{own:[], on:""}; if(!G.acc.own.includes(ny)){ G.acc.own.push(ny); G.acc.on=ny; setTimeout(()=>{ toast("🥳","Happy New Year!",`You've unlocked the ${NY_YEAR()} glasses for ${G.pet.name}. They're on now. Change accessories on the Progress tab.`); confetti(220); petHud(); },700); } }
   if(td0+1===10 && missedYesterday()) setTimeout(()=>{ toast("😊", `${G.pet.name} is happy again!`, "Thanks for coming back. See you tomorrow?"); petHud(); }, 600);
   if(topic && TMAP[topic]){ G.tacc=G.tacc||{}; const ta=G.tacc[topic]=G.tacc[topic]||[0,0]; ta[1]++; if(ok) ta[0]++; }   // per-topic accuracy for Weak spots
   if(topic){ if(!G.tday || G.tday.d!==t) G.tday={d:t, c:{}}; G.tday.c[topic]=(G.tday.c[topic]||0)+1; }
@@ -4616,7 +4616,7 @@ function petSVG(stage, mood, px, kind){
   const eyes = custom || (petEye(ex1,ey,sleepy,mood==="asleep")+petEye(ex2,ey,sleepy,mood==="asleep"));
   const bow = stage===2 ? `<path d="M${nx-8} ${ny} l8 -5 l8 5 l-8 5z" fill="#E11D74"/>` : "";
   const badge = stage>=3 && a.ch ? `<g transform="translate(${a.ch[0]} ${a.ch[1]})"><circle r="7" fill="#E2B53E"/><path d="M0 -4 l1.2 2.6 2.8 .3 -2.1 1.9 .6 2.8 -2.5 -1.4 -2.5 1.4 .6 -2.8 -2.1 -1.9 2.8 -.3z" fill="#fff"/></g>` : "";
-  const mainPet = !kind || kind===petKind(), accOn = mainPet && G.acc && G.acc.on && ACC_POS[G.acc.on];
+  const mainPet = !kind || kind===petKind(), accOn = mainPet && G.acc && accPos(G.acc.on);
   const glasses = stage>=4 && !(accOn && accOn[0]==="eyes") ? `<g stroke="#2A2230" stroke-width="2.2" fill="none"><circle cx="${ex1}" cy="${ey}" r="8"/><circle cx="${ex2}" cy="${ey}" r="8"/><path d="M${ex1+8} ${ey} H${ex2-8}"/></g>` : "";
   const cap = stage>=5 && !(accOn && accOn[0]==="head" && !["🎀","🌸"].includes(G.acc.on)) ? `<g><path d="M${hx-24} ${hy} l24 -10 l24 10 l-24 10z" fill="#1E2233"/><rect x="${hx-12}" y="${hy}" width="24" height="9" fill="#1E2233"/><path d="M${hx+24} ${hy} v12" stroke="#E2B53E" stroke-width="2"/><circle cx="${hx+24}" cy="${hy+13}" r="2.5" fill="#E2B53E"/></g>` : "";
   return `<svg class="pet-svg ${mood} pet-${kind}" viewBox="0 0 160 120" width="${px}" height="${px*.75}" role="img" aria-label="Your ${esc(PETS[kind].noun)}, ${esc(petStageName(stage,kind))}, ${mood}">
@@ -4644,7 +4644,7 @@ function petBoxHTML(){
       <p class="pet-msg">${petLine(mood)}</p>
       <p class="muted" style="margin:2px 0 4px;font-size:13px">👆 Tap ${esc(p.name)} to make ${P.pr[0]} dance</p>
       <p class="muted" style="margin:6px 0 0;font-size:15px">${P.treat[1]} today: ${P.treat[0].repeat(treats)}${`<span style='opacity:.25'>${P.treat[0]}</span>`.repeat(3-treats)} <span style="font-size:13px">(one for every 10 answers)</span></p>
-      <div class="acc-pick"><b>Accessories</b> ${G.acc&&G.acc.own.length?["",...G.acc.own].map(a=>`<button class="acc-b ${(G.acc.on||"")===a?"on":""}" data-acc="${a}" aria-pressed="${(G.acc.on||"")===a}" title="${a?esc((ACCS.find(x=>x[0]===a)||["",""])[1]):"None"}">${a==="2027"?'<span class="acc-ny">2027</span>':a||"✖️"}</button>`).join(""):`<span class="muted" style="font-size:13px">Win them from the daily 🎁 mystery box (play the Daily 10 first)</span>`}<span class="muted" style="font-size:13px"> ${G.acc?G.acc.own.length:0}/${ACCS.length} collected${G.acc&&G.acc.own.includes("2027")?"":" · 🥳 revise between 31 Dec and 7 Jan for the 2027 glasses"}</span></div></div>
+      <div class="acc-pick"><b>Accessories</b> ${G.acc&&G.acc.own.length?["",...G.acc.own].map(a=>`<button class="acc-b ${(G.acc.on||"")===a?"on":""}" data-acc="${a}" aria-pressed="${(G.acc.on||"")===a}" title="${a?esc((ACCS.find(x=>x[0]===a)||["",""])[1]):"None"}">${/^ny/.test(a)?`<span class="acc-ny">${a.slice(2)}</span>`:a||"✖️"}</button>`).join(""):`<span class="muted" style="font-size:13px">Win them from the daily 🎁 mystery box (play the Daily 10 first)</span>`}<span class="muted" style="font-size:13px"> ${G.acc?G.acc.own.length:0}/${ACCS.length} collected${G.acc&&G.acc.own.includes("ny"+NY_NEXT())?"":` · 🥳 revise between 31 Dec and 7 Jan for the ${NY_NEXT()} glasses`}</span></div></div>
     ${petPickerHTML()}</div>`;
 }
 const NAME_BLOCK = (()=>{ try{ return JSON.parse(atob("W1siZnVjayIsICJmdWsiLCAiZmNrIiwgInNoaXQiLCAiY3VudCIsICJiaXRjaCIsICJiYXN0YXJkIiwgIndhbmsiLCAidHdhdCIsICJwdXNzeSIsICJzbHV0IiwgIndob3JlIiwgIm5pZ2ciLCAibmlnZ2EiLCAiZmFnZyIsICJmYWdnb3QiLCAicmV0YXJkIiwgInJhcGUiLCAicmFwaXN0IiwgInBvcm4iLCAicGVuaXMiLCAidmFnaW5hIiwgImRpbGRvIiwgImJvbGxvY2siLCAiYmVsbGVuZCIsICJ0b3NzZXIiLCAibm9uY2UiLCAic3Bhc3RpYyIsICJuYXppIiwgImhpdGxlciIsICJqaXp6IiwgImJ1a2tha2UiLCAiY2xpdCIsICJzaGFnIiwgImJ1Z2dlciIsICJtaW5nZSIsICJrbm9iIiwgIm1vdGhlcmYiLCAic2gxdCIsICJwYWVkbyIsICJwZWRvIiwgImluY2VsIiwgImhvcm55IiwgImJvb2IiLCAidGVzdGljbGUiLCAic2Nyb3QiLCAiZGlja2hlYWQiLCAiY29ja3N1Y2siLCAiYXJzZWhvbGUiLCAiYXNzaG9sZSIsICJ3YW5rZXIiLCAibWlsZiIsICJvbmx5ZmFucyIsICJreXMiLCAia2lsbHlvdXJzZWxmIiwgInN1aWNpZGUiLCAiY29vbiIsICJjaGluayIsICJnb29rIiwgImtpa2UiLCAid29nIiwgInRyYW5ueSIsICJkeWtlIiwgImhvbW8iLCAic21lZ21hIiwgInNtZWciLCAic3B1bmsiLCAibnVkZSIsICJibG93am9iIiwgImhhbmRqb2IiLCAiZmFubnkiLCAidGVzdGljIiwgInNwZXJtIiwgIm9yZ2FzbSIsICJib25lciJdLCBbImRpY2siLCAiY29jayIsICJhcnNlIiwgImFzcyIsICJ0aXQiLCAidGl0cyIsICJ0aXR0eSIsICJjdW0iLCAic2V4IiwgInNleHkiLCAiYW5hbCIsICJhbnVzIiwgInBvbyIsICJwb29wIiwgInBlZSIsICJwaXNzIiwgInByaWNrIiwgImNyYXAiLCAic2xhZyIsICJza2FuayIsICJob2UiLCAiaG8iLCAic3BheiIsICJwYWtpIiwgImdheSIsICJsZXNibyIsICJidXR0IiwgImJ1bSIsICJiYWxscyIsICJudXQiLCAibnV0cyIsICJmYXJ0IiwgInR1cmQiLCAiZGFtbiIsICJoZWxsIiwgIndpbGx5IiwgIndlZSIsICJiaiIsICJkayIsICJzdGZ1IiwgInd0ZiIsICJmdSIsICJmbWwiLCAibG1mYW8iLCAiaG9yZSIsICJ0aG90IiwgInNpbXAiLCAiZHVtYiIsICJpZGlvdCIsICJzdHVwaWQiLCAidWdseSIsICJmYXQiLCAibG9zZXIiLCAibW9yb24iLCAic3Vja3MiLCAic21lbGx5IiwgInN0aW5reSIsICJraWxsIiwgImRpZSIsICJkZWFkIiwgIm11cmRlciIsICJndW4iLCAiYm9tYiIsICJkcnVncyIsICJ3ZWVkIiwgImNyYWNrIiwgIm5vYiIsICJmYWciLCAibmlnIiwgImZhcCIsICJzZW1lbiJdXQ==")); }catch(e){ return [[],[]]; } })();
@@ -5219,27 +5219,31 @@ function weakestTopic(){
 }
 function selectTopics(keys){ store.sel=[...keys]; save(); renderChips(); topicsChanged(); }
 const ACC_POS={"🎩":["head",0,-12,30,0],"👑":["head",0,-9,24,0],"🕶️":["eyes",0,1,30,0],"🎀":["head",17,2,18,20],"🧣":["neck",0,2,28,0],"🎓":["head",0,-8,28,-8],"🌸":["head",-18,3,16,-15],"⭐":["chest",0,0,16,0],
-  "🥽":["eyes",0,0,32,0],"🥼":["body",0,0,38,0],"🧪":["paw",0,-4,22,-25],"🔬":["front",0,0,34,0],"🧬":["float",0,0,22,15],"🧠":["chest",0,0,16,0],"⚗️":["side",0,0,26,0],"🩺":["neck",0,3,24,0],"🧲":["paw",0,-2,22,-35],"📋":["paw",-2,0,24,-10],"2027":["eyes",0,0,0,0]};
+  "🥽":["eyes",0,0,32,0],"🥼":["body",0,0,38,0],"🧪":["paw",0,-4,22,-25],"🔬":["front",0,0,34,0],"🧬":["float",0,0,22,15],"🧠":["chest",0,0,16,0],"⚗️":["side",0,0,26,0],"🩺":["neck",0,3,24,0],"🧲":["paw",0,-2,22,-35],"📋":["paw",-2,0,24,-10]};
+const accPos = acc => acc ? (ACC_POS[acc] || (/^ny\d{4}$/.test(acc) ? ["eyes",0,0,0,0] : null)) : null;
 /** The accessory drawn inside the pet's SVG, placed relative to that animal's head, eyes and neck. */
 function accSVG(a){
-  const acc=G.acc&&G.acc.on, P=acc&&ACC_POS[acc]; if(!P) return "";
+  const acc=G.acc&&G.acc.on, P=accPos(acc); if(!P) return "";
   const [ex1,ex2,ey]=a.e, [hx,hy]=a.hd, [nx,ny]=a.nk;
   const at={head:[hx,hy], eyes:[(ex1+ex2)/2,ey], neck:[nx,ny], chest:a.ch||[nx,ny+12], body:[nx+20,ny+16], paw:[nx-24,ny+16], front:[nx-40,108], side:[nx+58,108], float:[hx+38,hy+6]}[P[0]];
   const x=at[0]+P[1], y=at[1]+P[2];
-  if(acc==="2027"){ const d=(ex2-ex1)/2, r=Math.max(8,Math.min(11,d*.9));   // New Year glasses, drawn to fit this pet's eyes
+  if(/^ny\d{4}$/.test(acc)){ const yr=acc.slice(2), d=(ex2-ex1)/2, r=Math.max(8,Math.min(11,d*.9));   // New Year glasses, drawn to fit this pet's eyes
     return `<g class="pet-acc"><g fill="none" stroke="#E2B53E" stroke-width="3"><circle cx="${ex1}" cy="${ey}" r="${r}"/><circle cx="${ex2}" cy="${ey}" r="${r}"/><path d="M${ex1+r} ${ey} H${ex2-r}"/></g>
-      <text x="${x}" y="${ey-r-7}" font-size="15" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#F2C14E" stroke="#5A3A00" stroke-width="1.2" paint-order="stroke" font-family="system-ui,sans-serif">2027</text>
+      <text x="${x}" y="${ey-r-7}" font-size="15" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#F2C14E" stroke="#5A3A00" stroke-width="1.2" paint-order="stroke" font-family="system-ui,sans-serif">${yr}</text>
       <text x="${x-r*2.2}" y="${ey-r-9}" font-size="9" text-anchor="middle" dominant-baseline="central">✨</text><text x="${x+r*2.2}" y="${ey-r-9}" font-size="9" text-anchor="middle" dominant-baseline="central">✨</text></g>`; }
   return `<text class="pet-acc" x="${x}" y="${y}" font-size="${P[3]}" text-anchor="middle" dominant-baseline="central"${P[4]?` transform="rotate(${P[4]} ${x} ${y})"`:""}>${acc}</text>`;
 }
 const ACCS=[["🎩","Top hat"],["👑","Crown"],["🕶️","Sunglasses"],["🎀","Bow"],["🧣","Scarf"],["🎓","Graduation cap"],["🌸","Flower"],["⭐","Gold star"],
-  ["🥽","Safety goggles"],["🥼","Lab coat"],["🧪","Test tube"],["🔬","Microscope"],["🧬","DNA helix"],["🧠","Brain badge"],["⚗️","Chemistry flask"],["🩺","Stethoscope"],["🧲","Magnet (for fMRI!)"],["📋","Clipboard of results"],["2027","2027 New Year glasses"]];
-const NY_WINDOW = () => { const t=today(); return t>="2026-12-31" && t<="2027-01-07"; };
+  ["🥽","Safety goggles"],["🥼","Lab coat"],["🧪","Test tube"],["🔬","Microscope"],["🧬","DNA helix"],["🧠","Brain badge"],["⚗️","Chemistry flask"],["🩺","Stethoscope"],["🧲","Magnet (for fMRI!)"],["📋","Clipboard of results"]];
+/** New Year glasses: a new pair every year, earned by revising between 31 December and 7 January. */
+const NY_YEAR = () => { const t=today(), md=t.slice(5); return md>="12-31" ? +t.slice(0,4)+1 : md<="01-07" ? +t.slice(0,4) : 0; };
+const NY_NEXT = () => NY_YEAR() || +today().slice(0,4)+1;
+for(let y=2027; y<=Math.max(2027, NY_YEAR()||+today().slice(0,4)); y++) ACCS.push(["ny"+y, y+" New Year glasses"]);
 const boxReady = () => { if(DEMO) return true; const dd=G.daily[today()]; return !!(dd&&dd.done) && (!G.box || G.box.d!==today()); };
 function openBox(){
   if(!boxReady()) return; const r=Math.random(); let pz;
   const trials=THEMES.filter(th=>th.lvl>0 && !th.secret && !th.pet && !th.streak && !th.days && themeMine(th) && !themeOpen(th));
-  G.acc=G.acc||{own:[], on:""}; const accLeft=ACCS.filter(a=>a[0]!=="2027" && !G.acc.own.includes(a[0]));
+  G.acc=G.acc||{own:[], on:""}; const accLeft=ACCS.filter(a=>!/^ny/.test(a[0]) && !G.acc.own.includes(a[0]));
   if(r<.25 && trials.length){ const th=trials[Math.floor(Math.random()*trials.length)]; G.trial={k:th.k, until:Date.now()+864e5, prev:G.skin||""}; G.skin=th.k; applySkin(); pz={ic:"🎨", h:`24-hour theme: ${th.name}`, s:`It's yours until this time tomorrow. Reach level ${th.lvl} to keep it for good.`}; }
   else if(r<.42 && G.freeze<2){ G.freeze++; pz={ic:"🧊", h:"A streak freeze", s:"It saves your streak if you miss a day."}; }
   else if(r<.65 && accLeft.length){ const a=accLeft[Math.floor(Math.random()*accLeft.length)]; G.acc.own.push(a[0]); G.acc.on=a[0]; pz={ic:a[0], h:`New accessory: ${a[1].replace(/^Pair of /,"")} for ${G.pet.name}`, s:`${G.pet.name} is wearing it now. Change accessories on the Progress tab.`}; }
