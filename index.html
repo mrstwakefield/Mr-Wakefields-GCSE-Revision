@@ -2783,8 +2783,9 @@ const inSeason = () => { const md=today().slice(5); return md>="12-11" || md<="0
 const SANTA_GOAL = 250;
 const santaKey = () => { const t=today(); return t.slice(5)>="12-11" ? +t.slice(0,4) : +t.slice(0,4)-1; };
 function santaCount(){ const y=santaKey(), s=y+"-12-11", e=(y+1)+"-01-05"; return Object.entries(G.hist||{}).reduce((n,[d,c])=>d>=s && d<=e ? n+(c||0) : n, 0); }
-function santaCheck(){ if(!inSeason() || G.santaY===santaKey() || santaCount()<SANTA_GOAL) return; G.santaY=santaKey(); save();
-  setTimeout(()=>{ toast("🎅","Santa's challenge complete!",`${SANTA_GOAL} questions over the holidays. Santa's Slopes is unlocked until 5 January (Progress → Themes).`); confetti(240); },1200); }
+function santaCheck(){ if(!inSeason() || G.santaY===santaKey() || santaCount()<SANTA_GOAL) return; G.santaY=santaKey();
+  G.acc=G.acc||{own:[], on:""}; const hat=!G.acc.own.includes("santahat"); if(hat){ G.acc.own.push("santahat"); G.acc.on="santahat"; } save();
+  setTimeout(()=>{ toast("🎅","Santa's challenge complete!",`${SANTA_GOAL} questions over the holidays! Santa's Slopes is unlocked until 5 January${hat?`, and ${G.pet.name} gets a Santa hat to keep`:""}.`); confetti(240); petHud(); },1200); }
 const themeOpen = th => DEMO ? true : trialOn(th) ? true : !themeMine(th) ? false : th.season ? inSeason() && (G.santaY===santaKey() || DEMO) : th.hol ? holEarned(HOLS.find(x=>x.id===th.hol)) : th.days ? (G.best||0) >= th.days : th.streak ? (G.st.combo||0) >= th.streak : th.pet ? (()=>{ try{ return petUnlocked(th.pet); }catch(e){ return true; } })() : th.scroll ? !!G.scrolls[th.scroll] && sealDone(th.k) : th.secret ? !!G.flags.keeper : lvlFor(G.xp)>=th.lvl;
 function checkSeals(){
   if(typeof TEACHER!=="undefined" && TEACHER) return; G.seals=G.seals||{};
@@ -4739,7 +4740,7 @@ function petBoxHTML(){
       <p class="pet-msg">${petLine(mood)}</p>
       <p class="muted" style="margin:2px 0 4px;font-size:13px">👆 Tap ${esc(p.name)} to make ${P.pr[0]} dance</p>
       <p class="muted" style="margin:6px 0 0;font-size:15px">${P.treat[1]} today: ${P.treat[0].repeat(treats)}${`<span style='opacity:.25'>${P.treat[0]}</span>`.repeat(3-treats)} <span style="font-size:13px">(one for every 10 answers)</span></p>
-      <div class="acc-pick"><b>Accessories</b> ${G.acc&&G.acc.own.length?["",...G.acc.own].map(a=>`<button class="acc-b ${(G.acc.on||"")===a?"on":""}" data-acc="${a}" aria-pressed="${(G.acc.on||"")===a}" title="${a?esc((ACCS.find(x=>x[0]===a)||["",""])[1]):"None"}">${/^ny/.test(a)?`<span class="acc-ny">${a.slice(2)}</span>`:a||"✖️"}</button>`).join(""):`<span class="muted" style="font-size:13px">Win them from the daily 🎁 mystery box (play the Daily 10 first)</span>`}<span class="muted" style="font-size:13px"> ${G.acc?G.acc.own.length:0}/${ACCS.length} collected${G.acc&&G.acc.own.includes("ny"+NY_NEXT())?"":` · 🥳 revise between 31 Dec and 7 Jan for the ${NY_NEXT()} glasses`}</span></div></div>
+      <div class="acc-pick"><b>Accessories</b> ${G.acc&&G.acc.own.length?["",...G.acc.own].map(a=>`<button class="acc-b ${(G.acc.on||"")===a?"on":""}" data-acc="${a}" aria-pressed="${(G.acc.on||"")===a}" title="${a?esc((ACCS.find(x=>x[0]===a)||["",""])[1]):"None"}">${a==="santahat"?`<svg viewBox="-30 -26 70 42" width="30" height="18" aria-hidden="true">${santaHatSVG(0,0)}</svg>`:/^ny/.test(a)?`<span class="acc-ny">${a.slice(2)}</span>`:a||"✖️"}</button>`).join(""):`<span class="muted" style="font-size:13px">Win them from the daily 🎁 mystery box (play the Daily 10 first)</span>`}<span class="muted" style="font-size:13px"> ${G.acc?G.acc.own.length:0}/${ACCS.length} collected${G.acc&&G.acc.own.includes("ny"+NY_NEXT())?"":` · 🥳 revise between 31 Dec and 7 Jan for the ${NY_NEXT()} glasses`}</span></div></div>
     ${petPickerHTML()}</div>`;
 }
 const NAME_BLOCK = (()=>{ try{ return JSON.parse(atob("W1siZnVjayIsICJmdWsiLCAiZmNrIiwgInNoaXQiLCAiY3VudCIsICJiaXRjaCIsICJiYXN0YXJkIiwgIndhbmsiLCAidHdhdCIsICJwdXNzeSIsICJzbHV0IiwgIndob3JlIiwgIm5pZ2ciLCAibmlnZ2EiLCAiZmFnZyIsICJmYWdnb3QiLCAicmV0YXJkIiwgInJhcGUiLCAicmFwaXN0IiwgInBvcm4iLCAicGVuaXMiLCAidmFnaW5hIiwgImRpbGRvIiwgImJvbGxvY2siLCAiYmVsbGVuZCIsICJ0b3NzZXIiLCAibm9uY2UiLCAic3Bhc3RpYyIsICJuYXppIiwgImhpdGxlciIsICJqaXp6IiwgImJ1a2tha2UiLCAiY2xpdCIsICJzaGFnIiwgImJ1Z2dlciIsICJtaW5nZSIsICJrbm9iIiwgIm1vdGhlcmYiLCAic2gxdCIsICJwYWVkbyIsICJwZWRvIiwgImluY2VsIiwgImhvcm55IiwgImJvb2IiLCAidGVzdGljbGUiLCAic2Nyb3QiLCAiZGlja2hlYWQiLCAiY29ja3N1Y2siLCAiYXJzZWhvbGUiLCAiYXNzaG9sZSIsICJ3YW5rZXIiLCAibWlsZiIsICJvbmx5ZmFucyIsICJreXMiLCAia2lsbHlvdXJzZWxmIiwgInN1aWNpZGUiLCAiY29vbiIsICJjaGluayIsICJnb29rIiwgImtpa2UiLCAid29nIiwgInRyYW5ueSIsICJkeWtlIiwgImhvbW8iLCAic21lZ21hIiwgInNtZWciLCAic3B1bmsiLCAibnVkZSIsICJibG93am9iIiwgImhhbmRqb2IiLCAiZmFubnkiLCAidGVzdGljIiwgInNwZXJtIiwgIm9yZ2FzbSIsICJib25lciJdLCBbImRpY2siLCAiY29jayIsICJhcnNlIiwgImFzcyIsICJ0aXQiLCAidGl0cyIsICJ0aXR0eSIsICJjdW0iLCAic2V4IiwgInNleHkiLCAiYW5hbCIsICJhbnVzIiwgInBvbyIsICJwb29wIiwgInBlZSIsICJwaXNzIiwgInByaWNrIiwgImNyYXAiLCAic2xhZyIsICJza2FuayIsICJob2UiLCAiaG8iLCAic3BheiIsICJwYWtpIiwgImdheSIsICJsZXNibyIsICJidXR0IiwgImJ1bSIsICJiYWxscyIsICJudXQiLCAibnV0cyIsICJmYXJ0IiwgInR1cmQiLCAiZGFtbiIsICJoZWxsIiwgIndpbGx5IiwgIndlZSIsICJiaiIsICJkayIsICJzdGZ1IiwgInd0ZiIsICJmdSIsICJmbWwiLCAibG1mYW8iLCAiaG9yZSIsICJ0aG90IiwgInNpbXAiLCAiZHVtYiIsICJpZGlvdCIsICJzdHVwaWQiLCAidWdseSIsICJmYXQiLCAibG9zZXIiLCAibW9yb24iLCAic3Vja3MiLCAic21lbGx5IiwgInN0aW5reSIsICJraWxsIiwgImRpZSIsICJkZWFkIiwgIm11cmRlciIsICJndW4iLCAiYm9tYiIsICJkcnVncyIsICJ3ZWVkIiwgImNyYWNrIiwgIm5vYiIsICJmYWciLCAibmlnIiwgImZhcCIsICJzZW1lbiJdXQ==")); }catch(e){ return [[],[]]; } })();
@@ -5316,13 +5317,16 @@ function selectTopics(keys){ store.sel=[...keys]; save(); renderChips(); topicsC
 const ACC_POS={"🎩":["head",0,-12,30,0],"👑":["head",0,-9,24,0],"🕶️":["eyes",0,1,30,0],"🎀":["head",17,2,18,20],"🧣":["neck",0,2,28,0],"🎓":["head",0,-8,28,-8],"🌸":["head",-18,3,16,-15],"⭐":["chest",0,0,16,0],
   "🥽":["eyes",0,0,32,0],"🥼":["body",0,0,38,0],"🧪":["paw",0,-4,22,-25],"🔬":["front",0,0,34,0],"🧬":["float",0,0,22,15],"🧠":["chest",0,0,16,0],"⚗️":["side",0,0,26,0],"🩺":["neck",0,3,24,0],"🧲":["paw",0,-2,22,-35],"📋":["paw",-2,0,24,-10],
   "🌙":["float",0,0,24,-15],"🏮":["paw",0,0,24,0],"🪔":["front",0,0,30,0],"🧧":["paw",0,-2,22,-10],"🕎":["front",0,-4,32,0],"🐣":["front",0,0,28,0],"🌈":["float",0,2,26,0],"🌾":["paw",0,-6,26,-15],"🎃":["side",0,0,28,0],"🎄":["side",0,-6,32,0]};
-const accPos = acc => acc ? (ACC_POS[acc] || (/^ny\d{4}$/.test(acc) ? ["eyes",0,0,0,0] : null)) : null;
+const accPos = acc => acc ? (ACC_POS[acc] || (acc==="santahat" ? ["head",0,0,0,0] : /^ny\d{4}$/.test(acc) ? ["eyes",0,0,0,0] : null)) : null;
+/** A drawn Santa hat (no emoji exists), centred at x,y on the pet's head. */
+const santaHatSVG = (x,y,s=1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 4 C-18 -18 4 -30 20 -20 C26 -16 30 -8 32 2 C24 -6 14 -10 8 -6 C14 -2 18 2 20 6 Z" fill="#D62828"/><path d="M-22 4 C-18 -18 4 -30 20 -20" fill="none" stroke="#A61B1B" stroke-width="2" opacity=".5"/><rect x="-26" y="1" width="50" height="11" rx="5.5" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1"/><circle cx="33" cy="4" r="6.5" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1"/></g>`;
 /** The accessory drawn inside the pet's SVG, placed relative to that animal's head, eyes and neck. */
 function accSVG(a){
   const acc=G.acc&&G.acc.on, P=accPos(acc); if(!P) return "";
   const [ex1,ex2,ey]=a.e, [hx,hy]=a.hd, [nx,ny]=a.nk;
   const at={head:[hx,hy], eyes:[(ex1+ex2)/2,ey], neck:[nx,ny], chest:a.ch||[nx,ny+12], body:[nx+20,ny+16], paw:[nx-24,ny+16], front:[nx-40,108], side:[nx+58,108], float:[hx+38,hy+6]}[P[0]];
   const x=at[0]+P[1], y=at[1]+P[2];
+  if(acc==="santahat") return `<g class="pet-acc">${santaHatSVG(hx, hy-1, .94)}</g>`;
   if(/^ny\d{4}$/.test(acc)){ const yr=acc.slice(2), d=(ex2-ex1)/2, r=Math.max(8,Math.min(11,d*.9));   // New Year glasses, drawn to fit this pet's eyes
     return `<g class="pet-acc"><g fill="none" stroke="#E2B53E" stroke-width="3"><circle cx="${ex1}" cy="${ey}" r="${r}"/><circle cx="${ex2}" cy="${ey}" r="${r}"/><path d="M${ex1+r} ${ey} H${ex2-r}"/></g>
       <text x="${x}" y="${ey-r-7}" font-size="15" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#F2C14E" stroke="#5A3A00" stroke-width="1.2" paint-order="stroke" font-family="system-ui,sans-serif">${yr}</text>
@@ -5364,7 +5368,8 @@ const NY_YEAR = () => { const t=today(), md=t.slice(5); return md>="12-31" ? +t.
 const NY_NEXT = () => NY_YEAR() || +today().slice(0,4)+1;
 for(let y=2027; y<=Math.max(2027, NY_YEAR()||+today().slice(0,4)); y++) ACCS.push(["ny"+y, y+" New Year glasses"]);
 HOLS.forEach(hl=>ACCS.push(hl.acc));
-const HOL_ACC = new Set(HOLS.map(hl=>hl.acc[0]));
+ACCS.push(["santahat","Santa hat"]);
+const HOL_ACC = new Set([...HOLS.map(hl=>hl.acc[0]), "santahat"]);
 const boxReady = () => { if(DEMO) return true; const dd=G.daily[today()]; return !!(dd&&dd.done) && (!G.box || G.box.d!==today()); };
 function openBox(){
   if(!boxReady()) return; const r=Math.random(); let pz;
@@ -5453,7 +5458,7 @@ function renderPlan(){
       holsNow().forEach(hl=>{ const th=hl.theme && THEMES.find(x=>x.k===hl.theme), got=holEarned(hl);
         out.push(`<div class="nudge-card nc-hol"><span class="nc-ic">${hl.greet.split(" ").pop()}</span><span><b>${esc(hl.greet.replace(/ \S+$/,""))}!</b><small>${got?`✓ You've unlocked the ${esc(hl.acc[1].toLowerCase())}${th?" and the "+esc(th.name)+" theme":""}.`:`Answer 10 questions today to unlock the ${esc(hl.acc[1].toLowerCase())} ${hl.acc[0]}${th?" and the "+esc(th.name)+" theme":""}.`}</small></span></div>`); });
       if(inSeason()){ const sc=santaCount(), done=G.santaY===santaKey();
-        out.push(`<div class="nudge-card nc-hol"><span class="nc-ic">🎅</span><span><b>Santa's challenge${done?" complete! ✓":""}</b><small>${done?"Santa's Slopes is yours until 5 January.":`${Math.min(sc,SANTA_GOAL)}/${SANTA_GOAL} questions between 11 Dec and 5 Jan to unlock Santa's Slopes`}</small>${done?"":`<i class="cc-bar"><u style="width:${Math.min(100,sc/SANTA_GOAL*100)}%"></u></i>`}</span></div>`); }
+        out.push(`<div class="nudge-card nc-hol"><span class="nc-ic">🎅</span><span><b>Santa's challenge${done?" complete! ✓":""}</b><small>${done?"Santa's Slopes is yours until 5 January, and the Santa hat is yours to keep.":`${Math.min(sc,SANTA_GOAL)}/${SANTA_GOAL} questions between 11 Dec and 5 Jan to unlock Santa's Slopes and a Santa hat for your pet`}</small>${done?"":`<i class="cc-bar"><u style="width:${Math.min(100,sc/SANTA_GOAL*100)}%"></u></i>`}</span></div>`); }
       if(fd) out.push(`<button class="nudge-card nc-fade" id="planFade" data-t="${esc(fd.k)}"><span class="nc-ic">📉</span><span><b>${esc(TMAP[fd.k].name)} is fading</b><small>${fd.n} cards due a review before you forget them</small></span></button>`);
       out.push(classHTML());
       out.push(`<button class="nudge-card" id="planRemind"><span class="nc-ic">⏰</span><span><b>${G.remind?"Reminder set for "+esc(G.remind):"Remind me daily"}</b><small>${G.remind?"Tap to change the time":"Add a 10-minute reminder to your calendar"}</small></span></button>`);
