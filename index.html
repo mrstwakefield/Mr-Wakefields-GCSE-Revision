@@ -532,6 +532,16 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .den-pet .pet-svg{display:block}
 .den-pet.at-bed{left:21%;bottom:8%}.den-pet.at-bowl{left:52%}.den-pet.at-middle{left:38%}.den-pet.at-beanbag{left:63%;bottom:16%}.den-pet.at-desk{left:6%;bottom:16%}
 .den-zz{position:absolute;right:6px;top:-6px;font-size:22px;animation:fesBob 2s ease-in-out infinite}
+.den-decor{position:absolute;inset:0;pointer-events:none;z-index:1}
+.dd-bunting{position:absolute;left:0;top:0;width:100%;height:34px}
+.dd-lights{position:absolute;left:0;right:0;top:4px;height:20px;border-top:2px solid rgba(60,50,40,.5);border-radius:0 0 50% 50%/0 0 100% 100%}
+.dd-lights i{position:absolute;top:2px;width:8px;height:11px;border-radius:50%;background:currentColor;box-shadow:0 0 9px 2px currentColor;transform:translateX(-50%);animation:fesTwinkle 1.4s ease-in-out var(--d) infinite alternate}
+.dd-hang{position:absolute;left:3%;right:3%;top:0;display:flex;justify-content:space-between}
+.dd-hang span{font-size:22px;transform-origin:50% 0;animation:fesSwing 3s ease-in-out var(--d) infinite alternate;padding-top:6px}
+.dd-web{position:absolute;left:0;top:0;font-size:40px;opacity:.75}
+.dd-sill{position:absolute;left:calc(38% + min(11%,70px));top:calc(9% + 34%);transform:translate(-50%,-35%);font-size:22px;z-index:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.dd-floor{position:absolute;bottom:4%;font-size:34px;line-height:1}.dd-floor.a{left:33%}.dd-floor.b{left:auto;right:3%;font-size:28px}
+@media (prefers-reduced-motion:reduce){.dd-lights i,.dd-hang span{animation:none}}
 .den-shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}
 .den-item{display:grid;justify-items:center;gap:4px;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
 .den-item.on{border:2px solid var(--good);background:var(--good-bg)}.den-item:disabled{opacity:.45;cursor:not-allowed}
@@ -4755,6 +4765,31 @@ function denWindow(){ const t=today(), md=t.slice(5), h=holsNow()[0];
   if(NY_YEAR()) return {sky:"#1A1440", out:"🎆"}; if(h) return {sky:h.id==="halloween"?"#2A1430":"#1B2A4A", out:h.acc[0]};
   if(md>="12-01"||md<="02-15") return {sky:"#C9DDEE", out:"❄️", snow:1}; if(md>="03-01"&&md<="05-31") return {sky:"#BFE6FF", out:"🌸"};
   if(md>="06-01"&&md<="08-31") return {sky:"#9FD8FF", out:"☀️"}; return {sky:"#E8C9A0", out:"🍂"}; }
+/** Festival decorations that appear by themselves in every den while the festival is on. */
+const DEN_DECOR = {
+  christmas:{hang:"✨", lights:1, sill:"🕯️", floor:["🎄","🎁"]},
+  newyear:{hang:"🎈", sill:"🥂", floor:["🎉","🎈"]},
+  hanukkah:{hang:"✡️", flags:["#1E5BC6","#FFFFFF"], sill:"🕎", floor:["🎁","🍩"]},
+  diwali:{hang:"🌼", sill:"🪔", floor:["🪔","🪔"]},
+  ramadan:{hang:"🏮", sill:"🌙", floor:["🏮","🌙"]},
+  eid:{hang:"🏮", flags:["#1B8A5A","#F2C14E"], sill:"🌙", floor:["🎁","🍬"]},
+  lny:{hang:"🏮", sill:"🍊", floor:["🧧","🏮"]},
+  easter:{hang:"🌷", flags:["#F7B6D2","#FFF3A6","#B9E6C9","#C9D7FF"], sill:"🐣", floor:["🥚","🥚"]},
+  holi:{flags:["#FF4FA3","#FFD23F","#2EC4B6","#7B5BE0","#FF7A00"], sill:"🎨", floor:["🌈","🎨"]},
+  vaisakhi:{hang:"🌼", sill:"🌾", floor:["🌾","🌻"]},
+  halloween:{hang:"🦇", sill:"🕯️", floor:["🎃","🎃"], web:1},
+};
+function denDecorHTML(){
+  const ids=[...(NY_YEAR()?["newyear"]:[]), ...holsNow().map(x=>x.id)].filter(k=>DEN_DECOR[k]); if(!ids.length) return "";
+  const d=DEN_DECOR[ids[0]]; let s='<div class="den-decor" aria-hidden="true">';
+  if(d.flags){ s+='<svg class="dd-bunting" viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="M0 4 Q500 30 1000 4" fill="none" stroke="#6B5A48" stroke-width="2"/>'; for(let i=0;i<20;i++){ const x=i*50+25, y=4+20*(1-Math.pow((x-500)/500,2)); s+=`<polygon points="${x-16},${y} ${x+16},${y} ${x},${y+22}" fill="${d.flags[i%d.flags.length]}"/>`; } s+="</svg>"; }
+  if(d.lights){ const cols=["#FF4D4D","#FFD23F","#3DDC84","#4DA8FF","#FF7AE0"]; s+='<div class="dd-lights">'; for(let i=0;i<14;i++) s+=`<i style="left:${(i+.5)/14*100}%;color:${cols[i%5]};--d:${(i%5)*.3}s"></i>`; s+="</div>"; }
+  if(d.hang && !d.flags) s+=`<div class="dd-hang">${Array.from({length:7},(_,i)=>`<span style="--d:${(i%3)*.4}s">${d.hang}</span>`).join("")}</div>`;
+  if(d.web) s+='<span class="dd-web">🕸️</span>';
+  if(d.sill) s+=`<span class="dd-sill">${d.sill}</span>`;
+  if(d.floor) s+=`<span class="dd-floor a">${d.floor[0]}</span><span class="dd-floor b">${d.floor[1]}</span>`;
+  return s+"</div>";
+}
 /** Where the pet is: napping on the beanbag/bed if it misses you, at the desk on a streak, otherwise wandering. */
 function denPetSpot(){ const m=petMood(), den=denInit();
   if(m==="sleepy"||m==="asleep"||m==="tired") return den.place.floorR==="beanbag" ? "beanbag" : "bed";
@@ -4767,6 +4802,7 @@ function denHTML(){
     <div class="den-room">
       <div class="den-wall"></div><div class="den-floor"></div>
       <div class="den-window" style="--sky:${w.sky}"><span>${w.out}</span>${w.snow?'<i class="den-snow"></i>':""}</div>
+      ${denDecorHTML()}
       ${slot("wall")}${slot("wall2")}${slot("corner")}${slot("rug")}${slot("floorL")}${slot("floorR")}
       <span class="den-bed">🛏️</span><span class="den-bowl">🥣</span>
       <div class="den-pet at-${spot}">${petSVG(petStage(), napping?"asleep":petMood(), 110)}${napping?'<span class="den-zz">💤</span>':""}</div>
