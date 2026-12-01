@@ -542,6 +542,15 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .dd-sill{position:absolute;left:calc(38% + min(11%,70px));top:calc(9% + 34%);transform:translate(-50%,-35%);font-size:22px;z-index:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .dd-floor{position:absolute;bottom:4%;font-size:34px;line-height:1}.dd-floor.a{left:33%}.dd-floor.b{left:auto;right:3%;font-size:28px}
 @media (prefers-reduced-motion:reduce){.dd-lights i,.dd-hang span{animation:none}}
+.den-wheel{position:relative;display:block;width:82px;height:82px;border-radius:50%;border:6px solid #8B95A5;background:repeating-conic-gradient(from 0deg,#C9D1DC 0 10deg,transparent 10deg 45deg);box-shadow:inset 0 0 0 3px #5E6875, 0 6px 0 -2px #5E6875}
+.den-wheel i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#5E6875}
+.den-wheel.spin{animation:denSpin .7s linear infinite}
+@keyframes denSpin{to{transform:rotate(360deg)}}
+.den-pet.at-wheel{left:auto;right:calc(2% + 16px);bottom:calc(20% + 24px);width:52px;z-index:3}.den-pet.at-wheel .pet-svg{animation:denRun .25s ease-in-out infinite alternate}
+@keyframes denRun{to{transform:translateY(-4px)}}
+.wheel-pill{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:42;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:700 13px var(--display);box-shadow:0 4px 14px rgba(0,0,0,.15);font-variant-numeric:tabular-nums}
+.wheel-pill.run{border-color:var(--good)}.wheel-pill.boost{background:linear-gradient(90deg,#FFD23F,#FF7A00);color:#2B1A00;border-color:#E8A400}
+@media (prefers-reduced-motion:reduce){.den-wheel.spin,.den-pet.at-wheel .pet-svg{animation:none}}
 .den-shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}
 .den-item{display:grid;justify-items:center;gap:4px;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
 .den-item.on{border:2px solid var(--good);background:var(--good-bg)}.den-item:disabled{opacity:.45;cursor:not-allowed}
@@ -2629,7 +2638,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified}
   if(REPEAT_NOW){ REPEAT_NOW=false; sfx(ok?"ok":"no"); if(el) floater("Done 3× today: no XP for this card", el, "meh");
     if(!G.repTold || G.repTold!==today()){ G.repTold=today(); toast("🔁","You've answered this card 3 times today","It won't earn XP or count towards your goal again until tomorrow. Try some different cards!",true); }
     save(); return 0; }
-  anAnswer(mode, ok);
+  anAnswer(mode, ok); wheelLastAct=Date.now();
   const t=today();
   G.st.cards++; if(ok) G.st.right++;
   if(!ok && combo===7) G.flags.miller=1;
@@ -2640,6 +2649,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified}
   let mult = (ok && !unverified ? comboMult() : 1) * ((x2 || topic==="Exam skills") ? 2 : 1) * eventMult(topic, boss);   // exam skills always earn double XP
   if(gold && ok){ mult*=5; G.st.gold++; }
   if(mode==="arcade") mult*=gotdMult();   // game of the day: double XP
+  if(mode==="cards" && wheelBoostOn()) mult*=2;   // the exercise wheel boost
   const td0=G.hist[t]||0, tired = td0>=100 ? .25 : td0>=60 ? .5 : 1;   // spacing effect: big one-day sessions earn less
   const xp=Math.max(1, Math.round(base*mult*tired))+(review?5:0);
   if(td0===60 || td0===100) setTimeout(()=>toast("🥱", td0===60?"Your brain's getting tired":"Time for a rest!", td0===60?"60 answers today, so XP is halved from now. Short daily sessions beat cramming (the spacing effect). Come back tomorrow for full XP!":"100 answers today: XP is now a quarter. Your brain remembers far more from 10 minutes every day than from one huge session.", true), 400);
@@ -4746,6 +4756,7 @@ const DEN_ITEMS = [
   {id:"couch", slot:"floorR", name:"Freud's couch", price:120, e:"🛋️"},
   {id:"beanbag", slot:"floorR", name:"Beanbag", price:50, draw:"beanbag"},
   {id:"skinner", slot:"floorR", name:"Skinner box", price:90, draw:"skinner"},
+  {id:"wheel", slot:"corner", name:"Exercise wheel", price:100, draw:"wheel"},
   {id:"plant", slot:"corner", name:"Plant", price:25, e:"🪴"},
   {id:"lamp", slot:"corner", name:"Lamp", price:25, e:"💡"},
   {id:"globe", slot:"corner", name:"Globe", price:35, e:"🌍"},
@@ -4760,6 +4771,33 @@ const DEN_ITEMS = [
   {id:"rugBlue", slot:"rug", name:"Blue rug", price:20, rug:"#3B6FD8"},
   {id:"rugGold", slot:"rug", name:"Gold rug", price:35, rug:"#E2B53E"},
 ];
+/* ---- The exercise wheel: the pet runs while you're actively answering; 20 minutes in a row = 5 minutes of double XP on flashcards ---- */
+const WHEEL_RUN = 20*60, WHEEL_BOOST = 5*60*1000, WHEEL_IDLE = 90*1000, WHEEL_BREAK = 120*1000;
+let wheelLastAct = 0;
+const wheelPlaced = () => !!(G.den && G.den.place && G.den.place.corner==="wheel");
+const wheelRunning = () => wheelPlaced() && !document.hidden && Date.now()-wheelLastAct < WHEEL_IDLE;
+const wheelBoostOn = () => !!(G.wheel && G.wheel.boostUntil && Date.now() < G.wheel.boostUntil);
+function wheelTick(){
+  if(TEACHER || !G.den) return; G.wheel=G.wheel||{run:0, boostUntil:0};
+  if(wheelPlaced()){
+    if(wheelRunning()){ G.wheel.run+=5; G.wheel.seen=Date.now();
+      if(G.wheel.run>=WHEEL_RUN){ G.wheel.run=0; G.wheel.boostUntil=Date.now()+WHEEL_BOOST; G.st.wheelBoosts=(G.st.wheelBoosts||0)+1; save();
+        toast("🛞",`${G.pet.name} ran for 20 minutes!`,"Double XP on flashcards for the next 5 minutes. Go go go!"); confetti(160); sfx("badge"); track("wheel_boost",""); } }
+    else if(G.wheel.run && Date.now()-wheelLastAct > WHEEL_BREAK && (!G.wheel.seen || Date.now()-G.wheel.seen > WHEEL_BREAK)) G.wheel.run=0;   // a break of 2+ minutes: the run starts again
+  }
+  wheelPill();
+  const p=document.querySelector(".den-pet"); if(p){ p.className="den-pet at-"+denPetSpot(); }
+  const w=document.querySelector(".den-wheel"); if(w) w.classList.toggle("spin", wheelRunning());
+}
+function wheelPill(){
+  let el=document.getElementById("wheelPill"); const on=wheelPlaced() && !TEACHER && (wheelBoostOn() || wheelRunning() || (G.wheel&&G.wheel.run>0));
+  if(!on){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement("div"); el.id="wheelPill"; el.setAttribute("aria-live","polite"); document.body.appendChild(el); }
+  if(wheelBoostOn()){ const s=Math.ceil((G.wheel.boostUntil-Date.now())/1000); el.className="wheel-pill boost"; el.textContent=`⚡ 2× XP on flashcards · ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }
+  else { const m=Math.floor((G.wheel.run||0)/60); el.className="wheel-pill"+(wheelRunning()?" run":""); el.textContent=`🛞 ${G.pet.name}: ${m}/20 min${wheelRunning()?"":" (paused)"}`; }
+}
+setInterval(wheelTick, 5000);
+setInterval(()=>{ if(wheelBoostOn()) wheelPill(); }, 1000);
 const DEN_SLOTS = {wall:"Wall", wall2:"Wall", corner:"Corner", floorL:"Floor (left)", floorR:"Floor (right)", rug:"Rug"};
 const slotKind = s => s==="wall2" ? "wall" : s;
 let DEN_OPEN=false;
@@ -4772,6 +4810,7 @@ function denItemHTML(it, big){
   if(it.draw==="beanbag") return `<span class="den-bean"></span>`;
   if(it.draw==="bobo") return `<span class="den-bobo"><i></i></span>`;
   if(it.draw==="skinner") return `<span class="den-skinner"><i>🔴</i><small>SKINNER BOX</small></span>`;
+  if(it.draw==="wheel") return `<span class="den-wheel ${wheelRunning()?"spin":""}"><i></i></span>`;
   if(it.draw==="lava") return `<span class="den-lava"><i></i></span>`;
   return `<span class="den-emoji">${it.e}</span>`;
 }
@@ -4807,6 +4846,7 @@ function denDecorHTML(){
 }
 /** Where the pet is: napping on the beanbag/bed if it misses you, at the desk on a streak, otherwise wandering. */
 function denPetSpot(){ const m=petMood(), den=denInit();
+  if(wheelRunning()) return "wheel";
   if(m==="sleepy"||m==="asleep"||m==="tired") return den.place.floorR==="beanbag" ? "beanbag" : "bed";
   if((typeof liveStreak==="function"?liveStreak():G.streak)>=3 && den.place.floorL==="desk") return "desk";
   return ["bed","bowl","middle"][Math.floor(Date.now()/6000)%3]; }
@@ -4822,7 +4862,7 @@ function denHTML(){
       <span class="den-bed">🛏️</span><span class="den-bowl">🥣</span>
       <div class="den-pet at-${spot}">${petSVG(petStage(), napping?"asleep":petMood(), 110)}${napping?'<span class="den-zz">💤</span>':""}</div>
     </div>
-    <p class="muted" style="font-size:13px;margin:8px 0 0">🪙 Earn coins: 1 for each right answer (up to 60 a day), 10 for hitting your daily goal, 25 for beating a boss, 30 for escaping the weekly escape room, and some mystery boxes.</p></div>`;
+    <p class="muted" style="font-size:13px;margin:8px 0 0">🪙 Earn coins: 1 for each right answer (up to 60 a day), 10 for hitting your daily goal, 25 for beating a boss, 30 for escaping the weekly escape room, and some mystery boxes.${wheelPlaced()?` 🛞 The wheel turns while you answer questions: 20 minutes in a row earns 5 minutes of double XP on flashcards (${Math.floor(((G.wheel||{}).run||0)/60)}/20 min so far).`:` Tip: buy the 🛞 exercise wheel for the corner. 20 minutes of revision in a row earns double XP!`}</p></div>`;
 }
 function denOpen(slot){
   const den=denInit(), kind=slotKind(slot), items=DEN_ITEMS.filter(x=>x.slot===kind), cur=den.place[slot];
@@ -4835,7 +4875,7 @@ function denOpen(slot){
   el.onclick=e=>{ if(e.target===el) close(); }; el.querySelector("#denX").onclick=close;
   const cl=el.querySelector("#denClear"); if(cl) cl.onclick=()=>{ delete den.place[slot]; save(); close(); };
   el.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{ const it=DEN_ITEMS.find(x=>x.id===b.dataset.buy);
-    if(!den.own.includes(it.id)){ if(G.coins<it.price) return; G.coins-=it.price; den.own.push(it.id); sfx("badge"); track("den_buy", it.id); toast("🏠",`${it.name} bought!`,`It's in ${G.pet.name}'s den now.`,true); }
+    if(!den.own.includes(it.id)){ if(G.coins<it.price) return; G.coins-=it.price; den.own.push(it.id); sfx("badge"); track("den_buy", it.id); toast("🏠",`${it.name} bought!`,`It's in ${G.pet.name}'${/s$/i.test(G.pet.name)?"":"s"} den now.`,true); }
     Object.keys(den.place).forEach(s=>{ if(den.place[s]===it.id) delete den.place[s]; }); den.place[slot]=it.id; save(); close(); });
 }
 function denRefresh(){ const b=document.querySelector(".den-box"); if(b){ b.outerHTML=denHTML(); denWire(); } }
@@ -6783,7 +6823,7 @@ function demoFill(){
   SECRET_SCROLLS.forEach(s=>{ G.scrolls[s.id]=t; });
   G.flags=Object.assign(G.flags||{},{keeper:1, survivor:1, stan:1, ring:1, backup:1, santa:1});
   G.acc={own:ACCS.map(a=>a[0]), on:"🥼"};
-  G.coins=999; G.den={own:DEN_ITEMS.map(x=>x.id), place:{wall:"pMilgram", wall2:"clock", corner:"plant", rug:"rugRed", floorL:"desk", floorR:"beanbag"}};
+  G.coins=999; G.den={own:DEN_ITEMS.map(x=>x.id), place:{wall:"pMilgram", wall2:"clock", corner:"wheel", rug:"rugRed", floorL:"desk", floorR:"beanbag"}};
   G.seals={}; THEMES.forEach(th=>{ if(th.scroll) G.seals[th.k]=t; });
   BADGES.forEach(b=>{ G.badges[b[0]]=t; });
   THEMES.forEach(th=>{ G.skinsTried[th.k||"classic"]=1; });
