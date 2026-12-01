@@ -5240,7 +5240,7 @@ const WMHD_TIPS = [
 ];
 const wmhdOn = () => mdNow()==="10-10";
 function wmhdCardHTML(){ if(!wmhdOn()) return ""; const tip=WMHD_TIPS[dayNum(today())%WMHD_TIPS.length];
-  return `<div class="nudge-card nc-wm"><span class="nc-ic">💚</span><span><b>World Mental Health Day</b><small>${esc(tip)} If you're struggling, talk to someone you trust, or call Childline free on 0800 1111.</small>
+  return `<div class="nudge-card nc-wm"><span class="nc-ic">💚</span><span><b>World Mental Health Day</b><small>${esc(tip)} If you're struggling, talk to someone you trust at home or school.</small>
     <span class="wm-acts"><button class="btn ghost" id="wmBreathe">🫁 1-minute breathing</button><button class="btn ghost" id="wmCalm">🌿 Calm cards, no timer</button></span></span></div>`; }
 function wmhdWire(){ const b=$("#wmBreathe"); if(b) b.onclick=breatheOpen;
   const c=$("#wmCalm"); if(c) c.onclick=()=>{ const t=taught("Psychological problems") ? "Psychological problems" : weakestTopic(); selectTopics([t]); goTab("cards"); setFilter("all"); toast("🌿","Calm cards",`${(TMAP[t]||{}).name||t}, at your own pace. No timers today.`,true); }; }
