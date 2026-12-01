@@ -571,6 +571,33 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .dn-q{font:800 clamp(28px,4.4vw,56px)/1.2 var(--display);margin:0}.dn-sc{font-size:clamp(18px,2.2vw,28px);color:var(--muted);margin:0}
 .dn-a{font:700 clamp(24px,3.4vw,44px)/1.25 var(--display);background:var(--good-bg);border-radius:20px;padding:18px 26px}.dn-why{font-size:clamp(16px,1.8vw,24px);color:var(--muted);margin:0}.dn-wait{font-size:22px;color:var(--muted)}
 .dn-nav{display:flex;justify-content:center;gap:12px}.dn-nav .btn{font-size:20px;padding:12px 24px}
+.nc-adv{background:linear-gradient(135deg,#FCE8E6,#E5F4EA);border-color:#C9867F}.nc-pm{flex-basis:100%;background:linear-gradient(135deg,#EAF2FF,#FFF4D6);border-color:#B9C7E6}
+.pm-row{display:flex;gap:3px;margin-top:4px}.pm-row i{width:16px;height:16px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-style:normal;font-size:10px;display:grid;place-items:center}.pm-row i.on{background:#FFF3C4;border-color:#E2B53E}.pm-row i.now{outline:2px solid var(--ink)}
+.adv-sheet{max-width:620px}.adv-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0}
+.adv-door{aspect-ratio:1;border-radius:12px;border:2px dashed #E6B8B2;background:linear-gradient(160deg,#C8302F,#9E2322);color:#FFF3C4;font:800 22px var(--display);cursor:pointer;display:grid;place-items:center;transition:transform .15s}
+.adv-door:nth-child(3n){background:linear-gradient(160deg,#2E7D4F,#1F5C3A)}.adv-door:nth-child(4n){background:linear-gradient(160deg,#C08A1E,#94680F)}
+.adv-door:hover{transform:translateY(-2px)}.adv-door.fut{opacity:.55}.adv-door.now:not(.open){outline:3px solid #F2C14E;animation:advPulse 1.6s ease-in-out infinite}
+.adv-door.open{background:var(--soft);border:2px solid var(--line);color:var(--ink)}.adv-in{font-size:24px}
+@keyframes advPulse{50%{transform:scale(1.06)}}
+.adv-prize{display:flex;gap:12px;align-items:center;background:var(--good-bg);border-radius:14px;padding:10px 14px;margin-bottom:8px}.adv-prize>span{font-size:34px}.adv-prize small{display:block;color:var(--muted)}.adv-prize.pop{animation:advPop .45s ease-out}
+@keyframes advPop{from{transform:scale(.7);opacity:0}}
+.den-xtree{width:100%;height:100%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}.den-wreath{width:100%;height:100%}
+.sl-sky{position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(180deg,#0E1638,#24315E 70%,#3A4A7A);padding:54px 14px 0;color:#F5F2EA}
+.sl-stars{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 30% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 52% 22%,#fff,transparent),radial-gradient(1px 1px at 70% 10%,#fff,transparent),radial-gradient(1.5px 1.5px at 88% 26%,#fff,transparent),radial-gradient(1px 1px at 8% 40%,#fff,transparent),radial-gradient(1px 1px at 94% 44%,#fff,transparent);opacity:.8}
+.sl-sleigh{position:absolute;top:10px;left:-30%;font-size:30px;white-space:nowrap;animation:slFly 7s linear infinite}
+@keyframes slFly{to{left:110%}}
+.sl-q{position:relative;text-align:center;font:700 clamp(17px,2.4vw,22px)/1.3 var(--display);max-width:760px;margin:0 auto 18px}
+.sl-houses{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,4vw,40px);align-items:end;max-width:760px;margin:0 auto}
+.sl-house{position:relative;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:#2A1E14}
+.sl-roof{width:100%;height:46px;background:#6B2E2A;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.sl-chim{position:absolute;top:2px;right:22%;width:22px;height:34px;background:#8A3B2F;border-top:6px solid #EDEDED}
+.sl-body{width:88%;min-height:110px;background:#F3E3C3;border-radius:0 0 8px 8px;padding:12px 10px;font-weight:700;font-size:clamp(14px,1.9vw,17px);line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.08)}
+.sl-body kbd{font-size:12px;opacity:.6}
+.sl-house:hover .sl-body{background:#FFF1D2}.sl-house:focus-visible{outline:3px solid #F2C14E;outline-offset:4px}
+.sl-house.lit .sl-body{background:#FFE58A;box-shadow:0 0 30px #FFD23F}.sl-house.coal .sl-body{background:#9AA0AA}.sl-house.was .sl-body{outline:3px solid #3DDC84}
+.sl-drop{position:absolute;top:-40px;right:24%;font-size:26px;animation:slDrop .55s ease-in forwards}
+@keyframes slDrop{from{transform:translateY(-60px);opacity:0}30%{opacity:1}to{transform:translateY(30px);opacity:0}}
+.sl-snow{height:22px;background:#EEF3FA;border-radius:50% 50% 0 0/100% 100% 0 0;margin-top:-4px;position:relative}
 .plan-extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .nudge-card{display:flex;align-items:center;gap:10px;flex:1 1 230px;min-width:0;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--ink);font:inherit;font-size:14px;line-height:1.3}
 button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)}
@@ -1973,6 +2000,7 @@ let tab="cards";
 function goTab(name, tp){ try{ if(name==="trophies"||name==="browse"){ FXQ.until=0; fxQuietSync(); } }catch(e){}
   if(name==="trophies" && tp) G.tpage=tp;
   if(tab==="arcade" && name!=="arcade" && arc.phase==="play"){ arc.quit=true; arcFinish(); }
+  if(tab==="arcade" && name!=="arcade" && arc.phase==="sleigh" && sl){ sl.quit=true; sleighEnd(); }
   if(name!==tab) resetCombo();
   tab=name;
   const tpNow=G.tpage||"progress";
@@ -2677,6 +2705,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified,
   if(gold && ok){ sfx("gold"); confetti(70); } else sfx(ok?"ok":"no");
   addXP(xp, el, "+"+xp+" XP"+(mult>1?"  ×"+mult:"")+(tired<1?" 🥱":""));
   if(!ok && xp) floater("+"+xp+" XP for honesty", el, "meh");
+  try{ crackerCheck(ok && !unverified); pmNote({combo, quiz:mode==="quiz"}); }catch(e){}
   bumpCombo(ok);
   if(G.hist[t]>=G.goal && G.last!==t) goalMet();
   checkBadges(); save(); renderHud();
@@ -2931,7 +2960,7 @@ document.addEventListener("pointerdown", e=>{ PF.lx=e.clientX; PF.ly=e.clientY; 
    on top of the page drop behind it, so nothing covers the flashcards; background effects carry on as normal.
    Things that pile up at the bottom (the vegetables) also stop once the title is scrolled off screen. */
 const FXQ={until:0, on:false};
-const FX_GAME_PHASES=["game","swipe","which","nx","match","lab","psychle","play","boss","rare","escape"];
+const FX_GAME_PHASES=["game","swipe","which","nx","match","lab","psychle","play","boss","rare","escape","sleigh"];
 function fxStudy(){ FXQ.until=Date.now()+60000; fxQuietSync(); }
 function fxQuietSync(){
   const ph=(typeof arc!=="undefined" && arc && arc.phase)||"";
@@ -3442,6 +3471,7 @@ const MODES = {
   boss:{icon:"🐉", name:"Boss Battles", c:"#B91C1C", desc:"Face the boss of each topic. 15 HP, 3 lives, 15 seconds a question. Combos of 5+ deal double damage."},
   surv:{icon:"❤️", name:"Survival", c:"#7B5BE0", desc:"Three lives and 12 seconds per question. How far can you get? Includes exam-skills bonus questions."},
   flaw:{icon:"🔍", name:"Spot the Flaw", c:"#9A6324", hot:"2× XP", desc:"Read a short study, find what's wrong with it, then pick the best fix. 8 studies, 2 points each."},
+  sleigh:{icon:"🛷", name:"Santa's Sleigh", c:"#B91C1C", dec:1, desc:"December only! Fly over the rooftops and drop each present down the chimney with the right answer. 60 seconds: how many can you deliver?"},
   escape:{icon:"🔐", name:"Escape Room", c:"#2F6E5E", desc:"A new room every Monday: crack five locks (a keypad, a password, a sequence, wiring and a lever) as fast as you can. Hints cost 60 seconds."},
   rare:{icon:"💎", name:"Rare Find", c:"#5B3FD6", desc:"7 prompts, 20 seconds each. Type any right answer: the rarer it is, the deeper you dig. New round every Monday and Thursday."},
   psychle:{icon:"🔤", name:"Psychle", c:"#1C8A5E", desc:"Today's mystery key term. Six guesses, Wordle-style, with a clue after three. Same word for everyone. Share your result."},
@@ -3486,6 +3516,7 @@ function bestLabel(k){
     : k==="exam" ? (st.exam?`Best: ${st.exam}/10`:"No score yet")
     : k==="terms" ? (st.terms?`Best: ${st.terms}/30 points`:"No score yet")
     : k==="maths" ? (st.mathsBest?`Best: ${st.mathsBest}/10`:"No score yet")
+    : k==="sleigh" ? (G.st.sleighBest ? `Best: ${G.st.sleighBest} presents` : "Deliver as many as you can")
     : k==="escape" ? (G.esc && G.esc.k===escWeek().key && G.esc.done ? `Escaped in ${mmss(G.esc.time)} · new room Monday` : G.esc && G.esc.k===escWeek().key && G.esc.i ? `${G.esc.i}/5 locks open · clock running` : `Room #${escWeek().n}: ${escRoom().name}`)
     : k==="rare" ? (G.rare && G.rare.k===rareRound().key && G.rare.done ? `Done: ${rareMetres(G.rare).toLocaleString()} m · next round ${rareRound().next}` : G.rare && G.rare.k===rareRound().key && G.rare.res.length ? `Round #${rareRound().n} in progress` : `Round #${rareRound().n} is ready`)
     : k==="psychle" ? (G.psychle&&G.psychle[today()]&&G.psychle[today()].done ? (G.psychle[today()].won?`Done today: ${G.psychle[today()].g.length}/6 ✓`:"Done today: X/6") : `Psychle #${psyNo()} is ready`)
@@ -3506,7 +3537,7 @@ function renderArcade(){
     const gm0=MODES[gotd()];
     area.innerHTML=`<div class="gotd-bar"><span class="gotd-ico">🌟</span><div><b>Game of the day: ${gm0.icon} ${esc(gm0.name)}</b><span>Double XP on every answer and the end-of-game bonus, today only. A new game tomorrow!</span></div><button class="btn" id="gotdGo">Play</button></div>
       ${(()=>{ const nx=nextUnlocks(); const off=TOPICS.filter(t=>NOT_YET.has(t.key)); return off.length?`<p class="arc-note year-note">🎮 <b>${YEAR_NAME(YR)} games</b> only use topics you've been taught. ${nx.length?`Coming up: ${nx.map(([k,d])=>`${esc(TMAP[k].name)} (${niceDate(d)})`).join(", ")}.`:""} Flashcards have every topic.</p>`:""; })()}
-      <div class="modes">${Object.entries(MODES).map(([k,m])=>{
+      <div class="modes">${Object.entries(MODES).filter(([k,m])=>!m.dec || isDecember()).map(([k,m])=>{
       const lockMsg=modeLock(k), dis = !!lockMsg || ((k==="blitz"||k==="surv") && !n) || (k==="fix" && !mistakeCount());
       const g=k===gotd();
       const tag = g ? `<span class="new gotd-tag">🌟 Game of the day · ${m.hot?"4× XP":"2× XP"}</span>` : k==="daily"&&!(dd&&dd.done) ? '<span class="new">NEW</span>' : m.hot ? `<span class="new" style="background:#9A6324">${m.hot}</span>` : "";
@@ -3609,7 +3640,7 @@ function startBoss(key, hard=false){
   arcNewQ(); renderArcade(); arcToTop();
 }
 function arcToTop(){ const a=$("#arcArea"), r=a.getBoundingClientRect(), hud=$("#hud").getBoundingClientRect().bottom; if(r.top<hud+8 || r.top>innerHeight*.5) scrollTo({top:scrollY+r.top-hud-12, behavior:reduced()?"auto":"smooth"}); }
-function startArc(mode){ anPlay("arcade:"+mode);
+function startArc(mode){ anPlay("arcade:"+mode); try{ pmNote({game:mode}); }catch(e){}
   if(mode==="lab" && !modeLock(mode)) return labMenu();
   if(NX_BUILD[mode] && !modeLock(mode)) return nxStart(mode);
   if(modeLock(mode)){ toast("🔒",`${MODES[mode].name} isn't in your games yet`, modeLock(mode), true); return; }
@@ -3620,6 +3651,7 @@ function startArc(mode){ anPlay("arcade:"+mode);
   if(mode==="psychle") return psyStart();
   if(mode==="rare") return rareStart();
   if(mode==="escape") return escStart();
+  if(mode==="sleigh") return isDecember() ? sleighStart() : undefined;
   if(mode==="boss"){ clearInterval(arc.timer); arc.phase="bossmenu"; arc.mode="boss"; renderArcade(); arcToTop(); return; }
   if(mode==="daily"){
     const dd=G.daily[today()];
@@ -4783,6 +4815,12 @@ const DEN_ITEMS = [
   {id:"rugRed", slot:"rug", name:"Red rug", price:20, rug:"#C8463D"},
   {id:"rugBlue", slot:"rug", name:"Blue rug", price:20, rug:"#3B6FD8"},
   {id:"rugGold", slot:"rug", name:"Gold rug", price:35, rug:"#E2B53E"},
+  {id:"xtree", slot:"corner", name:"Christmas tree", price:0, prize:1, draw:"xtree", e:"🎄"},
+  {id:"stocking", slot:"wall", name:"Stocking", price:0, prize:1, e:"🧦"},
+  {id:"wreath", slot:"wall", name:"Wreath", price:0, prize:1, draw:"wreath", e:"💚"},
+  {id:"snowman", slot:"floorR", name:"Snowman", price:0, prize:1, e:"⛄"},
+  {id:"gifts", slot:"floorL", name:"Pile of presents", price:0, prize:1, e:"🎁"},
+  {id:"rugXmas", slot:"rug", name:"Festive rug", price:0, prize:1, rug:"#2E7D4F"},
 ];
 /* ---- The exercise wheel: the pet runs while you're actively answering; 20 minutes in a row = 5 minutes of double XP on flashcards ---- */
 const WHEEL_RUN = 20*60, WHEEL_BOOST = 5*60*1000, WHEEL_IDLE = 90*1000, WHEEL_BREAK = 120*1000;
@@ -4816,6 +4854,11 @@ const slotKind = s => s==="wall2" ? "wall" : s;
 let DEN_OPEN=false;
 function denInit(){ G.den=G.den||{own:[], place:{}}; G.coins=G.coins||0; return G.den; }
 function addCoins(n, why){ if(!n) return; denInit(); G.coins+=n; G.st.coinsEver=(G.st.coinsEver||0)+n; const c=document.getElementById("denCoins"); if(c) c.textContent=G.coins; }
+/** The den's Christmas tree: one bauble for every December day you've revised. */
+function xtreeHTML(){ const n=Math.min(31, decDays()), cols=["#D62828","#F2C14E","#3B82F6","#E879F9","#FFFFFF"];
+  const spots=[[30,24],[25,34],[35,33],[20,44],[30,42],[40,45],[16,55],[26,53],[36,55],[44,56],[12,66],[22,64],[32,65],[42,66],[48,67],[28,29],[18,50],[38,40],[24,60],[46,61],[14,61],[34,49],[30,58],[40,62],[20,38],[44,51],[27,46],[33,37],[16,68],[38,68],[30,68]];
+  return `<svg class="den-xtree" viewBox="0 0 60 84" aria-label="Christmas tree with ${n} bauble${n===1?"":"s"}"><rect x="26" y="70" width="8" height="10" fill="#7A4B25"/><path d="M30 6 L48 34 H40 L54 54 H44 L58 72 H2 L16 54 H6 L20 34 H12 Z" fill="#2E7D4F"/>
+    ${spots.slice(0,n).map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="2.7" fill="${cols[i%5]}" stroke="rgba(0,0,0,.2)" stroke-width=".5"/>`).join("")}<text x="30" y="7" font-size="11" text-anchor="middle" dominant-baseline="central">⭐</text></svg>`; }
 function denItemHTML(it, big){
   if(!it) return "";
   if(it.rug) return `<span class="den-rug" style="--rug:${it.rug}"></span>`;
@@ -4825,6 +4868,8 @@ function denItemHTML(it, big){
   if(it.draw==="skinner") return `<span class="den-skinner"><i>🔴</i><small>SKINNER BOX</small></span>`;
   if(it.draw==="wheel") return `<span class="den-wheel ${wheelRunning()?"spin":""}"><i></i></span>`;
   if(it.draw==="lava") return `<span class="den-lava"><i></i></span>`;
+  if(it.draw==="xtree") return xtreeHTML();
+  if(it.draw==="wreath") return `<svg class="den-wreath" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="19" fill="none" stroke="#2E7D4F" stroke-width="10"/><circle cx="30" cy="30" r="19" fill="none" stroke="#3FA36A" stroke-width="4" stroke-dasharray="3 6"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${30+19*Math.cos(i*1.05)}" cy="${30+19*Math.sin(i*1.05)}" r="2.6" fill="#D62828"/>`).join("")}<path d="M24 50 l6 -6 l6 6 M30 44 l-4 12 M30 44 l4 12" stroke="#D62828" stroke-width="3" fill="none"/></svg>`;
   return `<span class="den-emoji">${it.e}</span>`;
 }
 /** What the window shows: the season or festival outside. */
@@ -4878,11 +4923,11 @@ function denHTML(){
     <p class="muted" style="font-size:13px;margin:8px 0 0">🪙 Earn coins: 1 for each right answer (up to 60 a day), 10 for hitting your daily goal, 25 for beating a boss, 30 for escaping the weekly escape room, and some mystery boxes.${wheelPlaced()?` 🛞 The wheel turns while you answer questions: 20 minutes in a row earns 5 minutes of double XP on flashcards (${Math.floor(((G.wheel||{}).run||0)/60)}/20 min so far).`:` Tip: buy the 🛞 exercise wheel for the corner. 20 minutes of revision in a row earns double XP!`}</p></div>`;
 }
 function denOpen(slot){
-  const den=denInit(), kind=slotKind(slot), items=DEN_ITEMS.filter(x=>x.slot===kind), cur=den.place[slot];
+  const den=denInit(), kind=slotKind(slot), items=DEN_ITEMS.filter(x=>x.slot===kind && (!x.prize || den.own.includes(x.id))), cur=den.place[slot];
   const el=document.createElement("div"); el.className="rep-ov";
   el.innerHTML=`<div class="rep-sheet den-sheet" role="dialog" aria-modal="true" aria-labelledby="denH"><h3 id="denH">${esc(DEN_SLOTS[slot])} <small class="muted">🪙 ${G.coins} coins</small></h3>
     <div class="den-shop">${items.map(it=>{ const own=den.own.includes(it.id), on=cur===it.id, taken=Object.entries(den.place).some(([s,v])=>v===it.id && s!==slot);
-      return `<button class="den-item ${on?"on":""}" data-buy="${it.id}" ${!own && G.coins<it.price?"disabled":""}><span class="di-art">${denItemHTML(it)}</span><b>${esc(it.name)}</b><small>${on?"✓ In place":own?(taken?"Move here":"Place it"):`🪙 ${it.price}`}</small></button>`; }).join("")}</div>
+      return `<button class="den-item ${on?"on":""}" data-buy="${it.id}" ${!own && G.coins<it.price?"disabled":""}><span class="di-art">${denItemHTML(it)}</span><b>${esc(it.name)}</b><small>${on?"✓ In place":own?(taken?"Move here":"Place it"):`🪙 ${it.price}`}${it.prize&&!on?" · 🎄 prize":""}</small></button>`; }).join("")}</div>
     <div class="rep-foot">${cur?'<button class="btn ghost" id="denClear">Take it away</button>':""}<button class="btn ghost" id="denX">Done</button></div></div>`;
   document.body.appendChild(el); const close=()=>{ el.remove(); denRefresh(); };
   el.onclick=e=>{ if(e.target===el) close(); }; el.querySelector("#denX").onclick=close;
@@ -4899,6 +4944,183 @@ function denWire(){ document.querySelectorAll("[data-den]").forEach(b=>b.onclick
   const cl=$("#denClose"); if(cl) cl.onclick=()=>{ DEN_OPEN=false; const box=document.querySelector(".den-box"); if(box) box.remove(); const g=$("#denGo"); if(g){ g.textContent="🏠 Visit the den"; g.scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); } };
 }
 setInterval(()=>{ const p=document.querySelector(".den-pet"); if(!p || document.hidden) return; const s=denPetSpot(); p.className="den-pet at-"+s; }, 6000);
+
+/* ================= CHRISTMAS: advent calendar, crackers, 12 Days of Psychmas, Santa's Sleigh ================= */
+const mdNow = () => today().slice(5);
+const isDecember = () => today().slice(5,7)==="12";
+/** December days (this year) with at least one answer: each one hangs a bauble on the den's Christmas tree. */
+const decDays = () => { const y=today().slice(0,4); return Object.keys(G.hist||{}).filter(d=>d.startsWith(y+"-12-") && G.hist[d]>0).length; };
+
+/* ---- Crackers: now and then a right answer in December pulls a cracker with a psychology joke ---- */
+const CRACKERS = [
+  ["How does Santa remember every address?","Chunking. Postcode first, then the house number."],
+  ["What's Santa's favourite research method?","Naturalistic observation. He sees you when you're sleeping…"],
+  ["Why did all the elves wear the same jumper?","Normative social influence. Nobody wanted to be the odd elf out."],
+  ["Why did the snowman fail his memory test?","Everything melted out of his short-term memory before he could rehearse it."],
+  ["What does a behaviourist get for Christmas?","Whatever reinforces good behaviour."],
+  ["What did the baby say when the present was hidden under a blanket?","Nothing. No object permanence yet, so it no longer exists."],
+  ["Why are Christmas songs so hard to forget?","Maintenance rehearsal: you've heard them 300 times since November."],
+  ["Why did the elves obey the one in the uniform?","Bickman would say: the power of uniform."],
+  ["Why did Rudolph never crash in the fog?","Strong monocular cues, and one very bright nose."],
+  ["Why did the gingerbread man feel down?","Someone said he was half-baked, and it fed his negative self-schema."],
+  ["Why does Santa check his list twice?","Reliability. Same result both times, or it's back to the workshop."],
+  ["Why did the turkey sign up for the study?","It was a volunteer sample. Everyone else said no in December."],
+  ["Where do reindeer keep their memories of Christmas past?","In the hippocampus."],
+  ["Why did the elves stop working when Santa left the room?","Social loafing. Nobody could see who was wrapping."],
+  ["How did the robin know which tree was further away?","Relative size. Tiny trees are far away… or very small trees."],
+];
+function crackerCheck(ok){
+  if(!ok || !isDecember() || mdNow()>"12-26" || TEACHER) return;
+  const t=today(); if(!G.crk || G.crk.d!==t) G.crk={d:t, n:0};
+  if(G.crk.n>=3 || Math.random()>.05) return;   // about 1 right answer in 20, up to 3 crackers a day
+  G.crk.n++; const j=CRACKERS[Math.floor(Math.random()*CRACKERS.length)]; addCoins(5);
+  setTimeout(()=>toast("🎉", "Cracker! "+j[0], j[1]+" (+5 coins)"), 700);
+}
+
+/* ---- Advent calendar: 24 doors, 1–24 December. Each door opens after 10 answers that day. ---- */
+const ADV_FACTS = [
+  "Ten minutes every day beats an hour once a week. That's the spacing effect.",
+  "Testing yourself beats rereading your notes, even when you get it wrong.",
+  "Sleep is when your brain moves the day's learning into long-term memory.",
+  "Explaining a topic to someone else is one of the best ways to check you really know it.",
+  "Mixing topics in one session (interleaving) feels harder, but it sticks better.",
+  "Your brain uses about a fifth of your body's energy, so have breakfast on mock day.",
+];
+const ADV_PRIZES = [
+  {den:"xtree"}, {coins:20}, {fact:0}, {den:"stocking"}, {xp:30}, {joke:0}, {coins:25}, {den:"wreath"}, {fact:1}, {xp:40}, {joke:1}, {acc:"antlers"},
+  {coins:30}, {fact:2}, {xp:40}, {den:"snowman"}, {joke:2}, {coins:35}, {fact:3}, {den:"gifts"}, {xp:50}, {den:"rugXmas"}, {coins:40}, {acc:"jumper"},
+];
+const advOn = () => isDecember() && mdNow()<="12-24";
+const advDay = () => +today().slice(8,10);
+function advState(){ const y=today().slice(0,4); if(!G.adv || G.adv.y!==y) G.adv={y, o:{}, cu:""}; return G.adv; }
+const advLeft = () => Math.max(0, 10-(G.hist[today()]||0));
+function advCan(day){ const s=advState(); if(!advOn() || s.o[day] || day>advDay() || advLeft()) return false;
+  return day===advDay() || s.cu!==today(); }   // plus one missed door a day
+function advPrizeText(p){
+  if(p.den){ const it=DEN_ITEMS.find(x=>x.id===p.den); return {ic:it.e||"🎄", h:it.name+" for the den", s:`It's in ${G.pet.name}'s den now (Progress → Visit the den).`}; }
+  if(p.acc){ const a=ACCS.find(x=>x[0]===p.acc); return {ic:p.acc==="antlers"?"🦌":"🧶", h:a[1]+" for "+G.pet.name, s:"They're wearing it now. Change it on the Progress tab."}; }
+  if(p.coins) return {ic:"🪙", h:`+${p.coins} coins`, s:"Spend them on the den."};
+  if(p.xp) return {ic:"✨", h:`+${p.xp} XP`, s:"A little festive boost."};
+  if(p.fact!==undefined) return {ic:"💡", h:"Revision tip", s:ADV_FACTS[p.fact]};
+  const j=CRACKERS[p.joke*5 % CRACKERS.length]; return {ic:"🎉", h:j[0], s:j[1]};
+}
+function advOpenDoor(day){
+  if(!advCan(day)) return null; const s=advState(), p=ADV_PRIZES[day-1];
+  s.o[day]=1; if(day!==advDay()) s.cu=today();
+  if(p.den){ const den=denInit(); if(!den.own.includes(p.den)) den.own.push(p.den); const it=DEN_ITEMS.find(x=>x.id===p.den); if(!den.place[it.slot]) den.place[it.slot]=p.den; }
+  if(p.acc){ G.acc=G.acc||{own:[], on:""}; if(!G.acc.own.includes(p.acc)) G.acc.own.push(p.acc); G.acc.on=p.acc; }
+  if(p.coins) addCoins(p.coins); if(p.xp) addXP(p.xp,false);
+  track("advent", "door "+day); save(); return advPrizeText(p);
+}
+function advCardHTML(){
+  if(!advOn()) return ""; const s=advState(), d=advDay(), done=!!s.o[d], missed=Array.from({length:d-1},(_,i)=>i+1).filter(x=>!s.o[x]).length;
+  const sub = done ? (missed && s.cu!==today() && !advLeft() ? `You can open one missed door today (${missed} missed)` : "Door opened. Come back tomorrow!") : advLeft() ? `Answer ${advLeft()} more question${advLeft()===1?"":"s"} to open door ${d}` : `Door ${d} is ready to open!`;
+  return `<button class="nudge-card nc-adv" id="advGo"><span class="nc-ic">🎄</span><span><b>Advent calendar</b><small>${sub}</small></span></button>`;
+}
+function advOpen(){
+  const el=document.createElement("div"); el.className="rep-ov";
+  const order=shuffleR(Array.from({length:24},(_,i)=>i+1), rngFrom("advent-"+advState().y));
+  const draw=(msg)=>{ const s=advState(), d=advDay();
+    el.innerHTML=`<div class="rep-sheet adv-sheet" role="dialog" aria-modal="true" aria-labelledby="advH"><h3 id="advH">🎄 Advent calendar</h3>
+      <p class="muted" style="margin:0 0 10px">${advLeft()?`Answer <b>${advLeft()}</b> more question${advLeft()===1?"":"s"} today to open a door.`:"Tap today's door to open it. You can also open one door you missed each day."}</p>
+      ${msg||""}
+      <div class="adv-grid">${order.map(n=>{ const open=!!s.o[n], now=n===d, can=advCan(n), fut=n>d;
+        return `<button class="adv-door ${open?"open":""} ${now?"now":""} ${fut?"fut":""}" data-adv="${n}" ${can?"":"aria-disabled=\"true\""} aria-label="Door ${n}${open?", opened":fut?", not yet":can?", ready":""}">${open?`<span class="adv-in">${advPrizeText(ADV_PRIZES[n-1]).ic}</span>`:`<b>${n}</b>`}</button>`; }).join("")}</div>
+      <div class="rep-foot"><button class="btn" id="advX">Close</button></div></div>`;
+    el.querySelector("#advX").onclick=()=>{ el.remove(); renderPlan(); };
+    el.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>{ const n=+b.dataset.adv;
+      if(advState().o[n]){ const p=advPrizeText(ADV_PRIZES[n-1]); draw(`<div class="adv-prize"><span>${p.ic}</span><div><b>Door ${n}: ${esc(p.h)}</b><small>${esc(p.s)}</small></div></div>`); return; }
+      if(n>advDay()){ toast("🎄",`Door ${n} opens on ${n} December`,"",true); return; }
+      if(advLeft()){ toast("🎄",`Answer ${advLeft()} more today to open a door`,"",true); return; }
+      if(!advCan(n)){ toast("🎄","You've opened your missed door for today","Come back tomorrow for another.",true); return; }
+      const p=advOpenDoor(n); if(!p) return; sfx("badge"); confetti(90); petHud();
+      draw(`<div class="adv-prize pop"><span>${p.ic}</span><div><b>Door ${n}: ${esc(p.h)}</b><small>${esc(p.s)}</small></div></div>`); });
+  };
+  document.body.appendChild(el); el.onclick=e=>{ if(e.target===el){ el.remove(); renderPlan(); } }; draw();
+}
+
+/* ---- 12 Days of Psychmas: one mini-challenge a day, 13–24 December ---- */
+const PM_DAYS = [
+  {t:"Finish today's Daily 10", f:()=>[(G.daily[today()]||{}).done?1:0, 1]},
+  {t:"Do 10 cards on 2 different topics", f:()=>[Math.min(2, Object.values(pmTday()).filter(n=>n>=10).length), 2]},
+  {t:"Answer 3 Exam skills questions", f:()=>[Math.min(3, pmTday()["Exam skills"]||0), 3]},
+  {t:"Play 4 different arcade games", f:()=>[Math.min(4, pmDay().g.length), 4]},
+  {t:"Open today's mystery box", f:()=>[G.box && G.box.d===today() ? 1 : 0, 1]},
+  {t:"Answer 40 questions", f:()=>[Math.min(40, G.hist[today()]||0), 40]},
+  {t:"Do 7 cards on your weakest topic", f:()=>{ const w=pmDay().weak||(pmDay().weak=weakestTopic()); return [Math.min(7, pmTday()[w]||0), 7]; }},
+  {t:"Write a 9-mark answer (Exam skills tab)", f:()=>[Object.values((G.ext||{}).done||{}).some(x=>x.d===today()) ? 1 : 0, 1]},
+  {t:"Get 9 right in a row", f:()=>[Math.min(9, pmDay().combo), 9]},
+  {t:"Answer 10 questions in the Quiz tab", f:()=>[Math.min(10, pmDay().quiz), 10]},
+  {t:"Get 11 right in a row", f:()=>[Math.min(11, pmDay().combo), 11]},
+  {t:"Answer 12 questions on Christmas Eve", f:()=>[Math.min(12, G.hist[today()]||0), 12]},
+];
+const PM_ORD = ["1st","2nd","3rd","4th","5th","6th","7th","8th","9th","10th","11th","12th"];
+const pmK = () => { const md=mdNow(); return md>="12-13" && md<="12-24" ? +md.slice(3)-12 : 0; };
+const pmTday = () => (G.tday && G.tday.d===today()) ? G.tday.c : {};
+function pmDay(){ const t=today(); if(!G.pmd || G.pmd.d!==t) G.pmd={d:t, g:[], combo:0, quiz:0}; return G.pmd; }
+function pmState(){ const y=today().slice(0,4); if(!G.pm || G.pm.y!==y) G.pm={y, done:{}}; return G.pm; }
+function pmNote(ev){ if(!pmK()) return; const d=pmDay();
+  if(ev.combo!==undefined) d.combo=Math.max(d.combo, ev.combo);
+  if(ev.quiz) d.quiz++;
+  if(ev.game && !d.g.includes(ev.game)) d.g.push(ev.game);
+  pmCheck(); }
+function pmCheck(){ const k=pmK(); if(!k || TEACHER) return; const s=pmState(); if(s.done[k]) return;
+  const [cur,need]=PM_DAYS[k-1].f(); if(cur<need) return;
+  s.done[k]=1; addCoins(25); addXP(30,false); save(); const all=Object.keys(s.done).length;
+  if(all===12) addCoins(100);
+  setTimeout(()=>{ toast("🎶", `${PM_ORD[k-1]} day of Psychmas: done!`, all===12 ? "All 12 days! +100 bonus coins. Merry Christmas! 🎄" : `+25 coins and +30 XP. ${all} of 12 so far.`); confetti(all===12?260:110); sfx("badge"); renderPlan(); }, 800);
+}
+function pmCardHTML(){
+  const k=pmK(); if(!k) return ""; const s=pmState(), done=!!s.done[k], [cur,need]=PM_DAYS[k-1].f();
+  const row=PM_DAYS.map((_,i)=>`<i class="${s.done[i+1]?"on":i+1===k?"now":""}">${s.done[i+1]?"⭐":i+1<k?"·":""}</i>`).join("");
+  return `<div class="nudge-card nc-pm"><span class="nc-ic">🎶</span><span><b>On the ${PM_ORD[k-1]} day of Psychmas…</b><small>${done?"✅ ":""}${esc(PM_DAYS[k-1].t)}${done?"":` (${cur}/${need})`} · +25 coins</small><span class="pm-row" aria-label="${Object.keys(s.done).length} of 12 days done">${row}</span></span></div>`;
+}
+
+/* ---- Santa's Sleigh (December only): drop each present down the chimney with the right answer ---- */
+const SLEIGH_SECS = 60;
+let sl = null, slTick = null;
+function sleighPool(){ return shuffleR(pool().filter(d=>d.wrong && d.wrong.length && (d.opt||d.a).length<=70 && d.wrong[0].length<=70 && d.q.length<=150), Math.random); }
+function sleighStart(){ anPlay("sleigh"); clearInterval(arc.timer); clearInterval(slTick); arc.phase="sleigh"; arc.mode="sleigh";
+  sl={items:sleighPool(), i:0, got:0, coal:0, end:Date.now()+SLEIGH_SECS*1000, lock:false, xp:0}; pmNote({game:"sleigh"});
+  if(sl.items.length<5){ $("#arcArea").innerHTML=`<div class="empty"><p>Not enough questions yet for the sleigh. Pick more topics above.</p><button class="btn" id="arcMenu">Back</button></div>`; $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); }; return; }
+  sleighRound(); arcToTop();
+  slTick=setInterval(()=>{ const left=Math.max(0, Math.ceil((sl.end-Date.now())/1000)); const c=$("#slClock"); if(c) c.textContent="⏱ "+left; if(arc.phase!=="sleigh"){ clearInterval(slTick); return; } if(left<=0) sleighEnd(); }, 250);
+}
+function sleighRound(){
+  const d=sl.items[sl.i % sl.items.length], right=d.opt||d.a, flip=Math.random()<.5, opts=flip?[d.wrong[0],right]:[right,d.wrong[0]];
+  sl.cur={d, opts, correct:flip?1:0};
+  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🛷 Santa's Sleigh</span><span class="spacer"></span><span class="esc-clock" id="slClock">⏱ ${Math.max(0,Math.ceil((sl.end-Date.now())/1000))}</span><span class="pill">🎁 ${sl.got}</span><button class="btn ghost" id="slQuit" style="padding:7px 14px">End</button></div>
+    <div class="sl-sky"><div class="sl-stars"></div><div class="sl-sleigh" aria-hidden="true">🦌🦌🛷</div>
+      <p class="sl-q">${esc(d.q)}</p>
+      <div class="sl-houses">${opts.map((o,i)=>`<button class="sl-house" data-sl="${i}"><span class="sl-chim"></span><span class="sl-roof"></span><span class="sl-body"><kbd>${i?"→":"←"}</kbd>${esc(o)}</span></button>`).join("")}</div>
+      <div class="sl-snow"></div></div>
+    <p class="muted" style="text-align:center;margin-top:8px">Tap the house (or press ← / →) whose chimney has the right answer. Wrong house = a lump of coal.</p>`;
+  document.querySelectorAll("[data-sl]").forEach(b=>b.onclick=()=>sleighDrop(+b.dataset.sl));
+  $("#slQuit").onclick=()=>{ sl.quit=true; sleighEnd(); };
+}
+function sleighDrop(i){
+  if(!sl || sl.lock || arc.phase!=="sleigh") return; sl.lock=true;
+  const {d, correct}=sl.cur, ok=i===correct, h=document.querySelector(`[data-sl="${i}"]`);
+  mark(d.id, ok?"k":"l"); trackMistake(d.id, ok); sl.xp+=answer({ok, el:h, mode:"arcade", topic:d.t})||0; pmNote({combo:combo});
+  if(ok) sl.got++; else sl.coal++;
+  if(h){ h.insertAdjacentHTML("beforeend", `<span class="sl-drop">${ok?"🎁":"🪨"}</span>`); h.classList.add(ok?"lit":"coal"); }
+  if(!ok){ const r=document.querySelector(`[data-sl="${correct}"]`); if(r) r.classList.add("was"); }
+  setTimeout(()=>{ if(arc.phase!=="sleigh") return; sl.i++; sl.lock=false; sleighRound(); }, ok?650:1500);
+}
+function sleighKey(e){ if(arc.phase!=="sleigh" || !sl || /INPUT|TEXTAREA/.test((e.target||{}).tagName||"")) return;
+  if(e.key==="ArrowLeft"){ e.preventDefault(); sleighDrop(0); } else if(e.key==="ArrowRight"){ e.preventDefault(); sleighDrop(1); } }
+document.addEventListener("keydown", sleighKey);
+function sleighEnd(){
+  if(!sl || arc.phase!=="sleigh") return; clearInterval(slTick); arc.phase="sleighDone";
+  const best=sl.got>(G.st.sleighBest||0) && sl.got>0; if(best) G.st.sleighBest=sl.got;
+  const fin=!sl.quit && sl.got>0, bonus=((fin?10:0)+sl.got*3)*gotdMult(); if(bonus) addXP(bonus,false); sl.xp+=bonus;
+  track("game_finish", `sleigh: ${sl.got} delivered, ${sl.coal} coal`); save(); checkBadges();
+  if(best) confetti(160);
+  $("#arcArea").innerHTML=`<div class="empty"><p class="score" style="font-size:44px">🛷 ${sl.got} present${sl.got===1?"":"s"} delivered!</p>
+    <p>${sl.coal} lump${sl.coal===1?"":"s"} of coal · +${sl.xp} XP${best?" · 🏆 New best!":G.st.sleighBest?` · Your best: ${G.st.sleighBest}`:""}</p>
+    <div class="card-actions" style="justify-content:center"><button class="btn" id="slAgain">Fly again</button><button class="btn ghost" id="arcMenu">Back to arcade</button></div></div>`;
+  $("#slAgain").onclick=sleighStart; $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); };
+}
 
 let psyCur="";
 function psyStart(){ anPlay("psychle"); clearInterval(arc.timer); arc.phase="psychle"; arc.mode="psychle"; psyCur=""; psyRender(); arcToTop(); }
@@ -5111,7 +5333,7 @@ function petBoxHTML(){
       <p class="muted" style="margin:2px 0 4px;font-size:13px">👆 Tap ${esc(p.name)} to make ${P.pr[0]} dance</p>
       <p class="muted" style="margin:6px 0 0;font-size:15px">${P.treat[1]} today: ${P.treat[0].repeat(treats)}${`<span style='opacity:.25'>${P.treat[0]}</span>`.repeat(3-treats)} <span style="font-size:13px">(one for every 10 answers)</span></p>
       <p style="margin:10px 0 0"><button class="btn den-go" id="denGo">${DEN_OPEN?"🏠 Close the den":"🏠 Visit the den"}</button> <span class="muted" style="font-size:13px">🪙 ${G.coins||0} coins to spend on furniture</span></p>
-      <div class="acc-pick"><b>Accessories</b> ${G.acc&&G.acc.own.length?["",...G.acc.own].map(a=>`<button class="acc-b ${(G.acc.on||"")===a?"on":""}" data-acc="${a}" aria-pressed="${(G.acc.on||"")===a}" title="${a?esc((ACCS.find(x=>x[0]===a)||["",""])[1]):"None"}">${a==="santahat"?`<svg viewBox="-30 -26 70 42" width="30" height="18" aria-hidden="true">${santaHatSVG(0,0)}</svg>`:/^ny/.test(a)?`<span class="acc-ny">${a.slice(2)}</span>`:a||"✖️"}</button>`).join(""):`<span class="muted" style="font-size:13px">Win them from the daily 🎁 mystery box (play the Daily 10 first)</span>`}<span class="muted" style="font-size:13px"> ${G.acc?G.acc.own.length:0}/${ACCS.length} collected${G.acc&&G.acc.own.includes("ny"+NY_NEXT())?"":` · 🥳 revise between 31 Dec and 7 Jan for the ${NY_NEXT()} glasses`}</span></div></div>
+      <div class="acc-pick"><b>Accessories</b> ${G.acc&&G.acc.own.length?["",...G.acc.own].map(a=>`<button class="acc-b ${(G.acc.on||"")===a?"on":""}" data-acc="${a}" aria-pressed="${(G.acc.on||"")===a}" title="${a?esc((ACCS.find(x=>x[0]===a)||["",""])[1]):"None"}">${a==="antlers"?"🦌":a==="jumper"?"🧶":a==="santahat"?`<svg viewBox="-30 -26 70 42" width="30" height="18" aria-hidden="true">${santaHatSVG(0,0)}</svg>`:/^ny/.test(a)?`<span class="acc-ny">${a.slice(2)}</span>`:a||"✖️"}</button>`).join(""):`<span class="muted" style="font-size:13px">Win them from the daily 🎁 mystery box (play the Daily 10 first)</span>`}<span class="muted" style="font-size:13px"> ${G.acc?G.acc.own.length:0}/${ACCS.length} collected${G.acc&&G.acc.own.includes("ny"+NY_NEXT())?"":` · 🥳 revise between 31 Dec and 7 Jan for the ${NY_NEXT()} glasses`}</span></div></div>
     ${petPickerHTML()}</div>`;
 }
 const NAME_BLOCK = (()=>{ try{ return JSON.parse(atob("W1siZnVjayIsICJmdWsiLCAiZmNrIiwgInNoaXQiLCAiY3VudCIsICJiaXRjaCIsICJiYXN0YXJkIiwgIndhbmsiLCAidHdhdCIsICJwdXNzeSIsICJzbHV0IiwgIndob3JlIiwgIm5pZ2ciLCAibmlnZ2EiLCAiZmFnZyIsICJmYWdnb3QiLCAicmV0YXJkIiwgInJhcGUiLCAicmFwaXN0IiwgInBvcm4iLCAicGVuaXMiLCAidmFnaW5hIiwgImRpbGRvIiwgImJvbGxvY2siLCAiYmVsbGVuZCIsICJ0b3NzZXIiLCAibm9uY2UiLCAic3Bhc3RpYyIsICJuYXppIiwgImhpdGxlciIsICJqaXp6IiwgImJ1a2tha2UiLCAiY2xpdCIsICJzaGFnIiwgImJ1Z2dlciIsICJtaW5nZSIsICJrbm9iIiwgIm1vdGhlcmYiLCAic2gxdCIsICJwYWVkbyIsICJwZWRvIiwgImluY2VsIiwgImhvcm55IiwgImJvb2IiLCAidGVzdGljbGUiLCAic2Nyb3QiLCAiZGlja2hlYWQiLCAiY29ja3N1Y2siLCAiYXJzZWhvbGUiLCAiYXNzaG9sZSIsICJ3YW5rZXIiLCAibWlsZiIsICJvbmx5ZmFucyIsICJreXMiLCAia2lsbHlvdXJzZWxmIiwgInN1aWNpZGUiLCAiY29vbiIsICJjaGluayIsICJnb29rIiwgImtpa2UiLCAid29nIiwgInRyYW5ueSIsICJkeWtlIiwgImhvbW8iLCAic21lZ21hIiwgInNtZWciLCAic3B1bmsiLCAibnVkZSIsICJibG93am9iIiwgImhhbmRqb2IiLCAiZmFubnkiLCAidGVzdGljIiwgInNwZXJtIiwgIm9yZ2FzbSIsICJib25lciJdLCBbImRpY2siLCAiY29jayIsICJhcnNlIiwgImFzcyIsICJ0aXQiLCAidGl0cyIsICJ0aXR0eSIsICJjdW0iLCAic2V4IiwgInNleHkiLCAiYW5hbCIsICJhbnVzIiwgInBvbyIsICJwb29wIiwgInBlZSIsICJwaXNzIiwgInByaWNrIiwgImNyYXAiLCAic2xhZyIsICJza2FuayIsICJob2UiLCAiaG8iLCAic3BheiIsICJwYWtpIiwgImdheSIsICJsZXNibyIsICJidXR0IiwgImJ1bSIsICJiYWxscyIsICJudXQiLCAibnV0cyIsICJmYXJ0IiwgInR1cmQiLCAiZGFtbiIsICJoZWxsIiwgIndpbGx5IiwgIndlZSIsICJiaiIsICJkayIsICJzdGZ1IiwgInd0ZiIsICJmdSIsICJmbWwiLCAibG1mYW8iLCAiaG9yZSIsICJ0aG90IiwgInNpbXAiLCAiZHVtYiIsICJpZGlvdCIsICJzdHVwaWQiLCAidWdseSIsICJmYXQiLCAibG9zZXIiLCAibW9yb24iLCAic3Vja3MiLCAic21lbGx5IiwgInN0aW5reSIsICJraWxsIiwgImRpZSIsICJkZWFkIiwgIm11cmRlciIsICJndW4iLCAiYm9tYiIsICJkcnVncyIsICJ3ZWVkIiwgImNyYWNrIiwgIm5vYiIsICJmYWciLCAibmlnIiwgImZhcCIsICJzZW1lbiJdXQ==")); }catch(e){ return [[],[]]; } })();
@@ -5691,7 +5913,7 @@ function selectTopics(keys){ store.sel=[...keys]; save(); renderChips(); topicsC
 const ACC_POS={"🎩":["head",0,-12,30,0],"👑":["head",0,-9,24,0],"🕶️":["eyes",0,1,30,0],"🎀":["head",17,2,18,20],"🧣":["neck",0,2,28,0],"🎓":["head",0,-8,28,-8],"🌸":["head",-18,3,16,-15],"⭐":["chest",0,0,16,0],
   "🥽":["eyes",0,0,32,0],"🥼":["body",0,0,38,0],"🧪":["paw",0,-4,22,-25],"🔬":["front",0,0,34,0],"🧬":["float",0,0,22,15],"🧠":["chest",0,0,16,0],"⚗️":["side",0,0,26,0],"🩺":["neck",0,3,24,0],"🧲":["paw",0,-2,22,-35],"📋":["paw",-2,0,24,-10],
   "🌙":["float",0,0,24,-15],"🏮":["paw",0,0,24,0],"🪔":["front",0,0,30,0],"🧧":["paw",0,-2,22,-10],"🕎":["front",0,-4,32,0],"🐣":["front",0,0,28,0],"🌈":["float",0,2,26,0],"🌾":["paw",0,-6,26,-15],"🎃":["side",0,0,28,0],"🎄":["side",0,-6,32,0]};
-const accPos = acc => acc ? (ACC_POS[acc] || (acc==="santahat" ? ["head",0,0,0,0] : /^ny\d{4}$/.test(acc) ? ["eyes",0,0,0,0] : null)) : null;
+const accPos = acc => acc ? (ACC_POS[acc] || (acc==="santahat"||acc==="antlers" ? ["head",0,0,0,0] : acc==="jumper" ? ["body",0,0,0,0] : /^ny\d{4}$/.test(acc) ? ["eyes",0,0,0,0] : null)) : null;
 /** A drawn Santa hat (no emoji exists), centred at x,y on the pet's head. */
 const santaHatSVG = (x,y,s=1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 4 C-18 -18 4 -30 20 -20 C26 -16 30 -8 32 2 C24 -6 14 -10 8 -6 C14 -2 18 2 20 6 Z" fill="#D62828"/><path d="M-22 4 C-18 -18 4 -30 20 -20" fill="none" stroke="#A61B1B" stroke-width="2" opacity=".5"/><rect x="-26" y="1" width="50" height="11" rx="5.5" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1"/><circle cx="33" cy="4" r="6.5" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1"/></g>`;
 /** The accessory drawn inside the pet's SVG, placed relative to that animal's head, eyes and neck. */
@@ -5701,6 +5923,8 @@ function accSVG(a){
   const at={head:[hx,hy], eyes:[(ex1+ex2)/2,ey], neck:[nx,ny], chest:a.ch||[nx,ny+12], body:[nx+20,ny+16], paw:[nx-24,ny+16], front:[nx-40,108], side:[nx+58,108], float:[hx+38,hy+6]}[P[0]];
   const x=at[0]+P[1], y=at[1]+P[2];
   if(acc==="santahat") return `<g class="pet-acc">${santaHatSVG(hx, hy-1, .94)}</g>`;
+  if(acc==="antlers") return `<g class="pet-acc" transform="translate(${hx} ${hy+4})" fill="none" stroke="#8B5A2B" stroke-width="4" stroke-linecap="round"><path d="M-10 0 C-14 -14 -22 -22 -30 -30 M-19 -15 L-30 -12 M-24 -23 L-22 -34"/><path d="M10 0 C14 -14 22 -22 30 -30 M19 -15 L30 -12 M24 -23 L22 -34"/><circle cx="0" cy="-2" r="0" /></g>`;
+  if(acc==="jumper") return `<g class="pet-acc" transform="translate(${x} ${y})"><path d="M-14 -13 L-6 -16 Q0 -12 6 -16 L14 -13 L22 -2 L16 3 L12 -2 L12 16 L-12 16 L-12 -2 L-16 3 L-22 -2 Z" fill="#C8302F" stroke="#8E1F1E" stroke-width="1.2"/><path d="M-12 4 l4 -4 l4 4 l4 -4 l4 4 l4 -4 l4 4" fill="none" stroke="#FFFFFF" stroke-width="2"/><path d="M0 7 l-4 7 h8 z" fill="#2E8B57"/><circle cx="0" cy="6" r="1.4" fill="#F2C14E"/></g>`;
   if(/^ny\d{4}$/.test(acc)){ const yr=acc.slice(2), d=(ex2-ex1)/2, r=Math.max(8,Math.min(11,d*.9));   // New Year glasses, drawn to fit this pet's eyes
     return `<g class="pet-acc"><g fill="none" stroke="#E2B53E" stroke-width="3"><circle cx="${ex1}" cy="${ey}" r="${r}"/><circle cx="${ex2}" cy="${ey}" r="${r}"/><path d="M${ex1+r} ${ey} H${ex2-r}"/></g>
       <text x="${x}" y="${ey-r-7}" font-size="15" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#F2C14E" stroke="#5A3A00" stroke-width="1.2" paint-order="stroke" font-family="system-ui,sans-serif">${yr}</text>
@@ -5742,8 +5966,8 @@ const NY_YEAR = () => { const t=today(), md=t.slice(5); return md>="12-31" ? +t.
 const NY_NEXT = () => NY_YEAR() || +today().slice(0,4)+1;
 for(let y=2027; y<=Math.max(2027, NY_YEAR()||+today().slice(0,4)); y++) ACCS.push(["ny"+y, y+" New Year glasses"]);
 HOLS.forEach(hl=>ACCS.push(hl.acc));
-ACCS.push(["santahat","Santa hat"]);
-const HOL_ACC = new Set([...HOLS.map(hl=>hl.acc[0]), "santahat"]);
+ACCS.push(["santahat","Santa hat"], ["antlers","Reindeer antlers"], ["jumper","Christmas jumper"]);
+const HOL_ACC = new Set([...HOLS.map(hl=>hl.acc[0]), "santahat", "antlers", "jumper"]);
 const boxReady = () => { if(DEMO) return true; const dd=G.daily[today()]; return !!(dd&&dd.done) && (!G.box || G.box.d!==today()); };
 function openBox(){
   if(!boxReady()) return; const r=Math.random(); let pz;
@@ -5939,6 +6163,7 @@ function renderPlan(){
     <div class="plan-tasks"><b class="plan-h">Today's plan</b>${tasks.map(x=>`<button class="task ${x.done?"done":""}" id="${x.id}" ${x.done&&x.id==="planDaily"?"disabled":""}><span class="tick">${x.done?"✅":"⬜"}</span><span>${x.txt}</span></button>`).join("")}
     <span class="plan-bonus ${all?"got":""}">${all?`✓ +${PLAN_BONUS} XP earned`:`All 3 = +${PLAN_BONUS} XP`}</span></div>
     ${(()=>{ const wd=weekDays(), wa=weekActive(), fd=fadingTopic(), out=[luckHTML()];
+      out.push(advCardHTML(), pmCardHTML());
       { const nx=ttNext(); out.push(`<button class="nudge-card" id="planTTMake"><span class="nc-ic">📅</span><span><b>${G.tt&&G.tt.d>today()?"Your revision timetable":"Make a revision timetable"}</b><small>${G.tt&&G.tt.d>today()?(nx?`Next: ${nx[0]===today()?"today":niceDate(nx[0])}, ${ttNames(nx[1])}`:"No more sessions planned"):"Pick your exam and free evenings for a spaced plan"}</small></span></button>`); }
       out.push(`<div class="nudge-card"><span class="nc-ic">🗓️</span><span><b>This week: ${wa} day${wa===1?"":"s"}</b> ${wd.map(x=>`<i class="wk-dot ${(G.hist||{})[x]>0?"on":""} ${x===today()?"now":""}" title="${x}"></i>`).join("")}<small>${wa>=7?"Perfect week! 🌟":wa>=4?`4-day bonus earned ✓ · 7 days for +250 XP`:`${4-wa} more day${4-wa===1?"":"s"} for +100 XP`}</small></span></div>`);
       if(boxReady()) out.push(`<button class="nudge-card nc-box" id="planBox"><span class="nc-ic">🎁</span><span><b>Mystery box ready!</b><small>You did the Daily 10, so open today's box</small></span></button>`);
@@ -5961,6 +6186,7 @@ function renderPlan(){
   $("#planGo").onclick=()=>{ track("start_revising", go.s.replace(/<[^>]*>/g,"")); go.f(); };
   const ptt=$("#planTT"); if(ptt) ptt.onclick=()=>ttGo(ttT);
   const ptm=$("#planTTMake"); if(ptm) ptm.onclick=ttOpen;
+  const adg=$("#advGo"); if(adg) adg.onclick=advOpen;
   luckToast();
   const pw=$("#planWeak"); if(pw) pw.onclick=()=>{ selectTopics([weak]); goTab("cards"); setFilter("notknown"); $("#cardArea").scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); };
 }
