@@ -2315,7 +2315,7 @@ function renderQuiz(){
     if(quiz.shown){
       const next=ok=>{ quiz.marks[quiz.i]=ok; const wasDue=isDue(d.id), unv = ok && checkTyped(quiz.answers[quiz.i]||"", d).score<0.5;
         if(unv) toast("✍️","Marked as right, but small XP","Your answer didn't match the model answer closely, so it earns the XP of a miss. Use the key words from the mark scheme for full XP.",true);
-        mark(d.id, ok?"k":"l"); trackMistake(d.id, ok); answer({ok, el:$(ok?"#qYes":"#qNo"), mode:"quiz", review:wasDue&&ok&&!unv, topic:d.t, unverified:unv}); quiz.i++; quiz.shown=false; if(quiz.i>=quiz.items.length){ quiz.phase="done"; quizDone(); } renderQuiz(); const ta=$("#qAns"); if(ta) ta.focus();
+        mark(d.id, ok?"k":"l"); trackMistake(d.id, ok); answer({ok, el:$(ok?"#qYes":"#qNo"), mode:"quiz", review:wasDue&&ok&&!unv, topic:d.t, unverified:unv, blank:(quiz.answers[quiz.i]||"").replace(/\s/g,"").length<3});   // a blank answer earns nothing quiz.i++; quiz.shown=false; if(quiz.i>=quiz.items.length){ quiz.phase="done"; quizDone(); } renderQuiz(); const ta=$("#qAns"); if(ta) ta.focus();
         if(!ok) openLearn([d], ()=>{ const t2=$("#qAns"); if(t2) t2.focus({preventScroll:true}); }); };
       $("#qYes").onclick=()=>{ if(!(quiz.answers[quiz.i]||"").trim()){ toast("✍️","Write an answer first","A blank answer can't be marked as right. Tap Not quite instead.",true); return; } next(true); }; $("#qNo").onclick=()=>next(false);
       $("#qYes").focus({preventScroll:true});
@@ -2645,7 +2645,8 @@ function goalMet(){
   if(G.streak%7===0 && G.freeze<2){ G.freeze++; setTimeout(()=>toast("🧊","Streak freeze earned","It saves your streak if you miss a day."),1200); }
   const th=THEMES.find(x=>x.days===G.streak && G.streak===G.best); if(th) setTimeout(()=>{ toast("🔥",`${G.streak}-day streak!`,`New theme unlocked: ${th.name}. Switch to it in Progress → Themes.`); confetti(220); },2200);
 }
-function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified}){
+function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified, blank}){
+  if(blank){ REPEAT_NOW=false; sfx("no"); if(el) floater("Write an answer to earn XP", el, "meh"); return 0; }   // a blank answer earns nothing and doesn't count towards the daily goal or streak
   checkStreak();
   if(REPEAT_NOW){ REPEAT_NOW=false; sfx(ok?"ok":"no"); if(el) floater("Done 3× today: no XP for this card", el, "meh");
     if(!G.repTold || G.repTold!==today()){ G.repTold=today(); toast("🔁","You've answered this card 3 times today","It won't earn XP or count towards your goal again until tomorrow. Try some different cards!",true); }
@@ -2675,7 +2676,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified}
   if(topic){ if(!G.tday || G.tday.d!==t) G.tday={d:t, c:{}}; G.tday.c[topic]=(G.tday.c[topic]||0)+1; }
   if(gold && ok){ sfx("gold"); confetti(70); } else sfx(ok?"ok":"no");
   addXP(xp, el, "+"+xp+" XP"+(mult>1?"  ×"+mult:"")+(tired<1?" 🥱":""));
-  if(!ok) floater("+"+xp+" XP for honesty", el, "meh");
+  if(!ok && xp) floater("+"+xp+" XP for honesty", el, "meh");
   bumpCombo(ok);
   if(G.hist[t]>=G.goal && G.last!==t) goalMet();
   checkBadges(); save(); renderHud();
@@ -3748,12 +3749,12 @@ function arcFinish(){
     if(win){ G.st.bossWins=(G.st.bossWins||0)+1; if(flaw) G.st.flawless=(G.st.flawless||0)+1; }
   }
   if(arc.mode==="fix"){ bonus=arc.right*3; }
-  if(arc.mode==="terms"){ bonus=10+arc.score*2; if(arc.score>st.terms){ st.terms=arc.score; arc.best=true; } }
+  if(arc.mode==="terms"){ bonus=(fin?10:0)+arc.score*2; if(arc.score>st.terms){ st.terms=arc.score; arc.best=true; } }
   if(arc.mode==="daily"){
     const log=arc.items.map((x,i)=>arc.log[i]?arc.log[i].ok:false), score=log.filter(Boolean).length;
     G.daily[today()]={started:true, done:true, score, time:Date.now()-arc.t0, log, items:arc.items.map(slim)};
     arc.log=arc.items.map((x,i)=>({item:x, ok:log[i]}));
-    bonus=30+score*5; if(score===10) bonus+=50;
+    bonus=(fin?30:0)+score*5; if(score===10) bonus+=50;   // no base bonus for opening it and quitting
   }
   if(Date.now()-arc.t0<5000) G.flags.ragequit=1;
   if(arc.mode==="blitz" && arc.score===450) G.flags.shock450=1;
@@ -6616,7 +6617,8 @@ function renderParent(){
   const got=pm.res.filter(r=>r.r==="k").length, part=pm.res.filter(r=>r.r==="h").length, n=pm.res.length;
   const revisit=pm.res.filter(r=>r.r!=="k");
   const msg = !n ? "No questions answered this time." : got/n>=.8 ? "Brilliant! They really know this." : got/n>=.5 ? "Good effort. A few to go over again." : "These topics need more practice. Little and often is best.";
-  if(n && !pm.claimed){ pm.claimed=true; const bonus=10+got*3; addXP(bonus,false); G.st.parent=(G.st.parent||0)+1; checkBadges(); save(); }
+  if(n && !pm.claimed){ pm.claimed=true; const bonus=n>=5 ? 10+got*3 : 0;   // at least 5 questions before the bonus, so start-and-stop pays nothing
+    addXP(bonus,false); G.st.parent=(G.st.parent||0)+1; checkBadges(); save(); }
   area.innerHTML=`<div class="empty"><h3>👪 Parent quiz complete</h3><p class="score">${got}/${n}</p><p class="muted">${part?`${part} partly right · `:""}${msg}</p>
     <button class="btn" id="pmAgain">Test again</button> <button class="btn ghost" id="pmBack">Change topics</button></div>
     ${revisit.length?`<div class="box"><h3 style="margin-top:0">To go over together</h3><ul class="results">${revisit.map(r=>`<li class="no"><b>${esc(r.d.q)}</b><div class="ans">${esc(r.d.a)}</div>${whyHTML(BY_ID[r.d.id])}</li>`).join("")}</ul>
