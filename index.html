@@ -1846,7 +1846,7 @@ function fmtAnswer(a,id){
 const NEVER = "9999-12-31";
 const SCHEDULE = {
   y11: { "Language, thought & communication":"2027-03-01" },
-  y10: { "Perception":"2026-12-11", "Social influence":"2027-02-28", "RM":"2027-02-28",
+  y10: { "Perception":"2026-12-01", "Social influence":"2027-02-28", "RM":"2027-02-28",
          "Brain & neuropsychology":"2027-03-16", "Psychological problems":"2027-06-01",
          "Development":NEVER, "Language, thought & communication":NEVER },
 };
@@ -1886,7 +1886,12 @@ const TOPIC_IDEAS = [
 const nameTopic = s => { for(const [k,re] of TOPIC_NAMES) if(re.test(s)) return k; return null; };
 const ideaTopic = s => nameTopic(s) || (()=>{ for(const [k,re] of TOPIC_IDEAS) if(re.test(s)) return k; return null; })();
 const notYetText = s => { const t=nameTopic(s); return !!t && NOT_YET.has(t); };
-const gameOK = d => taught(d.t) && !(d.t==="Exam skills" && notYetText(d.q+" "+d.a));
+/* Parts of a topic held back until they've been taught. Within the topic itself the wider pattern applies;
+   elsewhere (untagged game decks) only the study names do. */
+const HOLDS = [{y:"y10", until:"2026-12-04", t:"Perception",
+  re:/gilchrist|nesberg|sanford|bruner and goodman|motivation|\bhung(?:er|ry)\b|food[- ]deprived|without food|\bcoins?\b/i, names:/gilchrist|nesberg|sanford|bruner and goodman/i}];
+const heldItem = (t, s) => HOLDS.some(x=>x.y===YR && !DEMO && dstr(new Date())<x.until && (t===x.t ? x.re : x.names).test(s||""));
+const gameOK = d => taught(d.t) && !(d.t==="Exam skills" && notYetText(d.q+" "+d.a)) && !heldItem(d.t, d.q+" "+d.a);
 
 /* ---- topic stages: every topic must reach each 20% step before any topic can go further ---- */
 const STAGE_STEP = 20;   // percent per stage. Set to 0 to switch topic locking off.
@@ -1904,7 +1909,7 @@ function stageInfo(){
   return {on:true, cap, stage, locked, fr, reached:Object.values(fr).filter(f=>f>=cap-1e-9).length, total:Object.keys(fr).length};
 }
 // locked topics are fully locked: nothing from them comes up until every other topic catches up
-function pool(){ const s=new Set(store.sel), L=stageInfo().locked; return DATA.filter(d=>s.has(d.t) && !L.has(d.t)); }
+function pool(){ const s=new Set(store.sel), L=stageInfo().locked; return DATA.filter(d=>s.has(d.t) && !L.has(d.t) && !heldItem(d.t, d.q+" "+(d.a||""))); }
 const unlockedNow = () => { const L=stageInfo().locked; return d => !L.has(d.t); };
 
 /* ---------- meter + chips ---------- */
@@ -2102,7 +2107,7 @@ function cgDone(ok){
   nx.onclick=go; if(ok) setTimeout(()=>{ if($("#cgNext")===nx) go(); },1200);
   else { const id=deck[pos], again=learnAgain(id); openLearn([BY_ID[id]], ()=>{ if($("#cgNext")===nx) go(); }, {again}); }
 }
-function newDeck(){
+function newDeck(){ MC_DONE={};
   let p = pool();
   if(filter==="notknown") p=p.filter(d=>status(d.id)!=="k");
   if(filter==="learning") p=p.filter(d=>status(d.id)==="l");
@@ -2167,9 +2172,10 @@ function renderCard(){
   wireActions();
 }
 const flipReady = () => flipTyped.trim().length>=2;
-let mcCur=null;
+let mcCur=null, MC_DONE={};
 function renderMcCard(){
   const area=$("#cardArea"), d=BY_ID[deck[pos]], t=TMAP[d.t], st=status(d.id), gold=golds.has(d.id), due=isDue(d.id), dn=dueCount();
+  if(mcPicked===null && MC_DONE[pos+":"+d.id]!==undefined) mcPicked=MC_DONE[pos+":"+d.id];   // coming back to a card you've already answered
   if(mcPicked===null || !mcCur || mcCur.id!==d.id){ const m=mcFor(d, rngFrom("fc-"+d.id+"-"+pos)); mcCur={id:d.id, opts:m.opts, correct:m.correct}; }
   const stLabel = st==="k"?'<span class="pill k">Known</span>':st==="l"?'<span class="pill l">Still learning</span>':'';
   const done=mcPicked!==null, ok=done && mcPicked===mcCur.correct;
@@ -2193,7 +2199,7 @@ function renderMcCard(){
 }
 function mcPick(i){
   if(mcPicked!==null || !mcCur) return;
-  mcPicked=i; const ok=i===mcCur.correct, id=deck[pos];
+  mcPicked=i; MC_DONE[pos+":"+deck[pos]]=i; const ok=i===mcCur.correct, id=deck[pos];
   const el=document.querySelector(`[data-mc="${i}"]`);
   // record the result like the other modes, but stay on the card so they can read the answer
   const wasDue=isDue(id); sessionRes[id]=ok?"k":"l";
@@ -2472,9 +2478,13 @@ document.addEventListener("keydown", e=>{ if(!repOpen) return; if(e.key==="Escap
 function checkPal(){ const s=String(G.xp); if(s.length>=3 && s===[...s].reverse().join("")) flag("palindrome"); }
 /* ---- mistakes bank: wrong anywhere -> bank; right twice in a row -> fixed ---- */
 const mistakeCount = () => Object.keys(G.mistakes).filter(id=>BY_ID[id]).length;
+/* Anti-farming: the same card only earns rewards 3 times a day (first try + the two times a missed card comes back). */
+let REPEAT_NOW=false;
+const REPEAT_MAX=3;
 function trackMistake(id, ok){
   if(!id || !BY_ID[id]) return;
-  anCard(id, ok);
+  const t=today(); if(!G.rep || G.rep.d!==t) G.rep={d:t, c:{}}; const n=G.rep.c[id]=(G.rep.c[id]||0)+1; REPEAT_NOW = n>REPEAT_MAX;
+  if(!REPEAT_NOW) anCard(id, ok);
   if(!ok){ G.mistakes[id]=0; return; }
   if(G.mistakes[id]===undefined) return;
   G.mistakes[id]++;
@@ -2615,7 +2625,11 @@ function goalMet(){
   const th=THEMES.find(x=>x.days===G.streak && G.streak===G.best); if(th) setTimeout(()=>{ toast("🔥",`${G.streak}-day streak!`,`New theme unlocked: ${th.name}. Switch to it in Progress → Themes.`); confetti(220); },2200);
 }
 function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified}){
-  checkStreak(); anAnswer(mode, ok);
+  checkStreak();
+  if(REPEAT_NOW){ REPEAT_NOW=false; sfx(ok?"ok":"no"); if(el) floater("Done 3× today: no XP for this card", el, "meh");
+    if(!G.repTold || G.repTold!==today()){ G.repTold=today(); toast("🔁","You've answered this card 3 times today","It won't earn XP or count towards your goal again until tomorrow. Try some different cards!",true); }
+    save(); return 0; }
+  anAnswer(mode, ok);
   const t=today();
   G.st.cards++; if(ok) G.st.right++;
   if(!ok && combo===7) G.flags.miller=1;
@@ -3592,7 +3606,7 @@ function startArc(mode){ anPlay("arcade:"+mode);
   Object.assign(arc,{mode, phase:"play", i:0, score:0, right:0, lives:3, log:[], xp:0, best:false, locked:false, t0:Date.now(), items:[], base:[], bi:0});
   resetCombo();
   if(mode==="daily"){
-    const rng=rngFrom("daily-"+today()), core=DATA.filter(d=>d.id<5000 && taught(d.t));
+    const rng=rngFrom("daily-"+today()), core=DATA.filter(d=>d.id<5000 && taught(d.t) && !heldItem(d.t, d.q+" "+d.a));
     const items=taught("RM") ? shuffleR(core,rng).slice(0,6).concat(shuffleR(EXAM_ITEMS(),rng).slice(0,2), [genRM(rng,"maths"), genRM(rng,"rm")]) : shuffleR(core,rng).slice(0,7).concat(shuffleR(EXAM_ITEMS(),rng).slice(0,3));
     { const L=stageInfo().locked; if(L.size){ const used=new Set(items.map(x=>x.id)), spare=shuffleR(core.filter(d=>!L.has(d.t) && !used.has(d.id)), rngFrom("daily-spare-"+today()));
         for(let i=0;i<items.length;i++) if(items[i] && L.has(items[i].t) && spare.length) items[i]=spare.shift(); } }   // locked topics stay locked, even in the Daily 10
@@ -3606,7 +3620,7 @@ function startArc(mode){ anPlay("arcade:"+mode);
     const ok=unlockedNow(); arc.items=shuffle(DATA.filter(d=>G.mistakes[d.id]!==undefined && gameOK(d) && ok(d))).slice(0,10); arc.rng=Math.random;
     if(!arc.items.length){ arc.phase="menu"; renderArcade(); return; }
   } else if(mode==="terms"){
-    const s=new Set(store.sel), L=stageInfo().locked; let p=TERMS.filter(x=>s.has(x.t) && taught(x.t) && !L.has(x.t)); if(p.length<10) p=TERMS.filter(x=>taught(x.t) && !L.has(x.t));
+    const s=new Set(store.sel), L=stageInfo().locked; let p=TERMS.filter(x=>s.has(x.t) && taught(x.t) && !L.has(x.t) && !heldItem(x.t, x.term+" "+x.def)); if(p.length<10) p=TERMS.filter(x=>taught(x.t) && !L.has(x.t));
     arc.items=shuffle(p).slice(0,10);
   } else {
     const ok=unlockedNow(); arc.base=shuffle(pool().filter(gameOK)); if(!arc.base.length) arc.base=shuffle(DATA.filter(d=>d.id<5000 && gameOK(d) && ok(d))); arc.rng=Math.random;
@@ -4184,7 +4198,7 @@ const NX_BUILD = {
   odd(){
     const out=[];
     const decks=SWIPE.filter(d=>{ const a=d[3].filter(x=>x[1]===0).length, b=d[3].filter(x=>x[1]===1).length; return (a>=3&&b>=1)||(b>=3&&a>=1); });
-    const tops=[...new Set(TERMS.filter(x=>taught(x.t) && x.t!=="Exam skills").map(x=>x.t))];
+    const tops=[...new Set(TERMS.filter(x=>taught(x.t) && x.t!=="Exam skills" && !heldItem(x.t, x.term+" "+x.def)).map(x=>x.t))];
     for(let n=0; n<NX_ROUNDS.odd*3 && out.length<NX_ROUNDS.odd; n++){
       if(decks.length && (n%2===0 || tops.length<2)){
         const d=nxPick1(decks), side=[0,1].filter(s=>d[3].filter(x=>x[1]===s).length>=3 && d[3].some(x=>x[1]!==s)); if(!side.length) continue;
@@ -4408,7 +4422,7 @@ function labBruner(){
 }
 
 /* ================= PSYCHLE (daily key term) ================= */
-const PSY_WORDS = (()=>{ const seen=new Set(); return TERMS.filter(x=>taught(x.t) && /^[a-z]{5,8}$/i.test(x.term) && !seen.has(x.term.toLowerCase()) && seen.add(x.term.toLowerCase())); })();
+const PSY_WORDS = (()=>{ const seen=new Set(); return TERMS.filter(x=>taught(x.t) && !heldItem(x.t, x.term+" "+x.def) && /^[a-z]{5,8}$/i.test(x.term) && !seen.has(x.term.toLowerCase()) && seen.add(x.term.toLowerCase())); })();
 const psyNo = () => dayNum(today())-dayNum("2026-11-01")+1;
 const PSY_ORDER = shuffleR(PSY_WORDS, rngFrom("psychle-order-v1"));
 function psyToday(){ const n=psyNo(); return PSY_ORDER[((n%PSY_ORDER.length)+PSY_ORDER.length)%PSY_ORDER.length]; }
@@ -4515,7 +4529,8 @@ function rareRound(dt){ const d=new Date((dt||today())+"T12:00:00"), sinceMon=(d
   const nx=new Date(s); nx.setDate(s.getDate()+(sinceMon>=3?4:3));
   if(dayNum(start)<dayNum("2026-11-30")) return {n:1, key:"2026-11-23", next:"Monday"};   // round 1 runs from launch until Monday 30 November
   return {n:Math.round((dayNum(start)-dayNum("2026-11-30"))*2/7)+2, key:start, next:nx.toLocaleDateString("en-GB",{weekday:"long"})}; }
-function rarePrompts(){ const r=rareRound(), out=[], L=RARE_ORDER.length, lock=stageInfo().locked;
+function rarePrompts(){ const r=rareRound(); if(G.rare && G.rare.k===r.key && G.rare.qs){ const got=G.rare.qs.map(q=>RARE.find(p=>p.q===q)).filter(Boolean); if(got.length) return got; }
+  const out=[], L=RARE_ORDER.length, lock=stageInfo().locked;
   for(let j=0; out.length<7 && j<L; j++){ const p=RARE[RARE_ORDER[((r.n*7+j)%L+L)%L]]; if(!NOT_YET.has(p.t) && !lock.has(p.t)) out.push(p); }
   return out; }
 let RARE_FREQ=null;
@@ -4539,7 +4554,7 @@ function rareMatch(p, typed){
     const tol=n.length>=8?2:n.length>=5?1:0; if(tol && Math.abs(t.length-n.length)<=tol && lev(t,n)<=tol) return i;
     if(n.length>=5 && t.includes(n) && t.length<=n.length+10) return i; }
   return -1; }
-function rareState(){ const r=rareRound(); if(!G.rare || G.rare.k!==r.key) G.rare={k:r.key, n:r.n, i:0, res:[], done:false, t0:0}; return G.rare; }
+function rareState(){ const r=rareRound(); if(!G.rare || G.rare.k!==r.key){ G.rare={k:r.key, n:r.n, i:0, res:[], done:false, t0:0}; G.rare.qs=rarePrompts().map(p=>p.q); } else if(!G.rare.qs) G.rare.qs=rarePrompts().map(p=>p.q); return G.rare; }
 function rareStart(){ anPlay("rare"); clearInterval(arc.timer); arc.phase="rare"; arc.mode="rare"; const st=rareState();
   if(st.t0 && !st.done && st.res.length===st.i && Date.now()-st.t0>(RARE_SECS+2)*1000) rareSubmit(true, true);   // left mid-question: that one counts as missed
   rareRender(); arcToTop(); }
@@ -6734,10 +6749,10 @@ $("#installBtn").onclick=async()=>{ if(installEvt){ installEvt.prompt(); const c
 (function(){
   const open = (...ks) => ks.every(k=>!k || taught(k));
   const strip=(arr,keep)=>{ for(let i=arr.length-1;i>=0;i--) if(!keep(arr[i])) arr.splice(i,1); };
-  strip(STUDY_FACTS, s=>open(nameTopic(s[0]))); strip(CLUESETS, s=>open(nameTopic(s[0])));
-  strip(ORDERS, o=>open(ideaTopic(o[0]))); strip(FLAWS, f=>open("RM", nameTopic(f.join(" "))));
+  strip(STUDY_FACTS, s=>open(nameTopic(s[0])) && !heldItem(null, s.join(" "))); strip(CLUESETS, s=>open(nameTopic(s[0])) && !heldItem(null, JSON.stringify(s)));
+  strip(ORDERS, o=>open(ideaTopic(o[0])) && !heldItem(null, JSON.stringify(o))); strip(FLAWS, f=>open("RM", nameTopic(f.join(" "))) && !heldItem(null, f.join(" ")));
   const DECK_TOPIC = {"Monocular or binocular?":"Perception","IV or DV?":"RM","Situational or dispositional?":"Social influence","Positive or negative correlation?":"RM"};
-  SWIPE.forEach(d=>strip(d[3], it=>open(DECK_TOPIC[d[0]], ideaTopic(it[0]+" "+it[2]))));
+  SWIPE.forEach(d=>strip(d[3], it=>open(DECK_TOPIC[d[0]], ideaTopic(it[0]+" "+it[2])) && !heldItem(null, it.join(" "))));
 })();
 // which arcade games have enough content for this year group right now
 const SWIPE_MIN = 6;
