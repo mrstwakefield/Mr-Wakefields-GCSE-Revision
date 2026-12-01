@@ -559,6 +559,18 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 @media (max-width:560px){.den-room{height:230px}.den-pet{width:84px}.den-bed{font-size:34px}}
 @media (prefers-reduced-motion:reduce){.den-pet{transition:none}.den-snow,.den-lava i,.den-zz{animation:none}}
 
+.tt-sheet{max-width:560px}.tt-l{display:grid;gap:4px;font-weight:700;font-size:14px;margin:8px 0}.tt-l select,.tt-l input{font:inherit;font-weight:400;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.tt-days{display:flex;flex-wrap:wrap;gap:6px}.tt-day{font:inherit;font-weight:600;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.tt-day[aria-pressed="true"]{background:var(--good);border-color:var(--good);color:var(--card)}
+.tt-list{display:grid;gap:4px;max-height:50vh;overflow:auto;margin-bottom:6px}.tt-row{display:grid;grid-template-columns:96px minmax(0,1fr) 26px;gap:8px;align-items:center;padding:7px 10px;border-radius:10px;background:var(--soft);font-size:14px}
+.tt-row.now{background:var(--good-bg);outline:2px solid var(--good)}.tt-row.past{opacity:.55}.tt-row i{font-style:normal;text-align:center}
+.nc-luck{background:linear-gradient(135deg,#DFF7E5,#FFF3C4);color:#1E3A2B;border-color:#7CC48F;flex-basis:100%}.nc-luck small{color:#3F5A48}
+.dn-list{display:grid;gap:8px;padding-left:22px}.dn-list li span{display:block;font-size:13px}
+.dn-show{position:fixed;inset:0;z-index:9500;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;padding:24px max(24px,env(safe-area-inset-left,0px))}
+.dn-top{display:flex;justify-content:space-between;align-items:center;font:700 20px var(--display)}
+.dn-card{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px;max-width:1100px;margin:0 auto}
+.dn-q{font:800 clamp(28px,4.4vw,56px)/1.2 var(--display);margin:0}.dn-sc{font-size:clamp(18px,2.2vw,28px);color:var(--muted);margin:0}
+.dn-a{font:700 clamp(24px,3.4vw,44px)/1.25 var(--display);background:var(--good-bg);border-radius:20px;padding:18px 26px}.dn-why{font-size:clamp(16px,1.8vw,24px);color:var(--muted);margin:0}.dn-wait{font-size:22px;color:var(--muted)}
+.dn-nav{display:flex;justify-content:center;gap:12px}.dn-nav .btn{font-size:20px;padding:12px 24px}
 .plan-extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .nudge-card{display:flex;align-items:center;gap:10px;flex:1 1 230px;min-width:0;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--ink);font:inherit;font-size:14px;line-height:1.3}
 button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)}
@@ -4955,6 +4967,7 @@ function petDaysAway(){ const days=Object.keys(G.hist||{}).filter(d=>G.hist[d]>0
 function petMood(){
   const away=petDaysAway(), td=(G.hist||{})[today()]||0;
   if(away<0) return "new";
+  if(typeof examToday==="function" && examToday()) return "luck";
   if(away===0){ if(td>=60) return "tired"; if(td<10 && missedYesterday()) return "missed"; return td>=G.goal ? "ecstatic" : "happy"; }
   if(away===1) return "waiting";
   if(away===2) return "sleepy";
@@ -4967,6 +4980,7 @@ function petMsg(m){ const P=petOf(), [him,he]=P.pr, He=he[0].toUpperCase()+he.sl
     waiting:`is waiting for you. Answer a few questions to keep ${him} happy.`,
     sleepy:`is getting sleepy… 😴 ${He} misses you. Revise today to perk ${him} up.`,
     missed:`missed you yesterday… 🥺 Answer 10 questions to cheer ${him} up (${Math.min((G.hist||{})[today()]||0,10)}/10).`,
+    luck:`is wishing you luck today! 🍀 You've got this.`,
     tired:`is getting tired 🥱 Short daily sessions work best (the spacing effect). Come back tomorrow for full XP!`,
     asleep:`has fallen fast asleep 💤 Answer some questions to wake ${him} up!`}[m]; }
 const PET_MSG = new Proxy({}, {get:(_,m)=>petMsg(m)});   // old name, kept so older code still works
@@ -5060,7 +5074,7 @@ const PET_ART = {
 };
 function petSVG(stage, mood, px, kind){
   kind = kind || petKind(); const A=PET_ART[kind]||PET_ART.rat, a=A.a;
-  mood = mood==="tired" ? "sleepy" : mood==="missed" ? "waiting" : mood;
+  mood = mood==="tired" ? "sleepy" : mood==="missed" ? "waiting" : mood==="luck" ? "happy" : mood;
   const sc=.62+stage*.076, sleepy=mood==="sleepy"||mood==="asleep", happy=mood==="ecstatic"||mood==="happy"||mood==="new";
   const [ex1,ex2,ey]=a.e, [mx,my]=a.m, [hx,hy]=a.hd, [nx,ny]=a.nk;
   const custom = A.eyes && !sleepy ? A.eyes(mood) : null;
@@ -5440,7 +5454,7 @@ function tMain(){
   let remembered=null; try{ remembered=localStorage.getItem(TKEY); }catch(e){}
   $("#teacherApp").innerHTML=`<div class="t-wrap">
     <div class="t-top"><h1 class="t-h">🧑‍🏫 Teacher tools</h1><span class="spacer"></span>
-      <button class="btn" id="tProj">📽️ Projector mode</button><a class="btn ghost" href="./?demo" target="_blank" rel="noopener" id="tDemo">🎓 Demo (all unlocked)</a><button class="btn ghost" id="tPrint">🖨️ Print</button><button class="btn ghost" id="tLockBtn">🔒 Lock</button></div>
+      <button class="btn" id="tProj">📽️ Projector mode</button><button class="btn ghost" id="tDoNow">🎯 Do now</button><a class="btn ghost" href="./?demo" target="_blank" rel="noopener" id="tDemo">🎓 Demo (all unlocked)</a><button class="btn ghost" id="tPrint">🖨️ Print</button><button class="btn ghost" id="tLockBtn">🔒 Lock</button></div>
     <div class="box t-noprint"><h3>Paste progress codes <small>Students copy theirs from the Save tab</small></h3>
       <textarea id="tIn" placeholder="Paste one or many codes here. They can be mixed in with other text, e.g. copied from a Google Classroom thread."></textarea>
       <div class="card-actions"><button class="btn" id="tAdd">Add codes</button><button class="btn ghost" id="tClear">Clear all</button>
@@ -5449,6 +5463,7 @@ function tMain(){
     <div id="tOut"></div>
     <p class="muted t-note">Codes are self-reported by students and could in theory be edited, so treat them as a guide. Codes aren't sent anywhere: they only live on this page${remembered?" and in this browser (Remember is on)":" until you close the tab"}.</p></div>`;
   $("#tProj").onclick=()=>projSetup();
+  $("#tDoNow").onclick=doNowOpen;
   $("#tPrint").onclick=()=>window.print();
   $("#tLockBtn").onclick=()=>{ try{ sessionStorage.removeItem("fount-teacher"); }catch(e){} T.reports.clear(); tLock(); };
   $("#tAdd").onclick=()=>{ addCodes($("#tIn").value); $("#tIn").value=""; };
@@ -5776,6 +5791,114 @@ function classHTML(){
   const goal=Math.max(500, Math.ceil(Math.max(last*1.1, n+200)/500)*500), who=YEAR?YEAR_NAME(YEAR):"Everyone";
   return `<div class="nudge-card class-ch"><span class="nc-ic">🏫</span><span><b>This week ${esc(who)} answered ${n.toLocaleString()} questions.</b> Can we beat ${goal.toLocaleString()}?<i class="cc-bar"><u style="width:${Math.min(100,n/goal*100)}%"></u></i></span></div>`;
 }
+/* ---- Revision timetable: pick an exam, free evenings and session length; a spaced plan feeds Today's plan ---- */
+const PAPER_TOPICS = {p1:["Memory","Perception","Development","RM"], p2:["Social influence","Language, thought & communication","Brain & neuropsychology","Psychological problems","RM"]};
+const WEEKDAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+function examTopics(name){ const n=(name||"").toLowerCase(); const ts = /paper 1/.test(n) ? PAPER_TOPICS.p1 : /paper 2/.test(n) ? PAPER_TOPICS.p2 : TOPICS.map(t=>t.key).filter(k=>k!=="Exam skills"); return ts.filter(taught); }
+function ttBuild(cfg){
+  const sessions=[]; const cur=new Date(today()+"T12:00:00");
+  for(let n=0;n<400;n++){ const s=ymdOf(cur); if(s>=cfg.d) break; if(cfg.days.includes((cur.getDay()+6)%7)) sessions.push(s); cur.setDate(cur.getDate()+1); }
+  const per = cfg.mins>=30 ? 3 : 2, stats=topicStats(), w={}, last={}, mate={}, plan={};
+  cfg.topics.forEach(k=>{ const s=stats.find(x=>x.key===k); w[k]=1.25-((s?s.k:0)/100)+Math.random()*.2; });   // weaker topics come round more often; a little jitter varies the pairings
+  sessions.forEach((s,i)=>{
+    if(i===sessions.length-1 && sessions.length>=3){ plan[s]=["mixed"]; return; }   // the last session before the exam: a bit of everything
+    const pick=[], pool=[...cfg.topics];
+    while(pick.length<Math.min(per,pool.length+pick.length) && pool.length){ pool.sort((a,b)=>sc(b)-sc(a)); const k=pool.shift(); pick.push(k); last[k]=i; }
+    plan[s]=pick; pick.forEach(k=>mate[k]=pick.filter(x=>x!==k));
+    function sc(k){ const gap = last[k]===undefined ? 9 : i-last[k]; return w[k]*Math.min(gap,9) + (gap===0?-100:0) - (pick.some(x=>(mate[k]||[]).includes(x)) ? 2.5 : 0); }   // mix up which topics share a session
+  });
+  return plan;
+}
+function ttToday(){ const tt=G.tt, t=today(); if(!tt || t>=tt.d) return null; return tt.plan[t] || null; }
+function ttProgress(topics){ const c=(G.tday&&G.tday.d===today()) ? G.tday.c : {};
+  if(topics[0]==="mixed"){ const ts=examTopics(G.tt.exam), n=ts.reduce((a,k)=>a+(c[k]||0),0); return {done:n>=20, txt:`${Math.min(n,20)}/20`}; }
+  const ns=topics.map(k=>Math.min(c[k]||0,10)); return {done:ns.every(n=>n>=10), txt:ns.map(n=>n+"/10").join(" · ")}; }
+const ttNames = ts => ts[0]==="mixed" ? `mixed review: all ${esc(G.tt.exam)} topics` : ts.map(k=>esc((TMAP[k]||{}).name||k)).join(" + ");
+function ttGo(topics){ const L=stageInfo().locked;
+  const ts = (topics[0]==="mixed" ? examTopics(G.tt.exam) : topics).filter(k=>!L.has(k)); selectTopics(ts.length?ts:examTopics(G.tt.exam).filter(k=>!L.has(k)));
+  goTab("cards"); setFilter(topics[0]==="mixed" ? "all" : "notknown"); const a=$("#cardArea"); if(a) a.scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); }
+function ttNext(){ const tt=G.tt; if(!tt) return null; const t=today(); const ds=Object.keys(tt.plan).filter(d=>d>=t && d<tt.d).sort(); return ds[0] ? [ds[0], tt.plan[ds[0]]] : null; }
+function ttOpen(){
+  const el=document.createElement("div"); el.className="rep-ov";
+  const ex=EXAMS.filter(x=>(!x.year||x.year===YR) && x.d>today());
+  const draw=()=>{
+    const tt=G.tt;
+    if(tt && tt.d>today()){
+      const days=Object.keys(tt.plan).sort(), t=today();
+      el.innerHTML=`<div class="rep-sheet tt-sheet" role="dialog" aria-modal="true" aria-labelledby="ttH"><h3 id="ttH">📅 Your revision timetable</h3>
+        <p class="muted" style="margin:0 0 10px">For your <b>${esc(tt.exam)}</b> on ${niceDate(tt.d)} · ${tt.mins}-minute sessions on ${tt.days.map(d=>WEEKDAYS[d]).join(", ")}. Each session shows up in Today's plan.</p>
+        <div class="tt-list">${days.map(d=>{ const past=d<t, now=d===t, done=(tt.done||{})[d]; return `<div class="tt-row ${now?"now":""} ${past?"past":""}"><b>${now?"Today":niceDate(d)}</b><span>${ttNames(tt.plan[d])}</span><i>${done?"✅":past?"–":now?"👉":""}</i></div>`; }).join("")||'<p class="muted">No free evenings before the exam. Try picking more days.</p>'}</div>
+        <div class="rep-foot"><button class="btn ghost" id="ttDel">Delete</button><button class="btn ghost" id="ttRe">Change it</button><button class="btn" id="ttX">Done</button></div></div>`;
+      el.querySelector("#ttX").onclick=()=>el.remove();
+      el.querySelector("#ttRe").onclick=()=>{ el.dataset.edit=1; draw(); };
+      el.querySelector("#ttDel").onclick=()=>{ delete G.tt; save(); renderPlan(); el.remove(); toast("📅","Timetable deleted","",true); };
+      if(!el.dataset.edit) return;
+    }
+    const cur=G.tt||{days:[0,1,2,3,6], mins:20};
+    el.innerHTML=`<div class="rep-sheet tt-sheet" role="dialog" aria-modal="true" aria-labelledby="ttH"><h3 id="ttH">📅 Make a revision timetable</h3>
+      <p class="muted" style="margin:0 0 10px">Short, spaced sessions beat one big cram. Pick your exam and when you're free, and the site will plan which topics to do on each day, with your weakest topics coming round most often.</p>
+      <label class="tt-l">Exam<select id="ttEx">${ex.map(x=>`<option value="${x.d}|${esc(x.name)}" ${cur.d===x.d?"selected":""}>${esc(x.name)} (${niceDate(x.d)})</option>`).join("")}<option value="custom">Another date…</option></select></label>
+      <label class="tt-l" id="ttCustomL" hidden>Date<input type="date" id="ttDate" min="${plusDays(today(),2)}"></label>
+      <div class="tt-l">Free days<div class="tt-days">${WEEKDAYS.map((d,i)=>`<button class="tt-day" data-wd="${i}" aria-pressed="${cur.days.includes(i)}">${d}</button>`).join("")}</div></div>
+      <label class="tt-l">Session length<select id="ttMins">${[15,20,30,45].map(m=>`<option ${cur.mins===m?"selected":""}>${m}</option>`).join("")}</select> minutes</label>
+      <div class="rep-foot"><button class="btn ghost" id="ttX">Cancel</button><button class="btn" id="ttGo">Make my timetable</button></div></div>`;
+    const exSel=el.querySelector("#ttEx"); exSel.onchange=()=>{ el.querySelector("#ttCustomL").hidden=exSel.value!=="custom"; }; exSel.onchange();
+    el.querySelectorAll("[data-wd]").forEach(b=>b.onclick=()=>b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")!=="true"));
+    el.querySelector("#ttX").onclick=()=>el.remove();
+    el.querySelector("#ttGo").onclick=()=>{
+      let d, name; if(exSel.value==="custom"){ d=el.querySelector("#ttDate").value; name="exam"; if(!d || d<=today()){ toast("📅","Pick a date in the future","",true); return; } } else [d,name]=exSel.value.split("|");
+      const days=[...el.querySelectorAll("[data-wd]")].filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>+b.dataset.wd); if(!days.length){ toast("📅","Pick at least one free day","",true); return; }
+      const mins=+el.querySelector("#ttMins").value, topics=examTopics(name);
+      G.tt={exam:name, d, days, mins, topics, plan:ttBuild({d, days, mins, topics}), made:today(), done:{}}; save(); track("timetable_made", name);
+      delete el.dataset.edit; renderPlan(); draw(); toast("📅","Timetable made!","Today's plan will show each session's topics.",true); };
+  };
+  document.body.appendChild(el); el.onclick=e=>{ if(e.target===el) el.remove(); }; draw();
+}
+
+/* ---- Exam days: a good-luck message in the morning and an early-night nudge the evening before ---- */
+const examToday = () => EXAMS.find(x=>(!x.year||x.year===YR) && x.d===today());
+const examTomorrow = () => EXAMS.find(x=>(!x.year||x.year===YR) && x.d===plusDays(today(),1));
+function luckHTML(){
+  const ex=examToday(), tm=examTomorrow();
+  if(ex) return `<div class="nudge-card nc-luck"><span class="nc-ic">🍀</span><span><b>Good luck in your ${esc(ex.name)} today!</b><small>About a minute per mark · use details from the scenario · 9-markers: describe, then 3 TDEE paragraphs · never leave a multiple-choice blank · check your calculations at the end. You've got this, from ${esc(G.pet.name)} 🐾</small></span></div>`;
+  if(tm) return `<div class="nudge-card nc-luck"><span class="nc-ic">🌙</span><span><b>${esc(tm.name)} tomorrow</b><small>A quick final review is great, but don't cram late: sleep is when memories lock in. Pack two pens and a calculator, and get an early night.</small></span></div>`;
+  return "";
+}
+function luckToast(){ const ex=examToday(); if(!ex || TEACHER || G.luckDay===today()) return; G.luckDay=today(); save(); setTimeout(()=>toast("🍀",`Good luck in your ${ex.name} today!`,`${G.pet.name} believes in you. About a minute per mark, and use the scenario.`),1500); }
+
+/* ---- Teacher "do now": the class's most-missed cards from the stats sheet, shown one at a time on the projector ---- */
+function doNowOpen(){
+  const el=document.createElement("div"); el.className="rep-ov";
+  el.innerHTML=`<div class="rep-sheet tt-sheet" role="dialog" aria-modal="true"><h3>🎯 Do now: your class's most-missed cards</h3><p class="muted" id="dnMsg">Loading from your stats sheet…</p><div id="dnBody"></div><div class="rep-foot"><button class="btn ghost" id="dnX">Close</button></div></div>`;
+  document.body.appendChild(el); el.querySelector("#dnX").onclick=()=>el.remove();
+  if(!ANALYTICS_URL){ el.querySelector("#dnMsg").textContent="The stats sheet isn't connected."; return; }
+  fetch(ANALYTICS_URL+(ANALYTICS_URL.includes("?")?"&":"?")+"hard=1").then(r=>r.json()).then(data=>{
+    const rows=(data&&data.cards||[]).filter(c=>BY_ID[c[0]]);
+    if(!rows.length){ el.querySelector("#dnMsg").textContent="No card has enough answers yet (each needs at least 8). Check back once students have been revising."; return; }
+    let set="p1"; const pick=()=>{ const ts=set==="all"?null:PAPER_TOPICS[set]; return rows.filter(c=>!ts || ts.includes(BY_ID[c[0]].t)).slice(0,10); };
+    const draw=()=>{ const r=pick();
+      el.querySelector("#dnMsg").innerHTML=`Cards with at least 8 answers, lowest % right first. <span class="seg" style="display:inline-flex;margin-left:6px">${[["p1","Paper 1"],["p2","Paper 2"],["all","All"]].map(([k,l])=>`<button data-dns="${k}" aria-pressed="${set===k}">${l}</button>`).join("")}</span>`;
+      el.querySelector("#dnBody").innerHTML=`<ol class="dn-list">${r.map(c=>`<li><b>${esc(BY_ID[c[0]].q)}</b> <span class="muted">${esc((TMAP[BY_ID[c[0]].t]||{}).name||"")} · ${c[2]}% right of ${c[1]}</span></li>`).join("")||'<li class="muted">Nothing for this paper yet.</li>'}</ol>
+        ${r.length?`<div class="card-actions"><button class="btn" id="dnGo">📽️ Show on the projector</button></div>`:""}`;
+      el.querySelectorAll("[data-dns]").forEach(b=>b.onclick=()=>{ set=b.dataset.dns; draw(); });
+      const g=el.querySelector("#dnGo"); if(g) g.onclick=()=>{ el.remove(); doNowShow(r.map(c=>c[0])); }; };
+    draw();
+  }).catch(()=>{ el.querySelector("#dnMsg").innerHTML="Couldn't load class data. Make sure you've pasted the latest sheet script and deployed it as a <b>new version</b>."; });
+}
+function doNowShow(ids){
+  let i=0, shown=false; const el=document.createElement("div"); el.className="dn-show";
+  const draw=()=>{ const d=BY_ID[ids[i]], ans=d.opt||d.a;
+    el.innerHTML=`<div class="dn-top"><span>🎯 Do now · ${i+1} of ${ids.length}</span><button class="btn ghost" id="dnClose">✕ Close</button></div>
+      <div class="dn-card">${d.sc?`<p class="dn-sc">${esc(d.sc)}</p>`:""}<p class="dn-q">${esc(d.q)}</p>${shown?`<div class="dn-a">${esc(ans)}</div>${d.why?`<p class="dn-why">💡 ${esc(d.why)}</p>`:""}`:`<p class="dn-wait">Write your answer down, then reveal.</p>`}</div>
+      <div class="dn-nav"><button class="btn ghost" id="dnPrev" ${i?"":"disabled"}>‹ Back</button><button class="btn" id="dnRev">${shown?(i<ids.length-1?"Next question ›":"Finish"):"Reveal answer"}</button></div>`;
+    el.querySelector("#dnClose").onclick=close; el.querySelector("#dnPrev").onclick=()=>{ if(i){ i--; shown=false; draw(); } };
+    el.querySelector("#dnRev").onclick=step; };
+  const step=()=>{ if(!shown){ shown=true; draw(); } else if(i<ids.length-1){ i++; shown=false; draw(); } else close(); };
+  const key=e=>{ if(e.key==="Escape") close(); else if([" ","Enter","ArrowRight"].includes(e.key)){ e.preventDefault(); step(); } else if(e.key==="ArrowLeft" && i){ i--; shown=false; draw(); } };
+  const close=()=>{ document.removeEventListener("keydown", key); el.remove(); };
+  document.addEventListener("keydown", key); document.body.appendChild(el); draw();
+}
+
 function renderPlan(){
   const el=$("#plan"); if(!el || TEACHER) return;
   const t=today();
@@ -5796,10 +5919,14 @@ function renderPlan(){
     {id:"planDaily", done:!!(dd&&dd.done), txt:"Play the Daily 10"},
     {id:"planWeak", done:weakN>=10, txt:`10 cards on ${esc(TMAP[weak].name)} <span class="muted">(${Math.min(weakN,10)}/10)</span>`},
   ];
+  const ttT=ttToday(), ttP=ttT && ttProgress(ttT);
+  if(ttT){ tasks[2]={id:"planTT", done:ttP.done, txt:`📅 ${ttT[0]==="mixed"?"Timetable: ":"Timetable: 10 cards each on "}${ttNames(ttT)} <span class="muted">(${ttP.txt})</span>`};
+    if(ttP.done && !(G.tt.done||{})[t]){ G.tt.done=G.tt.done||{}; G.tt.done[t]=1; save(); } }
   const all=tasks.every(x=>x.done);
   // one big button: always does the most useful next thing
   const mist=mistakeCount(), dailyDone=!!(dd&&dd.done);
   const go = dueAll ? {ic:"▶️", h:"Start revising", s:`${dueAll} card${dueAll===1?"":"s"} due for review`, f:()=>$("#planDue").onclick()}
+    : ttT && !ttP.done ? {ic:"📅", h:"Start today's session", s:ttNames(ttT), f:()=>ttGo(ttT)}
     : weakN<10 ? {ic:"▶️", h:"Start revising", s:`${10-weakN} card${10-weakN===1?"":"s"} on ${esc(TMAP[weak].name)}, your weakest topic`, f:()=>$("#planWeak").onclick()}
     : !dailyDone ? {ic:"▶️", h:"Keep revising", s:"Play today's Daily 10", f:()=>$("#planDaily").onclick()}
     : mist ? {ic:"🩹", h:"Keep revising", s:`Fix ${Math.min(mist,10)} of your ${mist} mistake${mist===1?"":"s"}`, f:()=>{ goTab("arcade"); startArc("fix"); }}
@@ -5810,7 +5937,8 @@ function renderPlan(){
     <div class="plan-count">${count}</div>
     <div class="plan-tasks"><b class="plan-h">Today's plan</b>${tasks.map(x=>`<button class="task ${x.done?"done":""}" id="${x.id}" ${x.done&&x.id==="planDaily"?"disabled":""}><span class="tick">${x.done?"✅":"⬜"}</span><span>${x.txt}</span></button>`).join("")}
     <span class="plan-bonus ${all?"got":""}">${all?`✓ +${PLAN_BONUS} XP earned`:`All 3 = +${PLAN_BONUS} XP`}</span></div>
-    ${(()=>{ const wd=weekDays(), wa=weekActive(), fd=fadingTopic(), out=[];
+    ${(()=>{ const wd=weekDays(), wa=weekActive(), fd=fadingTopic(), out=[luckHTML()];
+      { const nx=ttNext(); out.push(`<button class="nudge-card" id="planTTMake"><span class="nc-ic">📅</span><span><b>${G.tt&&G.tt.d>today()?"Your revision timetable":"Make a revision timetable"}</b><small>${G.tt&&G.tt.d>today()?(nx?`Next: ${nx[0]===today()?"today":niceDate(nx[0])}, ${ttNames(nx[1])}`:"No more sessions planned"):"Pick your exam and free evenings for a spaced plan"}</small></span></button>`); }
       out.push(`<div class="nudge-card"><span class="nc-ic">🗓️</span><span><b>This week: ${wa} day${wa===1?"":"s"}</b> ${wd.map(x=>`<i class="wk-dot ${(G.hist||{})[x]>0?"on":""} ${x===today()?"now":""}" title="${x}"></i>`).join("")}<small>${wa>=7?"Perfect week! 🌟":wa>=4?`4-day bonus earned ✓ · 7 days for +250 XP`:`${4-wa} more day${4-wa===1?"":"s"} for +100 XP`}</small></span></div>`);
       if(boxReady()) out.push(`<button class="nudge-card nc-box" id="planBox"><span class="nc-ic">🎁</span><span><b>Mystery box ready!</b><small>You did the Daily 10, so open today's box</small></span></button>`);
       else if(!(G.daily[today()]&&G.daily[today()].done)) out.push(`<button class="nudge-card" id="planBoxLock"><span class="nc-ic">🎁</span><span><b>Mystery box</b><small>Play the Daily 10 to open today's box</small></span></button>`);
@@ -5830,7 +5958,10 @@ function renderPlan(){
   const pf=$("#planFade"); if(pf) pf.onclick=()=>{ selectTopics([pf.dataset.t]); goTab("cards"); setFilter("due"); };
   $("#planRemind").onclick=openReminder;
   $("#planGo").onclick=()=>{ track("start_revising", go.s.replace(/<[^>]*>/g,"")); go.f(); };
-  $("#planWeak").onclick=()=>{ selectTopics([weak]); goTab("cards"); setFilter("notknown"); $("#cardArea").scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); };
+  const ptt=$("#planTT"); if(ptt) ptt.onclick=()=>ttGo(ttT);
+  const ptm=$("#planTTMake"); if(ptm) ptm.onclick=ttOpen;
+  luckToast();
+  const pw=$("#planWeak"); if(pw) pw.onclick=()=>{ selectTopics([weak]); goTab("cards"); setFilter("notknown"); $("#cardArea").scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); };
 }
 $("#mockTopics").onclick=()=>selectTopics(MOCK_TOPICS);
 setTimeout(classFetch, 1500);

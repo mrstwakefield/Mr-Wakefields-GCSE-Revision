@@ -65,7 +65,22 @@ function doGet(e) {
     try { out = weekStats_(); } catch (err) {}
     return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
   }
+  if (e && e.parameter && e.parameter.hard) {   // the teacher's "do now": the most-missed cards, class totals only
+    let out = { ok: 1, cards: [] };
+    try { out = hardCards_(); } catch (err) {}
+    return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+  }
   return ContentService.createTextOutput("The Fount analytics endpoint is working.");
+}
+
+/** Cards with at least 8 answers, lowest % right first: [card #, answers, % right]. */
+function hardCards_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName("Cards"), out = { ok: 1, cards: [] };
+  if (!sh || sh.getLastRow() < 2) return out;
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues();
+  out.cards = rows.map(r => { const right = Number(r[3]) || 0, n = right + (Number(r[4]) || 0); return [Number(r[0]) || 0, n, n ? Math.round(right / n * 100) : 0]; })
+    .filter(c => c[0] && c[1] >= 8).sort((a, b) => a[2] - b[2] || b[1] - a[1]).slice(0, 60);
+  return out;
 }
 
 /** Questions answered this week (Monday to today) and last week, by year group, from the Daily tab. */
