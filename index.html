@@ -1800,8 +1800,8 @@ const RMGEN = {
   nul:rng=>{ const s=pickR(SCEN,rng), nd=`There will be a difference in ${s.dvl} between ${s.ca} and ${s.cb}.`, nul=`There will be no difference in ${s.dvl} between ${s.ca} and ${s.cb}.`;
     return mk(intro(s),"Which of these is the null hypothesis for this study?",nul,[s.h,nd,`To investigate ${s.c}.`],`${nul} A null hypothesis predicts no difference.`,"rm"); },
   ev:rng=>{ const s=pickR(SCEN,rng); return mk(intro(s),"Which of these is a possible extraneous variable in this study?",s.ev,[s.iv,s.dv,"How many participants took part in the study"],`${s.ev}. It isn't the IV, but it could affect the DV if it isn't controlled.`,"rm"); },
-  design:rng=>{ const s=pickR(SCEN,rng), d=pickR(DESIGNS,rng); return mk(`${intro(s)} ${d.txt(s)}`,"Which experimental design was used?",d.n,DESIGNS.filter(x=>x!==d).map(x=>x.n).concat(["Case study"]),`${d.n}, because ${d.why}.`,"rm"); },
-  weak:rng=>{ const s=pickR(SCEN,rng), d=pickR(DESIGNS,rng); return mk(`${intro(s)} ${d.txt(s)}`,"Which is a weakness of the experimental design used in this study?",d.weak,DESIGNS.filter(x=>x!==d).map(x=>x.weak).concat(["Participants cannot be given the right to withdraw"]),`${d.weak}. (This is a ${d.n.toLowerCase()} design.)`,"rm"); },
+  design:rng=>{ const s=pickR(SCEN,rng), d=pickR(DESIGNS,rng); return mk(`${intro(s)} ${d.txt(s)}`,"Which experimental design was used?",d.n,DESIGNS.filter(x=>x!==d).map(x=>x.n).concat([rmPart()?"Correlation":"Case study"]),`${d.n}, because ${d.why}.`,"rm"); },
+  weak:rng=>{ const s=pickR(SCEN,rng), d=pickR(DESIGNS,rng); return mk(`${intro(s)} ${d.txt(s)}`,"Which is a weakness of the experimental design used in this study?",d.weak,DESIGNS.filter(x=>x!==d).map(x=>x.weak).concat([rmPart()?"The IV cannot be changed by the researcher":"Participants cannot be given the right to withdraw"]),`${d.weak}. (This is a ${d.n.toLowerCase()} design.)`,"rm"); },
   counter:rng=>{ const s=pickR(SCEN,rng), d=DESIGNS[1]; return mk(`${intro(s)} ${d.txt(s)}`,"How could the researcher reduce order effects in this study?",`Counterbalancing: half do the ${s.A} condition first, half do the ${s.B} condition first`,[`Randomisation: let each participant pick whether to do the ${s.A} or the ${s.B} condition first`,`Independent groups: split participants randomly into a ${s.A} group and a ${s.B} group`,`Standardisation: give everyone the ${s.A} condition first, with identical instructions`],`Counterbalancing: half the participants do the ${s.A} condition first and half do the ${s.B} condition first, so order effects are balanced out.`,"rm"); },
   sample:rng=>{ const s=pickR(SCEN,rng), sp=pickR(SAMPLES,rng); return mk(`For a study into ${s.c}, a researcher ${sp.txt}.`,"Which sampling method was used?",sp.n,shuffleR(SAMPLES.filter(x=>x!==sp),rng).map(x=>x.n),`${sp.n}, because ${sp.why}.`,"rm"); },
   dtype:rng=>{ const s=pickR(SCEN,rng), dt=pickR(DTYPES,rng); return mk(`In a study into ${s.c}, the researcher ${dt.txt}.`,"What type of data is this?",dt.n,DTYPES.filter(x=>x!==dt).map(x=>x.n),`${dt.n}, because ${dt.why}.`,"rm"); },
@@ -1835,7 +1835,10 @@ const RMGEN = {
 const RM_W = {iv:2,dv:2,dir:2,nondir:1,nul:1,ev:1,design:2,weak:1,counter:1,sample:2,dtype:1,ethics:1,corr:2,mean:3,median:2,mode:2,range:2,pct:2,frac:2,ratio:2,stdform:2,sigfig:2,compare:2};
 const RM_BAG = Object.entries(RM_W).flatMap(([k,w])=>Array(w).fill(k));
 const MATHS_KEYS = ["corr","mean","median","mode","range","pct","frac","ratio","stdform","sigfig","compare"];
-function genRM(rng=Math.random, kind){ const keys = kind==="maths" ? RM_BAG.filter(k=>MATHS_KEYS.includes(k)) : kind==="rm" ? RM_BAG.filter(k=>!MATHS_KEYS.includes(k)) : RM_BAG; return RMGEN[pickR(keys,rng)](rng); }
+const RM_Y10_KEYS = ["iv","dv","dir","nondir","nul","ev","design","weak","counter","corr"];
+function rmPart(){ try{ return rmPartial(); }catch(e){ return false; } }   // false while the page is still loading
+function genRM(rng=Math.random, kind){ if(rmPart()) return RMGEN[pickR(RM_BAG.filter(k=>RM_Y10_KEYS.includes(k) && (kind!=="rm" || k!=="corr")),rng)](rng);
+  const keys = kind==="maths" ? RM_BAG.filter(k=>MATHS_KEYS.includes(k)) : kind==="rm" ? RM_BAG.filter(k=>!MATHS_KEYS.includes(k)) : RM_BAG; return RMGEN[pickR(keys,rng)](rng); }
 
 /* add to the main question bank: exam skills (6001+) and a fixed set of generated RM questions (5001+) */
 EXAM.forEach(([q,opt,wrong,a],i)=>DATA.push({q, a, opt, wrong, t:"Exam skills", id:6001+i}));
@@ -1920,7 +1923,7 @@ function fmtAnswer(a,id){
 const NEVER = "9999-12-31";
 const SCHEDULE = {
   y11: { "Language, thought & communication":"2027-03-01" },
-  y10: { "Perception":"2026-12-01", "Social influence":"2027-02-28", "RM":"2027-02-28",
+  y10: { "Perception":"2026-12-01", "Social influence":"2027-02-28", "RM":"2026-09-01",
          "Brain & neuropsychology":"2027-03-16", "Psychological problems":"2027-06-01",
          "Development":NEVER, "Language, thought & communication":NEVER },
 };
@@ -1932,7 +1935,11 @@ const YEAR_NAME = y => y==="y10" ? "Year 10" : "Year 11";
 const dstr = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const unlockDate = (y,k) => DEMO ? "" : ((SCHEDULE[y]||{})[k] || "");
 const plusDays = (s,n) => { const d=new Date(s+"T12:00:00"); d.setDate(d.getDate()+n); return dstr(d); };
-const stageFromDate = (y,k) => { const u=unlockDate(y,k); return !u ? "" : u===NEVER ? NEVER : plusDays(u, STAGE_GRACE_DAYS); };
+// Year 10 have only been taught part of research methods so far (the Memory and Perception booklets).
+// RM is in their games now, but only those parts; the rest joins on this date. RM counts towards stages from then too.
+const RM_Y10_UNTIL = "2027-02-28";
+const STAGE_FROM = { y10: { "RM": RM_Y10_UNTIL } };
+const stageFromDate = (y,k) => { const o=!DEMO && (STAGE_FROM[y]||{})[k]; if(o) return plusDays(o, STAGE_GRACE_DAYS); const u=unlockDate(y,k); return !u ? "" : u===NEVER ? NEVER : plusDays(u, STAGE_GRACE_DAYS); };
 const taughtFor = (y,k,d) => (d||dstr(new Date())) >= unlockDate(y,k);
 const NOT_YET = new Set(TOPICS.map(t=>t.key).filter(k=>!taughtFor(YR,k)));
 const taught = k => !NOT_YET.has(k);
@@ -1962,8 +1969,25 @@ const ideaTopic = s => nameTopic(s) || (()=>{ for(const [k,re] of TOPIC_IDEAS) i
 const notYetText = s => { const t=nameTopic(s); return !!t && NOT_YET.has(t); };
 /* Parts of a topic held back until they've been taught. Within the topic itself the wider pattern applies;
    elsewhere (untagged game decks) only the study names do. */
+/* Year 10 RM not yet taught. Taught so far: aims, IV/DV, extraneous variables, operationalisation, hypotheses,
+   lab/field/natural experiments, experimental designs, order effects, counterbalancing, randomisation,
+   correlations (not the coefficient), reliability, validity, demand characteristics, mundane realism, generalisability. */
+const RM_LATER_CORE = "sampl(?:e|ing) method|random sampl|opportunity sampl|systematic sampl|stratified|volunteer sampl|self-selected|selector|researcher bias|every (?:10th|nth|\\d+th)|names? in a hat|"
+  + "ethical guideline|ethical issue has been broken|which ethical|\\bbps\\b|british psychological|informed consent|deception|deceiv|right to withdraw|protection from harm|from harm|confidential|debrief|"
+  + "observation|observer|interview|questionnaire|open question|closed question|likert|rating scale|fixed choice|social desirability|case stud|"
+  + "quantitative|qualitative|primary data|secondary data|primary research|secondary research|types of data|"
+  + "\\bthe mean\\b|\\bmean (?:score|of|is)\\b|median|\\bmode\\b|\\brange\\b|standard deviation|normal distribution|skew|central tendency|bar chart|histogram|x-axis|y-axis|percentage|fraction|\\bratio\\b|significant figure|standard form|decimal|calculate|frequency table|"
+  + "pilot|control group|longitudinal|cross-sectional|is a confederate|use a confederate|used confederates|peer review|coefficient|ecological validity|temporal validity";
+const RM_LATER_RE = new RegExp(RM_LATER_CORE, "i"), RM_Y10_OK = /^Explain a strength of a field experiment|^Operationalise 'happiness'/i;
+const RM_LATER = { test: s => RM_LATER_RE.test(s) && !RM_Y10_OK.test(s) };   // within RM cards
+const RM_LATER_ELSEWHERE = new RegExp("self-selection|survey on|random sampl|opportunity sampl|systematic sampl|stratified|volunteer sampl|selector bias|sampling method|"
+  + "\\bbps\\b|informed consent|right to withdraw|protection from harm|confidentiality|debrief|"
+  + "structured interview|interviewer bias|questionnaire|likert|quantitative|qualitative|primary data|secondary data|"
+  + "standard deviation|median|histogram|bar chart|significant figure|standard form|pilot study|peer review|coefficient|covert|overt|inter-observer|behavioural categor|longitudinal|cross-sectional", "i");
 const HOLDS = [{y:"y10", until:"2026-12-04", t:"Perception",
-  re:/gilchrist|nesberg|sanford|bruner and goodman|motivation|\bhung(?:er|ry)\b|food[- ]deprived|without food|\bcoins?\b/i, names:/gilchrist|nesberg|sanford|bruner and goodman/i}];
+  re:/gilchrist|nesberg|sanford|bruner and goodman|motivation|\bhung(?:er|ry)\b|food[- ]deprived|without food|\bcoins?\b/i, names:/gilchrist|nesberg|sanford|bruner and goodman/i},
+  {y:"y10", until:RM_Y10_UNTIL, t:"RM", re:RM_LATER, names:RM_LATER_ELSEWHERE}];
+const rmPartial = () => YR==="y10" && !DEMO && dstr(new Date()) < RM_Y10_UNTIL;
 const heldItem = (t, s) => HOLDS.some(x=>x.y===YR && !DEMO && dstr(new Date())<x.until && (t===x.t ? x.re : x.names).test(s||""));
 const gameOK = d => taught(d.t) && !(d.t==="Exam skills" && notYetText(d.q+" "+d.a)) && !heldItem(d.t, d.q+" "+d.a);
 
@@ -7377,6 +7401,8 @@ function modeLock(k){
   const nx=nextUnlocks()[0], when = nx ? ` More topics join on ${niceDate(nx[1])}.` : "";
   const rmWhen = unlockDate(YR,"RM") && !taught("RM") ? `Joins your games with Research methods on ${niceDate(unlockDate(YR,"RM"))}.` : "";
   if((k==="maths"||k==="flaw") && !taught("RM")) return rmWhen || "Not available yet.";
+  if(k==="maths" && rmPartial()) return `RM maths joins your games on ${niceDate(RM_Y10_UNTIL)}, once you've been taught it.`;
+  if(k==="flaw" && FLAWS.length<4) return "Needs a few more research methods first.";
   if(k==="match" && STUDY_FACTS.length<5) return "Needs a few more studies first."+when;
   if(k==="which" && CLUESETS.length<4) return "Needs a few more studies first."+when;
   if(k==="order" && ORDERS.length<3) return "Needs a few more topics first."+when;
