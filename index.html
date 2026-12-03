@@ -5411,7 +5411,8 @@ const PETS = {
   snake: {title:"Serial Position Snake", noun:"snake", icon:"🐍", def:"Murdock", at:null, streak:100, treat:["🥚","Eggs"], pr:["him","he","his"], topic:"Memory", fact:"Murdock found we remember the start and end of a list best: the serial position effect. 100 in a row is one very long list!"},
 };
 const PET_STAGES = [[0,"Baby"],[100,"Little"],[400,"Teen"],[1000,"Grown-up"],[2500,"Wise"],[6000,"Legendary"]];
-function petInit(){ G.pet=G.pet||{name:"Professor Squeaks", born:today(), stage:0, mood:""}; const p=G.pet; p.kind=PETS[p.kind]?p.kind:"rat"; p.names=p.names||{}; if(!p.names.rat) p.names.rat = p.kind==="rat" ? p.name : "Professor Squeaks"; p.got=p.got||{rat:1};
+function petInit(){ G.pet=G.pet||{name:"Professor Squeaks", born:today(), stage:0, mood:""}; const p=G.pet; p.kind=PETS[p.kind]?p.kind:"rat"; p.names=p.names||{}; p.names.rat = "Professor Squeaks"; if(p.kind==="rat") p.name = "Professor Squeaks";   // the mascot: his name can't be changed
+  p.got=p.got||{rat:1};
   // each pet grows from the answers given after it was unlocked (the rat counts from the very start)
   p.start=p.start||{}; p.start.rat=0; Object.keys(p.got).forEach(k=>{ if(k!=="rat" && p.start[k]===undefined) p.start[k]=G.st.cards||0; });
   p.stages=p.stages||{rat:p.stage||0}; return p; }
@@ -5566,7 +5567,7 @@ function petBoxHTML(){
   const p=petInit(), P=petOf(), st=petStage(), mood=petMood(), n=petAnswers(petKind()), S=petStagesFor(petKind()), next=S[st+1];
   const td=(G.hist||{})[today()]||0, treats=Math.min(3,Math.floor(td/10));
   return `<div class="box pet-box"><button class="pet-art" id="petArt" type="button" aria-label="Tap ${esc(p.name)} to make ${P.pr[0]} dance">${petSVG(st,mood,220)}</button>
-    <div class="pet-info"><h3 style="margin:0">${P.icon} <span id="petName">${esc(p.name)}</span> <button class="linkbtn" id="petRename" style="font-size:14px">Rename</button></h3>
+    <div class="pet-info"><h3 style="margin:0">${P.icon} <span id="petName">${esc(p.name)}</span> ${p.kind==="rat"?'<small class="muted" style="font-size:13px;font-weight:600">· our mascot</small>':'<button class="linkbtn" id="petRename" style="font-size:14px">Rename</button>'}</h3>
       <p class="muted" style="margin:2px 0 8px">${esc(P.title)} · ${esc(petStageName(st))}${next?` · ${next[0]-n} more answers to become a ${esc(petStageName(st+1).toLowerCase())}`:" · fully grown legend 🎓"}</p>
       ${next?`<div class="xpbar" style="margin-bottom:10px"><i style="width:${(n-S[st][0])/(next[0]-S[st][0])*100}%"></i></div>`:""}
       <p class="pet-msg">${petLine(mood)}</p>
@@ -5602,7 +5603,7 @@ function petTapDance(){
 function wirePet(){
   { const a=$("#petArt"); if(a) a.onclick=petTapDance; }
   denWire();
-  const b=$("#petRename"); if(b) b.onclick=()=>{
+  const b=$("#petRename"); if(b && petKind()!=="rat") b.onclick=()=>{
     let n=prompt(`Name your ${petOf().noun} (letters only, up to 20):`, G.pet.name);
     while(n!==null){ const ok=cleanName(n); if(ok){ G.pet.name=ok; G.pet.names[petKind()]=ok; save(); renderTrophies(); petHud(); return; }
       n=prompt("Let's keep it friendly! Pick a different name (letters only, 2–20 characters):", petOf().def); } };
