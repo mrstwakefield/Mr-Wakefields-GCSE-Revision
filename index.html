@@ -910,7 +910,7 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
 .petstrip{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:2px 14px 2px 4px;margin:0 0 14px;color:var(--ink);font-size:16px;line-height:1.35}
 .petstrip[hidden]{display:none}
 .petstrip:hover{background:var(--soft)}
-.petstrip .ps-art{flex:none;display:block;line-height:0}
+.petstrip .ps-art{flex:none;display:block;line-height:0;padding:6px 0 12px 6px}.petstrip .ps-art svg{display:block}
 .petstrip .ps-txt{flex:1;min-width:0}
 .petstrip .ps-cheese{flex:none;font-size:18px;letter-spacing:2px}
 .petstrip .ps-cheese i{font-style:normal;opacity:.25}
@@ -4984,15 +4984,23 @@ function denPetApply(force){
 function denPlace(el, a){
   const room=document.querySelector(".den-room"); if(!room || !el || a.id==="wheel") return;
   const R=room.getBoundingClientRect(), pw=el.offsetWidth||110, pose=(el.className.match(/pose-(\w+)/)||[])[1];
-  const t = a.at==="bed" ? room.querySelector(".den-bed") : a.at==="bowl" ? room.querySelector(".den-bowl") : room.querySelector(".ds-"+a.at+" > *") || room.querySelector(".ds-"+a.at);
-  if(!t) return; const r=t.getBoundingClientRect(); let cx=r.left+r.width/2, base=R.bottom-r.bottom;
-  if(pose==="sit" || pose==="lie") base=R.bottom-(r.top+r.height*.62);
-  else if(a.at==="corner") cx=r.left-pw*.28;
-  else if(a.at==="floorL") cx=r.right+pw*.05;
-  else if(a.at==="wall"||a.at==="wall2") base=R.height*.04;
-  else if(a.at==="bowl") cx=r.left-pw*.22;
-  else if(a.at==="rug") base=R.bottom-(r.top+r.height*.75);
-  const left=Math.max(0, Math.min(R.width-pw, cx-R.left-pw/2)), bottom=Math.max(1, base-pw*.08);
+  const pick=s=> s==="bed" ? room.querySelector(".den-bed") : s==="bowl" ? room.querySelector(".den-bowl") : room.querySelector(".ds-"+s+" > *") || room.querySelector(".ds-"+s);
+  const t=pick(a.at); if(!t) return; const r=t.getBoundingClientRect(), minB=R.height*.07;
+  let cx=r.left+r.width/2, base=Math.max(minB, R.bottom-r.bottom);
+  if(pose==="sit" || pose==="lie") base=Math.max(minB, R.bottom-(r.top+r.height*.62));
+  else if(a.at==="rug") base=Math.max(minB, R.bottom-(r.top+r.height*.7));
+  else {
+    // Stand beside the item, not on top of it or of anything else on the floor
+    if(a.at==="wall"||a.at==="wall2") base=minB;
+    const foot=pw*.8, gap=4, obst=["bed","bowl","floorL","floorR","corner"].filter(s=>s!==a.at).map(pick).filter(Boolean).map(e=>e.getBoundingClientRect());
+    if(a.at!=="wall" && a.at!=="wall2") obst.push(r);
+    const fits=c=> c-pw/2>=R.left && c+pw/2<=R.right && !obst.some(o=>c+foot/2>o.left+2 && c-foot/2<o.right-2);
+    // The free spot on the floor nearest the item (just to its right if that's free)
+    const want = a.at==="wall"||a.at==="wall2" ? cx : r.right+foot/2+gap;
+    let best=null; for(let c=R.left+pw/2; c<=R.right-pw/2; c+=3){ if(fits(c) && (best===null || Math.abs(c-want)<Math.abs(best-want))) best=c; }
+    if(best!==null) cx=best;
+  }
+  const left=Math.max(0, Math.min(R.width-pw, cx-R.left-pw/2)), bottom=Math.max(minB, base-pw*.06);
   el.style.left=(left/R.width*100).toFixed(1)+"%"; el.style.bottom=(bottom/R.height*100).toFixed(1)+"%";
 }
 setInterval(()=>{ try{ denPetApply(false); }catch(e){} }, 3000);
