@@ -1073,7 +1073,7 @@ mark.hit{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--i
 .tabs button{white-space:nowrap}
 @media (max-width:560px){.tabs button{font-size:14px;padding:9px 4px}}
 .tabs{flex-wrap:wrap;overflow:visible;width:auto}
-.tabs{gap:2px}.tabs button{flex:0 1 auto;padding:9px 8px;font-size:14.5px}
+.tabs{gap:2px}.tabs button{flex:0 1 auto;padding:9px 5px;font-size:14px}
 @media (max-width:900px){.tabs button{flex:1 1 auto}}
 @media (max-width:560px){.tabs{gap:4px}.tabs button{padding:8px 8px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){
@@ -1562,6 +1562,7 @@ body.fx-tickpad{padding-bottom:32px}
     <button role="tab" aria-selected="false" data-tab="arcade" id="tab-arcade" aria-controls="p-arcade">🕹️ Arcade</button>
     <button role="tab" aria-selected="false" data-tab="browse" id="tab-browse" aria-controls="p-browse">Browse</button>
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="progress" id="tab-trophies" aria-controls="p-trophies">📈 Progress</button>
+    <button role="tab" aria-selected="false" data-tab="trophies" data-tp="pet" id="tab-pet" aria-controls="p-trophies">🐀 Squeaks</button>
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="weak" id="tab-weak" aria-controls="p-trophies">🎯 Weak spots</button>
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="badges" id="tab-badges" aria-controls="p-trophies">🏅 Badges</button>
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="scrolls" id="tab-scrolls" aria-controls="p-trophies">📜 Secret scrolls</button>
@@ -2098,6 +2099,7 @@ function goTab(name, tp){ try{ if(name==="trophies"||name==="browse"){ FXQ.until
   if(tab==="browse") renderBrowse();
   if(tab==="arcade") renderArcade();
   if(tab==="trophies") renderTrophies();
+  try{ petHud(); }catch(e){}
 }
 document.querySelectorAll(".tabs [role=tab]").forEach(b=>b.addEventListener("click",()=>{ track("tab", b.dataset.tp||b.dataset.tab); goTab(b.dataset.tab, b.dataset.tp); }));
 
@@ -2788,7 +2790,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified,
   if(ok && !unverified && td0<60) addCoins(1);   // coins for the den: the same 60-a-day cap as full XP
   if(td0===0) weekCheck();
   holCheck(); santaCheck();
-  if(NY_YEAR()){ const ny="ny"+NY_YEAR(); G.acc=G.acc||{own:[], on:""}; if(!G.acc.own.includes(ny)){ G.acc.own.push(ny); G.acc.on=ny; setTimeout(()=>{ toast("🥳","Happy New Year!",`You've unlocked the ${NY_YEAR()} glasses for ${G.pet.name}. They're on now. Change accessories on the Progress tab.`); confetti(220); petHud(); },700); } }
+  if(NY_YEAR()){ const ny="ny"+NY_YEAR(); G.acc=G.acc||{own:[], on:""}; if(!G.acc.own.includes(ny)){ G.acc.own.push(ny); G.acc.on=ny; setTimeout(()=>{ toast("🥳","Happy New Year!",`You've unlocked the ${NY_YEAR()} glasses for ${G.pet.name}. They're on now. Change accessories on the Squeaks tab.`); confetti(220); petHud(); },700); } }
   if(td0+1===10 && missedYesterday()) setTimeout(()=>{ toast("😊", `${G.pet.name} is happy again!`, "Thanks for coming back. See you tomorrow?"); petHud(); }, 600);
   if(topic && TMAP[topic]){ G.tacc=G.tacc||{}; const ta=G.tacc[topic]=G.tacc[topic]||[0,0]; ta[1]++; if(ok) ta[0]++; try{ msNote(topic, ok); }catch(e){} }   // per-topic accuracy for Weak spots
   if(topic){ if(!G.tday || G.tday.d!==t) G.tday={d:t, c:{}}; G.tday.c[topic]=(G.tday.c[topic]||0)+1; }
@@ -5166,8 +5168,8 @@ const advLeft = () => Math.max(0, 10-(G.hist[today()]||0));
 function advCan(day){ const s=advState(); if(!advOn() || s.o[day] || day>advDay() || advLeft()) return false;
   return day===advDay() || s.cu!==today(); }   // plus one missed door a day
 function advPrizeText(p){
-  if(p.den){ const it=DEN_ITEMS.find(x=>x.id===p.den); return {ic:it.e||"🎄", h:it.name+" for the den", s:`It's in ${G.pet.name}'s den now (Progress → Visit the den).`}; }
-  if(p.acc){ const a=ACCS.find(x=>x[0]===p.acc); return {ic:p.acc==="antlers"?"🦌":"🧶", h:a[1]+" for "+G.pet.name, s:"They're wearing it now. Change it on the Progress tab."}; }
+  if(p.den){ const it=DEN_ITEMS.find(x=>x.id===p.den); return {ic:it.e||"🎄", h:it.name+" for the den", s:`It's in ${G.pet.name}'s den now (Squeaks tab → Visit the den).`}; }
+  if(p.acc){ const a=ACCS.find(x=>x[0]===p.acc); return {ic:p.acc==="antlers"?"🦌":"🧶", h:a[1]+" for "+G.pet.name, s:"They're wearing it now. Change it on the Squeaks tab."}; }
   if(p.coins) return {ic:"🪙", h:`+${p.coins} coins`, s:"Spend them on the den."};
   if(p.xp) return {ic:"✨", h:`+${p.xp} XP`, s:"A little festive boost."};
   if(p.fact!==undefined) return {ic:"💡", h:"Revision tip", s:ADV_FACTS[p.fact]};
@@ -5762,7 +5764,7 @@ function petLine(m){ const P=petOf(); return m==="new" ? `Meet <b>${esc(G.pet.na
 function petPickerHTML(){
   const pct=knownPct();
   const nOpen=Object.keys(PETS).filter(petUnlocked).length;
-  return `<details class="pet-pick" data-pgo="pets" ${pgOpen("pets")}><summary>Your pets <small class="muted">${nOpen} of ${Object.keys(PETS).length} unlocked</small></summary><p class="muted" style="font-size:13px;margin:6px 0">Unlock more by knowing more cards (you know ${Math.floor(pct)}%).</p><div class="pet-pick-row">${Object.entries(PETS).map(([k,P])=>{ const open=petUnlocked(k), on=k===petKind();
+  return `<details class="pet-pick" data-pgo="pets" ${(G.pgo||{}).pets===0?"":"open"}><summary>Your pets <small class="muted">${nOpen} of ${Object.keys(PETS).length} unlocked</small></summary><p class="muted" style="font-size:13px;margin:6px 0">Unlock more by knowing more cards (you know ${Math.floor(pct)}%).</p><div class="pet-pick-row">${Object.entries(PETS).map(([k,P])=>{ const open=petUnlocked(k), on=k===petKind();
     return `<button class="pet-opt ${on?"on":""}" data-pet="${k}" ${open?"":"disabled"} aria-pressed="${on}" title="${esc(P.title)}${P.fact?": "+esc(P.fact):""}"><span class="pet-opt-art">${petSVG(open?petStage(k):0, open?"happy":"asleep", 70, k)}</span><b>${esc(P.title)}</b><span>${open?(on?"✓ With you":"Tap to switch"):"🔒 "+petNeed(k)}</span></button>`; }).join("")}</div>
     ${petOf().fact?`<p class="muted" style="font-size:14px;margin:6px 0 0">💡 ${esc(petOf().fact)}</p>`:""}<p class="muted" style="font-size:13px;margin:4px 0 0">🎨 Each new pet also unlocks a matching theme.</p></details>`;
 }
@@ -5815,9 +5817,10 @@ function wirePet(){
     toast(PETS[k].icon, `${p.name} is with you now`, PETS[k].title, true); });
 }
 function petHud(){ const b=$("#petStrip"); if(!b||TEACHER) return; petInit(); const P=petOf(), m=petMood(), st=petStage(), td=(G.hist||{})[today()]||0, treats=Math.min(3,Math.floor(td/10));
-  b.hidden=false; b.className="petstrip "+m;
+  b.hidden=!$("#p-trophies").hidden && G.tpage==="pet"; b.className="petstrip "+m;
   b.innerHTML=`<span class="ps-art">${petSVG(st,m,120)}</span><span class="ps-txt">${petLine(m)}</span><span class="ps-cheese" aria-label="${treats} of 3 ${P.treat[1].toLowerCase()} today">${P.treat[0].repeat(treats)}${`<i>${P.treat[0]}</i>`.repeat(3-treats)}</span>`;
-  b.setAttribute("aria-label",`${G.pet.name} the ${P.noun}: ${petMsg(m)} Open progress`); }
+  b.setAttribute("aria-label",`${G.pet.name} the ${P.noun}: ${petMsg(m)} Open ${G.pet.name}'s page`); petTabLabel(); }
+function petTabLabel(){ const t=$("#tab-pet"); if(!t) return; t.hidden=!!TEACHER; const P=petOf(); t.textContent=P.icon+" "+(petKind()==="rat"?"Squeaks":G.pet.name); }
 function petCheck(){
   if(TEACHER) return; const p=petInit(), P=petOf(), st=petStage(), m=petMood(), [him,he]=P.pr, He=he[0].toUpperCase()+he.slice(1);
   Object.keys(p.got).forEach(k=>{ if(k!==petKind() && petUnlocked(k)) p.stages[k]=Math.max(p.stages[k]||0, petStage(k)); });
@@ -5826,7 +5829,7 @@ function petCheck(){
   if(p.mood!=="ecstatic" && m==="ecstatic" && p.mood) setTimeout(()=>toast(P.icon,`${p.name} is ${petKind()==="bee"?"doing a waggle dance":"dancing"}!`,`Daily goal smashed. ${P.treat[0].repeat(3)}`,true),800);
   if(p.mood!==m){ p.mood=m; save(); }
   let newN=0; if(!DEMO) Object.keys(PETS).forEach(k=>{ if(!p.got[k] && petUnlocked(k)){ const i=newN++; p.got[k]=1; track("pet_unlocked", k); p.start[k]=G.st.cards||0; p.stages[k]=0; save();
-    setTimeout(()=>{ toast(PETS[k].icon,`New pet: ${PETS[k].title}!`,`${PETS[k].lvl?`You reached level ${PETS[k].lvl}!`:PETS[k].streak?`${PETS[k].streak} right in a row!`:PETS[k].done?`You completed ${TMAP[PETS[k].done].name}!`:`You know ${PETS[k].at}% of the cards.`} ${PETS[k].pr[1][0].toUpperCase()+PETS[k].pr[1].slice(1)} starts as a baby: switch pets in 📈 Progress, and try ${PETS[k].noun==="owl"?"his":"its"} new theme: ${(THEMES.find(t=>t.pet===k)||{}).name||""}.`,true); confetti(160); sfx("lvl"); },1500+i*900); } });
+    setTimeout(()=>{ toast(PETS[k].icon,`New pet: ${PETS[k].title}!`,`${PETS[k].lvl?`You reached level ${PETS[k].lvl}!`:PETS[k].streak?`${PETS[k].streak} right in a row!`:PETS[k].done?`You completed ${TMAP[PETS[k].done].name}!`:`You know ${PETS[k].at}% of the cards.`} ${PETS[k].pr[1][0].toUpperCase()+PETS[k].pr[1].slice(1)} starts as a baby: switch pets in the 🐀 Squeaks tab, and try ${PETS[k].noun==="owl"?"his":"its"} new theme: ${(THEMES.find(t=>t.pet===k)||{}).name||""}.`,true); confetti(160); sfx("lvl"); },1500+i*900); } });
   petHud();
 }
 
@@ -5947,7 +5950,7 @@ function renderTrophies(){
     cells+=`<i class="${l} ${k===t?"today":""}" ${future?'style="visibility:hidden"':""} title="${k}: ${v} answered"></i>`;
   }
   let tp=G.tpage||"progress";
-  if(!["progress","weak","badges","scrolls","looks","save"].includes(tp)) tp=G.tpage="progress";
+  if(!["progress","pet","weak","badges","scrolls","looks","save"].includes(tp)) tp=G.tpage="progress";
   const pages={
     progress:`<div class="profile"><div class="bigring"><svg viewBox="0 0 110 110"><circle class="ring-bg" cx="55" cy="55" r="48" style="stroke-width:9"/><circle class="ring-fg" cx="55" cy="55" r="48" style="stroke-width:9" ${ring(48,frac)}/></svg><b>${n}</b></div>
       <div><h2>${esc(rankFor(n))}</h2><p>Level ${n} · ${G.xp.toLocaleString()} XP total · ${n>=MAX_LVL?"max level reached 👑":`${e-G.xp} XP to level ${n+1}`}</p>
@@ -5960,8 +5963,6 @@ function renderTrophies(){
     <div class="box act-box"><div class="act-heat"><h3>Last 12 weeks <small>Darker = closer to your goal</small></h3><div class="heat">${cells}</div></div>
       <div class="act-goal"><h3>Daily goal <small>Questions a day to keep your streak</small></h3>
       <div class="seg" role="group" aria-label="Daily goal">${[[15,"Chill"],[30,"Steady"],[50,"Serious"],[100,"Beast mode"]].map(([v,l])=>`<button aria-pressed="${G.goal===v}" data-goal="${v}">${l} · ${v}</button>`).join("")}</div></div></div>
-    ${petBoxHTML()}
-    ${DEN_OPEN?denHTML():""}
     ${certBoxHTML()}
     <details class="box pg-more" data-pgo="stats" ${pgOpen("stats")}><summary>📊 More stats and personal bests</summary>
       <div class="tiles"><div class="tile"><b>🧊 ${G.freeze}</b><span>Streak freezes (earn one every 7 days)</span></div>
@@ -5980,6 +5981,8 @@ function renderTrophies(){
       <div class="tile"><b>${Object.keys((G.skills||{}).done||{}).length}</b><span>Exam-skills questions done</span></div>
       <div class="tile"><b>${Object.keys((G.ext||{}).done||{}).length}</b><span>9-mark answers done</span></div>
       <div class="tile"><b>${G.st.focus||0}</b><span>Focus sessions</span></div></div></details>`,
+    pet: `${petBoxHTML()}
+    ${DEN_OPEN?denHTML():""}`,
     weak: weakHTML()+explainListHTML(),
     badges:`<div class="box"><h3>Badges <small>${got} of ${BADGES.length} unlocked</small></h3>
       <div class="xpbar" style="margin:0 0 12px"><i style="width:${got/BADGES.length*100}%"></i></div>
@@ -5998,7 +6001,8 @@ function renderTrophies(){
   document.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{ G.bfilter=b.dataset.bf; save(); renderTrophies(); });
   document.querySelectorAll(".theme").forEach(b=>b.onclick=()=>{ G.skin=b.dataset.skin; track("theme_change", G.skin||"classic"); G.skinsTried[G.skin||"classic"]=1; save(); applySkin(); checkBadges(); renderTrophies(); });
   if(tp==="save"){ wireSave(); wireReport(); }
-  if(tp==="progress"){ wirePet(); pgWire(); }
+  if(tp==="progress") pgWire();
+  if(tp==="pet"){ wirePet(); pgWire(); }
   if(tp==="weak") explainListWire();
   document.querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>openCert(b.dataset.cert));
   document.querySelectorAll("[data-scroll]").forEach(b=>b.onclick=()=>showScroll(SECRET_SCROLLS.find(s=>s.id===b.dataset.scroll), false));
@@ -6424,8 +6428,8 @@ function openBox(){
   G.acc=G.acc||{own:[], on:""}; const accLeft=ACCS.filter(a=>!/^ny/.test(a[0]) && !HOL_ACC.has(a[0]) && !G.acc.own.includes(a[0]));
   if(r<.25 && trials.length){ const th=trials[Math.floor(Math.random()*trials.length)]; G.trial={k:th.k, until:Date.now()+864e5, prev:G.skin||""}; G.skin=th.k; applySkin(); pz={ic:"🎨", h:`24-hour theme: ${th.name}`, s:`It's yours until this time tomorrow. Reach level ${th.lvl} to keep it for good.`}; }
   else if(r<.42 && G.freeze<2){ G.freeze++; pz={ic:"🧊", h:"A streak freeze", s:"It saves your streak if you miss a day."}; }
-  else if(r<.65 && accLeft.length){ const a=accLeft[Math.floor(Math.random()*accLeft.length)]; G.acc.own.push(a[0]); G.acc.on=a[0]; pz={ic:a[0], h:`New accessory: ${a[1].replace(/^Pair of /,"")} for ${G.pet.name}`, s:`${G.pet.name} is wearing it now. Change accessories on the Progress tab.`}; }
-  else if(r<.82){ const c=[20,25,30,40,50][Math.floor(Math.random()*5)]; addCoins(c); pz={ic:"🪙", h:`+${c} coins`, s:`Spend them on furniture for ${G.pet.name}'s den (Progress tab).`}; }
+  else if(r<.65 && accLeft.length){ const a=accLeft[Math.floor(Math.random()*accLeft.length)]; G.acc.own.push(a[0]); G.acc.on=a[0]; pz={ic:a[0], h:`New accessory: ${a[1].replace(/^Pair of /,"")} for ${G.pet.name}`, s:`${G.pet.name} is wearing it now. Change accessories on the Squeaks tab.`}; }
+  else if(r<.82){ const c=[20,25,30,40,50][Math.floor(Math.random()*5)]; addCoins(c); pz={ic:"🪙", h:`+${c} coins`, s:`Spend them on furniture for ${G.pet.name}'s den (Squeaks tab).`}; }
   else { const xp=[25,30,40,50,75][Math.floor(Math.random()*5)]; addXP(xp,false); pz={ic:"✨", h:`+${xp} bonus XP`, s:"Come back tomorrow for another box."}; }
   G.box={d:today(), p:pz.h}; save(); track("mystery_box", pz.h); petHud(); renderPlan();
   const el=document.createElement("div"); el.className="rep-ov";
@@ -7658,7 +7662,7 @@ else { if(DEMO) demoFill(); if(G.cardMode==="gap"||G.cardMode==="flip"){ cardMod
 $("#focusBtn").onclick=focusClick; if(G.focus && G.focus.end){ if(Date.now()>=G.focus.end) focusEnd(true); else { focusTimer=setInterval(focusTick,1000); focusBtnRender(); } }
 $("#parentLink").onclick=()=>{ goTab("quiz"); setQuizMode("parent"); $("#parentArea").scrollIntoView({behavior:reduced()?"auto":"smooth"}); };
 if(!TEACHER && /(^|[?&#])parent\b/i.test(location.search+location.hash)){ goTab("quiz"); setQuizMode("parent"); }
-$("#petStrip").onclick=()=>{ goTab("trophies","progress"); };
+$("#petStrip").onclick=()=>{ goTab("trophies","pet"); };
 if(!TEACHER && !DEMO_ASK){ G.topicsBack=G.topicsBack||{}; Object.entries(SCHEDULE[YR]||{}).filter(([k,d])=>d!==NEVER && taught(k) && dayNum(today())-dayNum(d)<=30 && !G.topicsBack[YR+":"+k]).forEach(([k],i)=>{ G.topicsBack[YR+":"+k]=1; save();
   if(G.xp>0) setTimeout(()=>toast("🔓",`${TMAP[k].name} is in your games now!`,`From ${niceDate(stageFromDate(YR,k))} it counts towards your topic stages, so get revising!`,true),2500+i*1500); }); }
 if(!TEACHER){ petCheck(); nudgeCheck(); welcomeCheck(); }
