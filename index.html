@@ -580,6 +580,12 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .den-rug{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(ellipse,var(--rug) 55%,color-mix(in srgb,var(--rug) 70%,#000) 56%,var(--rug) 62%);opacity:.9}
 .den-poster{display:grid;justify-items:center;gap:1px;width:100%;height:100%;background:#FFF8E6;border:4px solid #3A2A1A;border-radius:4px;padding:4px;color:#2A1A0A;box-shadow:0 3px 6px rgba(0,0,0,.25)}
 .den-poster b{font-size:22px;line-height:1}.den-poster i{font:800 12px/1.1 var(--display);font-style:normal}.den-poster small{font-size:9px;opacity:.75}
+.den-slot>.den-poster{min-width:0;max-width:100%;overflow:hidden}.den-poster i,.den-poster small{max-width:100%;text-align:center;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.den-room .den-poster{container-type:inline-size}
+.den-room .den-poster b{font-size:clamp(13px,26cqi,22px)}.den-room .den-poster i{font-size:clamp(6px,12cqi,12px);letter-spacing:-.02em}.den-room .den-poster small{font-size:clamp(7px,10cqi,9px)}
+@media (max-width:560px){.den-slot.ds-wall,.den-slot.ds-wall2{width:20%;height:34%}.den-slot.ds-wall{left:2%}.den-slot.ds-wall2{right:2%}.den-shelf{left:23%;width:14%}}
+@media (max-width:380px){.den-slot.ds-wall,.den-slot.ds-wall2{width:23%}.den-slot.ds-wall{left:1.5%}.den-slot.ds-wall2{right:1.5%}.den-shelf{left:26%;width:11%}}
+@container (max-width:62px){.den-poster small{display:none}}.den-room .den-poster{padding:clamp(2px,5cqi,4px)}
 .den-bean{display:block;width:90%;height:70%;border-radius:50% 50% 42% 42%;background:radial-gradient(circle at 35% 30%,#B07CE8,#6A3FB5);box-shadow:inset -6px -8px 14px rgba(0,0,0,.25)}
 .den-bobo{position:relative;display:block;width:46px;height:78px;border-radius:50% 50% 45% 45%/40% 40% 60% 60%;background:linear-gradient(#FFFFFF 0 30%,#E53935 30%)}.den-bobo i{position:absolute;left:50%;top:10px;width:24px;height:16px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 30% 50%,#222 3px,transparent 3.5px),radial-gradient(circle at 70% 50%,#222 3px,transparent 3.5px)}
 .den-skinner{display:grid;place-items:center;width:90%;height:76%;background:linear-gradient(#9AA7B5,#6D7A88);border:3px solid #47525E;border-radius:6px;color:#fff}.den-skinner i{font-style:normal;font-size:18px}.den-skinner small{font:800 8px var(--display);letter-spacing:.06em}
@@ -613,7 +619,11 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .den-item{display:grid;justify-items:center;gap:4px;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
 .den-item.on{border:2px solid var(--good);background:var(--good-bg)}.den-item:disabled{opacity:.45;cursor:not-allowed}
 .den-item .di-art{height:64px;width:90px;display:grid;place-items:center}.den-item .di-art .den-emoji{font-size:40px}.den-item small{color:var(--muted)}
-.den-sheet{max-width:560px}
+.den-sheet{max-width:600px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column}
+.den-sheet>h3{flex:none;margin-top:0}.den-sheet>.rep-foot{flex:none;margin-top:10px}
+.den-sheet .den-shop,.den-sheet .den-sets{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px;margin:4px -2px}
+.den-sheet .den-item b{font-size:14px;line-height:1.25}.den-sheet .den-item{padding:8px 6px}
+@media (max-width:560px){.den-sheet .den-shop{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.den-sheet .den-item .di-art{height:64px;width:80px}.den-sheet .den-item .di-art .den-emoji{font-size:32px}.den-sheet .den-item b{font-size:13px}}
 @media (max-width:560px){.den-room{height:230px}.den-pet{width:84px}.den-bed{font-size:34px}}
 @media (max-width:380px){.den-pet{width:70px}}
 @media (prefers-reduced-motion:reduce){.den-pet{transition:none}.den-snow,.den-lava i,.den-zz{animation:none}}
@@ -4995,7 +5005,7 @@ const DEN_ITEMS = [
   {id:"goldrat", slot:"corner", name:"Golden rat statue", price:0, prize:1, rare:"Reach level 50", draw:"goldrat"},
   {id:"trophies", slot:"floorL", name:"Trophy cabinet", price:0, prize:1, rare:"Unlock 10 badges", draw:"trophies"},
   // a gold poster for each topic you master (gold stars on the Progress tab)
-  ...TOPICS.filter(t=>t.key!=="Exam skills").map(t=>({id:"m_"+t.key.replace(/\W+/g,""), slot:"wall", name:"Gold poster: "+t.name, price:0, prize:1, gold:t.key, rare:"Gold stars in "+t.name, poster:["🏆", t.name.replace(/ &.*| methods/,""), "Gold!"]})),
+  ...TOPICS.filter(t=>t.key!=="Exam skills").map(t=>({id:"m_"+t.key.replace(/\W+/g,""), slot:"wall", name:"Gold poster: "+t.name, price:0, prize:1, gold:t.key, rare:"Gold stars in "+t.name, poster:["🏆", t.name.replace(/ &.*| methods/,"").replace("Psychological","Psych").replace("Development","Develop\u00ADment"), "Gold!"]})),
 ];
 /** One-line facts: tap anything in the den to read one. */
 const DEN_FACT = {
@@ -5306,7 +5316,7 @@ function denSheet(title, body, onWire){
 function denOpen(slot){
   const den=denInit(), kind=slotKind(slot), items=DEN_ITEMS.filter(x=>x.slot===kind && (!x.prize || den.own.includes(x.id) || x.rare)), cur=den.place[slot];
   const body=`<div class="den-shop">${items.map(it=>{ const own=den.own.includes(it.id), on=cur===it.id, taken=Object.entries(den.place).some(([s,v])=>v===it.id && s!==slot), locked=it.prize && !own;
-      return `<button class="den-item ${on?"on":""} ${locked?"locked":""}" data-buy="${it.id}" ${locked || (!own && G.coins<it.price)?"disabled":""}><span class="di-art">${denItemHTML(it)}</span><b>${esc(it.name)}</b><small>${on?"✓ In place":own?(taken?"Move here":"Place it"):locked?"🔒 "+esc(it.rare||"Prize"):`🪙 ${it.price}`}${it.prize&&own&&!on?" · ⭐ prize":""}</small></button>`; }).join("")}</div>`;
+      return `<button class="den-item ${on?"on":""} ${locked?"locked":""}" data-buy="${it.id}" ${locked || (!own && G.coins<it.price)?"disabled":""}><span class="di-art">${denItemHTML(it)}</span><b>${esc(it.name.replace(/^Poster: /,""))}</b><small>${on?"✓ In place":own?(taken?"Move here":"Place it"):locked?"🔒 "+esc(it.rare||"Prize"):`🪙 ${it.price}`}${it.prize&&own&&!on?" · ⭐ prize":""}</small></button>`; }).join("")}</div>`;
   denSheet(`${esc(DEN_SLOTS[slot])} <small class="muted">🪙 ${G.coins} coins</small>`, body, (el, close)=>{
     if(cur){ const b=document.createElement("button"); b.className="btn ghost"; b.id="denClear"; b.textContent="Take it away"; el.querySelector("#denFoot").prepend(b); b.onclick=()=>{ delete den.place[slot]; save(); close(); }; }
     el.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{ const it=DEN_ITEMS.find(x=>x.id===b.dataset.buy);
