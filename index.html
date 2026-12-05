@@ -620,7 +620,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .lc-ex-row{display:flex;gap:6px}.lc-ex-row input{flex:1;min-width:0;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.lc-ex-say{margin:6px 0 0;font-size:14px;font-weight:600;min-height:0}.lc-ex-say:empty{display:none}
 .ex-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ex-list li{position:relative;background:var(--soft);border-radius:12px;padding:10px 34px 10px 12px;display:grid;gap:4px}.ex-mine{font-size:15px}.ex-list summary{cursor:pointer;font-size:13px;color:var(--muted)}
 .ex-del{position:absolute;top:6px;right:6px;border:0;background:transparent;color:var(--muted);font-size:14px;cursor:pointer;padding:4px}.ex-box{margin-top:14px}
-.ms-box{display:grid;gap:2px}.ms-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;padding:6px 0 6px 10px;border-left:4px solid var(--c);border-bottom:1px solid var(--line)}.ms-row:last-child{border-bottom:0}.ms-row small{grid-column:1/-1;color:var(--muted);font-size:12px}
+.ms-box{display:grid;gap:2px 22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.ms-box>p{grid-column:1/-1}.ms-row:nth-last-child(2):nth-child(odd){border-bottom:0}.ms-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;padding:6px 0 6px 10px;border-left:4px solid var(--c);border-bottom:1px solid var(--line)}.ms-row:last-child{border-bottom:0}.ms-row small{grid-column:1/-1;color:var(--muted);font-size:12px}
 .ms-stars{font-size:22px;letter-spacing:2px;line-height:1}.ms-s{font-style:normal;color:var(--line)}.ms-s.b{color:#C27A3E}.ms-s.s{color:#9AA7B8}.ms-s.g{color:#E9B320;text-shadow:0 0 6px rgba(233,179,32,.45)}
 .nudge-card.nc-tip{flex-basis:100%;background:linear-gradient(135deg,#FFF7E0,#FFFDF5);border-color:#F0DFAA;color:#3A2D0A}.nc-tip small{color:#5E5030}
 .lt-row{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}.lt-row i{font-style:normal;font-size:17px;filter:grayscale(1) brightness(.6);opacity:.55}.lt-row i.on{filter:drop-shadow(0 0 6px #FFD23F);opacity:1}
@@ -1020,6 +1020,16 @@ mark.hit{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--i
 .tp-tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .tp-n{font-size:12px;font-weight:700;background:var(--line);border-radius:99px;padding:1px 7px;margin-left:4px}
 .tp-h{font-family:var(--display);font-size:18px;margin:18px 0 8px}
+.tiles.tiles4{grid-template-columns:repeat(4,1fr)}@media (max-width:560px){.tiles.tiles4{grid-template-columns:repeat(2,1fr)}}
+.act-box{display:flex;flex-wrap:wrap;gap:18px 34px;align-items:flex-start}.act-box h3{margin-top:0}.act-goal{flex:1 1 260px}.act-goal .seg{flex-wrap:wrap}
+.pg-more>summary,.pet-pick>summary,.cert-more>summary{cursor:pointer;font-weight:800;list-style:none;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.pg-more>summary::-webkit-details-marker,.pet-pick>summary::-webkit-details-marker,.cert-more>summary::-webkit-details-marker{display:none}
+.pg-more>summary::after,.pet-pick>summary::after,.cert-more>summary::after{content:"▾";margin-left:auto;color:var(--muted)}
+.pg-more[open]>summary::after,.pet-pick[open]>summary::after,.cert-more[open]>summary::after{content:"▴"}
+.pg-more[open]>summary{margin-bottom:12px}.pg-more .tiles{margin-bottom:0}
+.pet-pick>summary{margin-top:14px}
+@media (max-width:560px){#p-trophies .profile{flex-wrap:nowrap;gap:14px;padding:16px}#p-trophies .profile .bigring,#p-trophies .profile .bigring svg{width:74px;height:74px}#p-trophies .profile .bigring b{font-size:28px}#p-trophies .profile h2{font-size:22px}#p-trophies .profile p{font-size:14px}
+  #p-trophies .certs{grid-template-columns:1fr 1fr}.pet-box .pet-art svg{width:150px;height:auto}.pet-box .pet-art{margin:0 auto}}.cert-more{margin-top:10px}.cert-more>summary{font-size:14px;color:var(--muted)}.cert-more[open]>summary{margin-bottom:10px}
 .weak-list{display:grid;gap:10px}
 .weak-row{border-left:6px solid var(--c);margin:0}
 .weak-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -5486,7 +5496,7 @@ function msNote(topic, ok){ if(!topic || !TMAP[topic] || topic==="Exam skills") 
 function masteryHTML(){ const T=msTopics(); if(!T.length) return ""; const gold=T.filter(t=>msStars(t.key)===3).length;
   const star=(s,i)=>`<i class="ms-s ${i<s?["","b","s","g"][s]:""}">★</i>`;
   return `<h3 class="tp-h">🏅 Topic mastery <small class="muted">${gold} of ${T.length} gold</small></h3><div class="box ms-box">
-    <p class="muted" style="margin:0 0 6px;font-size:14px">A star for each topic at 50%, 75% and 90% accuracy over your last ${MS_WIN} answers. You need ${MS_MIN} answers on a topic to be rated. Gold in every topic before May!</p>
+    <p class="muted" style="margin:0 0 6px;font-size:14px">Stars at 50%, 75% and 90% accuracy (your last ${MS_WIN} answers, ${MS_MIN} needed to be rated). Aim for gold in every topic before May!</p>
     ${T.map(t=>{ const m=msAcc(t.key), s=msStars(t.key);
       const next = m.a===null ? `${MS_MIN-m.n} more answer${MS_MIN-m.n===1?"":"s"} to get rated` : s===3 ? "Mastered" : `${Math.round(m.a*100)}% now · ${Math.round(MS_STEPS[s]*100)}% for the next star`;
       return `<div class="ms-row" style="--c:${t.c}"><b>${esc(t.name)}</b><span class="ms-stars" aria-label="${s} of 3 stars">${[0,1,2].map(i=>star(s,i)).join("")}</span><small>${next}</small></div>`; }).join("")}</div>`; }
@@ -5751,9 +5761,10 @@ function petSVG(stage, mood, px, kind){
 function petLine(m){ const P=petOf(); return m==="new" ? `Meet <b>${esc(G.pet.name)}</b>, your new ${esc(P.noun)}! Answer questions to help ${P.pr[0]} grow.` : `<b>${esc(G.pet.name)}</b> ${esc(petMsg(m))}`; }
 function petPickerHTML(){
   const pct=knownPct();
-  return `<div class="pet-pick"><h4 style="margin:14px 0 6px">Your pets <small class="muted">· unlock more by knowing more cards (you know ${Math.floor(pct)}%)</small></h4><div class="pet-pick-row">${Object.entries(PETS).map(([k,P])=>{ const open=petUnlocked(k), on=k===petKind();
+  const nOpen=Object.keys(PETS).filter(petUnlocked).length;
+  return `<details class="pet-pick" data-pgo="pets" ${pgOpen("pets")}><summary>Your pets <small class="muted">${nOpen} of ${Object.keys(PETS).length} unlocked</small></summary><p class="muted" style="font-size:13px;margin:6px 0">Unlock more by knowing more cards (you know ${Math.floor(pct)}%).</p><div class="pet-pick-row">${Object.entries(PETS).map(([k,P])=>{ const open=petUnlocked(k), on=k===petKind();
     return `<button class="pet-opt ${on?"on":""}" data-pet="${k}" ${open?"":"disabled"} aria-pressed="${on}" title="${esc(P.title)}${P.fact?": "+esc(P.fact):""}"><span class="pet-opt-art">${petSVG(open?petStage(k):0, open?"happy":"asleep", 70, k)}</span><b>${esc(P.title)}</b><span>${open?(on?"✓ With you":"Tap to switch"):"🔒 "+petNeed(k)}</span></button>`; }).join("")}</div>
-    ${petOf().fact?`<p class="muted" style="font-size:14px;margin:6px 0 0">💡 ${esc(petOf().fact)}</p>`:""}<p class="muted" style="font-size:13px;margin:4px 0 0">🎨 Each new pet also unlocks a matching theme.</p></div>`;
+    ${petOf().fact?`<p class="muted" style="font-size:14px;margin:6px 0 0">💡 ${esc(petOf().fact)}</p>`:""}<p class="muted" style="font-size:13px;margin:4px 0 0">🎨 Each new pet also unlocks a matching theme.</p></details>`;
 }
 function petBoxHTML(){
   const p=petInit(), P=petOf(), st=petStage(), mood=petMood(), n=petAnswers(petKind()), S=petStagesFor(petKind()), next=S[st+1];
@@ -5922,6 +5933,8 @@ function wireSave(){
 }
 
 /* ---- trophies ---- */
+const pgOpen=k=>(G.pgo||{})[k]?"open":"";
+function pgWire(){ document.querySelectorAll("[data-pgo]").forEach(d=>d.ontoggle=()=>{ G.pgo=G.pgo||{}; G.pgo[d.dataset.pgo]=d.open?1:0; save(); }); }
 function renderTrophies(){
   const n=lvlFor(G.xp), s=lvlStart(n), e=lvlStart(n+1), frac=n>=MAX_LVL?1:(G.xp-s)/(e-s), t=today();
   const acc = G.st.cards ? Math.round(G.st.right/G.st.cards*100) : 0;
@@ -5939,17 +5952,22 @@ function renderTrophies(){
     progress:`<div class="profile"><div class="bigring"><svg viewBox="0 0 110 110"><circle class="ring-bg" cx="55" cy="55" r="48" style="stroke-width:9"/><circle class="ring-fg" cx="55" cy="55" r="48" style="stroke-width:9" ${ring(48,frac)}/></svg><b>${n}</b></div>
       <div><h2>${esc(rankFor(n))}</h2><p>Level ${n} · ${G.xp.toLocaleString()} XP total · ${n>=MAX_LVL?"max level reached 👑":`${e-G.xp} XP to level ${n+1}`}</p>
       <p>${(()=>{const nx=RANKS.find(r=>r[0]>n); return nx?`Next rank: <b>${esc(nx[1])}</b> at level ${nx[0]}`:"You've reached the top rank. Legend."})()}</p></div></div>
-    ${petBoxHTML()}
-    ${DEN_OPEN?denHTML():""}
-    ${masteryHTML()}
-    <h3 class="tp-h">Your stats</h3><div class="tiles"><div class="tile"><b>🔥 ${G.last===t||(G.last&&dayNum(t)-dayNum(G.last)===1)?G.streak:0}</b><span>Day streak (best ${G.best})</span></div>
-      <div class="tile"><b>🧊 ${G.freeze}</b><span>Streak freezes (earn one every 7 days)</span></div>
+    <div class="tiles tiles4"><div class="tile"><b>🔥 ${G.last===t||(G.last&&dayNum(t)-dayNum(G.last)===1)?G.streak:0}</b><span>Day streak (best ${G.best})</span></div>
       <div class="tile"><b>${knownTotal()}</b><span>Cards known of ${DATA.length}</span></div>
       <div class="tile"><b>${G.st.cards.toLocaleString()}</b><span>Questions answered</span></div>
-      <div class="tile"><b>${acc}%</b><span>Accuracy</span></div>
+      <div class="tile"><b>${acc}%</b><span>Accuracy</span></div></div>
+    ${masteryHTML()}
+    <div class="box act-box"><div class="act-heat"><h3>Last 12 weeks <small>Darker = closer to your goal</small></h3><div class="heat">${cells}</div></div>
+      <div class="act-goal"><h3>Daily goal <small>Questions a day to keep your streak</small></h3>
+      <div class="seg" role="group" aria-label="Daily goal">${[[15,"Chill"],[30,"Steady"],[50,"Serious"],[100,"Beast mode"]].map(([v,l])=>`<button aria-pressed="${G.goal===v}" data-goal="${v}">${l} · ${v}</button>`).join("")}</div></div></div>
+    ${petBoxHTML()}
+    ${DEN_OPEN?denHTML():""}
+    ${certBoxHTML()}
+    <details class="box pg-more" data-pgo="stats" ${pgOpen("stats")}><summary>📊 More stats and personal bests</summary>
+      <div class="tiles"><div class="tile"><b>🧊 ${G.freeze}</b><span>Streak freezes (earn one every 7 days)</span></div>
       <div class="tile"><b>${G.st.combo}</b><span>Best combo</span></div>
-      <div class="tile"><b>${G.st.reviews}</b><span>Spaced reviews done</span></div></div>
-    <h3 class="tp-h">Personal bests</h3><div class="tiles"><div class="tile"><b>${G.st.blitz.toLocaleString()}</b><span>Blitz best</span></div>
+      <div class="tile"><b>${G.st.reviews}</b><span>Spaced reviews done</span></div>
+      <div class="tile"><b>${G.st.blitz.toLocaleString()}</b><span>Blitz best</span></div>
       <div class="tile"><b>${G.st.surv}</b><span>Survival best</span></div>
       <div class="tile"><b>${G.st.exam}/10</b><span>Exam Skills best</span></div>
       <div class="tile"><b>${G.st.terms}/30</b><span>Key Terms best</span></div>
@@ -5961,11 +5979,7 @@ function renderTrophies(){
       <div class="tile"><b>${Object.keys((G.mocks||{}).done||{}).length}/4</b><span>Mock papers done</span></div>
       <div class="tile"><b>${Object.keys((G.skills||{}).done||{}).length}</b><span>Exam-skills questions done</span></div>
       <div class="tile"><b>${Object.keys((G.ext||{}).done||{}).length}</b><span>9-mark answers done</span></div>
-      <div class="tile"><b>${G.st.focus||0}</b><span>Focus sessions</span></div></div>
-    <div class="box"><h3>Last 12 weeks <small>Darker = closer to your goal</small></h3><div class="heat">${cells}</div></div>
-    ${certBoxHTML()}
-    <div class="box"><h3>Daily goal <small>Answer this many questions a day to keep your streak</small></h3>
-      <div class="seg" role="group" aria-label="Daily goal">${[[15,"Chill"],[30,"Steady"],[50,"Serious"],[100,"Beast mode"]].map(([v,l])=>`<button aria-pressed="${G.goal===v}" data-goal="${v}">${l} · ${v}</button>`).join("")}</div></div>`,
+      <div class="tile"><b>${G.st.focus||0}</b><span>Focus sessions</span></div></div></details>`,
     weak: weakHTML()+explainListHTML(),
     badges:`<div class="box"><h3>Badges <small>${got} of ${BADGES.length} unlocked</small></h3>
       <div class="xpbar" style="margin:0 0 12px"><i style="width:${got/BADGES.length*100}%"></i></div>
@@ -5984,7 +5998,7 @@ function renderTrophies(){
   document.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{ G.bfilter=b.dataset.bf; save(); renderTrophies(); });
   document.querySelectorAll(".theme").forEach(b=>b.onclick=()=>{ G.skin=b.dataset.skin; track("theme_change", G.skin||"classic"); G.skinsTried[G.skin||"classic"]=1; save(); applySkin(); checkBadges(); renderTrophies(); });
   if(tp==="save"){ wireSave(); wireReport(); }
-  if(tp==="progress") wirePet();
+  if(tp==="progress"){ wirePet(); pgWire(); }
   if(tp==="weak") explainListWire();
   document.querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>openCert(b.dataset.cert));
   document.querySelectorAll("[data-scroll]").forEach(b=>b.onclick=()=>showScroll(SECRET_SCROLLS.find(s=>s.id===b.dataset.scroll), false));
@@ -7316,7 +7330,9 @@ function certList(){
 function certBoxHTML(){
   const l=certList(), got=l.filter(c=>c.open).length;
   return `<div class="box"><h3>🏅 Certificates <small>${got} of ${l.length} unlocked · print or save as PDF</small></h3>
-    <div class="certs">${l.map(c=>`<button class="certbtn ${c.open?"":"locked"}" data-cert="${c.id}" ${c.open?"":"disabled"}><span class="ci">${c.open?"🏅":"🔒"}</span><b>${esc(c.title)}</b><span>${c.open?"Tap to view and print":esc(c.need)}</span></button>`).join("")}</div></div>`;
+    ${(()=>{ const btn=c=>`<button class="certbtn ${c.open?"":"locked"}" data-cert="${c.id}" ${c.open?"":"disabled"}><span class="ci">${c.open?"🏅":"🔒"}</span><b>${esc(c.title)}</b><span>${c.open?"Tap to view and print":esc(c.need)}</span></button>`;
+      const show=l.filter(c=>c.open), nx=l.find(c=>!c.open); if(nx) show.push(nx); const rest=l.filter(c=>!show.includes(c));
+      return `<div class="certs">${show.map(btn).join("")}</div>${rest.length?`<details class="cert-more" data-pgo="certs" ${pgOpen("certs")}><summary>Show the other ${rest.length} certificates</summary><div class="certs">${rest.map(btn).join("")}</div></details>`:""}`; })()}</div>`;
 }
 function openCert(id){
   const c=certList().find(x=>x.id===id); if(!c||!c.open) return;
