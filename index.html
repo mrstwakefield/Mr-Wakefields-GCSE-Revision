@@ -48,7 +48,7 @@ button{cursor:pointer}
 
 /* header */
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
-h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,6vw,56px);line-height:.95;letter-spacing:-.02em;margin:0}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,4.8vw,46px);line-height:.95;letter-spacing:-.02em;margin:0}
 h1 span:not(.h1t){display:block;font-size:.42em;font-weight:500;letter-spacing:0;color:var(--muted);margin-top:10px;line-height:1.2}
 h1 span b{font-weight:500}
 .meter{min-width:220px;flex:0 1 300px}
@@ -640,7 +640,16 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .den-say{position:absolute;bottom:92%;left:50%;transform:translateX(-50%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.15);transition:opacity .4s;z-index:4}
 .den-say::after{content:"";position:absolute;left:var(--tail,50%);top:100%;border:6px solid transparent;border-top-color:var(--card);transform:translateX(-50%)}
 @media (prefers-reduced-motion:reduce){.den-pose{animation:none!important;transition:none}}
-.plan-extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.plan-extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.plan-extra:empty{display:none}.plan-rest[hidden]{display:none}
+.plan-more{display:block;margin:8px 0 0;font-size:14px}
+@media (max-width:560px){
+  .tabs[role=tablist]{flex-wrap:nowrap;overflow-x:auto;width:auto;scrollbar-width:none;gap:2px}.tabs[role=tablist]::-webkit-scrollbar{display:none}.tabs[role=tablist] button{flex:0 0 auto;padding:8px 10px}
+  #p-cards #shuffleBtn{padding:6px 12px!important;font-size:14px}
+  #p-cards .seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#p-cards .seg::-webkit-scrollbar{display:none}#p-cards .seg button{flex:0 0 auto;white-space:nowrap;padding:7px 11px;font-size:14px}
+  .plan-tasks .task{width:auto;font-size:14px;padding:5px 9px}
+  .ev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.ev small{display:none}
+}
+.plan-tip{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:13.5px;line-height:1.4;color:var(--muted)}.plan-tip b{color:var(--ink)}
 .nudge-card{display:flex;align-items:center;gap:10px;flex:1 1 230px;min-width:0;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--ink);font:inherit;font-size:14px;line-height:1.3}
 button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)}
 .nudge-card b{display:block}.nudge-card small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.nc-ic{font-size:22px;flex:none}
@@ -813,9 +822,9 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
 .tour .tour-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 .tour .tour-dots i.on{background:var(--ink)}
 .tour .tour-nav{display:flex;justify-content:space-between;gap:10px}
-.evbar{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 14px}
+.evbar{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 12px}
 .evbar[hidden]{display:none}
-.ev{flex:1 1 260px;background:linear-gradient(90deg,#7B5BE0,#D6478F);color:#fff;border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px;animation:evGlow 3s ease-in-out infinite}
+.ev{flex:0 1 auto;background:linear-gradient(90deg,#7B5BE0,#D6478F);color:#fff;border-radius:99px;padding:4px 12px;font-weight:700;font-size:13px;line-height:1.35;animation:evGlow 3s ease-in-out infinite}
 .ev small{font-weight:400;opacity:.9;margin-left:6px}
 @keyframes evGlow{50%{filter:brightness(1.12)}}
 @media (prefers-reduced-motion:reduce){.ev{animation:none}}
@@ -5512,6 +5521,8 @@ const TIPS = [
   ["Celebrate progress","Notice what you know now that you didn't last month. Small wins keep you going."],
   ["Check your answers","Leave a few minutes at the end of the exam to reread your answers. Small slips cost marks."],
 ];
+function tipLineHTML(){ if(TEACHER) return ""; const [h,t]=TIPS[((dayNum(today())%TIPS.length)+TIPS.length)%TIPS.length];
+  return `<p class="plan-tip"><span aria-hidden="true">${petOf().icon}</span> <span><b>Tip of the day: ${esc(h)}.</b> ${esc(t)}</span></p>`; }
 function tipCardHTML(){ if(TEACHER) return ""; const [h,t]=TIPS[((dayNum(today())%TIPS.length)+TIPS.length)%TIPS.length];
   return `<div class="nudge-card nc-tip"><span class="nc-ic">${petOf().icon}</span><span><b>${esc(G.pet.name)}'${/s$/i.test(G.pet.name)?"":"s"} tip of the day: ${esc(h)}</b><small>${esc(t)}</small></span></div>`; }
 
@@ -6557,7 +6568,7 @@ function renderPlan(){
     count = days===0 ? `<span>🍀 <b>Today: ${esc(next.name)}.</b> Good luck!</span>`
       : `<span><b class="plan-days">${next.mock?"🎯":"⏳"} ${days}</b> day${days===1?"":"s"} to your <b>${esc(next.name)}</b> <span class="muted">(${niceDate(next.d)}${next.sub?" · "+esc(next.sub):""})</span></span>`;
     if(next.mock) count+=`<button class="btn ghost plan-btn" id="planMock">Revise mock topics</button>`;
-    if(days>0) count+=`<span class="plan-nudge">💡 ${esc(examNudge(days))}</span>`;
+    if(days>0 && TEACHER) count+=`<span class="plan-nudge">💡 ${esc(examNudge(days))}</span>`;
   }
   const dueAll=DATA.filter(d=>isDue(d.id)).length, dd=G.daily[t], weakN=(G.tday&&G.tday.d===t&&G.tday.c[weak])||0;
   const tasks=[
@@ -6583,7 +6594,7 @@ function renderPlan(){
     <div class="plan-count">${count}</div>
     <div class="plan-tasks"><b class="plan-h">Today's plan</b>${tasks.map(x=>`<button class="task ${x.done?"done":""}" id="${x.id}" ${x.done&&x.id==="planDaily"?"disabled":""}><span class="tick">${x.done?"✅":"⬜"}</span><span>${x.txt}</span></button>`).join("")}
     <span class="plan-bonus ${all?"got":""}">${all?`✓ +${PLAN_BONUS} XP earned`:`All 3 = +${PLAN_BONUS} XP`}</span></div>
-    ${(()=>{ const wd=weekDays(), wa=weekActive(), fd=fadingTopic(), out=[luckHTML(), tipCardHTML()];
+    ${(()=>{ const wd=weekDays(), wa=weekActive(), fd=fadingTopic(), out=[luckHTML()];
       out.push(wmhdCardHTML(), rmNewCardHTML(), mrevCardHTML(), advCardHTML(), pmCardHTML(), lightsCardHTML(), eggCardHTML(), nyCardHTML(), fsCardHTML());
       { const nx=ttNext(); out.push(`<button class="nudge-card" id="planTTMake"><span class="nc-ic">📅</span><span><b>${G.tt&&G.tt.d>today()?"Your revision timetable":"Make a revision timetable"}</b><small>${G.tt&&G.tt.d>today()?(nx?`Next: ${nx[0]===today()?"today":niceDate(nx[0])}, ${ttNames(nx[1])}`:"No more sessions planned"):"Pick your exam and free evenings for a spaced plan"}</small></span></button>`); }
       out.push(`<div class="nudge-card"><span class="nc-ic">🗓️</span><span><b>This week: ${wa} day${wa===1?"":"s"}</b> ${wd.map(x=>`<i class="wk-dot ${(G.hist||{})[x]>0?"on":""} ${x===today()?"now":""}" title="${x}"></i>`).join("")}<small>${wa>=7?"Perfect week! 🌟":wa>=4?`4-day bonus earned ✓ · 7 days for +250 XP`:`${4-wa} more day${4-wa===1?"":"s"} for +100 XP`}</small></span></div>`);
@@ -6596,7 +6607,10 @@ function renderPlan(){
       if(fd) out.push(`<button class="nudge-card nc-fade" id="planFade" data-t="${esc(fd.k)}"><span class="nc-ic">📉</span><span><b>${esc(TMAP[fd.k].name)} is fading</b><small>${fd.n} cards due a review before you forget them</small></span></button>`);
       out.push(classHTML());
       out.push(`<button class="nudge-card" id="planRemind"><span class="nc-ic">⏰</span><span><b>${G.remind?"Reminder set for "+esc(G.remind):"Remind me daily"}</b><small>${G.remind?"Tap to change the time":"Add a 10-minute reminder to your calendar"}</small></span></button>`);
-      return `<div class="plan-extra">${out.join("")}</div>`; })()}`;
+      // keep the page calm: show at most two cards that need doing now; everything else folds into "More for today"
+      const cards=out.filter(Boolean), QUIET=/nc-tip|id="planTTMake"|wk-dot|id="planBoxLock"|id="planRemind"|nc-hol|nc-light|nc-fs|class-ch|nc-ny"><span class="nc-ic">🎯/;
+      const now=cards.filter(c=>!QUIET.test(c)).slice(0,2), rest=cards.filter(c=>!now.includes(c)), open=G.moreOpen===true;
+      return `${tipLineHTML()}<div class="plan-extra">${now.join("")}</div>${rest.length?`<button class="linkbtn plan-more" id="planMore" aria-expanded="${open}">${open?"Hide extras ▴":`✨ ${rest.length} more for today ▾`}</button><div class="plan-extra plan-rest" id="planRest" ${open?"":"hidden"}>${rest.join("")}</div>`:""}`; })()}`;
   const m=$("#planMock"); if(m) m.onclick=()=>{ selectTopics(MOCK_TOPICS); toast("🎯","Mock topics selected","Everything except Language, thought & communication."); };
   $("#planDue").onclick=()=>{ if(!dueAll) return; selectTopics(TOPICS.map(x=>x.key)); goTab("cards"); setFilter("due"); };
   $("#planDaily").onclick=()=>{ goTab("arcade"); startArc("daily"); };
@@ -6610,6 +6624,7 @@ function renderPlan(){
   const adg=$("#advGo"); if(adg) adg.onclick=advOpen;
   const nyg=$("#nyGo"); if(nyg) nyg.onclick=nyOpen;
   wmhdWire(); mrevWire(); rmNewToast();
+  const pm=$("#planMore"); if(pm) pm.onclick=()=>{ G.moreOpen=!(G.moreOpen===true); save(); const r=$("#planRest"), o=G.moreOpen; r.hidden=!o; pm.setAttribute("aria-expanded",o); pm.textContent=o?"Hide extras ▴":`✨ ${r.children.length} more for today ▾`; };
   const rmg=$("#rmNewGo"); if(rmg) rmg.onclick=()=>{ selectTopics(["RM"]); goTab("arcade"); };
   luckToast();
   const pw=$("#planWeak"); if(pw) pw.onclick=()=>{ selectTopics([weak]); goTab("cards"); setFilter("notknown"); $("#cardArea").scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); };
