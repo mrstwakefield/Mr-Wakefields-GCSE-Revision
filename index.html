@@ -614,6 +614,13 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .mrev-t span{display:flex;gap:4px;flex:none}.mrev-b{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:4px 7px;font-size:18px;line-height:1.1;display:grid;justify-items:center;min-width:54px}
 .mrev-b small{font-size:10px;font-weight:600;color:var(--muted)}.mrev-b.on{border-color:var(--good);background:var(--good-bg);box-shadow:0 0 0 2px var(--good) inset}
 @media (max-width:480px){.mrev-t{flex-direction:column;align-items:flex-start}}
+.lc-ex-open{display:block;margin:8px auto;font-size:14px}.lc-ex-open[hidden]{display:none}.lc-ex[hidden]{display:none}.lc-ex{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px dashed var(--line);text-align:left}.lc-ex label{display:block;font-size:14px;margin-bottom:6px}
+.lc-ex-row{display:flex;gap:6px}.lc-ex-row input{flex:1;min-width:0;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.lc-ex-say{margin:6px 0 0;font-size:14px;font-weight:600;min-height:0}.lc-ex-say:empty{display:none}
+.ex-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ex-list li{position:relative;background:var(--soft);border-radius:12px;padding:10px 34px 10px 12px;display:grid;gap:4px}.ex-mine{font-size:15px}.ex-list summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.ex-del{position:absolute;top:6px;right:6px;border:0;background:transparent;color:var(--muted);font-size:14px;cursor:pointer;padding:4px}.ex-box{margin-top:14px}
+.ms-box{display:grid;gap:2px}.ms-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;padding:6px 0 6px 10px;border-left:4px solid var(--c);border-bottom:1px solid var(--line)}.ms-row:last-child{border-bottom:0}.ms-row small{grid-column:1/-1;color:var(--muted);font-size:12px}
+.ms-stars{font-size:22px;letter-spacing:2px;line-height:1}.ms-s{font-style:normal;color:var(--line)}.ms-s.b{color:#C27A3E}.ms-s.s{color:#9AA7B8}.ms-s.g{color:#E9B320;text-shadow:0 0 6px rgba(233,179,32,.45)}
+.nudge-card.nc-tip{flex-basis:100%;background:linear-gradient(135deg,#FFF7E0,#FFFDF5);border-color:#F0DFAA;color:#3A2D0A}.nc-tip small{color:#5E5030}
 .lt-row{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}.lt-row i{font-style:normal;font-size:17px;filter:grayscale(1) brightness(.6);opacity:.55}.lt-row i.on{filter:drop-shadow(0 0 6px #FFD23F);opacity:1}
 .nc-ny{background:linear-gradient(135deg,#1A1440,#3B2A78);color:#FFF3C4;border-color:#4B3A8E}.nc-ny small{color:#E2D9FF}
 .ny-sheet{max-width:560px}.ny-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 10px}.ny-grid div{background:var(--soft);border-radius:12px;padding:10px 12px}
@@ -2533,9 +2540,11 @@ function openLearn(items, onDone, opts){
       ${opts.picked?`<p class="lc-mine"><span class="muted">You picked:</span> ${esc(opts.picked)}</p>`:""}
       ${d.why?`<div class="why">💡 ${esc(d.why)}</div>`:""}
       ${opts.again?`<p class="muted lc-note">🔁 This one will come back in a few cards to check it's stuck.</p>`:""}
+      ${real && !TEACHER ? explainBoxHTML(d) : ""}
       <button class="btn" id="lcGot">${i<items.length-1?"Got it · next":"Got it"}<kbd>Enter</kbd></button></div>`;
-    el.querySelector("#lcGot").onclick=next; el.querySelector("#lcGot").focus({preventScroll:true}); };
-  const key=e=>{ if(["Enter"," ","Escape"].includes(e.key)){ e.preventDefault(); e.stopPropagation(); next(); } else if(!e.metaKey && !e.ctrlKey && e.key.length===1) e.stopPropagation(); };
+    el.querySelector("#lcGot").onclick=next; el.querySelector("#lcGot").focus({preventScroll:true}); explainWire(el, d, next); };
+  const key=e=>{ if(e.target && e.target.id==="lcExIn"){ if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); next(); } else if(e.key!=="Enter") e.stopPropagation(); return; }
+    if(["Enter"," ","Escape"].includes(e.key)){ e.preventDefault(); e.stopPropagation(); next(); } else if(!e.metaKey && !e.ctrlKey && e.key.length===1) e.stopPropagation(); };
   document.addEventListener("keydown", key, true);
   document.body.appendChild(el); learnOpen={el, key}; draw();
 }
@@ -2759,7 +2768,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified,
   holCheck(); santaCheck();
   if(NY_YEAR()){ const ny="ny"+NY_YEAR(); G.acc=G.acc||{own:[], on:""}; if(!G.acc.own.includes(ny)){ G.acc.own.push(ny); G.acc.on=ny; setTimeout(()=>{ toast("🥳","Happy New Year!",`You've unlocked the ${NY_YEAR()} glasses for ${G.pet.name}. They're on now. Change accessories on the Progress tab.`); confetti(220); petHud(); },700); } }
   if(td0+1===10 && missedYesterday()) setTimeout(()=>{ toast("😊", `${G.pet.name} is happy again!`, "Thanks for coming back. See you tomorrow?"); petHud(); }, 600);
-  if(topic && TMAP[topic]){ G.tacc=G.tacc||{}; const ta=G.tacc[topic]=G.tacc[topic]||[0,0]; ta[1]++; if(ok) ta[0]++; }   // per-topic accuracy for Weak spots
+  if(topic && TMAP[topic]){ G.tacc=G.tacc||{}; const ta=G.tacc[topic]=G.tacc[topic]||[0,0]; ta[1]++; if(ok) ta[0]++; try{ msNote(topic, ok); }catch(e){} }   // per-topic accuracy for Weak spots
   if(topic){ if(!G.tday || G.tday.d!==t) G.tday={d:t, c:{}}; G.tday.c[topic]=(G.tday.c[topic]||0)+1; }
   if(gold && ok){ sfx("gold"); confetti(70); } else sfx(ok?"ok":"no");
   addXP(xp, el, "+"+xp+" XP"+(mult>1?"  ×"+mult:"")+(tired<1?" 🥱":""));
@@ -5413,6 +5422,99 @@ function fsCardHTML(){ const f=fsInfo(); if(!f) return ""; const st=G.fs&&G.fs.y
     : f.cur<0 ? "The challenge has finished." : `Revise on ${FS_DAYS} days this week (${FS_ANS}+ answers a day). 20 coins a week; all four wins a goal board for the den.`;
   return `<div class="nudge-card nc-fs"><span class="nc-ic">🌱</span><span><b>Fresh start challenge${st.done?" ✓":""}</b><span class="mrev-row fs-row">${weekTxt}</span><small>${sub}</small></span></div>`; }
 
+/* ---- "Explain it to Squeaks": after a wrong answer, put the right answer into your own words (the self-explanation effect) ---- */
+const EX_MAX = 300, EX_XP = 3, EX_XP_DAY = 10;
+const exNorm = s => String(s||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const exList = () => (G.expl=G.expl||[]);
+function explainBoxHTML(d){ const had=exList().find(x=>x.id===d.id);
+  return `<button class="linkbtn lc-ex-open" id="lcExOpen" type="button">${petOf().icon} ${had?"Edit your explanation":`Explain it to ${esc(G.pet.name)}`} <span class="muted">(optional)</span></button>
+    <div class="lc-ex" id="lcEx" hidden><label for="lcExIn"><b>${petOf().icon} Explain it to ${esc(G.pet.name)}</b> <span class="muted">in your own words, in one line</span></label>
+    <div class="lc-ex-row"><input id="lcExIn" maxlength="200" autocomplete="off" placeholder="e.g. It's when…" value="${had?esc(had.x):""}"><button class="btn ghost" id="lcExGo">Explain</button></div>
+    <p class="lc-ex-say" id="lcExSay" aria-live="polite"></p></div>`; }
+function explainWire(el, d, next){
+  const inp=el.querySelector("#lcExIn"), go=el.querySelector("#lcExGo"), say=el.querySelector("#lcExSay"); if(!inp) return;
+  const op=el.querySelector("#lcExOpen"); if(op) op.onclick=()=>{ op.hidden=true; el.querySelector("#lcEx").hidden=false; inp.focus(); };
+  const send=()=>{ const x=inp.value.trim(), words=exNorm(x).split(" ").filter(Boolean);
+    if(words.length<3){ say.textContent=`${G.pet.name} tilts ${petOf().pr[2]} head: "Tell me a bit more!" (a few words, please)`; inp.focus(); return; }
+    const copied = exNorm(x)===exNorm(d.a) || exNorm(d.a).includes(exNorm(x)) && words.length>=4;
+    const L=exList(), i=L.findIndex(e=>e.id===d.id), item={id:d.id, t:d.t, x, d:today()};
+    if(i>=0) L.splice(i,1); L.unshift(item); if(L.length>EX_MAX) L.length=EX_MAX;
+    G.exd = G.exd&&G.exd.d===today() ? G.exd : {d:today(), n:0}; G.st.explained=(G.st.explained||0)+1;
+    let xp=0; if(!copied && G.exd.n<EX_XP_DAY){ G.exd.n++; xp=EX_XP; addXP(xp,false); }
+    save(); track("explain", d.t);
+    const happy=["Ooh, that makes sense! 💡","I get it now, thank you! 🧀","Squeak! That's a great way to put it.","You'd make a brilliant teacher! 🎓","Now I'll remember that too!"];
+    say.textContent = copied ? `${G.pet.name}: "That's the textbook answer. Try saying it your way next time!" (Saved to My explanations.)`
+      : `${G.pet.name}: "${happy[Math.floor(Math.random()*happy.length)]}"${xp?` +${xp} XP`:""} · Saved to My explanations.`;
+    go.disabled=true; inp.disabled=true; sfx("ok"); setTimeout(()=>{ if(document.body.contains(el)) el.querySelector("#lcGot").focus({preventScroll:true}); }, 50); };
+  go.onclick=send; inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); e.stopPropagation(); if(inp.disabled) next(); else send(); } };
+}
+function explainListHTML(){ const L=exList().filter(e=>BY_ID[e.id]); if(!L.length) return `<div class="box ex-box"><h3>🧠 My explanations</h3><p class="muted" style="margin:0">When you get a card wrong, explain the answer to ${esc(G.pet.name)} in your own words. They'll be saved here to look back over. Putting things in your own words is one of the best ways to make them stick.</p></div>`;
+  const f=G.exf&&L.some(e=>e.t===G.exf)?G.exf:"", tops=[...new Set(L.map(e=>e.t))], show=L.filter(e=>!f||e.t===f), lim=G.exAll?show.length:12;
+  return `<div class="box ex-box"><h3>🧠 My explanations <small>${L.length} saved</small></h3>
+    ${tops.length>1?`<div class="seg" role="group" aria-label="Topic" style="margin:0 0 8px"><button data-exf="" aria-pressed="${!f}">All</button>${tops.map(k=>`<button data-exf="${esc(k)}" aria-pressed="${f===k}">${esc((TMAP[k]||{}).name||k)}</button>`).join("")}</div>`:""}
+    <ul class="ex-list">${show.slice(0,lim).map(e=>{ const d=BY_ID[e.id]; return `<li><b>${esc(d.q)}</b><span class="ex-mine">${petOf().icon} “${esc(e.x)}”</span>
+      <details><summary>Show the card's answer</summary><div class="muted">${esc(d.a)}</div></details><button class="ex-del" data-exdel="${e.id}" aria-label="Delete this explanation" title="Delete">✕</button></li>`; }).join("")}</ul>
+    ${show.length>lim?`<button class="btn ghost" id="exMore">Show all ${show.length}</button>`:""}</div>`; }
+function explainListWire(){
+  document.querySelectorAll("[data-exf]").forEach(b=>b.onclick=()=>{ G.exf=b.dataset.exf; G.exAll=false; save(); renderTrophies(); });
+  document.querySelectorAll("[data-exdel]").forEach(b=>b.onclick=()=>{ const L=exList(), i=L.findIndex(e=>e.id===+b.dataset.exdel); if(i>=0){ L.splice(i,1); save(); renderTrophies(); } });
+  const m=$("#exMore"); if(m) m.onclick=()=>{ G.exAll=true; renderTrophies(); }; }
+
+/* ---- Topic mastery stars: bronze at 50%, silver at 75%, gold at 90% accuracy, judged on your last 40 answers once you've given 20 ---- */
+const MS_MIN = 20, MS_WIN = 40, MS_STEPS = [.5, .75, .9];
+function msAcc(k){ const r=(G.trec||{})[k]||"";
+  if(r.length>=MS_MIN) return {a:[...r].filter(c=>c==="1").length/r.length, n:r.length};
+  const t=(G.tacc||{})[k]; if(t && t[1]>=MS_MIN) return {a:t[0]/t[1], n:t[1]};
+  return {a:null, n:Math.max(r.length, t?t[1]:0)}; }
+const msStars = k => { const m=msAcc(k); return m.a===null ? 0 : MS_STEPS.filter(s=>m.a>=s-1e-9).length; };
+const msTopics = () => TOPICS.filter(t=>t.key!=="Exam skills" && taught(t.key));
+function msNote(topic, ok){ if(!topic || !TMAP[topic] || topic==="Exam skills") return; G.trec=G.trec||{}; G.trec[topic]=((G.trec[topic]||"")+(ok?"1":"0")).slice(-MS_WIN);
+  const s=msStars(topic); G.tstar=G.tstar||{}; if(s>(G.tstar[topic]||0)){ G.tstar[topic]=s; const nm=["","bronze","silver","gold"][s];
+    setTimeout(()=>{ toast(["","🥉","🥈","🥇"][s], `${TMAP[topic].name}: ${nm} star!`, s<3?`${Math.round(MS_STEPS[s]*100)}% accuracy for the next star.`:"Mastered! Keep it there until May.", true); if(s===3) confetti(120); sfx("badge"); }, 700); } }
+function masteryHTML(){ const T=msTopics(); if(!T.length) return ""; const gold=T.filter(t=>msStars(t.key)===3).length;
+  const star=(s,i)=>`<i class="ms-s ${i<s?["","b","s","g"][s]:""}">★</i>`;
+  return `<h3 class="tp-h">🏅 Topic mastery <small class="muted">${gold} of ${T.length} gold</small></h3><div class="box ms-box">
+    <p class="muted" style="margin:0 0 6px;font-size:14px">A star for each topic at 50%, 75% and 90% accuracy over your last ${MS_WIN} answers. You need ${MS_MIN} answers on a topic to be rated. Gold in every topic before May!</p>
+    ${T.map(t=>{ const m=msAcc(t.key), s=msStars(t.key);
+      const next = m.a===null ? `${MS_MIN-m.n} more answer${MS_MIN-m.n===1?"":"s"} to get rated` : s===3 ? "Mastered" : `${Math.round(m.a*100)}% now · ${Math.round(MS_STEPS[s]*100)}% for the next star`;
+      return `<div class="ms-row" style="--c:${t.c}"><b>${esc(t.name)}</b><span class="ms-stars" aria-label="${s} of 3 stars">${[0,1,2].map(i=>star(s,i)).join("")}</span><small>${next}</small></div>`; }).join("")}</div>`; }
+
+/* ---- Tip of the day: a different research-backed revision tip each day ---- */
+const TIPS = [
+  ["Space it out","Revising a topic a little on several days beats one long session. Your brain strengthens a memory each time it nearly forgets it."],
+  ["Test yourself","Answering questions from memory (practice testing) builds stronger memories than re-reading notes or highlighting."],
+  ["Sleep on it","Sleep is when your brain moves new learning into long-term memory. A good night's sleep is part of revising, not time off from it."],
+  ["Mix it up","Switching between topics in one session (interleaving) feels harder, but it helps you tell similar ideas apart in the exam."],
+  ["Explain it","Put an answer into your own words, as if teaching someone else. If you can explain it simply, you really understand it."],
+  ["Use TDEE","For evaluation: Term, Define, Evidence, Explain. Making the 'explain' part specific to the study is what earns the marks."],
+  ["Phone away","Even a phone sitting on the desk pulls at your attention. Put it in another room while you revise."],
+  ["Short bursts","Try 25 minutes of focused revision, then a 5-minute break. Short, focused sessions beat long, distracted ones."],
+  ["Words and pictures","Draw a quick diagram alongside your notes (dual coding). The multi-store model is much easier to remember as boxes and arrows."],
+  ["Learn from mistakes","Getting something wrong and then seeing the right answer is one of the best ways to learn it. Mistakes are useful!"],
+  ["Ask 'why?'","Don't just learn what a study found. Ask why it happened and what it shows. Linking ideas makes them stick."],
+  ["Read the question twice","Underline the command word: identify, describe, explain or evaluate. Each one wants a different kind of answer."],
+  ["Use the marks","The marks tell you how much to write. A 2-mark question needs two clear points, not a full page."],
+  ["Apply it","For scenario questions, quote the scenario in your answer. Showing how the psychology fits the example is what gets the marks."],
+  ["Little and often","Ten minutes every day adds up to more than an hour of cramming once a week, and you'll remember it for longer."],
+  ["Start with what you know least","It's tempting to revise favourite topics. Spend your time where the gaps are instead (try Weak spots)."],
+  ["Move your body","A short walk or some exercise before revising can boost focus and mood."],
+  ["Drink water","Even mild dehydration can make it harder to concentrate. Keep a glass of water on your desk."],
+  ["Plan ahead","Decide when you'll revise and what you'll cover. People who plan when to study are more likely to actually do it."],
+  ["Know your studies","For each named study, learn aim, method, results and conclusion (AMRC). Four boxes per study."],
+  ["Come back later","Review a card the next day, then a few days later, then a week later. The Fount's review cards do this for you."],
+  ["Teach someone","Explain a topic to a friend or family member. Teaching is one of the fastest ways to find out what you don't know yet."],
+  ["Timed practice","Practise answering under timed conditions. Roughly a minute per mark is a good guide."],
+  ["Context helps","You recall more when you're tested somewhere like where you learned it. Revise at a desk, not on your bed."],
+  ["Don't just reread","Rereading feels productive but often isn't. Cover your notes and write down everything you remember."],
+  ["Be kind to yourself","Feeling stressed is normal. Breathe slowly, take a break, and talk to someone you trust if it gets too much."],
+  ["Plan the 9-marker","Spend a minute planning: 4 marks of description (AO1), then evaluation points with TDEE (AO3)."],
+  ["Chunk it","Short-term memory holds about 7 items. Group information into chunks, like phone numbers, to remember more."],
+  ["Celebrate progress","Notice what you know now that you didn't last month. Small wins keep you going."],
+  ["Check your answers","Leave a few minutes at the end of the exam to reread your answers. Small slips cost marks."],
+];
+function tipCardHTML(){ if(TEACHER) return ""; const [h,t]=TIPS[((dayNum(today())%TIPS.length)+TIPS.length)%TIPS.length];
+  return `<div class="nudge-card nc-tip"><span class="nc-ic">${petOf().icon}</span><span><b>${esc(G.pet.name)}'${/s$/i.test(G.pet.name)?"":"s"} tip of the day: ${esc(h)}</b><small>${esc(t)}</small></span></div>`; }
+
 /* ---- World Mental Health Day (10 October): calm, low-pressure revision ---- */
 const WMHD_TIPS = [
   "Mental health problems are common: around 1 in 4 people experience one each year, and help works.",
@@ -5825,6 +5927,7 @@ function renderTrophies(){
       <p>${(()=>{const nx=RANKS.find(r=>r[0]>n); return nx?`Next rank: <b>${esc(nx[1])}</b> at level ${nx[0]}`:"You've reached the top rank. Legend."})()}</p></div></div>
     ${petBoxHTML()}
     ${DEN_OPEN?denHTML():""}
+    ${masteryHTML()}
     <h3 class="tp-h">Your stats</h3><div class="tiles"><div class="tile"><b>🔥 ${G.last===t||(G.last&&dayNum(t)-dayNum(G.last)===1)?G.streak:0}</b><span>Day streak (best ${G.best})</span></div>
       <div class="tile"><b>🧊 ${G.freeze}</b><span>Streak freezes (earn one every 7 days)</span></div>
       <div class="tile"><b>${knownTotal()}</b><span>Cards known of ${DATA.length}</span></div>
@@ -5849,7 +5952,7 @@ function renderTrophies(){
     ${certBoxHTML()}
     <div class="box"><h3>Daily goal <small>Answer this many questions a day to keep your streak</small></h3>
       <div class="seg" role="group" aria-label="Daily goal">${[[15,"Chill"],[30,"Steady"],[50,"Serious"],[100,"Beast mode"]].map(([v,l])=>`<button aria-pressed="${G.goal===v}" data-goal="${v}">${l} · ${v}</button>`).join("")}</div></div>`,
-    weak: weakHTML(),
+    weak: weakHTML()+explainListHTML(),
     badges:`<div class="box"><h3>Badges <small>${got} of ${BADGES.length} unlocked</small></h3>
       <div class="xpbar" style="margin:0 0 12px"><i style="width:${got/BADGES.length*100}%"></i></div>
       <div class="seg" role="group" aria-label="Show badges" style="margin-bottom:12px">${[["all","All"],["got","Unlocked"],["locked","Still to get"]].map(([k,l])=>`<button aria-pressed="${(G.bfilter||"all")===k}" data-bf="${k}">${l}</button>`).join("")}</div>
@@ -5868,6 +5971,7 @@ function renderTrophies(){
   document.querySelectorAll(".theme").forEach(b=>b.onclick=()=>{ G.skin=b.dataset.skin; track("theme_change", G.skin||"classic"); G.skinsTried[G.skin||"classic"]=1; save(); applySkin(); checkBadges(); renderTrophies(); });
   if(tp==="save"){ wireSave(); wireReport(); }
   if(tp==="progress") wirePet();
+  if(tp==="weak") explainListWire();
   document.querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>openCert(b.dataset.cert));
   document.querySelectorAll("[data-scroll]").forEach(b=>b.onclick=()=>showScroll(SECRET_SCROLLS.find(s=>s.id===b.dataset.scroll), false));
   document.querySelectorAll("[data-goal]").forEach(b=>b.onclick=()=>{ G.goal=+b.dataset.goal; if((G.hist[t]||0)>=G.goal && G.last!==t) goalMet(); save(); renderHud(); renderTrophies(); });
@@ -6479,7 +6583,7 @@ function renderPlan(){
     <div class="plan-count">${count}</div>
     <div class="plan-tasks"><b class="plan-h">Today's plan</b>${tasks.map(x=>`<button class="task ${x.done?"done":""}" id="${x.id}" ${x.done&&x.id==="planDaily"?"disabled":""}><span class="tick">${x.done?"✅":"⬜"}</span><span>${x.txt}</span></button>`).join("")}
     <span class="plan-bonus ${all?"got":""}">${all?`✓ +${PLAN_BONUS} XP earned`:`All 3 = +${PLAN_BONUS} XP`}</span></div>
-    ${(()=>{ const wd=weekDays(), wa=weekActive(), fd=fadingTopic(), out=[luckHTML()];
+    ${(()=>{ const wd=weekDays(), wa=weekActive(), fd=fadingTopic(), out=[luckHTML(), tipCardHTML()];
       out.push(wmhdCardHTML(), rmNewCardHTML(), mrevCardHTML(), advCardHTML(), pmCardHTML(), lightsCardHTML(), eggCardHTML(), nyCardHTML(), fsCardHTML());
       { const nx=ttNext(); out.push(`<button class="nudge-card" id="planTTMake"><span class="nc-ic">📅</span><span><b>${G.tt&&G.tt.d>today()?"Your revision timetable":"Make a revision timetable"}</b><small>${G.tt&&G.tt.d>today()?(nx?`Next: ${nx[0]===today()?"today":niceDate(nx[0])}, ${ttNames(nx[1])}`:"No more sessions planned"):"Pick your exam and free evenings for a spaced plan"}</small></span></button>`); }
       out.push(`<div class="nudge-card"><span class="nc-ic">🗓️</span><span><b>This week: ${wa} day${wa===1?"":"s"}</b> ${wd.map(x=>`<i class="wk-dot ${(G.hist||{})[x]>0?"on":""} ${x===today()?"now":""}" title="${x}"></i>`).join("")}<small>${wa>=7?"Perfect week! 🌟":wa>=4?`4-day bonus earned ✓ · 7 days for +250 XP`:`${4-wa} more day${4-wa===1?"":"s"} for +100 XP`}</small></span></div>`);
