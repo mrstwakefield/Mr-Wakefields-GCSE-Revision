@@ -557,6 +557,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .den-item .di-art{height:64px;width:90px;display:grid;place-items:center}.den-item .di-art .den-emoji{font-size:40px}.den-item small{color:var(--muted)}
 .den-sheet{max-width:560px}
 @media (max-width:560px){.den-room{height:230px}.den-pet{width:84px}.den-bed{font-size:34px}}
+@media (max-width:380px){.den-pet{width:70px}}
 @media (prefers-reduced-motion:reduce){.den-pet{transition:none}.den-snow,.den-lava i,.den-zz{animation:none}}
 
 .tt-sheet{max-width:560px}.tt-l{display:grid;gap:4px;font-weight:700;font-size:14px;margin:8px 0}.tt-l select,.tt-l input{font:inherit;font-weight:400;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
@@ -605,6 +606,14 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 @media (prefers-reduced-motion: reduce){.egg-btn{animation:none}}
 .nc-egg{background:linear-gradient(135deg,#FDE8F1,#FFF8D6);border-color:#E9B7CC}
 .nudge-card.nc-light{flex-basis:100%;background:linear-gradient(135deg,#1F2547,#3A3170);color:#FFF3C4;border-color:#4B4486}.nc-light small{color:#E6DDBF}
+.nudge-card.nc-rm{flex-basis:100%;background:linear-gradient(135deg,#E3F0FF,#F1E8FF);border-color:#B9CCF2;color:#1B2440}.nc-rm small{color:#3C4766}
+.nudge-card.nc-mrev,.nudge-card.nc-fs{flex-basis:100%}.nudge-card.nc-fs{background:linear-gradient(135deg,#E6F7EA,#F4FBEF);border-color:#B8E2C2;color:#14361F}.nc-fs small{color:#35573F}
+.mrev-row{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 3px}.mrev-row i{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.mrev-row i.on{background:var(--good-bg);border-color:var(--good);color:var(--good)}.fs-row i{background:rgba(255,255,255,.7);color:#14361F;border-color:#B8E2C2}.fs-row i.now{border-color:#2E9E57;box-shadow:0 0 0 2px rgba(46,158,87,.25)}.fs-row i.on{background:#D3F0DC}
+.mrev-sheet{max-width:560px;max-height:90vh;overflow:auto}.mrev-t{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.mrev-t b{font-size:14px}
+.mrev-t span{display:flex;gap:4px;flex:none}.mrev-b{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:4px 7px;font-size:18px;line-height:1.1;display:grid;justify-items:center;min-width:54px}
+.mrev-b small{font-size:10px;font-weight:600;color:var(--muted)}.mrev-b.on{border-color:var(--good);background:var(--good-bg);box-shadow:0 0 0 2px var(--good) inset}
+@media (max-width:480px){.mrev-t{flex-direction:column;align-items:flex-start}}
 .lt-row{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}.lt-row i{font-style:normal;font-size:17px;filter:grayscale(1) brightness(.6);opacity:.55}.lt-row i.on{filter:drop-shadow(0 0 6px #FFD23F);opacity:1}
 .nc-ny{background:linear-gradient(135deg,#1A1440,#3B2A78);color:#FFF3C4;border-color:#4B3A8E}.nc-ny small{color:#E2D9FF}
 .ny-sheet{max-width:560px}.ny-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 10px}.ny-grid div{background:var(--soft);border-radius:12px;padding:10px 12px}
@@ -622,7 +631,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 @keyframes denPlay{to{transform:translateY(-10px) rotate(4deg)}}@keyframes denEat{to{transform:rotate(5deg) translateY(2px)}}
 .den-blanket{position:absolute;left:30%;width:44%;bottom:12%;height:20%;border-radius:12px 12px 8px 8px;background:repeating-linear-gradient(45deg,#7E9CE6 0 8px,#93AEEE 8px 16px);box-shadow:0 -2px 0 #fff inset;transition:opacity .4s}
 .den-say{position:absolute;bottom:92%;left:50%;transform:translateX(-50%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.15);transition:opacity .4s;z-index:4}
-.den-say::after{content:"";position:absolute;left:50%;top:100%;border:6px solid transparent;border-top-color:var(--card);transform:translateX(-50%)}
+.den-say::after{content:"";position:absolute;left:var(--tail,50%);top:100%;border:6px solid transparent;border-top-color:var(--card);transform:translateX(-50%)}
 @media (prefers-reduced-motion:reduce){.den-pose{animation:none!important;transition:none}}
 .plan-extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .nudge-card{display:flex;align-items:center;gap:10px;flex:1 1 230px;min-width:0;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--ink);font:inherit;font-size:14px;line-height:1.3}
@@ -2755,7 +2764,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified,
   if(gold && ok){ sfx("gold"); confetti(70); } else sfx(ok?"ok":"no");
   addXP(xp, el, "+"+xp+" XP"+(mult>1?"  ×"+mult:"")+(tired<1?" 🥱":""));
   if(!ok && xp) floater("+"+xp+" XP for honesty", el, "meh");
-  try{ crackerCheck(ok && !unverified); pmNote({combo, quiz:mode==="quiz"}); lightCheck(); }catch(e){}
+  try{ crackerCheck(ok && !unverified); pmNote({combo, quiz:mode==="quiz"}); lightCheck(); mrevCheck(); fsCheck(); }catch(e){}
   bumpCombo(ok);
   if(G.hist[t]>=G.goal && G.last!==t) goalMet();
   checkBadges(); save(); renderHud();
@@ -4875,6 +4884,7 @@ const DEN_ITEMS = [
   {id:"menorah", slot:"corner", name:"Menorah", price:0, prize:1, e:"🕎"},
   {id:"diyas", slot:"floorL", name:"Diya lamps", price:0, prize:1, e:"🪔"},
   {id:"lantern", slot:"corner", name:"Lantern", price:0, prize:1, e:"🏮"},
+  {id:"goalboard", slot:"wall", name:"Goal board", price:0, prize:1, poster:["🎯","Goals","Fresh start"]},
 ];
 /* ---- The exercise wheel: the pet runs while you're actively answering; 20 minutes in a row = 5 minutes of double XP on flashcards ---- */
 const WHEEL_RUN = 20*60, WHEEL_BOOST = 5*60*1000, WHEEL_IDLE = 90*1000, WHEEL_BREAK = 120*1000;
@@ -4972,7 +4982,7 @@ const DEN_DO = {
   clock:["look","🕰️ Revision o'clock"], cert:["look","🎓 So proud"],
   rugRed:["rest","🧘 Stretching"], rugBlue:["rest","🧘 Stretching"], rugGold:["rest","🧘 Stretching"], rugXmas:["rest","🧘 Festive stretch"],
   xtree:["look","✨ So sparkly"], stocking:["look","🧦 Anything in it?"], wreath:["look","💚 Festive!"], snowman:["stand","👋 Hi, snowman!"],
-  gifts:["play","🎁 Shake, shake…"], goldnest:["stand","🥚 Golden eggs!"], menorah:["stand","🕯️ So bright"], diyas:["stand","🪔 Glowing"], lantern:["stand","🏮 Lovely light"],
+  gifts:["play","🎁 Shake, shake…"], goldnest:["stand","🥚 Golden eggs!"], menorah:["stand","🕯️ So bright"], diyas:["stand","🪔 Glowing"], lantern:["stand","🏮 Lovely light"], goalboard:["look","🎯 New year, new goals"],
 };
 const DEN_AT = {bed:[21,9], bowl:[52,3], floorL:[7,10], floorR:[64,8], corner:[73,8], rug:[42,7], wall:[6,4], wall2:[76,4]};
 const DEN_SEAT = {couch:[65,19], beanbag:[64,17], desk:[6,16]};
@@ -5018,14 +5028,17 @@ function denPlace(el, a){
     if(a.at==="wall"||a.at==="wall2") base=minB;
     const foot=pw*.8, gap=4, obst=["bed","bowl","floorL","floorR","corner"].filter(s=>s!==a.at).map(pick).filter(Boolean).map(e=>e.getBoundingClientRect());
     if(a.at!=="wall" && a.at!=="wall2") obst.push(r);
-    const fits=c=> c-pw/2>=R.left && c+pw/2<=R.right && !obst.some(o=>c+foot/2>o.left+2 && c-foot/2<o.right-2);
-    // The free spot on the floor nearest the item (just to its right if that's free)
+    const over=c=> obst.reduce((n,o)=>n+Math.max(0, Math.min(c+foot/2, o.right-2)-Math.max(c-foot/2, o.left+2)), 0);
+    // The free spot on the floor nearest the item (just to its right if that's free); in a tiny room, the least crowded one
     const want = a.at==="wall"||a.at==="wall2" ? cx : r.right+foot/2+gap;
-    let best=null; for(let c=R.left+pw/2; c<=R.right-pw/2; c+=3){ if(fits(c) && (best===null || Math.abs(c-want)<Math.abs(best-want))) best=c; }
+    let best=null, bs=Infinity; for(let c=R.left+pw/2; c<=R.right-pw/2; c+=3){ const s=over(c)*1000+Math.abs(c-want); if(s<bs){ bs=s; best=c; } }
     if(best!==null) cx=best;
   }
   const left=Math.max(0, Math.min(R.width-pw, cx-R.left-pw/2)), bottom=Math.max(minB, base-pw*.06);
   el.style.left=(left/R.width*100).toFixed(1)+"%"; el.style.bottom=(bottom/R.height*100).toFixed(1)+"%";
+  // keep the speech bubble inside the room, with its tail still pointing at the pet
+  const say=el.querySelector(".den-say"); if(say){ const sw=say.offsetWidth, bl=Math.max(4, Math.min(R.width-sw-4, left+pw/2-sw/2));
+    say.style.left=(bl-left+sw/2)+"px"; say.style.setProperty("--tail", (left+pw/2-bl)+"px"); }
 }
 setInterval(()=>{ try{ denPetApply(false); }catch(e){} }, 3000);
 /** The accessory buttons (used on the pet box and in the den). */
@@ -5336,6 +5349,69 @@ function nyCardHTML(){ const out=[]; const md=mdNow(), y=+today().slice(0,4);
   if(nyReviewOn()) out.push(`<button class="nudge-card nc-ny" id="nyGo"><span class="nc-ic">🎆</span><span><b>Your ${nyReviewYear()} on the Fount</b><small>See your year in numbers and set a goal for ${nyReviewYear()+1}</small></span></button>`);
   if(md.startsWith("01-") && G.nyg && G.nyg.y===y){ const wa=weekActive(); out.push(`<div class="nudge-card nc-ny"><span class="nc-ic">🎯</span><span><b>Your ${y} goal: ${esc(G.nyg.text)}</b><small>This week: ${wa}/${G.nyg.days} days revised${wa>=G.nyg.days?" ✅ On track!":""}</small></span></div>`); }
   return out.join(""); }
+
+/* ---- Year 10: the rest of research methods joins their games ---- */
+const rmNewOn = () => YR==="y10" && !DEMO && !TEACHER && today()>=RM_Y10_UNTIL && today()<=plusDays(RM_Y10_UNTIL, 13);
+const RM_NEW_LIST = "sampling, ethics, observations, interviews, questionnaires, case studies, types of data and RM maths";
+function rmNewCardHTML(){ if(!rmNewOn()) return "";
+  return `<button class="nudge-card nc-rm" id="rmNewGo"><span class="nc-ic">🔬</span><span><b>New in your games: more research methods</b><small>Now in: ${RM_NEW_LIST}. Tap to practise them.</small></span></button>`; }
+function rmNewToast(){ if(!rmNewOn() || G.rmNew===RM_Y10_UNTIL) return; G.rmNew=RM_Y10_UNTIL; save();
+  setTimeout(()=>toast("🔬","More research methods in your games!",`Now in: ${RM_NEW_LIST}. RM Maths is unlocked too.`,true), 900); }
+
+/* ---- Year 11 post-mock review: rate each topic, then the site queues the ones that cost marks. Stays on this device. ---- */
+const MREV_END = "2027-01-31";
+const MREV_GOAL = [0, 20, 40];   // answers on a topic to clear it: some marks lost, lots of marks lost
+const mrevOn = () => YR!=="y10" && !DEMO && !TEACHER && today()>MOCK_END && today()<=MREV_END;
+const mrevTopics = () => MOCK_TOPICS.filter(k=>k!=="Exam skills");
+const mrevDone = (k) => { const m=G.mrev, n=((G.tacc||{})[k]||[0,0])[1]-((m.base||{})[k]||0); return Math.max(0,n); };
+function mrevList(){ const m=G.mrev; if(!m) return []; return Object.entries(m.r).filter(([k,v])=>v>0 && TMAP[k]).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({k, goal:MREV_GOAL[v], n:Math.min(MREV_GOAL[v], mrevDone(k))})); }
+function mrevCheck(){ const m=G.mrev; if(!m || m.fin) return; const L=mrevList(); if(!L.length || L.some(x=>x.n<x.goal)) return;
+  m.fin=today(); addCoins(50); addXP(50,false); save(); track("mock_fix_done", String(L.length));
+  setTimeout(()=>{ toast("🎯","Mock fix-list complete! +50 XP, +50 coins","You've gone back over every topic that cost you marks. Brilliant."); confetti(160); sfx("badge"); },500); }
+function mrevCardHTML(){ if(!mrevOn()) return ""; const m=G.mrev;
+  if(!m) return `<button class="nudge-card nc-mrev" id="mrevGo"><span class="nc-ic">📝</span><span><b>How did your mocks go?</b><small>Tell us which topics cost you marks and we'll line them up for you</small></span></button>`;
+  const L=mrevList(); if(!L.length) return `<button class="nudge-card nc-mrev" id="mrevGo"><span class="nc-ic">📝</span><span><b>Mock review saved ✓</b><small>No topics cost you marks. Tap to change your answers.</small></span></button>`;
+  const nx=L.find(x=>x.n<x.goal);
+  return `<div class="nudge-card nc-mrev"><span class="nc-ic">🎯</span><span><b>${m.fin?"Mock fix-list complete ✓":"Your mock fix-list"}</b>
+    <span class="mrev-row">${L.map(x=>`<i class="${x.n>=x.goal?"on":""}">${esc(TMAP[x.k].name)} ${x.n>=x.goal?"✓":`${x.n}/${x.goal}`}</i>`).join("")}</span>
+    <small>${nx?`<button class="linkbtn" id="mrevNext" data-t="${esc(nx.k)}">Revise ${esc(TMAP[nx.k].name)} next</button> · `:""}<button class="linkbtn" id="mrevGo">Change answers</button></small></span></div>`; }
+function mrevOpen(){
+  const m=G.mrev||{r:{}}, el=document.createElement("div"); el.className="rep-ov";
+  const opts=[["👍","Fine"],["😐","Lost some marks"],["😟","Lost lots of marks"]];
+  el.innerHTML=`<div class="rep-sheet mrev-sheet" role="dialog" aria-modal="true" aria-labelledby="mrevH"><h3 id="mrevH">📝 How did your mocks go?</h3>
+    <p class="muted" style="margin:0 0 8px;font-size:14px">For each topic, how did you do? Topics that cost you marks go on your fix-list. Your answers stay on this device.</p>
+    ${mrevTopics().map(k=>`<div class="mrev-t" role="group" aria-label="${esc(TMAP[k].name)}"><b>${esc(TMAP[k].name)}</b><span>${opts.map(([ic,l],v)=>`<button class="mrev-b ${(m.r[k]||0)===v?"on":""}" data-k="${esc(k)}" data-v="${v}" aria-pressed="${(m.r[k]||0)===v}" title="${l}">${ic}<small>${l}</small></button>`).join("")}</span></div>`).join("")}
+    <label class="tt-l">Anything else? (e.g. "ran out of time on the 9-marker")<input id="mrevNote" maxlength="200" value="${esc(m.note||"")}"></label>
+    <div class="rep-foot"><button class="btn ghost" id="mrevX">Close</button><button class="btn" id="mrevSave">Save</button></div></div>`;
+  document.body.appendChild(el); el.onclick=e=>{ if(e.target===el) el.remove(); }; el.querySelector("#mrevX").onclick=()=>el.remove();
+  const r={...m.r}; el.querySelectorAll(".mrev-b").forEach(b=>b.onclick=()=>{ r[b.dataset.k]=+b.dataset.v;
+    el.querySelectorAll(`.mrev-b[data-k="${CSS.escape(b.dataset.k)}"]`).forEach(x=>{ const on=x===b; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on); }); });
+  el.querySelector("#mrevSave").onclick=()=>{ const first=!G.mrev, base={}; mrevTopics().forEach(k=>base[k]=((G.tacc||{})[k]||[0,0])[1]);
+    const old=G.mrev||{}; G.mrev={at:old.at||today(), r, note:el.querySelector("#mrevNote").value.trim(), base:{...base, ...(old.base||{})}, fin:old.fin};
+    Object.keys(r).forEach(k=>{ if(!old.r || (old.r[k]||0)!==r[k]) G.mrev.base[k]=base[k]; });   // a changed rating starts that topic's count again
+    if(first) addXP(10,false); save(); track("mock_review", Object.values(r).join("")); el.remove(); renderPlan();
+    const n=mrevList().length; toast("📝", first?"Mock review saved! +10 XP":"Mock review updated", n?`${n} topic${n===1?"":"s"} on your fix-list. Start with the first one in Today's plan.`:"Nothing on your fix-list. Nice work!",true); };
+}
+function mrevWire(){ document.querySelectorAll("#mrevGo").forEach(b=>b.onclick=mrevOpen);
+  const nx=$("#mrevNext"); if(nx) nx.onclick=()=>{ selectTopics([nx.dataset.t]); goTab("cards"); setFilter("all"); $("#cardArea").scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); }; }
+
+/* ---- January fresh start: four weeks, revise on 3 days each week (10+ answers a day). Each week = 20 coins; all four = the goal board for the den. ---- */
+const FS_DAYS = 3, FS_ANS = 10;
+function fsStart(y){ const d=new Date(y+"-01-02T12:00:00"); while(d.getDay()!==1) d.setDate(d.getDate()+1); return dstr(d); }   // first Monday from 2 January
+function fsInfo(){ const t=today(), y=+t.slice(0,4), s=fsStart(y), end=plusDays(s,27);
+  if(DEMO || TEACHER || t<y+"-01-01" || t>plusDays(end,2)) return null;
+  const weeks=[0,1,2,3].map(i=>{ const a=plusDays(s,i*7), days=[...Array(7)].map((_,j)=>plusDays(a,j)); return {a, b:days[6], n:days.filter(d=>((G.hist||{})[d]||0)>=FS_ANS).length}; });
+  const cur=weeks.findIndex(w=>t>=w.a && t<=w.b); return {y, s, end, weeks, cur, before:t<s}; }
+function fsCheck(){ const f=fsInfo(); if(!f) return; G.fs = G.fs&&G.fs.y===f.y ? G.fs : {y:f.y, w:[0,0,0,0]};
+  f.weeks.forEach((w,i)=>{ if(w.n>=FS_DAYS && !G.fs.w[i]){ G.fs.w[i]=1; addCoins(20); save();
+    setTimeout(()=>{ toast("🌱",`Fresh start: week ${i+1} done! +20 coins`, i<3?`${3-i} week${3-i===1?"":"s"} to go for the goal board.`:"That's all four!",true); sfx("badge"); },400); } });
+  if(G.fs.w.every(Boolean) && !G.fs.done){ G.fs.done=1; const den=denInit(); if(!den.own.includes("goalboard")) den.own.push("goalboard"); addXP(50,false); save(); track("fresh_start_done", String(f.y));
+    setTimeout(()=>{ toast("🎯","Fresh start complete!",`A goal board for ${G.pet.name}'${/s$/i.test(G.pet.name)?"":"s"} den, and +50 XP. Four great weeks!`); confetti(180); },1200); } }
+function fsCardHTML(){ const f=fsInfo(); if(!f) return ""; const st=G.fs&&G.fs.y===f.y?G.fs:{w:[0,0,0,0]};
+  const weekTxt=f.weeks.map((w,i)=>`<i class="${st.w[i]?"on":i===f.cur?"now":""}" title="Week ${i+1}: ${niceDate(w.a)} to ${niceDate(w.b)}">${st.w[i]?"✅":`W${i+1} ${Math.min(w.n,FS_DAYS)}/${FS_DAYS}`}</i>`).join("");
+  const sub = st.done ? `Done! The goal board is in ${esc(G.pet.name)}'${/s$/i.test(G.pet.name)?"":"s"} den.` : f.before ? `Starts ${niceDate(f.s)}: revise on ${FS_DAYS} days each week for 4 weeks to win a goal board for the den.`
+    : f.cur<0 ? "The challenge has finished." : `Revise on ${FS_DAYS} days this week (${FS_ANS}+ answers a day). 20 coins a week; all four wins a goal board for the den.`;
+  return `<div class="nudge-card nc-fs"><span class="nc-ic">🌱</span><span><b>Fresh start challenge${st.done?" ✓":""}</b><span class="mrev-row fs-row">${weekTxt}</span><small>${sub}</small></span></div>`; }
 
 /* ---- World Mental Health Day (10 October): calm, low-pressure revision ---- */
 const WMHD_TIPS = [
@@ -6404,7 +6480,7 @@ function renderPlan(){
     <div class="plan-tasks"><b class="plan-h">Today's plan</b>${tasks.map(x=>`<button class="task ${x.done?"done":""}" id="${x.id}" ${x.done&&x.id==="planDaily"?"disabled":""}><span class="tick">${x.done?"✅":"⬜"}</span><span>${x.txt}</span></button>`).join("")}
     <span class="plan-bonus ${all?"got":""}">${all?`✓ +${PLAN_BONUS} XP earned`:`All 3 = +${PLAN_BONUS} XP`}</span></div>
     ${(()=>{ const wd=weekDays(), wa=weekActive(), fd=fadingTopic(), out=[luckHTML()];
-      out.push(wmhdCardHTML(), advCardHTML(), pmCardHTML(), lightsCardHTML(), eggCardHTML(), nyCardHTML());
+      out.push(wmhdCardHTML(), rmNewCardHTML(), mrevCardHTML(), advCardHTML(), pmCardHTML(), lightsCardHTML(), eggCardHTML(), nyCardHTML(), fsCardHTML());
       { const nx=ttNext(); out.push(`<button class="nudge-card" id="planTTMake"><span class="nc-ic">📅</span><span><b>${G.tt&&G.tt.d>today()?"Your revision timetable":"Make a revision timetable"}</b><small>${G.tt&&G.tt.d>today()?(nx?`Next: ${nx[0]===today()?"today":niceDate(nx[0])}, ${ttNames(nx[1])}`:"No more sessions planned"):"Pick your exam and free evenings for a spaced plan"}</small></span></button>`); }
       out.push(`<div class="nudge-card"><span class="nc-ic">🗓️</span><span><b>This week: ${wa} day${wa===1?"":"s"}</b> ${wd.map(x=>`<i class="wk-dot ${(G.hist||{})[x]>0?"on":""} ${x===today()?"now":""}" title="${x}"></i>`).join("")}<small>${wa>=7?"Perfect week! 🌟":wa>=4?`4-day bonus earned ✓ · 7 days for +250 XP`:`${4-wa} more day${4-wa===1?"":"s"} for +100 XP`}</small></span></div>`);
       if(boxReady()) out.push(`<button class="nudge-card nc-box" id="planBox"><span class="nc-ic">🎁</span><span><b>Mystery box ready!</b><small>You did the Daily 10, so open today's box</small></span></button>`);
@@ -6429,7 +6505,8 @@ function renderPlan(){
   const ptm=$("#planTTMake"); if(ptm) ptm.onclick=ttOpen;
   const adg=$("#advGo"); if(adg) adg.onclick=advOpen;
   const nyg=$("#nyGo"); if(nyg) nyg.onclick=nyOpen;
-  wmhdWire();
+  wmhdWire(); mrevWire(); rmNewToast();
+  const rmg=$("#rmNewGo"); if(rmg) rmg.onclick=()=>{ selectTopics(["RM"]); goTab("arcade"); };
   luckToast();
   const pw=$("#planWeak"); if(pw) pw.onclick=()=>{ selectTopics([weak]); goTab("cards"); setFilter("notknown"); $("#cardArea").scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); };
 }
