@@ -51,10 +51,12 @@ button{cursor:pointer}
 h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,4.8vw,46px);line-height:.95;letter-spacing:-.02em;margin:0}
 h1 span:not(.h1t){display:block;font-size:.42em;font-weight:500;letter-spacing:0;color:var(--muted);margin-top:10px;line-height:1.2}
 h1 span b{font-weight:500}
-.meter{min-width:220px;flex:0 1 300px}
-.meter p{margin:0 0 6px;font-size:15px;color:var(--muted)}
-.meter b{color:var(--ink);font-family:var(--display);font-size:22px}
-.stack{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--soft)}
+.meter{flex:1 1 100%;max-width:520px;display:grid;gap:6px}
+.meter p{margin:0;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.meter b{color:var(--ink);font-weight:800}
+.meter .mk{display:inline-flex;align-items:center;gap:5px}.meter .dot{width:9px;height:9px;border-radius:50%;display:inline-block}.meter .dot.k{background:var(--good)}.meter .dot.l{background:var(--warn);opacity:.7}
+.meter .mpct{margin-left:auto;font-weight:700;color:var(--ink)}
+.stack{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}.stack i{transition:width .5s ease}
 .stack i{display:block;height:100%}
 
 /* tabs */
@@ -1523,8 +1525,8 @@ body.fx-tickpad{padding-bottom:32px}
   <header class="top">
     <h1><span class="h1t">Mr Wakefield's Fount of Knowledge and Wisdom</span><span>GCSE psychology revision, <b id="totalQ"></b> questions</span></h1>
     <div class="meter" aria-live="polite">
-      <p><b id="knownCount">0</b> known · <span id="learningCount">0</span> still learning</p>
       <div class="stack" id="stack" aria-hidden="true"></div>
+      <p><span class="mk"><i class="dot k"></i><b id="knownCount">0</b> known</span><span class="mk"><i class="dot l"></i><span id="learningCount">0</span> still learning</span><span class="mk mpct" id="knownPct">0%</span></p>
     </div>
   </header>
 
@@ -2040,6 +2042,7 @@ $("#totalQ").textContent = DATA.length;
 function renderMeter(){
   let k=0,l=0; DATA.forEach(d=>{const s=status(d.id); if(s==="k")k++; else if(s==="l")l++;});
   $("#knownCount").textContent=k; $("#learningCount").textContent=l;
+  { const pc=$("#knownPct"); if(pc){ const v=k/DATA.length*100; pc.textContent=(v>0&&v<1?"<1":Math.round(v))+"% known"; } }
   const dn=dueCount(); $("#dueN").textContent = dn ? "("+dn+")" : "";
   const mn=mistakeCount(); $("#mistN").textContent = mn ? "("+mn+")" : "";
   $("#stack").innerHTML = `<i style="width:${k/DATA.length*100}%;background:var(--good)"></i><i style="width:${l/DATA.length*100}%;background:var(--warn);opacity:.7"></i>`;
