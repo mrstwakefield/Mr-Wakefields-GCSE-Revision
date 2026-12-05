@@ -5745,7 +5745,7 @@ function petBoxHTML(){
   const p=petInit(), P=petOf(), st=petStage(), mood=petMood(), n=petAnswers(petKind()), S=petStagesFor(petKind()), next=S[st+1];
   const td=(G.hist||{})[today()]||0, treats=Math.min(3,Math.floor(td/10));
   return `<div class="box pet-box"><button class="pet-art" id="petArt" type="button" aria-label="Tap ${esc(p.name)} to make ${P.pr[0]} dance">${petSVG(st,mood,220)}</button>
-    <div class="pet-info"><h3 style="margin:0">${P.icon} <span id="petName">${esc(p.name)}</span> ${p.kind==="rat"?'<small class="muted" style="font-size:13px;font-weight:600">· our mascot</small>':'<button class="linkbtn" id="petRename" style="font-size:14px">Rename</button>'}</h3>
+    <div class="pet-info"><h3 style="margin:0">${P.icon} <span id="petName">${esc(p.name)}</span> ${p.kind==="rat"?"":'<button class="linkbtn" id="petRename" style="font-size:14px">Rename</button>'}</h3>
       <p class="muted" style="margin:2px 0 8px">${esc(P.title)} · ${esc(petStageName(st))}${next?` · ${next[0]-n} more answers to become a ${esc(petStageName(st+1).toLowerCase())}`:" · fully grown legend 🎓"}</p>
       ${next?`<div class="xpbar" style="margin-bottom:10px"><i style="width:${(n-S[st][0])/(next[0]-S[st][0])*100}%"></i></div>`:""}
       <p class="pet-msg">${petLine(mood)}</p>
