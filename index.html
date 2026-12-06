@@ -812,6 +812,27 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
 
 /* 9-mark practice */
 #extArea[hidden],#quizArea[hidden],#skillArea[hidden],#mockArea[hidden],#parentArea[hidden]{display:none}
+.pl-intro{background:var(--soft);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:15px}
+.pl-score{border:2px solid var(--good);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:15px}
+.pl-wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.pl-wrap.cmp{grid-template-columns:1fr}
+.pl-sec h4,.pl-bank h4{margin:12px 0 6px;font-size:16px}.pl-sec h4 small,.pl-bank h4 small{font-weight:600;color:var(--muted);font-size:13px;margin-left:4px}
+.pl-para{border-left:4px solid var(--line);padding-left:10px;margin:0 0 10px}.pl-para>b{display:block;font-size:13px;color:var(--muted);margin:2px 0 4px}
+.pl-slot{border:2px dashed var(--line);border-radius:10px;padding:6px 8px;margin:0 0 6px;transition:border-color .15s,background .15s}
+.pl-slot.full{border-style:solid}.pl-slot.over{border-color:var(--ink);background:var(--soft)}
+.pl-lab{display:block;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:3px}
+.pl-note{width:100%;border:0;background:transparent;font:inherit;font-size:14px;color:var(--ink);resize:none;outline:none;min-height:24px;overflow:hidden;padding:0}
+.pl-note::placeholder{color:var(--muted);opacity:.8}
+.pl-bank{position:sticky;top:76px;max-height:calc(100dvh - 96px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 10px 10px}
+.pl-cards{display:grid;gap:6px}
+.pl-card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c,#6366F1);border-radius:9px;padding:7px 9px;font-size:14px;line-height:1.35;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.pl-card.picked{outline:3px solid var(--ink);outline-offset:1px}.pl-card.dragging{opacity:.35}
+.pl-card.placed{display:flex;gap:6px;align-items:flex-start;cursor:default;box-shadow:none;border-left-color:var(--good)}.pl-card.placed span{flex:1}
+.pl-x{border:0;background:none;color:var(--muted);font-size:14px;cursor:pointer;padding:0 2px;line-height:1}
+.pl-ghost{position:fixed;z-index:400;pointer-events:none;transform:translate(-50%,-60%) rotate(-2deg);box-shadow:0 12px 30px rgba(0,0,0,.25);cursor:grabbing}
+.pl-fb{font-size:13px;margin-top:4px;line-height:1.4}.pl-fb.pf-ok{color:var(--good)}.pl-fb.pf-no{color:var(--warn)}.pl-fb.pf-half{color:#B7791F}.pl-fb.pf-own,.pl-fb.pf-empty{color:var(--muted)}.pl-wrap.cmp .pl-note:placeholder-shown{display:none}
+.pl-sum{background:var(--soft);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}.pl-sum summary{cursor:pointer;font-weight:800}.pl-sum ul{margin:6px 0 0;padding-left:1.2em}.pl-sum li{margin:3px 0}
+@media (max-width:760px){.pl-wrap{grid-template-columns:1fr}.pl-bank{position:sticky;top:auto;bottom:0;max-height:36dvh;box-shadow:0 -6px 18px rgba(0,0,0,.12);border-radius:14px 14px 0 0}.pl-bank h4{position:sticky;top:0;background:var(--card);margin:0;padding:8px 0 6px}}
 .parent-box h4{margin:16px 0 8px}
 .parent-box h4 small{font-weight:400}
 .parent-how{margin:0 0 6px;padding-left:22px;line-height:1.6}
@@ -7403,13 +7424,103 @@ function setQuizMode(m){
   if(m==="ext") renderExt();
   if(m==="skills") renderSkills();
 }
+/* ---- Essay plan builder: drag (or tap) idea cards into a 9-mark frame, or type your own notes, then compare with the model plan ---- */
+const PL_PARTS=[["T","Term","One strength / weakness is…"],["D","Define","This means that…"],["E","Evidence","For example…"],["X","Explain","This is a strength / weakness because…"]];
+const plCan = x => !!(x && x.tdee && x.tdee.length>=2);
+function plSlots(x){ const S=[], a1=(x.ao&&x.ao.AO1)||[];
+  a1.forEach((_,i)=>S.push({id:"d"+i, sec:"d", lab:`Point ${i+1}`}));
+  if(x.sc && x.ao && x.ao.AO2 && x.ao.AO2.length) S.push({id:"a0", sec:"a", lab:"Link to the scenario"});
+  x.tdee.forEach((p,i)=>PL_PARTS.forEach((pt,j)=>S.push({id:`t${i}${j}`, sec:"t", p:i, j, lab:pt[1], hint:pt[2]})));
+  return S; }
+function plCards(x){ if(x._plc) return x._plc; const C=[], a1=(x.ao&&x.ao.AO1)||[];
+  a1.forEach((s,i)=>C.push({k:"d", i, txt:s}));
+  if(x.sc && x.ao && x.ao.AO2) x.ao.AO2.slice(0,1).forEach((s,i)=>C.push({k:"a", i, txt:s}));
+  x.tdee.forEach((p,i)=>p.forEach((s,j)=>C.push({k:"t", p:i, j, txt:s})));
+  // two decoys from another topic: they don't belong in this answer
+  const others=EXT.filter(o=>o.t!==x.t && o.tdee && o.tdee.length), r=seeded(x.id.split("").reduce((a,c)=>a*31+c.charCodeAt(0),7));
+  for(let n=0;n<2 && others.length;n++){ const o=others.splice(Math.floor(r()*others.length),1)[0]; const usesAO1=n===0 && o.ao && o.ao.AO1 && o.ao.AO1.length; C.push({k:"x", from:o.t, txt: usesAO1 ? o.ao.AO1[0] : o.tdee[0][0]}); }
+  C.forEach((c,i)=>c.n=i); const order=C.map(c=>c.n); for(let i=order.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+  return x._plc={cards:C, order}; }
+function seeded(s){ let a=s>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
+function plState(x){ G.ext.plans=G.ext.plans||{}; return G.ext.plans[x.id]=G.ext.plans[x.id]||{}; }
+let plPick=null;   // card number picked by tapping, waiting for a gap
+function plSlotHTML(x, s, st, cmp){ const v=st[s.id], C=plCards(x).cards;
+  let body;
+  if(v && v.c!==undefined){ const c=C[v.c]; body=`<div class="pl-card placed" data-pc="${c.n}"><span>${esc(c.txt)}</span>${cmp?"":`<button class="pl-x" data-unplace="${s.id}" aria-label="Take this card out">✕</button>`}</div>`; }
+  else body=`<textarea class="pl-note" data-note="${s.id}" rows="1" placeholder="${esc(s.hint||"Type a note, or drop a card here")}" ${cmp?"readonly":""}>${esc(v&&v.t||"")}</textarea>`;
+  let fb="";
+  if(cmp){ const r=plJudge(x, s, st); fb=`<div class="pl-fb pf-${r[0]}">${r[1]}</div>`; }
+  return `<div class="pl-slot ${v&&v.c!==undefined?"full":""}" data-slot="${s.id}"><span class="pl-lab">${esc(s.lab)}</span>${body}${fb}</div>`; }
+function plJudge(x, s, st){ const v=st[s.id], C=plCards(x).cards;
+  if(!v || (v.c===undefined && !(v.t||"").trim())) return ["empty","Empty. "+plModelFor(x,s)];
+  if(v.c===undefined) return ["own","✍️ Your own note: check it against the model. "+plModelFor(x,s)];
+  const c=C[v.c];
+  if(c.k==="x") return ["no",`✗ This is about ${esc(TMAP[c.from].name)}, not this question. `+plModelFor(x,s)];
+  if(s.sec==="d") return c.k==="d" ? ["ok","✓ A describe (AO1) point."] : ["no","✗ This isn't a describe point. "+plModelFor(x,s)];
+  if(s.sec==="a") return c.k==="a" ? ["ok","✓ Applied to the scenario."] : ["no","✗ This doesn't link to the scenario. "+plModelFor(x,s)];
+  if(c.k!=="t") return ["no",`✗ This belongs in the describe section, not the ${PL_PARTS[s.j][1]} step.`];
+  if(c.j!==s.j) return ["no",`✗ Wrong step: this is the ${PL_PARTS[c.j][1]} sentence.`];
+  const T=st[`t${s.p}0`], first = T && T.c!==undefined ? C[T.c] : null;
+  if(s.j>0 && first && first.k==="t" && first.j===0 && first.p!==c.p) return ["half","◐ Right step, but it's from a different paragraph to your Term sentence."];
+  return ["ok",`✓ ${PL_PARTS[s.j][1]}.`]; }
+function plModelFor(x,s){ if(s.sec==="d"){ return `<span class="muted">Model point: ${esc(x.ao.AO1[+s.id.slice(1)]||x.ao.AO1[0])}</span>`; }
+  if(s.sec==="a") return `<span class="muted">Model: ${esc(x.ao.AO2[0])}</span>`;
+  return `<span class="muted">Model: ${esc(x.tdee[s.p][s.j])}</span>`; }
+function renderEssayPlan(area, head, x){
+  const st=plState(x), S=plSlots(x), cmp=ext.planCmp, {cards, order}=plCards(x);
+  const used=new Set(Object.values(st).filter(v=>v.c!==undefined).map(v=>v.c));
+  const sec=(k,h,sub)=>{ const L=S.filter(s=>s.sec===k); if(!L.length) return "";
+    if(k!=="t") return `<div class="pl-sec"><h4>${h} <small>${sub}</small></h4>${L.map(s=>plSlotHTML(x,s,st,cmp)).join("")}</div>`;
+    return `<div class="pl-sec"><h4>${h} <small>${sub}</small></h4>${x.tdee.map((_,p)=>`<div class="pl-para"><b>Paragraph ${p+1}</b>${L.filter(s=>s.p===p).map(s=>plSlotHTML(x,s,st,cmp)).join("")}</div>`).join("")}</div>`; };
+  let score="";
+  if(cmp){ const R=S.map(s=>plJudge(x,s,st)[0]); const ok=R.filter(r=>r==="ok").length, own=R.filter(r=>r==="own").length;
+    score=`<div class="pl-score"><b>${ok}/${S.length}</b> cards in the right place${own?` · ${own} note${own>1?"s":""} of your own to check`:""}. ${ok===S.length?"Perfect plan! 🎉":"Read the model under each gap, then fix your plan or write it up."}</div>`; }
+  area.innerHTML=head+`
+    <div class="pl-intro"><b>🧩 Plan it first.</b> Drag idea cards into the gaps (or tap a card, then tap a gap). You can type your own notes in any gap instead. Watch out: two cards don't belong in this answer.</div>
+    ${score}
+    <div class="pl-wrap ${cmp?"cmp":""}">
+      <div class="pl-frame">${sec("d","Describe (AO1)","4 marks: key points")}${sec("a","Apply (AO2)","use the scenario")}${sec("t","Evaluate (AO3)","TDEE: Term, Define, Evidence, Explain")}</div>
+      ${cmp?"":`<div class="pl-bank"><h4>Idea cards <small>${cards.length-used.size} left</small></h4><div class="pl-cards">${order.filter(n=>!used.has(n)).map(n=>`<div class="pl-card ${plPick===n?"picked":""}" data-card="${n}" tabindex="0" role="button" aria-pressed="${plPick===n}">${esc(cards[n].txt)}</div>`).join("")||'<p class="muted">All cards used.</p>'}</div></div>`}
+    </div>
+    <div class="card-actions"><button class="btn ghost" id="plBack">← Back to the question</button>${cmp?`<button class="btn ghost" id="plFix">✏️ Fix my plan</button>`:`<button class="btn ghost" id="plClear">Clear plan</button><button class="btn" id="plCmp">Compare with the model plan</button>`}${cmp?`<button class="btn" id="plWrite">Write it up →</button>`:""}</div></div>`;
+  const place=(n, slotId)=>{ Object.keys(st).forEach(k=>{ if(st[k].c===n) delete st[k]; }); st[slotId]={c:n}; plPick=null; save(); sfx("tick"); renderExt(); };
+  area.querySelectorAll("[data-note]").forEach(t=>{ const fit=()=>{ t.style.height="auto"; t.style.height=t.scrollHeight+"px"; }; fit();
+    t.oninput=()=>{ fit(); const v=t.value; if(v.trim()) st[t.dataset.note]={t:v}; else delete st[t.dataset.note]; clearTimeout(t._s); t._s=setTimeout(save,400); };
+    t.onfocus=()=>{ if(plPick!==null){ place(plPick, t.dataset.note); } }; });
+  area.querySelectorAll("[data-unplace]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); delete st[b.dataset.unplace]; save(); renderExt(); });
+  area.querySelectorAll("[data-slot]").forEach(s=>s.addEventListener("click",()=>{ if(plPick!==null && !cmp) place(plPick, s.dataset.slot); }));
+  area.querySelectorAll("[data-card]").forEach(el=>{ const n=+el.dataset.card;
+    el.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); plPick = plPick===n?null:n; renderExt(); const f=area.querySelector(`[data-card="${n}"]`); if(f) f.focus(); } };
+    el.onpointerdown=e=>{ if(e.button>0) return; const sx=e.clientX, sy=e.clientY; let ghost=null, over=null;
+      const mv=ev=>{ if(!ghost && Math.hypot(ev.clientX-sx, ev.clientY-sy)<7) return; ev.preventDefault();
+        if(!ghost){ ghost=el.cloneNode(true); ghost.classList.add("pl-ghost"); ghost.style.width=el.offsetWidth+"px"; document.body.appendChild(ghost); el.classList.add("dragging"); }
+        ghost.style.left=ev.clientX+"px"; ghost.style.top=ev.clientY+"px";
+        ghost.hidden=true; const u=document.elementFromPoint(ev.clientX, ev.clientY); ghost.hidden=false;
+        const sl=u && u.closest(".pl-slot"); if(over && over!==sl) over.classList.remove("over"); if(sl) sl.classList.add("over"); over=sl;
+        if(ev.clientY<60) scrollBy(0,-12); else if(ev.clientY>innerHeight-60) scrollBy(0,12); };
+      const up=ev=>{ removeEventListener("pointermove",mv); removeEventListener("pointerup",up); removeEventListener("pointercancel",up);
+        if(ghost){ ghost.remove(); el.classList.remove("dragging"); if(over){ over.classList.remove("over"); place(n, over.dataset.slot); } }
+        else { plPick = plPick===n?null:n; renderExt(); } };
+      addEventListener("pointermove",mv,{passive:false}); addEventListener("pointerup",up); addEventListener("pointercancel",up); };
+    el.style.touchAction="none"; });
+  $("#plBack").onclick=()=>{ plPick=null; ext.phase="write"; ext.planCmp=false; renderExt(); };
+  const c=$("#plCmp"); if(c) c.onclick=()=>{ plPick=null; ext.planCmp=true; track("plan_compare", x.id); renderExt(); area.scrollIntoView({behavior:reduced()?"auto":"smooth"}); };
+  const fx=$("#plFix"); if(fx) fx.onclick=()=>{ ext.planCmp=false; renderExt(); };
+  const cl=$("#plClear"); if(cl) cl.onclick=()=>{ if(!Object.keys(st).length || confirm("Clear your whole plan?")){ G.ext.plans[x.id]={}; plPick=null; save(); renderExt(); } };
+  const w=$("#plWrite"); if(w) w.onclick=()=>{ ext.phase="write"; ext.planCmp=false; renderExt(); const ta=$("#extAns"); if(ta) ta.focus({preventScroll:true}); };
+}
+/** Your plan as a short list, shown above the answer box while you write */
+function plSummaryHTML(x){ if(!plCan(x)) return ""; const st=(G.ext.plans||{})[x.id]; if(!st || !Object.keys(st).length) return "";
+  const C=plCards(x).cards, S=plSlots(x), line=s=>{ const v=st[s.id]; if(!v) return ""; const t=v.c!==undefined?C[v.c].txt:v.t; return t&&t.trim()?`<li><b>${esc(s.sec==="t"?`P${s.p+1} ${s.lab}`:s.lab)}:</b> ${esc(t)}</li>`:""; };
+  return `<details class="pl-sum" open><summary>📋 Your plan</summary><ul>${S.map(line).join("")}</ul></details>`; }
+
 function extList(){ return EXT.filter(x=> ext.filter==="all" ? true : ext.filter==="mock" ? MOCK_TOPICS.includes(x.t) : x.t===ext.filter); }
 function renderExt(){
   const area=$("#extArea"); clearInterval(ext.timer);
   if(ext.phase==="list"){
     const list=extList(), done=Object.keys(G.ext.done).length;
     const chip=(k,label,c)=>`<button class="extf" style="--c:${c||"var(--ink)"}" aria-pressed="${ext.filter===k}" data-ef="${esc(k)}">${label}</button>`;
-    area.innerHTML=`<div class="ext-intro"><div><h3>✍️ 9-mark practice <span class="sticky" aria-label="Double XP">2× XP<small>every answer!</small></span></h3><p class="muted">Describe for 4 marks (a study: aim, method, results, conclusion; a theory: four key points), then write three TDEE paragraphs for 5 marks: Term, Define, Evidence, Explain. Use GRAVE for a study and SPACER for a theory. Then mark it yourself against the model answer. ${done}/${EXT.length} done.</p></div>
+    area.innerHTML=`<div class="ext-intro"><div><h3>✍️ 9-mark practice <span class="sticky" aria-label="Double XP">2× XP<small>every answer!</small></span></h3><p class="muted">Describe for 4 marks (a study: aim, method, results, conclusion; a theory: four key points), then write three TDEE paragraphs for 5 marks: Term, Define, Evidence, Explain. Use GRAVE for a study and SPACER for a theory. Then mark it yourself against the model answer. New: tap 🧩 Plan it first on a question to build a plan from idea cards. ${done}/${EXT.length} done.</p></div>
       <button class="btn" id="extRand" ${list.length?"":"disabled"}>🎲 Random question</button></div>
       <div class="ext-filters">${chip("mock","🎯 Mock topics")}${chip("all","All")}${TOPICS.filter(t=>EXT.some(x=>x.t===t.key)).map(t=>chip(t.key,esc(t.name),t.c)).join("")}</div>
       <div class="ext-list">${list.map(x=>{ const t=TMAP[x.t], d=G.ext.done[x.id], dr=G.ext.drafts[x.id];
@@ -7421,10 +7532,12 @@ function renderExt(){
   }
   const x=ext.cur, t=TMAP[x.t];
   const head=`<div class="quiz-q ext-q" style="--c:${t.c}"><div class="tag">${esc(t.name)} <span class="muted">9 marks · ${x.kind==="study"?"study: use GRAVE":x.kind==="theory"?"theory: use SPACER":"about 12 minutes"}</span></div>${x.sc?`<div class="sc">${esc(x.sc)}</div>`:""}<div class="q has-sc">${esc(x.q)}</div>`;
+  if(ext.phase==="plan"){ renderEssayPlan(area, head, x); return; }
   if(ext.phase==="write"){
     const draft=G.ext.drafts[x.id]||"";
     area.innerHTML=head+`
-      <div class="ext-tools"><button class="btn ghost" id="extTimer">⏱️ Start 12-minute timer</button><span class="ext-time" id="extTime" aria-live="off"></span><span class="spacer"></span><span class="muted" id="extWc"></span></div>
+      <div class="ext-tools">${plCan(x)?`<button class="btn ghost" id="extPlan">🧩 ${(G.ext.plans||{})[x.id]&&Object.keys(G.ext.plans[x.id]).length?"Edit my plan":"Plan it first"}</button>`:""}<button class="btn ghost" id="extTimer">⏱️ Start 12-minute timer</button><span class="ext-time" id="extTime" aria-live="off"></span><span class="spacer"></span><span class="muted" id="extWc"></span></div>
+      ${plSummaryHTML(x)}
       <label for="extAns" class="muted" style="display:block;margin:4px 0 6px;font-size:15px">Your answer (saved in this browser as you type)</label>
       <textarea id="extAns" class="ext-ans" placeholder="1. Describe (4 marks): ${x.kind==="study"?"aim, method, results, conclusion":x.kind==="design"?"hypothesis, IV/DV, design, sample, controls":"four separate key points"}.${x.sc?" Then apply it to the scenario.":""}${x.tdee?` 2. Three TDEE paragraphs (5 marks): Term, Define ('This means that…'), Evidence ('For example…'), Explain ('This is a strength/weakness because…'). Use ${x.kind==="study"?"GRAVE":"SPACER"} to pick your points.`:""}">${esc(draft)}</textarea>
       <div class="card-actions"><button class="btn ghost" id="extBack">← All questions</button><button class="btn" id="extReveal">Reveal model answer and mark scheme</button></div></div>`;
@@ -7433,6 +7546,7 @@ function renderExt(){
     wc();
     $("#extTimer").onclick=()=>{ ext.end=Date.now()+12*60000; clearInterval(ext.timer); ext.timer=setInterval(extTick,500); extTick(); $("#extTimer").textContent="↺ Restart timer"; };
     $("#extBack").onclick=()=>{ ext.phase="list"; renderExt(); };
+    const pb=$("#extPlan"); if(pb) pb.onclick=()=>{ G.ext.drafts[x.id]=ta.value; if(!ta.value.trim()) delete G.ext.drafts[x.id]; save(); clearInterval(ext.timer); ext.phase="plan"; ext.planCmp=false; anPlay("plan"); renderExt(); $("#extArea").scrollIntoView({behavior:reduced()?"auto":"smooth"}); };
     $("#extReveal").onclick=()=>{ G.ext.drafts[x.id]=ta.value; save(); ext.phase="review"; ext.ticks=new Set(); ext.level=0; renderExt(); $("#extArea").scrollIntoView({behavior:reduced()?"auto":"smooth"}); };
     return;
   }
