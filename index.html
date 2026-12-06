@@ -4319,7 +4319,7 @@ function buddyCheer(n){
   const L={5:"5 in a row! 🎉",10:"10 in a row! You're on fire! 🔥",15:"15 in a row! Unstoppable!",20:"20 in a row?! Legend! 🏆",30:"30 in a row! I'm speechless! 🤯",50:"50 IN A ROW! 👑"};
   document.querySelectorAll(".buddy").forEach(x=>x.remove());
   const el=document.createElement("div"); el.className="buddy"; el.setAttribute("role","status");
-  el.innerHTML=`<span class="buddy-art">${petSVG(petStage(),"ecstatic",96)}</span><span class="buddy-say">${L[n]||n+" in a row!"}<small>XP ×${comboMult()}</small></span>`;
+  el.innerHTML=`<span class="buddy-art">${petSVG(petStage(),"ecstatic",96,"rat")}</span><span class="buddy-say">${L[n]||n+" in a row!"}<small>XP ×${comboMult()}</small></span>`;
   document.body.appendChild(el); requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("in")));
   setTimeout(()=>{ el.classList.remove("in"); setTimeout(()=>el.remove(), 500); }, 2800); return true; }
 /* ---- The view outside changes with the seasons: snow on the ledge, blossom, butterflies or fireflies, falling leaves ---- */
