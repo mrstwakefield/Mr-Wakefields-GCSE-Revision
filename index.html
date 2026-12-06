@@ -503,6 +503,53 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 @media (prefers-reduced-motion:reduce){.esc-door.now{animation:none}}
 .den-coin{font-weight:700;color:var(--ink)}.den-box h3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.den-close{margin-left:auto;padding:5px 12px;font-size:13px}
 .den-room{position:relative;height:270px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.den-bowl{cursor:pointer}.den-cheese{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:15px;font-style:normal;animation:denTw 1.6s ease-in-out infinite}
+.den-heart{position:absolute;left:calc(35% + var(--i)*14%);top:0;font-size:16px;pointer-events:none;animation:denHeart 1.6s ease-out forwards;animation-delay:calc(var(--i)*.2s);opacity:0}
+@keyframes denHeart{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-46px) scale(1.1);opacity:0}}
+.den-tummy{align-self:center;font-size:14px;color:var(--muted)}.den-tummy b{color:var(--ink)}
+.den-garden{position:absolute;left:38%;width:22%;max-width:140px;top:calc(43% - 4px);height:9%;display:flex;justify-content:space-around;align-items:flex-end;padding:0 6px;z-index:2;cursor:pointer}
+.den-garden::after{content:"";position:absolute;left:-3px;right:-3px;bottom:-7px;height:8px;background:linear-gradient(#A0632F,#6E4220);border-radius:2px 2px 5px 5px;box-shadow:0 2px 3px rgba(0,0,0,.25)}
+.dg-f{font-size:13px;line-height:1;transform-origin:50% 100%}.dg-f.wilt{opacity:.6;filter:grayscale(.5);transform:rotate(12deg) scale(.85)}.dg-f.wait{opacity:.8;animation:denSway 2.6s ease-in-out infinite}.dg-f.soil{width:10px}
+.den-room.rt-space .den-garden{left:41%}
+.den-cake{position:absolute;left:46%;bottom:4%;font-size:30px;line-height:1;z-index:2;cursor:pointer}.den-balloons{position:absolute;left:calc(46% + 34px);bottom:12%;font-size:22px;z-index:2;animation:denSway 3s ease-in-out infinite}
+.den-decal{position:absolute;left:23%;top:47%;width:36%;height:16%;z-index:1;display:flex;align-items:center;justify-content:center;cursor:pointer}.den-decal svg{width:100%;height:100%}
+.dc-mem{display:flex;align-items:center;gap:4px;position:relative;font:800 11px/1 var(--display);color:#2B2160}.dc-mem b{background:#F3EEFF;border:2px solid #C9A54A;border-radius:6px;padding:5px 6px}.dc-mem i{font-style:normal;color:#F3EEFF;font-size:14px}.dc-mem span{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:9px;color:#E9DFFF;white-space:nowrap}
+.dc-dev{display:flex;align-items:flex-end;gap:3px;height:100%}.dc-dev b{width:22px;height:calc(30% + var(--i)*22%);display:grid;place-items:center;font:800 11px/1 var(--display);color:#fff;border-radius:4px;background:#E58E3A}
+.dc-dev b:nth-child(1){background:#F28B82}.dc-dev b:nth-child(2){background:#FBBC04}.dc-dev b:nth-child(3){background:#34A853}.dc-dev b:nth-child(4){background:#4285F4}
+.dc-shock{background:#2B2B2B;border:3px solid #555;border-radius:6px;padding:4px 6px 3px;display:grid;justify-items:center;gap:2px}.dc-shock span{display:flex;gap:4px}.dc-shock i{display:grid;justify-items:center;font:700 7px/1 system-ui;font-style:normal;color:#ddd}.dc-shock i b{width:6px;height:9px;background:#C8463D;border-radius:2px;margin-bottom:2px}.dc-shock small{font:800 7px/1 system-ui;color:#F2C14E;letter-spacing:.06em}
+.rt-mMemory{--dwc:#3D3270;--dfc:#5B4634;--dw:repeating-linear-gradient(90deg,#3D3270 0 34px,#463A80 34px 36px);--df:repeating-linear-gradient(90deg,#6B5440 0 50px,#5B4634 50px 52px);--dframe:#C9A54A}
+.rt-mPerception{--dwc:#E9F0F2;--dfc:#2F3640;--dw:conic-gradient(#D7E2E6 25%,#EEF4F5 0 50%,#D7E2E6 0 75%,#EEF4F5 0) 0 0/30px 30px;--df:conic-gradient(#1E2A33 25%,#E8EEF0 0 50%,#1E2A33 0 75%,#E8EEF0 0) 0 0/36px 36px;--dframe:#1E2A33}
+.rt-mDevelopment{--dwc:#FFF1D6;--dfc:#8AB4F8;--dw:repeating-linear-gradient(90deg,#FFF1D6 0 30px,#FFE6B8 30px 60px);--df:conic-gradient(#F28B82 25%,#FBD46D 0 50%,#81C995 0 75%,#8AB4F8 0) 0 0/40px 40px;--dframe:#E58E3A}
+.rt-mRM{--dwc:#F6FAFF;--dfc:#A3ADBA;--dw:linear-gradient(#C9DAF4 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,#C9DAF4 1px,transparent 1px) 0 0/16px 16px,#F6FAFF;--df:repeating-linear-gradient(90deg,#A3ADBA 0 60px,#939DAA 60px 62px);--dframe:#3B6FD8}
+.rt-mSocialinfluence{--dwc:#7A2E2E;--dfc:#3E2A20;--dw:repeating-linear-gradient(90deg,#7A2E2E 0 36px,#6E2828 36px 38px);--df:repeating-linear-gradient(90deg,#4A3326 0 46px,#3E2A20 46px 48px);--dframe:#2A1A1A}
+.rt-mLanguagethoughtcommunication{--dwc:#FFD966;--dfc:#C99A55;--dw:radial-gradient(#F2B830 32%,transparent 34%) 0 0/24px 24px,radial-gradient(#F2B830 32%,transparent 34%) 12px 12px/24px 24px,#FFD966;--df:repeating-linear-gradient(90deg,#C99A55 0 50px,#B98A47 50px 52px);--dframe:#8A5A12}
+.rt-mBrainneuropsychology{--dwc:#0F2A4A;--dfc:#1D3557;--dw:radial-gradient(circle at 20% 30%,rgba(127,179,255,.25),transparent 30%),radial-gradient(circle at 80% 60%,rgba(127,179,255,.2),transparent 28%),#0F2A4A;--df:repeating-linear-gradient(90deg,#24406A 0 46px,#1D3557 46px 48px);--dframe:#7FB3FF}
+.rt-mPsychologicalproblems{--dwc:#DDEBDD;--dfc:#CDB79E;--dw:repeating-linear-gradient(90deg,#DDEBDD 0 34px,#D2E4D2 34px 68px);--df:repeating-linear-gradient(90deg,#CDB79E 0 56px,#BEA88E 56px 58px);--dframe:#7FA37F}
+.den-pose{position:relative}
+.trick-prop{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:22px;line-height:1;pointer-events:none;animation:trProp 1.6s ease-out forwards;z-index:3;white-space:nowrap}
+@keyframes trProp{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}20%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px) scale(1)}}
+.tp-juggle{animation:trJug .4s ease-in-out 4 alternate,trProp 1.6s ease-out forwards;font-size:16px}
+@keyframes trJug{from{margin-top:0}to{margin-top:-12px}}
+.trick-wave .pet-svg{animation:trWave .4s ease-in-out 4 alternate;transform-origin:50% 90%}@keyframes trWave{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.trick-spin .pet-svg{animation:trSpin .8s ease-in-out 2}@keyframes trSpin{to{transform:rotateY(360deg)}}
+.trick-roll .pet-svg{animation:trRoll 1.2s ease-in-out}@keyframes trRoll{50%{transform:translateY(8px) rotate(180deg)}to{transform:rotate(360deg)}}
+.trick-flip .pet-svg{animation:trFlip 1s ease-in-out}@keyframes trFlip{40%{transform:translateY(-36px) rotate(-200deg)}to{transform:translateY(0) rotate(-360deg)}}
+.trick-juggle .pet-svg{animation:trHop .4s ease-in-out 4 alternate}@keyframes trHop{to{transform:translateY(-6px)}}
+.trick-moon .pet-svg{animation:trMoon 1.6s ease-in-out}@keyframes trMoon{0%,100%{transform:translateX(0) scaleX(-1)}50%{transform:translateX(-22px) scaleX(-1)}}
+.trick-bow .pet-svg{animation:trBow 1.4s ease-in-out;transform-origin:50% 95%}@keyframes trBow{30%,70%{transform:rotate(22deg)}}
+.trick-dead .pet-svg{animation:trDead 1.6s ease-in-out;transform-origin:50% 80%}@keyframes trDead{20%,80%{transform:rotate(180deg) translateY(-10px)}}
+.trick-row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:10px;font-size:14px}.trick-b{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.trick-b:hover{border-color:var(--ink)}.trick-next{font-size:13px}
+.buddy{position:fixed;left:12px;bottom:-140px;z-index:8600;display:flex;align-items:flex-end;gap:4px;pointer-events:none;transition:bottom .45s cubic-bezier(.2,1.4,.4,1)}.buddy.in{bottom:-12px}
+.buddy-art{line-height:0;animation:trHop .35s ease-in-out infinite alternate}.buddy-say{margin-bottom:58px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px 11px;font-weight:800;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.2);display:grid}.buddy-say small{font-size:12px;color:var(--muted);font-weight:700}
+.wx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.wx-fall{position:absolute;top:-18%;font-size:10px;line-height:1;animation:wxFall var(--t,4s) linear infinite;animation-delay:var(--d,0s)}
+@keyframes wxFall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(8px,55px) rotate(160deg)}100%{transform:translate(-4px,115px) rotate(320deg)}}
+.wx-bfly{position:absolute;font-size:12px;line-height:1;animation:wxFly 7s ease-in-out infinite}
+@keyframes wxFly{0%{left:10%;top:60%}25%{left:60%;top:20%}50%{left:78%;top:58%}75%{left:30%;top:30%}100%{left:10%;top:60%}}
+.wx-dot{position:absolute;width:4px;height:4px;border-radius:50%;background:#FFF38A;box-shadow:0 0 6px 2px rgba(255,240,120,.8);animation:denTw 1.8s ease-in-out infinite;animation-delay:var(--d)}
+.wx-ledge{position:absolute;left:-2px;right:-2px;bottom:-2px;height:9%;min-height:6px;background:#fff;border-radius:6px 6px 0 0;box-shadow:0 -1px 2px rgba(0,0,0,.08);z-index:1}
+@media (prefers-reduced-motion:reduce){.wx-fall,.wx-bfly,.wx-dot,.buddy-art,.den-cheese,.dg-f.wait,.den-balloons,[class*="trick-"] .pet-svg,.trick-prop{animation:none!important}.buddy{transition:none}}
+@media (max-width:560px){.dg-f{font-size:10px}.den-garden{padding:0 3px}.dc-mem{font-size:9px;gap:2px}.dc-mem b{padding:3px 4px}.dc-dev b{width:15px;font-size:9px}.den-decal{left:24%;width:36%}.buddy-say{font-size:13px}.den-cake{font-size:24px}}
 .rt-classic{--dwc:var(--soft);--dfc:#B98552;--dw:repeating-linear-gradient(90deg,var(--soft) 0 26px,var(--card) 26px 52px);--df:repeating-linear-gradient(90deg,#B98552 0 60px,#A87442 60px 62px);--dframe:#8B5A2B}
 .rt-cabin{--dwc:#9C6C40;--dfc:#64401F;--dw:repeating-linear-gradient(0deg,#A8784A 0 20px,#8E6036 20px 22px);--df:repeating-linear-gradient(90deg,#6E4524 0 46px,#5B381C 46px 48px);--dframe:#5A3A1E}
 .rt-beach{--dwc:#C4E6F5;--dfc:#EED9A4;--dw:repeating-linear-gradient(90deg,#CDEBF7 0 30px,#B4DFF0 30px 32px);--df:radial-gradient(#D2B271 1px,transparent 1.6px) 0 0/9px 9px,#EED9A4;--dframe:#FFFFFF}
@@ -603,7 +650,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .dd-hang{position:absolute;left:3%;right:3%;top:0;display:flex;justify-content:space-between}
 .dd-hang span{font-size:22px;transform-origin:50% 0;animation:fesSwing 3s ease-in-out var(--d) infinite alternate;padding-top:6px}
 .dd-web{position:absolute;left:0;top:0;font-size:40px;opacity:.75}
-.dd-sill{position:absolute;left:calc(38% + min(11%,70px));top:calc(9% + 34%);transform:translate(-50%,-35%);font-size:22px;z-index:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.dd-sill{position:absolute;left:calc(38% + min(22%,140px) + 4px);top:calc(9% + 34%);transform:translate(0,-60%);font-size:22px;z-index:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .dd-floor{position:absolute;bottom:4%;font-size:34px;line-height:1}.dd-floor.a{left:33%}.dd-floor.b{left:auto;right:3%;font-size:28px}
 @media (prefers-reduced-motion:reduce){.dd-lights i,.dd-hang span{animation:none}}
 .den-wheel{position:relative;display:block;width:82px;height:82px;border-radius:50%;border:6px solid #8B95A5;background:repeating-conic-gradient(from 0deg,#C9D1DC 0 10deg,transparent 10deg 45deg);box-shadow:inset 0 0 0 3px #5E6875, 0 6px 0 -2px #5E6875}
@@ -2842,7 +2889,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified,
     save(); return 0; }
   anAnswer(mode, ok); wheelLastAct=Date.now();
   const t=today();
-  G.st.cards++; if(ok) G.st.right++;
+  G.st.cards++; if(ok){ G.st.right++; try{ trickCheck(); }catch(e){} }
   if(!ok && combo===7) G.flags.miller=1;
   if(t==="2026-12-03"||t==="2026-12-10") G.flags.nightbefore=1;
   if(t.slice(5)==="12-25") G.flags.festive=1;
@@ -2878,7 +2925,7 @@ function bumpCombo(ok){
   c.classList.toggle("on", combo>=2); c.classList.toggle("hot", combo>=10);
   c.innerHTML=`🔥 ${combo}<small style="font-size:13px;opacity:.9">${comboMult()>1?"×"+comboMult():"combo"}</small>`;
   if(ok && combo>=2){ c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump"); }
-  if(ok && [5,10,20].includes(combo)) toast("🔥",`${combo} in a row!`,`XP multiplier is now ×${comboMult()}`);
+  if(ok && [5,10,15,20,30,50].includes(combo)){ let shown=false; try{ shown=buddyCheer(combo); }catch(e){} if(!shown && [5,10,20].includes(combo)) toast("🔥",`${combo} in a row!`,`XP multiplier is now ×${comboMult()}`); }
 }
 /* called from mark() when a card becomes known */
 function onKnown(id, prevPct){
@@ -5070,6 +5117,7 @@ const DEN_THEMES = [
   {k:"library", name:"Library", price:110},
   {k:"lab", name:"Psych lab", price:110},
   {k:"space", name:"Space station", price:150},
+  ...TOPICS.filter(t=>t.key!=="Exam skills").map(t=>({k:"m"+t.key.replace(/\W+/g,""), price:0, gold:t.key, name:{"Memory":"Memory Palace","Perception":"Illusion Room","Development":"Piaget's Playroom","RM":"Data Lab","Social influence":"Milgram's Lab","Language, thought & communication":"The Hive","Brain & neuropsychology":"Neuro Lab","Psychological problems":"Calm Room"}[t.key]||t.name})),
 ];
 /** Visitors who pop in for a chat (the other study pets you're not looking after, plus a few famous animals). */
 const DEN_GUESTS = [
@@ -5214,13 +5262,14 @@ function denPetHTML(a){
   if(a.id==="wheel") return `<div class="den-pet at-wheel" title="Tap ${esc(G.pet.name)}">${petSVG(petStage(), petMood(), 110)}</div>`;
   let [pose, say] = a.nap ? [a.id==="bed"?"lie":"sit","💤"] : (DEN_DO[a.id]||["stand",""]);
   if(!a.nap && a.id==="bowl" && denDusty()) say="🥱 It's a bit dusty in here…";
+  if(!a.nap && a.id==="bowl" && hunger()!=="full" && !a.feed) say = hunger()==="hungry" ? "🥺 So hungry… tap my bowl!" : "🙂 A bit peckish…";
   const [l,b] = DEN_SEAT[a.id] && pose==="sit" ? DEN_SEAT[a.id] : DEN_AT[a.at] || DEN_AT.bowl;
   const mood = pose==="lie" || a.nap ? "asleep" : petMood()==="missed" ? "happy" : petMood();
   return `<div class="den-pet pose-${pose}" style="left:${l}%;bottom:${b}%" title="Tap to send ${esc(G.pet.name)} somewhere else"><div class="den-pose">${petSVG(petStage(), mood, 110)}</div>${pose==="lie"?'<span class="den-blanket"></span>':""}${say?`<span class="den-say">${esc(say)}</span>`:""}</div>`;
 }
-function denPetApply(force){
+function denPetApply(force, forced){
   const room=document.querySelector(".den-room"), cur=room && room.querySelector(".den-pet"); if(!cur || document.hidden) return;
-  const a=denChoose(force); if(!force && DEN_ACT && a.id===DEN_ACT.id && !!a.nap===!!DEN_ACT.nap) return;
+  const a=forced||denChoose(force); if(!forced && !force && DEN_ACT && a.id===DEN_ACT.id && !!a.nap===!!DEN_ACT.nap) return;
   DEN_ACT=a; denActAt=Date.now();
   const tmp=document.createElement("div"); tmp.innerHTML=denPetHTML(a); const nu=tmp.firstElementChild;
   cur.className=nu.className+" walking"; cur.setAttribute("style", nu.getAttribute("style")||""); cur.title=nu.title;
@@ -5258,6 +5307,101 @@ function denPlace(el, a){
 setInterval(()=>{ try{ denPetApply(false); }catch(e){} }, 3000);
 /** The accessory buttons (used on the pet box and in the den). */
 const accButtons = () => ["",...G.acc.own].map(a=>`<button class="acc-b ${(G.acc.on||"")===a?"on":""}" data-acc="${a}" aria-pressed="${(G.acc.on||"")===a}" title="${a?esc((ACCS.find(x=>x[0]===a)||["",""])[1]):"None"}">${a==="antlers"?"🦌":a==="jumper"?"🧶":a==="santahat"?`<svg viewBox="-30 -26 70 42" width="30" height="18" aria-hidden="true">${santaHatSVG(0,0)}</svg>`:/^ny/.test(a)?`<span class="acc-ny">${a.slice(2)}</span>`:a||"✖️"}</button>`).join("");
+/* ---- Feeding: Squeaks gets peckish if you haven't revised, and you feed him the cheese you earn (one per 10 answers, up to 3) ---- */
+const petTreatsToday = () => Math.min(3, Math.floor(((G.hist||{})[today()]||0)/10));
+const cheeseLeft = () => Math.max(0, petTreatsToday() - (G.feed && G.feed.d===today() ? G.feed.n : 0));
+function hunger(){ const f=G.feed; if(!f || !f.last) return "peckish"; const d=dayNum(today())-dayNum(f.last); return d<=0 ? "full" : d===1 ? "peckish" : "hungry"; }
+const HUNGER = {full:["😋","Full"], peckish:["🙂","Peckish"], hungry:["🥺","Hungry"]};
+function petFeed(room){
+  const t=today(), bowl=room.querySelector(".den-bowl");
+  if(!cheeseLeft()){ const td=(G.hist||{})[t]||0, need=10-td%10;
+    denFact(room, bowl, petTreatsToday()>=3 ? `${petShort()} has had all 3 cheeses today. Come back tomorrow!` : `No cheese to give yet. Answer ${need} more question${need===1?"":"s"} to earn one (one for every 10 answers).`); return; }
+  const was=hunger(); G.feed={d:t, n:(G.feed&&G.feed.d===t?G.feed.n:0)+1, last:t}; G.st.feeds=(G.st.feeds||0)+1; save(); track("feed","");
+  denPetApply(true, {id:"bowl", at:"bowl", feed:1});
+  setTimeout(()=>{ sfx("chomp"); const pet=room.querySelector(".den-pet"); if(pet){ denSay(pet, was==="full"?"🧀 Mmm, more cheese!":"🧀 Nom nom… thank you! 💕"); for(let i=0;i<3;i++){ const h=document.createElement("span"); h.className="den-heart"; h.textContent="💕"; h.style.setProperty("--i",i); pet.appendChild(h); setTimeout(()=>h.remove(),1800); } }
+    const c=bowl&&bowl.querySelector(".den-cheese"); if(c && !cheeseLeft()) c.remove(); denTummy(); }, reduced()?60:2500);
+}
+function denTummy(){ const el=$("#denTummy"); if(!el) return; const h=HUNGER[hunger()], n=cheeseLeft(); el.innerHTML=`${h[0]} Tummy: <b>${h[1]}</b>${n?` · tap the bowl to give 🧀 ${n}`:""}`; }
+
+/* ---- Tricks: one for every 100 right answers (operant conditioning, really) ---- */
+const TRICKS = [[100,"wave","Wave","👋"],[200,"spin","Spin","🌀"],[300,"roll","Roll over","🔄"],[400,"flip","Backflip","🤸"],[500,"juggle","Juggle cheese","🧀"],[700,"moon","Moonwalk","🕺"],[1000,"bow","Take a bow","🎩"],[1500,"dead","Play dead","💤"]];
+const tricksKnown = () => TRICKS.filter(t=>(G.st.right||0)>=t[0]);
+function trickCheck(){ if(TEACHER) return; const n=G.st.right||0, t=TRICKS.find(x=>x[0]===n); if(!t) return; track("trick", t[1]);
+  setTimeout(()=>{ toast(t[3], `${petShort()} learned a trick: ${t[2]}!`, `${n} right answers. Rewarded behaviour gets repeated: that's positive reinforcement! Tap ${petShort()} in the den to see it.`); sfx("badge"); }, 700); }
+function petTrick(host, k){
+  const t=TRICKS.find(x=>x[1]===k); if(!t || !host) return;
+  TRICKS.forEach(x=>host.classList.remove("trick-"+x[1])); host.querySelectorAll(".trick-prop").forEach(x=>x.remove()); void host.offsetWidth; host.classList.add("trick-"+k);
+  const pr=document.createElement("span"); pr.className="trick-prop tp-"+k; pr.textContent=k==="juggle"?"🧀🧀🧀":t[3]; host.appendChild(pr);
+  setTimeout(()=>{ host.classList.remove("trick-"+k); pr.remove(); }, 1700); sfx("squeak"); G.st.tricks=(G.st.tricks||0)+1; }
+function trickRowHTML(){ const known=tricksKnown(), next=TRICKS.find(t=>(G.st.right||0)<t[0]);
+  return `<div class="trick-row"><b>🎓 Tricks</b> ${known.map(t=>`<button class="trick-b" data-trick="${t[1]}">${t[3]} ${esc(t[2])}</button>`).join("")}${next?`<span class="muted trick-next">🔒 Next: ${esc(next[2])} at ${next[0]} right answers (${G.st.right||0} so far)</span>`:`<span class="muted trick-next">All tricks learned! 🏆</span>`}</div>`; }
+
+/* ---- Birthday: the anniversary of your first day revising ---- */
+function petBorn(){ if(!G.born){ const ds=Object.keys(G.hist||{}).filter(d=>G.hist[d]>0).sort(); G.born=ds[0]||today(); } return G.born; }
+function petBday(){ const b=petBorn(), t=today(); if(t.slice(0,4)<=b.slice(0,4)) return 0; let md=b.slice(5); const y=+t.slice(0,4);
+  if(md==="02-29" && !(y%4===0 && (y%100!==0 || y%400===0))) md="02-28"; return t.slice(5)===md ? y-(+b.slice(0,4)) : 0; }
+function bdayCheck(){ const n=petBday(); if(!n || TEACHER || G.bdayGot===today()) return; G.bdayGot=today(); addCoins(50); addXP(100,false); save(); track("pet_birthday", n);
+  setTimeout(()=>{ toast("🎂", `Happy birthday, ${petShort()}!`, `You've been revising together for ${n} year${n>1?"s":""}. Here's 🪙 50 coins and 100 XP as a present.`); confetti(220); sfx("lvl"); }, 900); }
+const partyHatSVG = (x,y) => `<g class="pet-acc" transform="translate(${x} ${y-2})"><path d="M-13 0 L0 -30 L13 0 Z" fill="#7B5BE0"/><path d="M-8.6 -10 H8.6 M-4.3 -20 H4.3" stroke="#FFD23F" stroke-width="3"/><circle cy="-31" r="4.2" fill="#FF4FA3"/><path d="M-14 0 H14" stroke="#FFD23F" stroke-width="3.4" stroke-linecap="round"/></g>`;
+
+/* ---- Streak garden: a flower in the window box for each day you've revised this week ---- */
+function denGardenHTML(){ const h=G.hist||{}, born=petBorn(), t=today(); let s="", run=0;
+  const day=i=>{ const d=new Date(t+"T12:00:00"); d.setDate(d.getDate()-i); return ymdOf(d); };
+  // the run of revised days before the week starts, so long streaks show sunflowers straight away
+  for(let i=7;i<60 && h[day(i)]>0;i++) run++;
+  for(let i=6;i>=0;i--){ const k=day(i);
+    if(h[k]>0){ run++; s+=`<span class="dg-f">${run>=7?"🌻":run>=3?"🌷":"🌼"}</span>`; }
+    else { run=0; s+= i===0 ? '<span class="dg-f wait">🌱</span>' : k<born ? '<span class="dg-f soil"></span>' : '<span class="dg-f wilt">🥀</span>'; } }
+  return `<div class="den-garden" data-fact="garden" aria-label="Streak garden">${s}</div>`; }
+function gardenFact(){ const h=G.hist||{}, t=today(); let n=0; for(let i=0;i<7;i++){ const d=new Date(t+"T12:00:00"); d.setDate(d.getDate()-i); if(h[ymdOf(d)]>0) n++; }
+  const st=liveStreak(); return `Streak garden: you've revised on ${n} of the last 7 days${st>1?` (a ${st}-day streak)`:""}. ${h[t]>0?"Today's flower is in bloom! 🌼":"Revise today and a new flower grows."} Flowers become tulips after 3 days in a row and sunflowers after 7. A missed day wilts, but you can always start again.`; }
+
+/* ---- Mastery rooms: gold stars in a topic unlock a room themed on it ---- */
+const DEN_DECAL = {
+  mMemory:{fact:"Atkinson and Shiffrin's multi-store model: sensory memory → short-term memory → long-term memory. Rehearsal moves information into LTM.",
+    html:`<div class="dc-mem"><b>Sensory</b><i>→</i><b>STM</b><i>→</i><b>LTM</b><span>↺ rehearsal</span></div>`},
+  mPerception:{fact:"The Müller-Lyer illusion: both lines are the same length, but the fins make one look longer. Gregory said our brain uses depth cues learned from experience.",
+    html:`<svg viewBox="0 0 120 50" aria-hidden="true"><g stroke="#1E2A33" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M30 14 H90 M30 14 l-8 -7 M30 14 l-8 7 M90 14 l8 -7 M90 14 l8 7"/><path d="M30 38 H90 M30 38 l8 -7 M30 38 l8 7 M90 38 l-8 -7 M90 38 l-8 7"/></g><text x="60" y="27" font-size="7" text-anchor="middle" fill="#1E2A33" font-weight="700">same length?</text></svg>`},
+  mDevelopment:{fact:"Piaget's stages in order: Sensorimotor, Pre-operational, Concrete operational, Formal operational.",
+    html:`<div class="dc-dev">${["S","P","C","F"].map((c,i)=>`<b style="--i:${i}">${c}</b>`).join("")}</div>`},
+  mRM:{fact:"The independent variable (IV) is what the researcher changes. The dependent variable (DV) is what they measure.",
+    html:`<svg viewBox="0 0 120 50" aria-hidden="true"><path d="M20 6 V42 H112" stroke="#1E3A6E" stroke-width="2" fill="none"/><rect x="32" y="26" width="14" height="16" fill="#3B6FD8"/><rect x="56" y="14" width="14" height="28" fill="#E0533D"/><rect x="80" y="20" width="14" height="22" fill="#2E9E6A"/><text x="66" y="49" font-size="6.5" text-anchor="middle" fill="#1E3A6E" font-weight="800">IV</text><text x="12" y="26" font-size="6.5" text-anchor="middle" fill="#1E3A6E" font-weight="800">DV</text></svg>`},
+  mSocialinfluence:{fact:"Milgram's shock generator went from 15 to 450 volts in 15-volt steps. No real shocks were given: the learner was an actor.",
+    html:`<div class="dc-shock"><span>${[15,75,135,195,255,315,375,450].map(v=>`<i><b></b>${v}</i>`).join("")}</span><small>SHOCK GENERATOR</small></div>`},
+  mLanguagethoughtcommunication:{fact:"Von Frisch found honeybees do a waggle dance to tell other bees the direction and distance of food.",
+    html:`<svg viewBox="0 0 120 50" aria-hidden="true"><path d="M60 25 C44 6 26 12 30 25 C34 38 50 40 60 25 C70 10 86 12 90 25 C94 38 76 44 60 25" stroke="#8A5A12" stroke-width="2" stroke-dasharray="3 3" fill="none"/><path d="M48 25 H72" stroke="#8A5A12" stroke-width="2.4" fill="none"/><text x="60" y="27" font-size="12" text-anchor="middle" dominant-baseline="middle">🐝</text></svg>`},
+  mBrainneuropsychology:{fact:"A neuron: dendrites receive signals, the axon carries them along, and the synapse is the tiny gap to the next neuron.",
+    html:`<svg viewBox="0 0 120 50" aria-hidden="true"><g stroke="#7FB3FF" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M24 25 L10 12 M24 25 L8 28 M24 25 L14 42 M24 25 H86 M86 25 L98 14 M86 25 H101 M86 25 L98 37"/></g><circle cx="24" cy="25" r="8" fill="#4C8DFF"/>${[34,48,62].map(x=>`<rect x="${x}" y="21.5" width="10" height="7" rx="3.5" fill="#CFE0FF"/>`).join("")}<text x="14" y="7" font-size="6" fill="#CFE0FF">dendrites</text><text x="50" y="40" font-size="6" fill="#CFE0FF">axon</text><text x="96" y="47" font-size="6" fill="#CFE0FF">synapse</text></svg>`},
+  mPsychologicalproblems:{fact:"CBT is based on the idea that thoughts, feelings and behaviour all affect each other. Change one and the others can change too.",
+    html:`<svg viewBox="0 0 120 50" aria-hidden="true"><g stroke="#5E8A5E" stroke-width="1.8" fill="none"><path d="M60 10 L34 40 H86 Z"/></g><g font-size="7" font-weight="800" fill="#2F4F2F" text-anchor="middle"><text x="60" y="7">Thoughts</text><text x="26" y="48">Feelings</text><text x="94" y="48">Behaviour</text></g><text x="60" y="32" font-size="9" text-anchor="middle">🔄</text></svg>`},
+};
+const denDecalHTML = rt => DEN_DECAL[rt] ? `<div class="den-decal dcl-${rt}" data-fact="dc_${rt}">${DEN_DECAL[rt].html}</div>` : "";
+
+/* ---- Seasonal visitors, during the festivals ---- */
+const DEN_SEASON_GUESTS = {
+  halloween:{k:"pumpkin", e:"🎃", name:"Pumpkin Jack", lines:["Boo! Did you jump? That's your fight-or-flight response, powered by adrenaline.","When you're scared, your sympathetic nervous system makes your heart race. Boo!"]},
+  christmas:{k:"reindeer", e:"🦌", name:"Dasher the reindeer", lines:["Reindeer can see ultraviolet light. Human eyes can't!","Santa trains us with carrots. Positive reinforcement works on reindeer too."]},
+  easter:{k:"chick", e:"🐣", name:"The Easter chick", lines:["Cheep! I followed the first thing I saw after hatching. Imprinting, just like Lorenz's geese!","Imprinting has to happen soon after hatching. That's called a critical period."]},
+};
+const denSeasonGuest = () => { const h=holsNow().find(x=>DEN_SEASON_GUESTS[x.id]); return h ? DEN_SEASON_GUESTS[h.id] : null; };
+
+/* ---- Study buddy: Squeaks pops up to cheer a run of right answers ---- */
+let buddyAt=0;
+function buddyCheer(n){
+  if(TEACHER || document.hidden || (Date.now()-buddyAt<20000 && n<20)) return false; buddyAt=Date.now(); petInit();
+  const L={5:"5 in a row! 🎉",10:"10 in a row! You're on fire! 🔥",15:"15 in a row! Unstoppable!",20:"20 in a row?! Legend! 🏆",30:"30 in a row! I'm speechless! 🤯",50:"50 IN A ROW! 👑"};
+  document.querySelectorAll(".buddy").forEach(x=>x.remove());
+  const el=document.createElement("div"); el.className="buddy"; el.setAttribute("role","status");
+  el.innerHTML=`<span class="buddy-art">${petSVG(petStage(),"ecstatic",96)}</span><span class="buddy-say">${L[n]||n+" in a row!"}<small>XP ×${comboMult()}</small></span>`;
+  document.body.appendChild(el); requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("in")));
+  setTimeout(()=>{ el.classList.remove("in"); setTimeout(()=>el.remove(), 500); }, 2800); return true; }
+/* ---- The view outside changes with the seasons: snow on the ledge, blossom, butterflies or fireflies, falling leaves ---- */
+function denWeatherHTML(w){ const md=today().slice(5), s = md>="12-01"||md<="02-29" ? "winter" : md<="05-31" ? "spring" : md<="08-31" ? "summer" : "autumn";
+  if(s==="winter") return (w.snow?"":'<i class="den-snow"></i>')+'<i class="wx-ledge"></i>';
+  if(s==="summer") return w.tm==="night" ? `<i class="wx">${[12,38,64,82,26].map((x,i)=>`<b class="wx-dot" style="left:${x}%;top:${[30,60,25,55,75][i]}%;--d:${i*.5}s"></b>`).join("")}</i>` : '<i class="wx"><b class="wx-bfly">🦋</b></i>';
+  const c = s==="spring" ? ["🌸","🌸","🌸","🌸"] : ["🍂","🍁","🍂","🍁"];
+  return `<i class="wx">${c.map((e,i)=>`<b class="wx-fall" style="left:${[10,34,58,80][i]}%;--d:${(i*1.3).toFixed(1)}s;--t:${4+i%2}s">${e}</b>`).join("")}</i>`; }
+
 const denDusty = () => !TEACHER && !(((G.hist||{})[today()]||0) > 0);
 const petShort = () => petKind()==="rat" ? "Squeaks" : G.pet.name;
 const DEN_GLOW = ["lamp","lavalamp","diyas","menorah","lantern","cStars","xtree","cDisco"];
@@ -5267,6 +5411,9 @@ function denShelfHTML(){ let books="";
   return `<div class="den-shelf" data-fact="shelfwall">${books||'<span class="den-shelf-empty">⭐</span>'}<i class="den-plank"></i></div>`; }
 function denFactFor(id){
   if(id==="shelfwall"){ const n=document.querySelectorAll(".den-book").length; return n ? `Your mastery shelf: ${n} book${n>1?"s":""}, one for each topic star on the Progress tab. Tap a book to revise that topic.` : "Your mastery shelf. Earn a topic star on the Progress tab (50% on your last 40 answers) and a book appears here."; }
+  if(id==="garden") return gardenFact();
+  if(id==="bday") return `It's ${petShort()}'s birthday! ${petBday()} year${petBday()>1?"s":""} of revising together. 🎉`;
+  if(/^dc_/.test(id)) return (DEN_DECAL[id.slice(3)]||{}).fact||"";
   if(id==="trophies"){ const n=BADGES.filter(b=>G.badges[b[0]]).length; return `${n} badge${n===1?"":"s"} on display. The cabinet shows your latest 12.`; }
   if(id==="wheel") return DEN_FACT.wheel+" (It turns while you answer: 20 minutes in a row earns double XP.)";
   const it=DEN_ITEMS.find(x=>x.id===id); if(it && it.gold) return `Gold stars in ${TMAP&&TMAP[it.gold]?TMAP[it.gold].name:it.gold}: 90% or more on your last 40 answers. Brilliant!`;
@@ -5277,6 +5424,7 @@ function denPrizeCheck(){ if(TEACHER) return; const den=denInit(), got=[];
   if(lvlFor(G.xp)>=50) give("goldrat");
   if(BADGES.filter(b=>G.badges[b[0]]).length>=10) give("trophies");
   DEN_ITEMS.filter(x=>x.gold).forEach(x=>{ if(taught(x.gold) && msStars(x.gold)===3) give(x.id); });
+  den.rts=den.rts||[""]; DEN_THEMES.filter(x=>x.gold).forEach(x=>{ if(taught(x.gold) && msStars(x.gold)===3 && !den.rts.includes(x.k)){ den.rts.push(x.k); save(); setTimeout(()=>toast("🏆",`New room unlocked: ${x.name}!`,`Gold stars in ${TMAP[x.gold].name}. Pick it under 🎨 Room style in the den.`), 600); } });
   if(got.length){ save(); got.forEach((it,i)=>setTimeout(()=>toast("🏆",`New den prize: ${it.name}!`,`Put it on show in ${G.pet.name}'s den (Squeaks tab).`), 400+i*700)); }
   denSetCheck(); }
 const denSetDone = st => st.items.every(id=>denInit().own.includes(id));
@@ -5294,16 +5442,17 @@ function denHTML(){
   return `<div class="box den-box"><h3 style="margin:0 0 8px">🏠 ${esc(G.pet.name)}'${/s$/i.test(G.pet.name)?"":"s"} den <small><span class="den-coin">🪙 <b id="denCoins">${G.coins}</b> coins</span> · tap ＋ to decorate, or tap anything for a fact</small><button class="btn ghost den-close" id="denClose">✕ Leave the den</button></h3>
     <div class="den-room rt-${rt||"classic"} tm-${w.tm} ${denDusty()?"dusty":"happy"}">
       <div class="den-wall"></div><div class="den-floor"></div>
-      <div class="den-window" style="--sky:${w.sky}"><span>${w.out}</span>${w.snow?'<i class="den-snow"></i>':""}${w.stars?'<i class="den-wstars"></i>':""}</div>
+      <div class="den-window" style="--sky:${w.sky}"><span>${w.out}</span>${w.snow?'<i class="den-snow"></i>':""}${w.stars?'<i class="den-wstars"></i>':""}${denWeatherHTML(w)}</div>
       ${denDecorHTML()}
-      ${denShelfHTML()}
+      ${denShelfHTML()}${denDecalHTML(rt)}${denGardenHTML()}
       ${slot("wall")}${slot("wall2")}${slot("ceil")}${slot("corner")}${slot("rug")}${slot("floorL")}${slot("floorR")}
-      <span class="den-bed" data-fact="bed">🛏️</span><span class="den-bowl" data-fact="bowl">🥣</span>
+      <span class="den-bed" data-fact="bed">🛏️</span><span class="den-bowl" data-feed="1" title="Tap to feed ${esc(petShort())}">🥣${cheeseLeft()?`<i class="den-cheese">${petOf().treat[0]}</i>`:""}</span>
+      ${petBday()?'<span class="den-cake" data-fact="bday">🎂</span><span class="den-balloons" aria-hidden="true">🎈🎈</span>':""}
       ${(()=>{ const a=denChoose(false); DEN_ACT=a; denActAt=denActAt||Date.now(); return denPetHTML(a); })()}
       ${webs?'<button class="den-web wl" aria-label="Cobweb: answer a question to clear it">🕸️</button>':""}${webs>1?'<button class="den-web wr" aria-label="Cobweb: answer a question to clear it">🕸️</button>':""}
       <div class="den-shade" aria-hidden="true"></div>
     </div>
-    <div class="den-tools"><button class="btn ghost" id="denStyle">🎨 Room style</button><button class="btn ghost" id="denSetsB">📦 Sets ${nSets}/${DEN_SETS.length}</button><button class="btn ghost" id="denSnap">📸 Photo</button></div>
+    <div class="den-tools"><button class="btn ghost" id="denStyle">🎨 Room style</button><button class="btn ghost" id="denSetsB">📦 Sets ${nSets}/${DEN_SETS.length}</button><button class="btn ghost" id="denSnap">📸 Photo</button><span class="den-tummy" id="denTummy"></span></div>
     ${G.acc&&G.acc.own.length?`<div class="acc-pick den-acc"><b>👕 Dress ${esc(G.pet.name)}</b> ${accButtons()}</div>`:""}
     <p class="muted" style="font-size:13px;margin:8px 0 0">🪙 Earn coins: 1 for each right answer (up to 60 a day), 10 for hitting your daily goal, 25 for beating a boss, 30 for escaping the weekly escape room, ${DEN_SET_COINS} for completing a room set, and some mystery boxes.${wheelPlaced()?` 🛞 The wheel turns while you answer questions: 20 minutes in a row earns 5 minutes of double XP on flashcards (${Math.floor(((G.wheel||{}).run||0)/60)}/20 min so far).`:` Tip: buy the 🛞 exercise wheel for the corner. 20 minutes of revision in a row earns double XP!`}${nGuests?` 👋 Visitors so far: ${nGuests}.`:""}</p></div>`;
 }
@@ -5324,10 +5473,10 @@ function denOpen(slot){
       Object.keys(den.place).forEach(s=>{ if(den.place[s]===it.id) delete den.place[s]; }); den.place[slot]=it.id; save(); denSetCheck(); close(); }); });
 }
 function denStyleOpen(){ const den=denInit(); den.rts=den.rts||[""];
-  const body=`<div class="den-shop">${DEN_THEMES.map(t=>{ const own=!t.price||den.rts.includes(t.k), on=(den.rt||"")===t.k;
-    return `<button class="den-item ${on?"on":""}" data-rt="${t.k}" ${!own && G.coins<t.price?"disabled":""}><span class="den-sw rt-${t.k||"classic"}"><i class="w"></i><i class="f"></i></span><b>${esc(t.name)}</b><small>${on?"✓ In use":own?"Use this":`🪙 ${t.price}`}</small></button>`; }).join("")}</div>`;
+  const body=`<p class="muted" style="margin:0 0 6px;font-size:14px">🏆 Mastery rooms unlock free when you get gold stars (★★★) in that topic.</p><div class="den-shop">${DEN_THEMES.filter(t=>!t.gold||taught(t.gold)).map(t=>{ const locked=t.gold && !den.rts.includes(t.k), own=!locked && (!t.price||den.rts.includes(t.k)), on=(den.rt||"")===t.k;
+    return `<button class="den-item ${on?"on":""} ${locked?"locked":""}" data-rt="${t.k}" ${locked || (!own && G.coins<t.price)?"disabled":""}><span class="den-sw rt-${t.k||"classic"}"><i class="w"></i><i class="f"></i></span><b>${esc(t.name)}</b><small>${on?"✓ In use":locked?`🔒 ★★★ in ${esc(TMAP[t.gold].name)}`:own?"Use this":`🪙 ${t.price}`}</small></button>`; }).join("")}</div>`;
   denSheet(`🎨 Room style <small class="muted">🪙 ${G.coins} coins</small>`, body, (el, close)=>{
-    el.querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>{ const t=DEN_THEMES.find(x=>x.k===b.dataset.rt);
+    el.querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>{ const t=DEN_THEMES.find(x=>x.k===b.dataset.rt); if(t.gold && !den.rts.includes(t.k)) return;
       if(t.price && !den.rts.includes(t.k)){ if(G.coins<t.price) return; G.coins-=t.price; den.rts.push(t.k); sfx("badge"); track("den_style", t.k); toast("🎨",`${t.name} bought!`,`${G.pet.name}'s den has a new look.`,true); }
       den.rt=t.k; save(); close(); }); });
 }
@@ -5357,14 +5506,14 @@ function denGuestPool(){
   return DEN_GUESTS.concat(pets); }
 function denGuestVisit(){
   const room=document.querySelector(".den-room"); if(!room || room.querySelector(".den-visitor") || document.hidden || TEACHER) return;
-  const pool=denGuestPool(), g=pool[Math.floor(Math.random()*pool.length)]; if(!g) return;
+  const pool=denGuestPool(), sg=denSeasonGuest(), g = sg && denTime()!=="night" && Math.random()<.5 ? sg : pool[Math.floor(Math.random()*pool.length)]; if(!g) return;
   const el=document.createElement("button"); el.className="den-visitor"; el.dataset.g=g.k; el.dataset.i="0"; el.setAttribute("aria-label", `${g.name} is visiting. Tap to chat`);
   el.style.setProperty("--x", (8+Math.floor(Math.random()*16))+"%");
   el.innerHTML=`<span class="dv-art">${g.pet?petSVG(1,"happy",70,g.pet):`<b>${g.e}</b>`}</span><span class="den-say dv-say"><b>${esc(g.name)}:</b> ${esc(g.lines[0])}</span>`;
   room.appendChild(el); requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("in")));
   const den=denInit(); den.guests=den.guests||[]; if(!den.guests.includes(g.k)){ den.guests.push(g.k); save(); }
   setTimeout(()=>{ el.classList.remove("in"); el.classList.add("out"); setTimeout(()=>el.remove(), reduced()?0:2300); }, 12000); }
-function denGuestTalk(el){ const g=denGuestPool().find(x=>x.k===el.dataset.g) || DEN_GUESTS.find(x=>x.k===el.dataset.g); if(!g) return;
+function denGuestTalk(el){ const g=denGuestPool().concat(DEN_GUESTS, Object.values(DEN_SEASON_GUESTS)).find(x=>x.k===el.dataset.g); if(!g) return;
   const i=(+el.dataset.i+1)%g.lines.length; el.dataset.i=i; const s=el.querySelector(".dv-say"); if(s) s.innerHTML=`<b>${esc(g.name)}:</b> ${esc(g.lines[i])}`; sfx("tick"); }
 setInterval(()=>{ if(DEN_OPEN && Math.random()<.35) denGuestVisit(); }, 20000);
 /* ---- Den photo: a picture of the den, made on this device (nothing is uploaded) ---- */
@@ -5396,12 +5545,14 @@ function denWire(){
   if(room && DEN_ACT) requestAnimationFrame(()=>{ const pe=room.querySelector(".den-pet"); if(pe){ pe.style.transition="none"; denPlace(pe, DEN_ACT); pe.offsetWidth; pe.style.transition=""; } denUse(DEN_ACT); });
   if(room){ room.onclick=e=>{ const t=e.target;
     const fb=t.closest(".den-fact"); if(fb){ const c=t.closest("[data-chg]"); if(c||t.closest(".den-fact-x")) fb.remove(); if(c) denOpen(c.dataset.chg); return; }
-    const pet=t.closest(".den-pet"); if(pet){ if(DEN_ACT && DEN_ACT.nap){ denSay(pet, DEN_ACT.night ? `Shh, ${petShort()} is sleeping 💤` : "💤 Zzz… five more minutes…"); sfx("snore"); } else { denPetApply(true); sfx("squeak"); } return; }
+    const pet=t.closest(".den-pet"); if(pet){ if(DEN_ACT && DEN_ACT.nap){ denSay(pet, DEN_ACT.night ? `Shh, ${petShort()} is sleeping 💤` : "💤 Zzz… five more minutes…"); sfx("snore"); } else { const k=tricksKnown(); if(k.length && Math.random()<.7 && !pet.classList.contains("walking")){ const tr=k[Math.floor(Math.random()*k.length)]; petTrick(pet.querySelector(".den-pose"), tr[1]); denSay(pet, `${tr[3]} ${tr[2]}!`); } else { denPetApply(true); sfx("squeak"); } } return; }
     const g=t.closest(".den-visitor"); if(g){ denGuestTalk(g); return; }
     const wb=t.closest(".den-web"); if(wb){ denFact(room, wb, `A bit dusty in here! Answer a question today and the cobwebs will clear.`); return; }
     const bk=t.closest("[data-book]"); if(bk){ selectTopics([bk.dataset.book]); goTab("cards"); toast("📚", (TMAP[bk.dataset.book]||{name:bk.dataset.book}).name, "Opened from your mastery shelf. Keep those stars coming!"); return; }
     const sl=t.closest("[data-den]"); if(sl){ const id=den.place[sl.dataset.den]; if(!id){ denOpen(sl.dataset.den); return; } denFact(room, sl, denFactFor(id), sl.dataset.den); sfx("tick"); return; }
+    if(t.closest("[data-feed]")){ petFeed(room); return; }
     const fa=t.closest("[data-fact]"); if(fa) denFact(room, fa, denFactFor(fa.dataset.fact)); }; }
+  denTummy();
   const st=$("#denStyle"); if(st) st.onclick=denStyleOpen;
   const sb=$("#denSetsB"); if(sb) sb.onclick=denSetsOpen;
   const sn=$("#denSnap"); if(sn) sn.onclick=denSnap;
@@ -6045,12 +6196,12 @@ function petSVG(stage, mood, px, kind){
   const eyes = custom || (petEye(ex1,ey,sleepy,mood==="asleep")+petEye(ex2,ey,sleepy,mood==="asleep"));
   const bow = stage===2 ? `<path d="M${nx-8} ${ny} l8 -5 l8 5 l-8 5z" fill="#E11D74"/>` : "";
   const badge = stage>=3 && a.ch ? `<g transform="translate(${a.ch[0]} ${a.ch[1]})"><circle r="7" fill="#E2B53E"/><path d="M0 -4 l1.2 2.6 2.8 .3 -2.1 1.9 .6 2.8 -2.5 -1.4 -2.5 1.4 .6 -2.8 -2.1 -1.9 2.8 -.3z" fill="#fff"/></g>` : "";
-  const mainPet = !kind || kind===petKind(), accOn = mainPet && G.acc && accPos(G.acc.on);
+  const mainPet = !kind || kind===petKind(), accOn = mainPet && G.acc && accPos(G.acc.on), party = mainPet && !TEACHER && petBday();
   const glasses = stage>=4 && !(accOn && accOn[0]==="eyes") ? `<g stroke="#2A2230" stroke-width="2.2" fill="none"><circle cx="${ex1}" cy="${ey}" r="8"/><circle cx="${ex2}" cy="${ey}" r="8"/><path d="M${ex1+8} ${ey} H${ex2-8}"/></g>` : "";
-  const cap = stage>=5 && !(accOn && accOn[0]==="head" && !["🎀","🌸"].includes(G.acc.on)) ? `<g><path d="M${hx-24} ${hy} l24 -10 l24 10 l-24 10z" fill="#1E2233"/><rect x="${hx-12}" y="${hy}" width="24" height="9" fill="#1E2233"/><path d="M${hx+24} ${hy} v12" stroke="#E2B53E" stroke-width="2"/><circle cx="${hx+24}" cy="${hy+13}" r="2.5" fill="#E2B53E"/></g>` : "";
+  const cap = !party && stage>=5 && !(accOn && accOn[0]==="head" && !["🎀","🌸"].includes(G.acc.on)) ? `<g><path d="M${hx-24} ${hy} l24 -10 l24 10 l-24 10z" fill="#1E2233"/><rect x="${hx-12}" y="${hy}" width="24" height="9" fill="#1E2233"/><path d="M${hx+24} ${hy} v12" stroke="#E2B53E" stroke-width="2"/><circle cx="${hx+24}" cy="${hy+13}" r="2.5" fill="#E2B53E"/></g>` : "";
   return `<svg class="pet-svg ${mood} pet-${kind}" viewBox="0 0 160 120" width="${px}" height="${px*.75}" role="img" aria-label="Your ${esc(PETS[kind].noun)}, ${esc(petStageName(stage,kind))}, ${mood}">
     <g class="pet-body"><g transform="translate(80 118) scale(${sc}) translate(-80 -118)">
-      ${A.body(stage)}${A.face(mood)}${eyes}${glasses}${A.noMouth?"":petMouth(mx,my,happy)}${bow}${badge}${cap}${accOn?accSVG(a):""}
+      ${A.body(stage)}${A.face(mood)}${eyes}${glasses}${A.noMouth?"":petMouth(mx,my,happy)}${bow}${badge}${cap}${accOn && !(party && accOn[0]==="head")?accSVG(a):""}${party?partyHatSVG(hx,hy):""}
     </g></g>
     ${sleepy?`<g class="pet-z" fill="#7B8BB8" font-family="var(--display)" font-weight="800"><text x="102" y="42" font-size="15">z</text><text x="114" y="31" font-size="19">Z</text>${mood==="asleep"?'<text x="128" y="22" font-size="22">Z</text>':""}</g>`:""}
     ${mood==="ecstatic"?`<g class="pet-spark" font-size="16"><text x="12" y="24">✨</text><text x="128" y="44">🎉</text></g>`:""}
@@ -6074,8 +6225,10 @@ function petBoxHTML(){
       <p class="pet-msg">${petLine(mood)}</p>
       <p class="muted" style="margin:2px 0 4px;font-size:13px">👆 Tap ${esc(p.name)} to make ${P.pr[0]} dance</p>
       <p class="muted" style="margin:6px 0 0;font-size:15px">${P.treat[1]} today: ${P.treat[0].repeat(treats)}${`<span style='opacity:.25'>${P.treat[0]}</span>`.repeat(3-treats)} <span style="font-size:13px">(one for every 10 answers)</span></p>
+      <p class="muted" style="margin:4px 0 0;font-size:14px">${HUNGER[hunger()][0]} Tummy: <b style="color:var(--ink)">${HUNGER[hunger()][1]}</b>${cheeseLeft()?` · give ${P.pr[0]} ${P.treat[0]} ${cheeseLeft()} in the den`:hunger()!=="full"?" · answer 10 questions to earn a treat":""}</p>
       <p style="margin:10px 0 0"><button class="btn den-go" id="denGo">${DEN_OPEN?"🏠 Close the den":"🏠 Visit the den"}</button> <span class="muted" style="font-size:13px">🪙 ${G.coins||0} coins to spend on furniture</span></p>
       <div class="acc-pick"><b>Accessories</b> ${G.acc&&G.acc.own.length?accButtons():`<span class="muted" style="font-size:13px">Win them from the daily 🎁 mystery box (play the Daily 10 first)</span>`}<span class="muted" style="font-size:13px"> ${G.acc?G.acc.own.length:0}/${ACCS.length} collected${G.acc&&G.acc.own.includes("ny"+NY_NEXT())?"":` · 🥳 revise between 31 Dec and 7 Jan for the ${NY_NEXT()} glasses`}</span></div></div>
+    ${trickRowHTML()}
     ${petPickerHTML()}</div>`;
 }
 const NAME_BLOCK = (()=>{ try{ return JSON.parse(atob("W1siZnVjayIsICJmdWsiLCAiZmNrIiwgInNoaXQiLCAiY3VudCIsICJiaXRjaCIsICJiYXN0YXJkIiwgIndhbmsiLCAidHdhdCIsICJwdXNzeSIsICJzbHV0IiwgIndob3JlIiwgIm5pZ2ciLCAibmlnZ2EiLCAiZmFnZyIsICJmYWdnb3QiLCAicmV0YXJkIiwgInJhcGUiLCAicmFwaXN0IiwgInBvcm4iLCAicGVuaXMiLCAidmFnaW5hIiwgImRpbGRvIiwgImJvbGxvY2siLCAiYmVsbGVuZCIsICJ0b3NzZXIiLCAibm9uY2UiLCAic3Bhc3RpYyIsICJuYXppIiwgImhpdGxlciIsICJqaXp6IiwgImJ1a2tha2UiLCAiY2xpdCIsICJzaGFnIiwgImJ1Z2dlciIsICJtaW5nZSIsICJrbm9iIiwgIm1vdGhlcmYiLCAic2gxdCIsICJwYWVkbyIsICJwZWRvIiwgImluY2VsIiwgImhvcm55IiwgImJvb2IiLCAidGVzdGljbGUiLCAic2Nyb3QiLCAiZGlja2hlYWQiLCAiY29ja3N1Y2siLCAiYXJzZWhvbGUiLCAiYXNzaG9sZSIsICJ3YW5rZXIiLCAibWlsZiIsICJvbmx5ZmFucyIsICJreXMiLCAia2lsbHlvdXJzZWxmIiwgInN1aWNpZGUiLCAiY29vbiIsICJjaGluayIsICJnb29rIiwgImtpa2UiLCAid29nIiwgInRyYW5ueSIsICJkeWtlIiwgImhvbW8iLCAic21lZ21hIiwgInNtZWciLCAic3B1bmsiLCAibnVkZSIsICJibG93am9iIiwgImhhbmRqb2IiLCAiZmFubnkiLCAidGVzdGljIiwgInNwZXJtIiwgIm9yZ2FzbSIsICJib25lciJdLCBbImRpY2siLCAiY29jayIsICJhcnNlIiwgImFzcyIsICJ0aXQiLCAidGl0cyIsICJ0aXR0eSIsICJjdW0iLCAic2V4IiwgInNleHkiLCAiYW5hbCIsICJhbnVzIiwgInBvbyIsICJwb29wIiwgInBlZSIsICJwaXNzIiwgInByaWNrIiwgImNyYXAiLCAic2xhZyIsICJza2FuayIsICJob2UiLCAiaG8iLCAic3BheiIsICJwYWtpIiwgImdheSIsICJsZXNibyIsICJidXR0IiwgImJ1bSIsICJiYWxscyIsICJudXQiLCAibnV0cyIsICJmYXJ0IiwgInR1cmQiLCAiZGFtbiIsICJoZWxsIiwgIndpbGx5IiwgIndlZSIsICJiaiIsICJkayIsICJzdGZ1IiwgInd0ZiIsICJmdSIsICJmbWwiLCAibG1mYW8iLCAiaG9yZSIsICJ0aG90IiwgInNpbXAiLCAiZHVtYiIsICJpZGlvdCIsICJzdHVwaWQiLCAidWdseSIsICJmYXQiLCAibG9zZXIiLCAibW9yb24iLCAic3Vja3MiLCAic21lbGx5IiwgInN0aW5reSIsICJraWxsIiwgImRpZSIsICJkZWFkIiwgIm11cmRlciIsICJndW4iLCAiYm9tYiIsICJkcnVncyIsICJ3ZWVkIiwgImNyYWNrIiwgIm5vYiIsICJmYWciLCAibmlnIiwgImZhcCIsICJzZW1lbiJdXQ==")); }catch(e){ return [[],[]]; } })();
@@ -6103,6 +6256,7 @@ function petTapDance(){
 }
 function wirePet(){
   { const a=$("#petArt"); if(a) a.onclick=petTapDance; }
+  document.querySelectorAll("[data-trick]").forEach(b=>b.onclick=()=>{ petTrick($("#petArt"), b.dataset.trick); const dp=document.querySelector(".den-room .den-pet:not(.walking) .den-pose"); if(dp && !(DEN_ACT&&DEN_ACT.nap)) petTrick(dp, b.dataset.trick); });
   denWire();
   const b=$("#petRename"); if(b && petKind()!=="rat") b.onclick=()=>{
     let n=prompt(`Name your ${petOf().noun} (letters only, up to 20):`, G.pet.name);
@@ -6112,7 +6266,7 @@ function wirePet(){
     p.names[p.kind]=p.name; p.kind=k; p.name=p.names[k]||PETS[k].def; p.names[k]=p.name; save(); renderTrophies(); petHud();
     toast(PETS[k].icon, `${p.name} is with you now`, PETS[k].title, true); });
 }
-function petHud(){ const b=$("#petStrip"); if(!b||TEACHER) return; petInit(); try{ denPrizeCheck(); }catch(e){} const P=petOf(), m=petMood(), st=petStage(), td=(G.hist||{})[today()]||0, treats=Math.min(3,Math.floor(td/10));
+function petHud(){ const b=$("#petStrip"); if(!b||TEACHER) return; petInit(); try{ denPrizeCheck(); bdayCheck(); }catch(e){} const P=petOf(), m=petMood(), st=petStage(), td=(G.hist||{})[today()]||0, treats=Math.min(3,Math.floor(td/10));
   b.hidden=!$("#p-trophies").hidden && G.tpage==="pet"; b.className="petstrip "+m;
   b.innerHTML=`<span class="ps-art">${petSVG(st,m,120)}</span><span class="ps-txt">${petLine(m)}</span><span class="ps-cheese" aria-label="${treats} of 3 ${P.treat[1].toLowerCase()} today">${P.treat[0].repeat(treats)}${`<i>${P.treat[0]}</i>`.repeat(3-treats)}</span>`;
   b.setAttribute("aria-label",`${G.pet.name} the ${P.noun}: ${petMsg(m)} Open ${G.pet.name}'s page`); petTabLabel(); }
