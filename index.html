@@ -459,6 +459,20 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 }
 
 /* today's plan */
+body[data-starter="0"] :is(#tab-arcade,#tab-trophies,#tab-pet,#tab-weak,#tab-badges,#tab-scrolls,#tab-looks),body[data-starter="1"] :is(#tab-arcade,#tab-trophies,#tab-pet,#tab-weak,#tab-badges,#tab-scrolls,#tab-looks),body[data-starter="2"] :is(#tab-arcade,#tab-weak,#tab-badges,#tab-scrolls,#tab-looks),body:is([data-starter="0"],[data-starter="1"],[data-starter="2"]) :is(#evbar,#nudge,.topics-acts #mockTopics){display:none!important}
+body[data-starter="2"] #tab-pet{animation:stPulse 1.4s ease-in-out infinite;border-radius:10px}
+@keyframes stPulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 45%,transparent)}}
+.starter h3{margin:0 0 8px;font-size:20px}.st-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.st-step{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line)}
+.st-step.now{border:2px solid var(--ink);background:var(--soft)}.st-step.done{opacity:.7}.st-step.next{opacity:.55}
+.st-n{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--soft);border:2px solid var(--line)}
+.st-step.done .st-n{background:var(--good);color:#fff;border-color:var(--good)}.st-step.now .st-n{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.st-t{flex:1;display:flex;flex-direction:column}.st-t small{color:var(--muted);font-size:14px}
+.st-step .btn{padding:8px 16px;white-space:nowrap}.st-skip{margin-top:8px;align-self:flex-start;font-size:14px}
+.st-topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.st-tp{border:2px solid var(--c,var(--line));border-left-width:8px;background:var(--card);color:var(--ink);border-radius:12px;padding:12px;font:inherit;font-weight:700;text-align:left;cursor:pointer}.st-tp:hover,.st-tp:focus-visible{background:var(--soft)}.st-tp.all{border-color:var(--ink);border-left-width:2px;text-align:center}
+.st-pick{max-width:560px;max-height:calc(100dvh - 32px);overflow:auto}
+@media (max-width:480px){.st-step{flex-wrap:wrap}.st-step .btn{width:100%}}
 .plan{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 16px}
 .plan:empty{display:none}
 .plan-count{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:17px}
@@ -2228,6 +2242,7 @@ function topicsChanged(){ newDeck(); if(quiz.phase!=="run") renderQuiz(); render
 let tab="cards";
 function goTab(name, tp){ try{ if(name==="trophies"||name==="browse"){ FXQ.until=0; fxQuietSync(); } }catch(e){}
   if(name==="trophies" && tp) G.tpage=tp;
+  if(name==="trophies" && tp==="pet") try{ starterDone(3); }catch(e){}
   if(tab==="arcade" && name!=="arcade" && arc.phase==="play"){ arc.quit=true; arcFinish(); }
   if(tab==="arcade" && name!=="arcade" && arc.phase==="sleigh" && sl){ sl.quit=true; sleighEnd(); }
   if(name!==tab) resetCombo();
@@ -2657,6 +2672,7 @@ const GDEF = {xp:0, streak:0, best:0, last:"", freeze:0, goal:30, hist:{}, badge
 try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s && s.g) store.g=s.g; }catch(e){}
 store.g = Object.assign({}, GDEF, store.g||{}); store.g.st = Object.assign({}, GDEF.st, store.g.st||{});
 const G = store.g; delete G.lb; delete G.wk;
+if(G.starter===undefined) G.starter={s:(!G.xp && !((G.st||{}).cards))?0:3};
 G.srs=G.srs||{}; G.bosses=G.bosses||{}; G.mistakes=G.mistakes||{}; G.flags=G.flags||{}; G.scrolls=G.scrolls||{}; G.lcount=G.lcount||{}; G.skinsTried=G.skinsTried||{}; G.bossDays=G.bossDays||{};
 function flag(k){ if(G.flags[k]) return; G.flags[k]=1; checkBadges(); save(); }
 /* ---- anonymous usage counts → Mr Wakefield's Google Sheet ----
@@ -7083,8 +7099,36 @@ function doNowShow(ids){
   document.addEventListener("keydown", key); document.body.appendChild(el); draw();
 }
 
+/* ---- First visit: three steps (pick a topic, do 10 cards, meet Squeaks). The extra tabs appear as you go. ---- */
+const starterOn = () => !TEACHER && !DEMO && G.starter && G.starter.s<3;
+function starterSync(){ document.body.dataset.starter = starterOn() ? G.starter.s : ""; }
+function starterDone(n){ const st=G.starter; if(!starterOn() || st.s>=n) return; st.s=n; if(n===1) st.c0=G.st.cards||0; save(); starterSync(); track("starter_step", n);
+  if(n===2) setTimeout(()=>{ toast("🐀","Step 2 done: 10 cards!","Professor Squeaks wants to meet you. Tap the 🐀 Squeaks tab."); confetti(60); sfx("badge"); },500);
+  if(n===3) setTimeout(()=>{ toast("🎉","You're all set!","The Arcade, Badges, Themes, Weak spots and more are now open. Explore whenever you like."); confetti(140); },700);
+  renderPlan(); }
+function starterHTML(){ const st=G.starter, n=Math.min(10,(G.st.cards||0)-(st.c0||0)), cls=i=>st.s>i?"done":st.s===i?"now":"next";
+  const step=(i,h,sub,btn)=>`<li class="st-step ${cls(i)}"><span class="st-n">${st.s>i?"✓":i+1}</span><span class="st-t"><b>${h}</b><small>${sub}</small></span>${st.s===i?btn:""}</li>`;
+  return `<div class="starter"><h3>👋 Let's get you started</h3><ol class="st-steps">
+    ${step(0,"Pick your topic","Choose what you're revising right now",`<button class="btn" id="stTopic">Pick a topic</button>`)}
+    ${step(1,"Do 10 cards",st.s>=1?`${Math.max(0,n)} of 10 done`:"Answer 10 flashcards to warm up",`<button class="btn" id="stCards">${n>0?"Keep going":"Start"}</button>`)}
+    ${step(2,"Meet Professor Squeaks","Your revision lab rat grows as you revise",`<button class="btn" id="stPet">Say hello 🐀</button>`)}
+    </ol><button class="linkbtn st-skip" id="stSkip">Show me everything now</button></div>`; }
+function starterTopics(){ const o=document.createElement("div"); o.className="overlay"; const T=TOPICS.filter(t=>taught(t.key));
+  o.innerHTML=`<div class="levelup tour st-pick" role="dialog" aria-modal="true" aria-labelledby="stpH"><h3 id="stpH">What are you revising?</h3><p class="muted" style="text-align:center;margin:0 0 10px">Pick the topic you're doing in class. You can change it any time.</p>
+    <div class="st-topics">${T.map(t=>`<button class="st-tp" style="--c:${t.c}" data-stt="${esc(t.key)}">${esc(t.name)}</button>`).join("")}<button class="st-tp all" data-stt="*">Mix of everything</button></div></div>`;
+  document.body.appendChild(o); o.onclick=e=>{ if(e.target===o) o.remove(); };
+  o.querySelectorAll("[data-stt]").forEach(b=>b.onclick=()=>{ selectTopics(b.dataset.stt==="*"?T.map(t=>t.key):[b.dataset.stt]); o.remove(); starterDone(1); goTab("cards"); const c=$("#cardArea"); if(c) c.scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); });
+  o.querySelector("[data-stt]").focus(); }
 function renderPlan(){
   const el=$("#plan"); if(!el || TEACHER) return;
+  starterSync();
+  if(starterOn()){ const st=G.starter; if(st.s===1 && (G.st.cards||0)-(st.c0||0)>=10){ starterDone(2); return; }
+    el.innerHTML=starterHTML();
+    const a=$("#stTopic"); if(a) a.onclick=starterTopics;
+    const b=$("#stCards"); if(b) b.onclick=()=>{ goTab("cards"); const c=$("#cardArea"); if(c) c.scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); };
+    const p=$("#stPet"); if(p) p.onclick=()=>goTab("trophies","pet");
+    $("#stSkip").onclick=()=>{ G.starter.s=3; save(); starterSync(); track("starter_skip"); renderPlan(); toast("🗺️","Everything's open","Explore the tabs: Arcade, Squeaks, Badges, Themes and more.",true); };
+    return; }
   const t=today();
   if(!G.plan || G.plan.d!==t) G.plan={d:t, weak:weakestTopic(), done:false};
   const next=EXAMS.filter(x=>!x.year||x.year===YR).find(x=>x.d>=t), weak=G.plan.weak, nu=nextUnlocks()[0];
@@ -8141,8 +8185,8 @@ const TOUR = [
   ["💾","Keep your progress safe","<p>Your progress is saved in <b>this browser only</b>. Nothing goes online.</p><p>Back it up in the <b>💾 Save</b> tab every week or so, especially before you change phone or clear your browser.</p><p>Good luck. Keep right on! 💙</p>"],
 ];
 // bump WHATS_NEW_V and edit WHATS_NEW when you add features; returning students see it once
-const WHATS_NEW_V = 4;
-const WHATS_NEW = ["▶️ A Start revising button that picks what to do next","⚑ Spot a wrong card? Tap Report card under it","✅ Smarter marking for typed answers and key terms","🔍 Better wrong answers in multiple choice and Spot the Flaw"];
+const WHATS_NEW_V = 5;
+const WHATS_NEW = ["🔁 Comeback cards: questions you get wrong come back after 1, 3 and 7 days","🧩 Plan it first: build a 9-mark plan from idea cards, then compare it with the model","⌨️ On a laptop? Press ? for keyboard shortcuts","🐀 Squeaks can learn tricks, gets hungry and has a birthday. Visit the den!","▶️ A Start revising button that picks what to do next","⚑ Spot a wrong card? Tap Report card under it","✅ Smarter marking for typed answers and key terms","🔍 Better wrong answers in multiple choice and Spot the Flaw"];
 function showTour(steps, onDone){
   let i=0; const o=document.createElement("div"); o.className="overlay";
   const close=()=>{ o.remove(); document.removeEventListener("keydown",kd,true); if(onDone) onDone(); };
@@ -8174,7 +8218,7 @@ function welcomeCheck(){
   if(TEACHER || /(^|[?&#])parent\b/i.test(location.search+location.hash)) return;
   if(!YEAR && !DEMO){ setTimeout(showYearPicker,300); return; }
   const fresh=!G.xp && !(G.st.cards||0);
-  if(!G.toured && fresh){ G.toured=1; G.newsSeen=WHATS_NEW_V; save(); setTimeout(()=>showTour(TOUR),400); return; }
+  if(!G.toured && fresh){ G.toured=1; G.newsSeen=WHATS_NEW_V; save(); setTimeout(()=>showTour([["🧠","Welcome to the Fount!","<p>GCSE Psychology revision from Mr Wakefield's booklets, all in one place.</p><p>Three quick steps to get going: <b>pick a topic</b>, <b>do 10 cards</b>, then <b>meet Professor Squeaks</b> 🐀. More to explore opens up as you go.</p><p class=\"muted\" style=\"font-size:14px\">Your progress stays in this browser. Nothing goes online.</p>"]]),400); return; }
   if((G.newsSeen||0)<WHATS_NEW_V){ G.toured=1; G.newsSeen=WHATS_NEW_V; save(); track("whats_new_shown", WHATS_NEW_V);
     setTimeout(()=>showTour([["✨","What's new",`<ul>${WHATS_NEW.map(x=>`<li>${x}</li>`).join("")}</ul><p class="muted" style="font-size:14px">Want the full tour? Tap <b>📖 How it works</b> at the bottom of the page.</p>`]]),500); }
 }
