@@ -2709,7 +2709,9 @@ function anFlush(beacon){
 }
 if(ANALYTICS_URL){ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") anFlush(true); }); setInterval(()=>anFlush(false), 5*60*1000);
   setInterval(()=>{ if(anOn() && document.visibilityState==="visible") AN_SECS+=15; }, 15000);   // time on site, only while the tab is visible
-  setTimeout(()=>track("pageview", YEAR||""), 0); }
+  setTimeout(()=>track("pageview", YEAR||""), 0);
+  // once a day: which theme, pet and den room this device is using (no names, just the choices), for the "What students are using" tables
+  setTimeout(()=>{ try{ if(!anOn() || G.looksDay===today()) return; G.looksDay=today(); save(); track("looks", [G.skin||"classic", petKind(), (G.den&&G.den.rt)||"classic"].join("|")); }catch(e){} }, 2000); }
 /* ---- report a card: saved on this device, sent to the teacher inside the progress code ---- */
 G.creps=G.creps||{};
 const REP_REASONS={1:"The answer is wrong",2:"Another option is also right",3:"Too easy: only one option made sense",4:"My answer was right but marked wrong",5:"It's confusing or has a typo"};

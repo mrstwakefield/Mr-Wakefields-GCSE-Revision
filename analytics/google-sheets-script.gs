@@ -17,6 +17,8 @@
  * for the Events tab, tagged with two random codes: a visit code (new each
  * time the site is opened) and a device code (made up once per browser, so
  * returning visitors can be counted). Neither says who anyone is.
+ * Once a day it also sends which theme, pet and den room style the device is
+ * using, for the "What students are using" tables on the Summary tab.
  * No names, emails or personal details.
  */
 
@@ -180,6 +182,18 @@ function buildSummary_() {
   const secs = evs.filter(e => e[3] === "time").reduce((t, e) => t + (Number(e[6]) || 0), 0);
   const evCount = {}; evs.forEach(e => { if (e[3] !== "time") evCount[e[3]] = (evCount[e[3]] || 0) + 1; });
   const evList = Object.entries(evCount).sort((a, b) => b[1] - a[1]);
+  // What students are using: each device counted once, by its latest choice in the last 30 days.
+  // "looks" (sent once a day) gives theme|pet|room; theme_change, pet_switch and den_style update it in between.
+  const month = new Date(); month.setDate(month.getDate() - 30); const monthKey = dayKey(month);
+  const allEv = evN ? evSh.getRange(evLast - evN + 1, 1, evN, 7).getValues().filter(e => e[2] && String(e[0] instanceof Date ? dayKey(e[0]) : e[0]).slice(0, 10) >= monthKey) : [];
+  const using = {};
+  allEv.forEach(e => { const u = using[e[2]] = using[e[2]] || {}, d = String(e[4] || "");
+    if (e[3] === "looks") { const p = d.split("|"); if (p[0]) u.theme = p[0]; if (p[1]) u.pet = p[1]; if (p[2]) u.room = p[2]; }
+    else if (e[3] === "theme_change" && d) u.theme = d;
+    else if (e[3] === "pet_switch" && d) u.pet = d;
+    else if (e[3] === "den_style") u.room = d || "classic"; });
+  const tally = k => { const t = {}; let n = 0; Object.values(using).forEach(u => { if (u[k]) { t[u[k]] = (t[u[k]] || 0) + 1; n++; } });
+    return Object.entries(t).sort((a, b) => b[1] - a[1]).map(([name, c]) => [name, c, pct_(c, n) + "%"]); };
 
   const out = [];   // [row, col, values[][], bold?]
   const put = (r, c, vals, bold) => out.push([r, c, vals, bold]);
@@ -206,7 +220,10 @@ function buildSummary_() {
   let r2 = table(3, 7, "📚 Topics, weakest first", ["Topic", "Answers", "% right"], topics, "No answers yet");
   r2 = table(r2, 7, "🎯 Assessment objectives, weakest first", ["AO", "Answers", "% right"], aos, "No answers yet");
   r2 = table(r2, 7, "🎮 Games, most played", ["Game", "Times started", ""], gameList.slice(0, 8).map(([g, n]) => [g, n, ""]), "No games yet");
-  table(r2, 7, "⚡ Actions, last 7 days", ["Event", "Times", ""], evList.slice(0, 15).map(([k, n]) => [k, n, ""]), "No actions yet");
+  r2 = table(r2, 7, "⚡ Actions, last 7 days", ["Event", "Times", ""], evList.slice(0, 15).map(([k, n]) => [k, n, ""]), "No actions yet");
+  r = table(r, 1, "🎨 Themes in use (devices, last 30 days)", ["Theme", "Devices", "Share", "", ""], tally("theme").slice(0, 15).map(x => x.concat(["", ""])), "No data yet");
+  r = table(r, 1, "🐀 Pets in use (devices, last 30 days)", ["Pet", "Devices", "Share", "", ""], tally("pet").map(x => x.concat(["", ""])), "No data yet");
+  r = table(r, 1, "🏠 Den room styles in use (devices, last 30 days)", ["Room", "Devices", "Share", "", ""], tally("room").slice(0, 15).map(x => x.concat(["", ""])), "No data yet");
 
   sh.clear(); sh.clearFormats();
   const maxRow = Math.max(...out.map(([row, , vals]) => row + vals.length)), maxCol = 9;
