@@ -225,7 +225,13 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
   .card-actions .nav{order:3;width:100%;justify-content:center}
   .tabs{width:100%}.tabs button{flex:1;padding:9px 6px}
 }
-@media (hover:none){kbd{display:none}}
+@media (hover:none){kbd,.kb-only,.kb-link{display:none!important}}
+.kb-help{position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.5);display:grid;place-items:center;padding:16px}
+.kb-card{background:var(--card);color:var(--ink);border-radius:18px;padding:20px 22px;max-width:420px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.kb-card h3{margin:0 0 6px}.kb-card h4{margin:12px 0 4px;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kb-card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;align-items:center}.kb-card dt{white-space:nowrap;min-width:9.5em}.kb-card dd{margin:0}
+.kb-card kbd{margin:0;opacity:1;font-size:13px;padding:1px 6px}.kb-card .btn{margin-top:16px;width:100%}
+.kb-link{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;padding:0}
 @media (prefers-reduced-motion:reduce){
   .card{transition:none}
   .progressline i{transition:none}
@@ -464,7 +470,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .plan-go .pg-ic{font-size:28px;line-height:1} .plan-go b{display:block;font-family:var(--display);font-size:20px;font-weight:800} .plan-go small{display:block;font-size:14px;opacity:.92}
 .rep-btn{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:4px 6px;border-radius:8px;margin-left:auto}
 .rep-btn:hover,.rep-btn:focus-visible{color:var(--ink);background:color-mix(in srgb,var(--line) 60%,transparent)}
-.rep-row{display:flex;justify-content:flex-end;margin-top:6px}
+.rep-row{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:6px}
 .rare-wrap{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;align-items:start}
 .rare-main{min-width:0}.rare-q{font-family:var(--display);font-weight:800;font-size:24px;margin:6px 0 12px;line-height:1.25}
 .rare-in{display:flex;gap:10px;flex-wrap:wrap}.rare-in input{flex:1 1 220px;font-size:18px}
@@ -2397,7 +2403,7 @@ function renderCard(){
     <div class="stage">
       <div class="card ${flipped?"flipped":""} ${gold?"golden":""}" id="card" style="--c:${t.c}" tabindex="0" role="button" aria-label="Flashcard. Press to ${flipped?"see the question":"reveal the answer"}">
         <div class="face front" aria-hidden="${flipped}">
-          <div class="tag">${gold?'<span class="goldtag">✨ Golden card · 5× XP</span>':esc(t.name)+(due?' <span class="pill k" style="margin-left:6px">Review</span>':"")} <span class="muted">Card ${pos+1} of ${deck.length}</span></div>
+          <div class="tag">${gold?'<span class="goldtag">✨ Golden card · 5× XP</span>':esc(t.name)+(due?` <span class="pill k" style="margin-left:6px" title="${wrDue(d.id)?"You got this wrong before. Spaced practice: it comes back after 1, 3 and 7 days.":"Due for spaced review"}">${dueTag(d.id)}</span>`:"")} <span class="muted">Card ${pos+1} of ${deck.length}</span></div>
           ${scHTML(d)}<div class="q ${d.sc?"has-sc":""}">${esc(d.q)}</div>${optsHTML(d)}
           <div class="hint">Answer first, then check. ${stLabel}</div>
         </div>
@@ -2413,7 +2419,7 @@ function renderCard(){
     <div class="card-actions">
       <div class="nav"><button id="prevC" aria-label="Previous card" ${pos===0?"disabled":""}>‹</button><button id="nextC" aria-label="Skip to next card">›</button></div>
       <span id="acts" style="display:contents">${actionsHTML()}</span>
-    </div><div class="rep-row">${repBtnHTML(d.id,0)}</div>`;
+    </div><div class="rep-row">${repBtnHTML(d.id,0)}<button class="kb-link" data-kb>⌨️ Shortcuts</button></div>`;
   const dg=$("#dueGo"); if(dg) dg.onclick=()=>setFilter("due");
   const card=$("#card");
   card.onclick=flip; card.onkeydown=e=>{ if(e.key==="Enter"){e.preventDefault();flip();} };
@@ -2434,15 +2440,15 @@ function renderMcCard(){
   area.innerHTML=`${filter!=="due"&&dn?`<div class="duebar">📅 <span><b>${dn} card${dn>1?"s":""}</b> due for review today</span><button class="btn" id="dueGo" style="padding:7px 14px">Review now</button></div>`:""}
     <div class="progressline"><i style="width:${pos/deck.length*100}%"></i></div>
     <div class="quiz-q mc-card ${gold?"golden":""}" style="--c:${t.c}">
-      <div class="tag">${gold?'<span class="goldtag">✨ Golden card · 5× XP</span>':esc(t.name)+(due?' <span class="pill k" style="margin-left:6px">Review</span>':"")} <span class="muted">Card ${pos+1} of ${deck.length}</span> ${stLabel}</div>
+      <div class="tag">${gold?'<span class="goldtag">✨ Golden card · 5× XP</span>':esc(t.name)+(due?` <span class="pill k" style="margin-left:6px" title="${wrDue(d.id)?"You got this wrong before. Spaced practice: it comes back after 1, 3 and 7 days.":"Due for spaced review"}">${dueTag(d.id)}</span>`:"")} <span class="muted">Card ${pos+1} of ${deck.length}</span> ${stLabel}</div>
       ${scHTML(d)}<div class="q ${d.sc?"has-sc":""}">${esc(d.q)}</div>
       <div class="opts">${mcCur.opts.map((o,i)=>`<button class="opt ${done?(i===mcCur.correct?"right":i===mcPicked?"wrong":"dim"):""}" data-mc="${i}" ${done?"disabled":""}><span class="k">${"ABCDEF"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
       ${done?(ok?`<div class="gapfb"><b style="color:var(--good)">✓ Correct!</b></div>${whyHTML(d)}`:`<div class="gapfb"><b style="color:var(--warn)">Not quite.</b> <span class="muted">Added to still learning.</span></div>${mcExplainHTML(d, mcCur.opts[mcPicked])}`):""}
     </div>
     <div class="card-actions">
       <div class="nav"><button id="prevC" aria-label="Previous card" ${pos===0?"disabled":""}>‹</button><button id="nextC" aria-label="Skip to next card">›</button></div>
-      ${done?`<button class="btn" id="mcNext">Next card<kbd>Enter</kbd></button>`:`<span class="muted" style="font-size:14px">Pick an answer: tap it or press A–D</span>`}
-    </div><div class="rep-row">${repBtnHTML(d.id,1)}</div>`;
+      ${done?`<button class="btn" id="mcNext">Next card<kbd>Enter</kbd></button>`:`<span class="muted" style="font-size:14px">Pick an answer: tap it<span class="kb-only"> or press 1–${mcCur.opts.length} (or A–${"ABCDEF"[mcCur.opts.length-1]})</span></span>`}
+    </div><div class="rep-row">${repBtnHTML(d.id,1)}<button class="kb-link" data-kb>⌨️ Shortcuts</button></div>`;
   const dg=$("#dueGo"); if(dg) dg.onclick=()=>setFilter("due");
   area.querySelectorAll("[data-mc]").forEach(b=>b.onclick=()=>mcPick(+b.dataset.mc));
   $("#prevC").onclick=()=>{ if(pos>0){ pos--; mcPicked=null; renderCard(); } };
@@ -2503,12 +2509,28 @@ function rate(s){ const id=deck[pos], wasDue=isDue(id); sessionRes[id]=s; if(s==
 document.addEventListener("keydown",e=>{
   if(tab!=="cards" || cardMode==="gap" || e.target.matches("input,textarea") || e.metaKey||e.ctrlKey||e.altKey) return;
   if(pos>=deck.length) return;
-  if(cardMode==="mc"){ const oi=optKey(e.key); if(mcPicked===null && oi>=0 && mcCur && oi<mcCur.opts.length){ e.preventDefault(); mcPick(oi); } else if(mcPicked!==null && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); mcNext(); } return; }
+  if(cardMode==="mc"){ const oi=optKey(e.key); if(mcPicked===null && oi>=0 && mcCur && oi<mcCur.opts.length){ e.preventDefault(); mcPick(oi); } else if(mcPicked!==null && (e.key==="Enter"||e.key===" "||e.key==="ArrowRight")){ e.preventDefault(); mcNext(); } else if(e.key==="ArrowRight"){ e.preventDefault(); $("#nextC")?.click(); } else if(e.key==="ArrowLeft" && pos>0){ e.preventDefault(); $("#prevC")?.click(); } return; }
   if(e.key===" "){ e.preventDefault(); flip(); }
   else if(flipped && flipVerdict && (e.key==="Enter")) { e.preventDefault(); flipNext(); }
-  else if(e.key==="ArrowRight"){ pos++; flipped=false; renderCard(); }
-  else if(e.key==="ArrowLeft" && pos>0){ pos--; flipped=false; renderCard(); }
+  else if(e.key==="ArrowRight"){ e.preventDefault(); $("#nextC")?.click(); }
+  else if(e.key==="ArrowLeft" && pos>0){ e.preventDefault(); $("#prevC")?.click(); }
 });
+/* Laptop shortcuts: quiz marking keys, and ? for the list of shortcuts */
+document.addEventListener("keydown",e=>{
+  if(e.metaKey||e.altKey) return;
+  const inField=e.target.matches && e.target.matches("input,textarea,select,[contenteditable]");
+  if(tab==="quiz" && quiz.phase==="run"){
+    if(inField && e.target.id==="qAns" && e.key==="Enter" && e.ctrlKey){ e.preventDefault(); $("#qShow")?.click(); return; }
+    if(!inField && !e.ctrlKey && $("#qYes")){ const k=e.key.toLowerCase(); if(k==="1"||k==="y"){ e.preventDefault(); $("#qYes").click(); return; } if(k==="2"||k==="n"){ e.preventDefault(); $("#qNo").click(); return; } }
+  }
+  if(!inField && !e.ctrlKey && e.key==="?" && !document.querySelector(".modal-bg,.kb-help,.learn-bg")){ e.preventDefault(); kbHelp(); }
+});
+document.addEventListener("click",e=>{ if(e.target.closest && e.target.closest("[data-kb]")) kbHelp(); });
+function kbHelp(){ const rows=[["Flashcards",[["Type, then Enter","Check your answer"],["Space","Flip the card"],["1–4 or A–D","Pick a multiple-choice answer"],["Enter","Next card"],["← →","Previous / next card"]]],["Quick quiz",[["Ctrl + Enter","Check your answer"],["1 or Y","I got it"],["2 or N","Not quite"]]],["Anywhere",[["?","Show this list"],["Esc","Close a pop-up"]]]];
+  const o=document.createElement("div"); o.className="kb-help"; o.setAttribute("role","dialog"); o.setAttribute("aria-label","Keyboard shortcuts");
+  o.innerHTML=`<div class="kb-card"><h3>⌨️ Keyboard shortcuts</h3>${rows.map(([h,L])=>`<h4>${h}</h4><dl>${L.map(([k,v])=>`<dt>${k.split(" or ").map(x=>`<kbd>${esc(x)}</kbd>`).join(" or ")}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`).join("")}<button class="btn" id="kbOk">Got it</button></div>`;
+  const close=()=>{ o.remove(); document.removeEventListener("keydown",k,true); }, k=e=>{ if(e.key==="Escape"||e.key==="?"||e.key==="Enter"){ e.preventDefault(); e.stopPropagation(); close(); } };
+  o.onclick=e=>{ if(e.target===o) close(); }; document.body.appendChild(o); $("#kbOk").onclick=close; $("#kbOk").focus(); document.addEventListener("keydown",k,true); }
 
 /* ---------- quiz ---------- */
 const quiz={phase:"setup", size:10, items:[], i:0, shown:false, answers:[], marks:[]};
@@ -2536,17 +2558,18 @@ function renderQuiz(){
         ${scHTML(d)}<div class="q ${d.sc?"has-sc":""}">${esc(d.q)}</div>${optsHTML(d)}
         ${quiz.shown
           ? `<div class="compare"><div><h4>Your answer</h4>${mine?esc(mine).replace(/\n/g,"<br>"):'<span class="muted">You didn\'t write anything.</span>'}</div><div class="model"><h4>Model answer</h4><div class="a" style="font-size:17px">${fmtAnswer(d.a,d.id)}</div>${whyHTML(d)}</div></div>
-             <div class="card-actions"><button class="btn warn" id="qNo">Not quite</button><button class="btn good" id="qYes">I got it</button></div><div class="rep-row">${repBtnHTML(d.id,5)}</div>`
+             <div class="card-actions"><button class="btn warn" id="qNo">Not quite<kbd>2</kbd></button><button class="btn good" id="qYes">I got it<kbd>1</kbd></button></div><div class="rep-row">${repBtnHTML(d.id,5)}</div>`
           : `<label for="qAns" class="muted" style="display:block;margin-bottom:6px;font-size:15px">Your answer</label>
              <textarea id="qAns" placeholder="Write what you remember">${esc(mine)}</textarea>
-             <div class="card-actions"><button class="btn" id="qShow">Check answer</button></div>`}
+             <div class="card-actions"><button class="btn" id="qShow">Check answer<kbd>Ctrl+Enter</kbd></button></div>`}
       </div>
       <p style="text-align:right;margin-top:10px"><button class="linkbtn" id="qQuit">Quit quiz</button></p>`;
     $("#qQuit").onclick=()=>{quiz.phase="setup";renderQuiz();};
     if(quiz.shown){
       const next=ok=>{ quiz.marks[quiz.i]=ok; const wasDue=isDue(d.id), unv = ok && checkTyped(quiz.answers[quiz.i]||"", d).score<0.5;
         if(unv) toast("✍️","Marked as right, but small XP","Your answer didn't match the model answer closely, so it earns the XP of a miss. Use the key words from the mark scheme for full XP.",true);
-        mark(d.id, ok?"k":"l"); trackMistake(d.id, ok); answer({ok, el:$(ok?"#qYes":"#qNo"), mode:"quiz", review:wasDue&&ok&&!unv, topic:d.t, unverified:unv, blank:(quiz.answers[quiz.i]||"").replace(/\s/g,"").length<3});   // a blank answer earns nothing quiz.i++; quiz.shown=false; if(quiz.i>=quiz.items.length){ quiz.phase="done"; quizDone(); } renderQuiz(); const ta=$("#qAns"); if(ta) ta.focus();
+        mark(d.id, ok?"k":"l"); trackMistake(d.id, ok); answer({ok, el:$(ok?"#qYes":"#qNo"), mode:"quiz", review:wasDue&&ok&&!unv, topic:d.t, unverified:unv, blank:(quiz.answers[quiz.i]||"").replace(/\s/g,"").length<3});   // a blank answer earns nothing
+        quiz.i++; quiz.shown=false; if(quiz.i>=quiz.items.length){ quiz.phase="done"; quizDone(); } renderQuiz(); const ta=$("#qAns"); if(ta) ta.focus();
         if(!ok) openLearn([d], ()=>{ const t2=$("#qAns"); if(t2) t2.focus({preventScroll:true}); }); };
       $("#qYes").onclick=()=>{ if(!(quiz.answers[quiz.i]||"").trim()){ toast("✍️","Write an answer first","A blank answer can't be marked as right. Tap Not quite instead.",true); return; } next(true); }; $("#qNo").onclick=()=>next(false);
       $("#qYes").focus({preventScroll:true});
@@ -2739,6 +2762,7 @@ function trackMistake(id, ok){
   if(!id || !BY_ID[id]) return;
   const t=today(); if(!G.rep || G.rep.d!==t) G.rep={d:t, c:{}}; const n=G.rep.c[id]=(G.rep.c[id]||0)+1; REPEAT_NOW = n>REPEAT_MAX;
   if(!REPEAT_NOW) anCard(id, ok);
+  srsWrong(id, ok);
   if(!ok){ G.mistakes[id]=0; return; }
   if(G.mistakes[id]===undefined) return;
   G.mistakes[id]++;
@@ -2747,7 +2771,15 @@ function trackMistake(id, ok){
 }
 const SRS_INT=[1,3,7,21,45];
 function addDays(n){ const d=new Date(); d.setDate(d.getDate()+n); return ymd(d); }
-const isDue = id => store.p[id]==="k" && !!G.srs[id] && G.srs[id].d<=today();
+/* Comeback cards: a card you get wrong comes back after 1 day, then 3, then 7. Right at the 7-day check and it graduates. Wrong again and it starts over. */
+const WR_INT=[1,3,7];
+function srsWrong(id, ok){ G.wr=G.wr||{}; const w=G.wr[id];
+  if(!ok){ G.wr[id]={b:0, d:addDays(WR_INT[0])}; return; }
+  if(!w || w.d>today()) return;
+  const b=w.b+1; if(b>=WR_INT.length){ delete G.wr[id]; G.st.comebacks=(G.st.comebacks||0)+1; } else G.wr[id]={b, d:addDays(WR_INT[b])}; }
+const wrDue = id => !!(G.wr && G.wr[id] && G.wr[id].d<=today());
+const isDue = id => wrDue(id) || (store.p[id]==="k" && !!G.srs[id] && G.srs[id].d<=today());
+const dueTag = id => wrDue(id) ? `🔁 Comeback · day ${WR_INT[G.wr[id].b]}` : "Review";
 const dueCount = () => pool().filter(d=>isDue(d.id)).length;
 // cards known before spaced repetition existed: spread their first review over the next fortnight
 Object.keys(store.p).forEach(id=>{ if(store.p[id]==="k" && !G.srs[id]) G.srs[id]={b:1, d:addDays(1+Math.floor(Math.random()*14))}; });
@@ -6453,7 +6485,7 @@ function renderTrophies(){
   if(tp==="save"){ wireSave(); wireReport(); }
   if(tp==="progress") pgWire();
   if(tp==="pet"){ wirePet(); pgWire(); }
-  if(tp==="weak") explainListWire();
+  if(tp==="weak"){ explainListWire(); const wg=$("#wrGo"); if(wg) wg.onclick=()=>{ selectTopics(TOPICS.map(x=>x.key)); goTab("cards"); setFilter("due"); }; }
   document.querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>openCert(b.dataset.cert));
   document.querySelectorAll("[data-scroll]").forEach(b=>b.onclick=()=>showScroll(SECRET_SCROLLS.find(s=>s.id===b.dataset.scroll), false));
   document.querySelectorAll("[data-goal]").forEach(b=>b.onclick=()=>{ G.goal=+b.dataset.goal; if((G.hist[t]||0)>=G.goal && G.last!==t) goalMet(); save(); renderHud(); renderTrophies(); });
@@ -6481,13 +6513,16 @@ function weakData(){
     return {t, n, k, l, acc, mist, ex:ex.length, exDone, mockT, boss, seen, strength:Math.round(parts.reduce((a,b)=>a+b,0)/parts.length)};
   });
 }
+function comebackHTML(){ const W=G.wr||{}, ids=Object.keys(W).filter(id=>BY_ID[id]); if(!ids.length && !G.st.comebacks) return "";
+  const due=ids.filter(wrDue).length, nxt=ids.map(id=>W[id].d).filter(d=>d>today()).sort()[0];
+  return `<p class="sk-watch" style="margin:8px 0 0">🔁 <b>Comeback cards:</b> ${ids.length?`${ids.length} card${ids.length>1?"s":""} you got wrong will come back after 1, 3 and 7 days. ${due?`<b>${due} due today</b> <button class="btn" id="wrGo" style="padding:4px 12px;margin-left:4px">Do them</button>`:nxt?`Next one: ${niceDate(nxt)}.`:""}`:"None waiting."}${G.st.comebacks?` ${G.st.comebacks} mastered so far.`:""}</p>`; }
 function weakHTML(){
   const W=weakData().sort((a,b)=>a.strength-b.strength), pct=(a,b)=>b?Math.round(a/b*100):0;
   const lab=s=>s<40?["Weak spot","#C2410C"]:s<70?["Getting there","#B7791F"]:["Strong","#1C8A5E"];
   const weakest=W.filter(w=>w.seen&&w.strength<70).slice(0,3);
   return `<div class="box"><h3>🎯 Weak spots <small>Every topic, weakest first</small></h3>
     <p class="muted" style="margin:0 0 6px">Strength combines how many cards you know, your accuracy (once you've answered 10+ questions on a topic) and your latest mock paper score.</p>
-    ${weakest.length?`<p class="sk-watch" style="margin:8px 0 0"><b>Focus on next:</b> ${weakest.map(w=>esc(w.t.name)).join(", ")}.</p>`:""}</div>
+    ${weakest.length?`<p class="sk-watch" style="margin:8px 0 0"><b>Focus on next:</b> ${weakest.map(w=>esc(w.t.name)).join(", ")}.</p>`:""}${comebackHTML()}</div>
     <div class="weak-list">${W.map(w=>{ const [L,c]=w.seen?lab(w.strength):["Not started","#64748B"];
       return `<div class="box weak-row" style="--c:${w.t.c}"><div class="weak-head"><b>${esc(w.t.name)}</b><span class="weak-tag" style="background:${c}">${L}</span><span class="spacer"></span><b class="weak-pct">${w.strength}%</b></div>
         <div class="weak-bar"><i style="width:${w.strength}%;background:${w.t.c}"></i></div>
