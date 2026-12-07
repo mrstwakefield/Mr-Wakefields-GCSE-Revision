@@ -366,7 +366,7 @@ const gm = {kind:null, items:[], i:0, step:0, score:0, max:0, picked:[], wrongs:
 function gmStart(kind){ anPlay(kind);
   clearInterval(arc.timer); arc.phase="game"; arc.mode=kind;
   Object.assign(gm,{kind, i:0, step:0, score:0, picked:[], wrongs:0, xp:0, log:[], locked:false});
-  if(kind==="flaw"){ gm.items=shuffle(FLAWS).slice(0,8).map(f0=>{ const f=typeof f0[2]==="string" ? [f0[0],f0[1],f0.slice(2,5),f0[5],f0.slice(6,9),f0[9]] : f0; return {f, o1:shuffle([f[1],...f[2]]), o2:shuffle([f[3],...f[4]])}; }); gm.max=16; }
+  if(kind==="flaw"){ gm.items=shuffle(FLAWS).slice(0,8).map(f=>({f, o1:shuffle([f[1],...f[2]]), o2:shuffle([f[3],...f[4]])})); gm.max=16; }
   else { gm.items=shuffle(ORDERS).slice(0,6).map(o=>({o, pool:shuffle(o[1].map((s,i)=>({s,i})))})); gm.max=gm.items.reduce((a)=>a+3,0); }
   resetCombo(); gmRender(); arcToTop();
 }

@@ -1577,7 +1577,7 @@ body.fx-tickpad{padding-bottom:32px}
 :root[data-skin="highlighter"] .h1t{background:linear-gradient(transparent 58%,#F4F048 58%,#F4F048 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 :root[data-skin="lavender"]{--paper:#F3EFFB;--card:#FFFFFF;--ink:#2A2140;--muted:#6A5F86;--line:#DDD3F2;--soft:#E8E1F7;--good:#1C8A5E;--good-bg:#DDF3E8;--warn:#B4531B;--warn-bg:#FBE7D9;color-scheme:light}
 :root[data-skin="kro"]{--paper:#12308F;--card:#1A3BA6;--ink:#FFFFFF;--muted:#C9D4FF;--line:#2E4FBC;--soft:#2445B0;--good:#FFD23F;--good-bg:#3B4A7A;--warn:#FF9B7A;--warn-bg:#4A2A4A;color-scheme:dark}
-:root[data-skin="kro"] .h1t::after{content:" 🚜"}
+:root[data-skin="kro"] .h1t::after{content:" 💙"}
 :root[data-skin="kro"] .btn.good{color:#12308F}
 :root[data-skin="castle"]{--paper:#F6EBDD;--card:#FFFBF5;--ink:#3B2416;--muted:#7A5A45;--line:#E6D2BC;--soft:#EFDFCB;--good:#1C7A4E;--good-bg:#DCEFE3;--warn:#9A3B1F;--warn-bg:#F6DDD2;color-scheme:light}
 :root[data-skin="castle"] .h1t::after{content:" 🏰"}
@@ -1619,7 +1619,7 @@ body.fx-tickpad{padding-bottom:32px}
 :root[data-skin="bullring"]{--paper:#143A86;--card:#1B4699;--ink:#F2F5FA;--muted:#BCC8E2;--line:#2C58AD;--soft:#224FA3;--good:#E0A15C;--good-bg:#4A3A2A;--warn:#FF9B7A;--warn-bg:#4A2A3A;color-scheme:dark}
 :root[data-skin="bullring"] body{background-image:radial-gradient(circle at 40% 38%,rgba(255,255,255,.42) 0,rgba(201,207,217,.30) 4px,rgba(142,151,168,.22) 6.5px,transparent 7px);background-size:26px 26px;background-position:0 0}
 :root[data-skin="bullring"] .h1t{color:#FFFFFF;text-shadow:0 3px 0 #0B2459}
-:root[data-skin="bullring"] .h1t::after{content:" 🚜"}
+:root[data-skin="bullring"] .h1t::after{content:" 🐂"}
 :root[data-skin="bullring"] h1 span:not(.h1t){color:#D5DAE2}
 :root[data-skin="bullring"] .btn.good{color:#143A86}
 :root[data-skin="inner"]{--paper:#2E0B18;--card:#3D1222;--ink:#F5E9D0;--muted:#CDB89A;--line:#5A2235;--soft:#4A182B;--good:#D4AF37;--good-bg:#4A3A14;--warn:#FF9B7A;--warn-bg:#4A2A22;color-scheme:dark}
@@ -3111,7 +3111,7 @@ const THEMES = [
   {k:"lavender", name:"Schema", note:"Memory & development: packets of knowledge that shape what we recall", lvl:18, sw:["#F3EFFB","#2A2140","#7B5BE0"]},
   {k:"forest", name:"Natural Experiment", note:"Research methods: the IV occurs naturally rather than being manipulated", lvl:20, sw:["#0F1F17","#E6F2EA","#4CC896"]},
   {k:"cork", name:"Corkboard", lvl:22, sw:["#E3C49A","#3A2614","#D6453D"]},
-  {k:"kro", name:"Portman Road", lvl:25, sw:["#12308F","#FFFFFF","#FFD23F"]},
+  {k:"kro", name:"Keep Right On", lvl:25, sw:["#12308F","#FFFFFF","#FFD23F"]},
   {k:"neon", name:"Neon Synapse", lvl:30, sw:["#0B0B14","#F2F2FF","#39FF9E"]},
   {k:"library", name:"The Library", lvl:28, sw:["#17241C","#F3E9D2","#C9A24A"]},
   {k:"castle", name:"Tamworth Castle", lvl:35, sw:["#F6EBDD","#3B2416","#9A3B1F"]},
@@ -3167,7 +3167,7 @@ const THEMES = [
   {k:"wakefield", name:"✦ Wakefield Mode", lvl:1, secret:true, sw:["#0D2A1E","#F6F0DC","#E6C35C"]},
   {k:"retro", name:"👾 Electrical Impulse", note:"Brain & neuro: messages zap along the axon to the synapse", lvl:1, secret:true, scroll:"konami", sw:["#0A0A12","#39FF14","#FF2BD6"]},
   {k:"snowdome", name:"❄️ Snowdome", lvl:1, secret:true, scroll:"tamworth", sw:["#EFEBDD","#4E9C8E","#2B54C8"]},
-  {k:"bullring", name:"🚜 Tractor Boys", lvl:1, secret:true, scroll:"blues", sw:["#143A86","#D5DAE2","#C68A4A"]},
+  {k:"bullring", name:"🐂 Bullring", lvl:1, secret:true, scroll:"blues", sw:["#143A86","#D5DAE2","#C68A4A"]},
   {k:"inner", name:"🤫 Inner Circle", lvl:1, secret:true, scroll:"title", sw:["#2E0B18","#F5E9D0","#D4AF37"]},
   {k:"lineup", name:"🤐 Silent Line-up", lvl:1, secret:true, scroll:"stan", sw:["#3E434A","#FFFFFF","#F2C230"]},
   {k:"lanyard", name:"🪪 Mr W's Lanyard", lvl:1, secret:true, scroll:"handover", sw:["#A3C63A","#1F2A10","#D9DDCF"]},
@@ -3303,7 +3303,7 @@ function pfBurst(x, y, kind, cols, n){
     pfAdd(o); }
 }
 const BURST={snowdome:["snow"], gold:["star"], spark:["spark"], volts:["spark"], retro:["spark"], neon:["spark"], midnight:["star"], nap:["star"],
-  greens:["text",["🥦","🫛","🥬"],7], pavlov:["text",["🦴","🐾"],7], petbee:["text",["🐝","🍯"],7], bullring:["text",["🚜","💙"],7], pinkpen:["text",["✓","✓","✓"],9]};
+  greens:["text",["🥦","🫛","🥬"],7], pavlov:["text",["🦴","🐾"],7], petbee:["text",["🐝","🍯"],7], bullring:["text",["🛍️","💙"],7], pinkpen:["text",["✓","✓","✓"],9]};
 /** Called on every right answer. */
 function fxRight(){
   fxStudy(); if(TEACHER || reduced() || FXQ.on) return;
@@ -3353,7 +3353,7 @@ const THEME_FX={
         pfAdd({shape:"text", text:"🐾", x, y:H-28-(i%2)*20, size:20, rot:dir*1.57, max:150+i*12, delay:i*12, col:"#000", alpha:.5}); } };
       fxLater(2500, trot); fxEvery(16000, trot); },
     right(){ const b=FX.bell; if(!b) return; b.classList.remove("ring"); void b.offsetWidth; b.classList.add("ring"); } },
-  bullring:{ start(el){ fxEvery(2600, ()=>fxRise(el, pick(["🚜","🚜","⚽","💙","🌾","🏆"]), Math.round(rnd(22,40)), rnd(13,20).toFixed(1))); for(let i=0;i<4;i++) fxLater(i*700, ()=>fxRise(el,"🛍️",30,16)); },
+  bullring:{ start(el){ fxEvery(2600, ()=>fxRise(el, pick(["🛍️","🛍️","🐂","💙","🛒","🎁"]), Math.round(rnd(22,40)), rnd(13,20).toFixed(1))); for(let i=0;i<4;i++) fxLater(i*700, ()=>fxRise(el,"🛍️",30,16)); },
     right(){ if(combo>0 && combo%5===0){ const H=innerHeight, W=innerWidth; for(let i=0;i<70;i++){ const L=i%2; pfAdd({shape:"rect", x:L?0:W, y:H*.65, vx:(L?1:-1)*rnd(3,11), vy:rnd(-13,-5), g:.2, drag:.99, size:rnd(6,11), vr:rnd(-.3,.3), col:pick(["#143A86","#FFFFFF","#C68A4A","#2E64D8"]), max:rnd(90,140)}); } } } },
   nap:{ start(el){ fxCanvas(el, starScene(90, false)); const m=document.createElement("span"); m.className="nap-moon"; m.textContent="🌙"; el.appendChild(m);
       fxEvery(1800, ()=>fxRise(el, pick(["z","Z","Z","💤"]), Math.round(rnd(18,36)), rnd(12,18).toFixed(1))); } },
@@ -3389,7 +3389,7 @@ const THEME_FX={
       el.innerHTML=`<svg class="bc-svg" viewBox="0 0 1000 150" preserveAspectRatio="none"><path class="bc-fill" d="${d} L 1000 150 L 0 150 Z"/><path class="bc-line" pathLength="1" d="${d}"/><line class="bc-mean" x1="500" y1="20" x2="500" y2="150"/></svg><div class="bc-lab">mean = median = mode</div>`; } },
   kro:{ start(el){ let s='<svg class="kro-bunt" viewBox="0 0 1000 60" preserveAspectRatio="none"><path d="M0 4 Q500 24 1000 4" fill="none" stroke="#fff" stroke-width="1.5" opacity=".6"/>';
       for(let i=0;i<25;i++){ const x=i*40+20, y=4+10*(1-Math.pow((x-500)/500,2)); s+=`<polygon style="--d:${(i%5)*.2}s" points="${x-14},${y} ${x+14},${y} ${x},${y+26}" fill="${i%2?"#FFFFFF":"#2E64D8"}"/>`; }
-      el.innerHTML=s+"</svg>"; const msg="UP THE TOWN! 💙 &nbsp;·&nbsp; COME ON YOU BLUES! 🚜 &nbsp;·&nbsp; ";
+      el.innerHTML=s+"</svg>"; const msg="KEEP RIGHT ON! 💙 &nbsp;·&nbsp; ";
       FX.tick=fxExtra(`<div class="kro-tick"><div><span>${msg.repeat(8)}</span><span>${msg.repeat(8)}</span></div></div>`); document.body.classList.add("fx-tickpad"); },
     stop(){ document.body.classList.remove("fx-tickpad"); } },
   castle:{ start(el){ let s=""; for(let i=0;i<5;i++) s+=`<b class="cl-cloud" style="--y:${rnd(2,40).toFixed(0)}vh;--s:${rnd(.7,1.4).toFixed(2)};--d:${rnd(60,110).toFixed(0)}s;--dl:-${rnd(0,100).toFixed(0)}s"></b>`;
@@ -3523,7 +3523,7 @@ function fxStart(kind){
     el.innerHTML=s+"</svg>";
   }
 }
-const WM_SAYINGS=["Up the Town! 💙","Gold star ✦","Did you TDEE that?","Name it, explain it, give an example.","That's a GRAVE point.","Quote the numbers!","Is that SPACER or GRAVE?","Basically Mr Wakefield.","Correlation isn't causation!","Who's revising? You are."];
+const WM_SAYINGS=["Keep right on! 💙","Gold star ✦","Did you TDEE that?","Name it, explain it, give an example.","That's a GRAVE point.","Quote the numbers!","Is that SPACER or GRAVE?","Basically Mr Wakefield.","Correlation isn't causation!","Who's revising? You are."];
 document.addEventListener("click",e=>{ if(document.documentElement.dataset.skin!=="wakefield" || !e.target.closest("h1")) return; confetti(140,["#E6C35C","#FFF3C4","#0D2A1E","#F6F0DC"]); toast("✦", WM_SAYINGS[Math.floor(Math.random()*WM_SAYINGS.length)], "— Mr W", true); });
 document.addEventListener("click",e=>{ if(FX.kind==="snowdome" && FX.el && FX.el.shake && e.target.closest(".h1t")) FX.el.shake(); });
 function fxSync(){ const k=document.documentElement.dataset.skin||"", want=(["fount","retro","petalien","adrenaline","mindblown","wakefield","snowdome"].includes(k) || THEME_FX[k])?k:null; if(want!==FX.kind){ if(want) fxStart(want); else fxStop(); } }
@@ -3797,7 +3797,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=66046ce822"); add("extras.js?v=30cee725da", true); }
+  add("content-extra.js?v=66046ce822"); add("extras.js?v=f654afdee4", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }
@@ -6147,8 +6147,8 @@ const SECRET_SCROLLS = [
    text:"Only true stans know this: Mr W's line-ups are the quietest in the school. Silent, straight and ready to learn, every single time. Any eyewitnesses who say otherwise are clearly reconstructing their memories. — Mr W", hint:"What are you? Type it. (keyboard required)"},
   {id:"konami", trigger:"Konami code: ↑ ↑ ↓ ↓ ← → ← → B A", title:"The rarest scroll",
    text:"You found the rarest scroll of all. Honestly? Being this deep in a revision website is exactly the kind of effort that gets grades. I'm proud of you. Now go and smash it in May. — Mr W", hint:"Up, up, down, down… (keyboard required)"},
-  {id:"blues", trigger:"Type 'ipswich', 'itfc' or 'tractor'", title:"Up the Town!",
-   text:"Ipswich Town won the league in 1962 under Sir Alf Ramsey, who then won the World Cup with England in 1966. Proof that the team nobody expects can beat the big names, just like you in May. Come on you Blues! 💙🚜 (Norwich fans: this scroll is not for you.) — Mr W", hint:"Tractor Boys… (keyboard required)"},
+  {id:"blues", trigger:"Type 'blues' or 'kro'", title:"Keep Right On",
+   text:"Keep right on to the end of the road. It's the Blues anthem and, it turns out, the best revision advice ever written. Up the Blues! 💙 (Villa fans: this scroll is not for you.) — Mr W", hint:"Keep right on… (keyboard required)"},
   {id:"tamworth", trigger:"Type 'tamworth'", title:"Home sweet home",
    text:"Classified fact: Mr W is Tamworth born and bred. Castle, SnowDome, the Lambs, and now the finest psychology revision this side of the A5. Some say Tamworth is the centre of the universe. I have never denied this. — Mr W", hint:"Where it all began… (keyboard required)"},
   {id:"pavlov", trigger:"Answer a Key Terms gap fill with 'pavlov'", title:"Ding!",
@@ -6233,7 +6233,7 @@ document.addEventListener("keydown",e=>{
   else if(ends([..."wakefield"])) foundScroll("wakefield");
   else if(ends([..."milgram"])) foundScroll("milgram");
   else if(ends([..."tamworth"])) foundScroll("tamworth");
-  else if(ends([..."ipswich"])||ends([..."itfc"])||ends([..."tractor"])) foundScroll("blues");
+  else if(ends([..."blues"])||ends([..."kro"])) foundScroll("blues");
   else if(ends([..."stan"])) foundScroll("stan");
 });
 const tapper=(el, n, ms, fn)=>{ if(!el) return; let ts=[]; el.addEventListener("click",()=>{ const now=Date.now(); ts=ts.filter(x=>now-x<ms); ts.push(now); if(ts.length>=n){ ts=[]; fn(); } }); };
@@ -6283,7 +6283,7 @@ const TOUR = [
   ["📝","Quiz","<p>Quick quizzes, 9-mark practice, <b>🧩 Exam skills</b> (2× XP) and full <b>mock papers</b> for Paper 1 and Paper 2.</p><p>Parents can test you too in <b>👪 Parent mode</b>.</p>"],
   ["🕹️","Arcade","<p>Boss battles, Psychle, Swipe Sort, Which Study?, Study Matcher, Spot the Flaw and more.</p><p>Check the <b>Game of the day</b> for bonus XP.</p>"],
   ["🐀","Level up","<p>Every answer earns XP. Climb 80 levels, keep your 🔥 streak, collect badges and unlock themes.</p><p>Your lab rat, <b>Professor Squeaks</b>, grows as you revise and gets sleepy if you stay away. Know more cards to unlock five more pets!</p><p>Psst… there are secret scrolls hidden around the site. 📜</p>"],
-  ["💾","Keep your progress safe","<p>Your progress is saved in <b>this browser only</b>. Nothing goes online.</p><p>Back it up in the <b>💾 Save</b> tab every week or so, especially before you change phone or clear your browser.</p><p>Good luck. Up the Town! 💙</p>"],
+  ["💾","Keep your progress safe","<p>Your progress is saved in <b>this browser only</b>. Nothing goes online.</p><p>Back it up in the <b>💾 Save</b> tab every week or so, especially before you change phone or clear your browser.</p><p>Good luck. Keep right on! 💙</p>"],
 ];
 // bump WHATS_NEW_V and edit WHATS_NEW when you add features; returning students see it once
 const WHATS_NEW_V = 5;
