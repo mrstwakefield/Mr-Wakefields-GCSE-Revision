@@ -1088,6 +1088,17 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
 @page rcp{size:A4 portrait;margin:8mm}
 @media print{body.printing-rc .rc{page:rcp}}
 
+/* Squeaks eats his cheese: three bites, crumbs, a chewing wobble */
+.den-eat{position:absolute;left:7%;top:47%;font-size:22px;line-height:1;pointer-events:none;z-index:3}
+.den-eat b{display:block;transition:clip-path .12s ease,transform .12s ease;clip-path:inset(0 0 0 0);transform-origin:100% 50%}
+.den-eat[data-b="1"] b{clip-path:inset(0 30% 0 0)}.den-eat[data-b="2"] b{clip-path:inset(0 58% 0 0)}.den-eat[data-b="3"] b{clip-path:inset(0 100% 0 0)}
+.den-eat[data-b] b{animation:denBite .2s ease-out}
+.den-crumb{position:absolute;left:60%;top:50%;width:4px;height:4px;border-radius:1px;background:#F2C14E;box-shadow:0 0 0 1px rgba(160,110,20,.35);animation:denCrumb .65s ease-in forwards}
+@keyframes denCrumb{0%{transform:translate(0,0);opacity:1}40%{transform:translate(calc(var(--dx)*.6),var(--dy))}100%{transform:translate(var(--dx),26px) rotate(160deg);opacity:0}}
+@keyframes denBite{0%{transform:scale(1)}40%{transform:scale(.86) rotate(-6deg)}100%{transform:scale(1)}}
+.den-room .den-pet.munch .den-pose{animation:denMunch .26s ease-in-out infinite}
+@keyframes denMunch{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(1px) scaleY(.95) rotate(-2deg)}}
+@media (max-width:560px){.den-eat{font-size:17px}}
 /* secret scrolls */
 .scroll-bonus{display:block;margin-top:6px;font-size:12px;font-weight:800;color:#9A6324}
 .seal{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;font-weight:700;color:var(--muted);width:100%}
@@ -4274,6 +4285,7 @@ function denPetHTML(a){
 }
 function denPetApply(force, forced){
   const room=document.querySelector(".den-room"), cur=room && room.querySelector(".den-pet"); if(!cur || document.hidden) return;
+  if(!forced && DEN_EATING && Date.now()-DEN_EATING<8000) return;   // don't wander off mid-snack
   const a=forced||denChoose(force); if(!forced && !force && DEN_ACT && a.id===DEN_ACT.id && !!a.nap===!!DEN_ACT.nap) return;
   DEN_ACT=a; denActAt=Date.now();
   const tmp=document.createElement("div"); tmp.innerHTML=denPetHTML(a); const nu=tmp.firstElementChild;
@@ -4281,7 +4293,7 @@ function denPetApply(force, forced){
   cur.innerHTML=nu.innerHTML; denPlace(cur, a);
   room.querySelectorAll(".den-slot.in-use").forEach(x=>x.classList.remove("in-use"));
   setTimeout(()=>{ if(DEN_ACT!==a) return; cur.classList.remove("walking"); denUse(a);
-    if((a.id==="bowl"||a.id==="skinner") && DEN_OPEN && !document.hidden) sfx("chomp"); }, reduced()?50:2400);
+    if(((a.id==="bowl" && !a.feed)||a.id==="skinner") && DEN_OPEN && !document.hidden) sfx("chomp"); }, reduced()?50:2400);
 }
 /** Line the pet up with the real item on screen: on a seat, in the bed, beside a tree, under a poster. */
 function denPlace(el, a){
@@ -4323,9 +4335,27 @@ function petFeed(room){
     denFact(room, bowl, petTreatsToday()>=3 ? `${petShort()} has had all 3 cheeses today. Come back tomorrow!` : `No cheese to give yet. Answer ${need} more question${need===1?"":"s"} to earn one (one for every 10 answers).`); return; }
   const was=hunger(); G.feed={d:t, n:(G.feed&&G.feed.d===t?G.feed.n:0)+1, last:t}; G.st.feeds=(G.st.feeds||0)+1; save(); track("feed","");
   denPetApply(true, {id:"bowl", at:"bowl", feed:1});
-  setTimeout(()=>{ sfx("chomp"); const pet=room.querySelector(".den-pet"); if(pet){ denSay(pet, was==="full"?"🧀 Mmm, more cheese!":"🧀 Nom nom… thank you! 💕"); for(let i=0;i<3;i++){ const h=document.createElement("span"); h.className="den-heart"; h.textContent="💕"; h.style.setProperty("--i",i); pet.appendChild(h); setTimeout(()=>h.remove(),1800); } }
-    const c=bowl&&bowl.querySelector(".den-cheese"); if(c && !cheeseLeft()) c.remove(); denTummy(); }, reduced()?60:2500);
+  DEN_EATING=Date.now();
+  setTimeout(()=>{ const pet=room.querySelector(".den-pet"), treat=petOf().treat[0];
+    // he picks the cheese up out of the bowl…
+    const bc=bowl&&bowl.querySelector(".den-cheese"); if(bc) bc.remove();
+    const done=()=>{ DEN_EATING=0; if(pet){ pet.classList.remove("munch"); const e=pet.querySelector(".den-eat"); if(e) e.remove();
+        denSay(pet, was==="full"?`${treat} Mmm, more cheese!`:`😋 Delicious… thank you! 💕`);
+        for(let i=0;i<3;i++){ const h=document.createElement("span"); h.className="den-heart"; h.textContent="💕"; h.style.setProperty("--i",i); pet.appendChild(h); setTimeout(()=>h.remove(),1800); } }
+      if(bowl && cheeseLeft() && !bowl.querySelector(".den-cheese")) bowl.insertAdjacentHTML("beforeend", `<i class="den-cheese">${treat}</i>`);
+      denTummy(); };
+    if(!pet || reduced()){ sfx("chomp"); done(); return; }
+    // …and eats it in three big bites, crumbs flying
+    pet.classList.add("munch"); denSay(pet, "😋 Munch munch…");
+    const eat=document.createElement("span"); eat.className="den-eat"; eat.innerHTML=`<b>${treat}</b>`; pet.appendChild(eat);
+    const bite=n=>{ if(!pet.isConnected){ DEN_EATING=0; return; } if(n>3){ done(); return; }
+      sfx("chomp"); eat.dataset.b=n;
+      for(let i=0;i<4;i++){ const c=document.createElement("i"); c.className="den-crumb"; c.style.setProperty("--dx", (Math.random()*36-26).toFixed(0)+"px"); c.style.setProperty("--dy", (Math.random()*-14-4).toFixed(0)+"px"); eat.appendChild(c); setTimeout(()=>c.remove(), 700); }
+      setTimeout(()=>bite(n+1), n===3?500:520); };
+    setTimeout(()=>bite(1), 250);
+  }, reduced()?60:2450);
 }
+let DEN_EATING=0;
 function denTummy(){ const el=$("#denTummy"); if(!el) return; const h=HUNGER[hunger()], n=cheeseLeft(); el.innerHTML=`${h[0]} Tummy: <b>${h[1]}</b>${n?` · tap the bowl to give 🧀 ${n}`:""}`; }
 
 /* ---- Tricks: one for every 100 right answers (operant conditioning, really) ---- */
