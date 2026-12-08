@@ -5735,6 +5735,7 @@ function wireReport(){
 const EXAMS = [
   {d:"2026-12-04", name:"Paper 1 mock", mock:true, year:"y11"},
   {d:"2026-12-11", name:"Paper 2 mock", mock:true, year:"y11"},
+  {d:"2026-12-15", name:"Perception test", year:"y10", topic:"Perception", sub:"in class"},
   {d:"2027-05-10", year:"y11", name:"Paper 1 exam", sub:"Cognition and behaviour, afternoon"},
   {d:"2027-05-17", year:"y11", name:"Paper 2 exam", sub:"Social context and behaviour, afternoon"},
 ];
@@ -5999,6 +6000,7 @@ function renderPlan(){
     count = days===0 ? `<span>🍀 <b>Today: ${esc(next.name)}.</b> Good luck!</span>`
       : `<span><b class="plan-days">${next.mock?"🎯":"⏳"} ${days}</b> day${days===1?"":"s"} to your <b>${esc(next.name)}</b> <span class="muted">(${niceDate(next.d)}${next.sub?" · "+esc(next.sub):""})</span></span>`;
     if(next.mock) count+=`<button class="btn ghost plan-btn" id="planMock">Revise mock topics</button>`;
+    if(next.topic && TMAP[next.topic]) count+=`<button class="btn ghost plan-btn" id="planTest" data-t="${esc(next.topic)}">Revise ${esc(TMAP[next.topic].name)}</button>`;
     if(days>0 && TEACHER) count+=`<span class="plan-nudge">💡 ${esc(examNudge(days))}</span>`;
   }
   const dueAll=DATA.filter(d=>isDue(d.id)).length, dd=G.daily[t], weakN=(G.tday&&G.tday.d===t&&G.tday.c[weak])||0;
@@ -6042,6 +6044,7 @@ function renderPlan(){
       const cards=out.filter(Boolean), QUIET=/nc-tip|id="planTTMake"|wk-dot|id="planBoxLock"|id="planRemind"|nc-hol|nc-light|nc-fs|class-ch|nc-ny"><span class="nc-ic">🎯/;
       const now=cards.filter(c=>!QUIET.test(c)).slice(0,2), rest=cards.filter(c=>!now.includes(c)), open=G.moreOpen===true;
       return `${tipLineHTML()}<div class="plan-extra">${now.join("")}</div>${rest.length?`<button class="linkbtn plan-more" id="planMore" aria-expanded="${open}">${open?"Hide extras ▴":`✨ ${rest.length} more for today ▾`}</button><div class="plan-extra plan-rest" id="planRest" ${open?"":"hidden"}>${rest.join("")}</div>`:""}`; })()}`;
+  const pt=$("#planTest"); if(pt) pt.onclick=()=>{ selectTopics([pt.dataset.t]); goTab("cards"); toast("👁️",`${TMAP[pt.dataset.t].name} selected`,"Flashcards are now on this topic. Good luck in the test!",true); };
   const m=$("#planMock"); if(m) m.onclick=()=>{ selectTopics(MOCK_TOPICS); toast("🎯","Mock topics selected","Everything except Language, thought & communication."); };
   $("#planDue").onclick=()=>{ if(!dueAll) return; selectTopics(TOPICS.map(x=>x.key)); goTab("cards"); setFilter("due"); };
   $("#planDaily").onclick=()=>{ goTab("arcade"); startArc("daily"); };
@@ -6115,7 +6118,7 @@ const EVENTS = [
   {id:"firstwknd", rule:"firstWeekend", mult:2,   banner:"⚡ Double XP weekend: everything earns 2× XP"},
   {id:"halloween", from:"10-25", to:"10-31", mult:2, scope:"boss", banner:"🎃 Halloween Boss Rush: 2× XP in boss battles"},
   {id:"advent",    from:"12-01", to:"12-24", gold:2, banner:"🎄 Advent: golden cards are twice as common"},
-  {id:"mock",      from:"2026-11-20", to:"2026-12-11", mult:1.5, topics:MOCK_TOPICS, banner:"🎯 Mock countdown: 1.5× XP on mock topics"},
+  {id:"mock",      from:"2026-11-20", to:"2026-12-11", year:"y11", mult:1.5, topics:MOCK_TOPICS, banner:"🎯 Mock countdown: 1.5× XP on mock topics"},
   {id:"newyear",   from:"01-01", to:"01-07", mult:1.5, banner:"🎆 New Year resolution week: 1.5× XP on everything"},
   {id:"final",     from:"2027-04-10", to:"2027-05-09", mult:1.5, banner:"🏁 Final countdown to Paper 1: 1.5× XP on everything"},
 ];
@@ -6125,7 +6128,7 @@ function eventActive(e, d=new Date()){
   if(e.from.length===5) return e.from<=e.to ? (md>=e.from && md<=e.to) : (md>=e.from || md<=e.to);
   return s>=e.from && s<=e.to;
 }
-const activeEvents = (d) => EVENTS.filter(e=>eventActive(e,d));
+const activeEvents = (d) => EVENTS.filter(e=>(!e.year || e.year===YR) && eventActive(e,d));
 function eventMult(topic, boss){ let m=1; activeEvents().forEach(e=>{ if(!e.mult) return; if(e.scope==="boss" && !boss) return; if(e.topics && !e.topics.includes(topic)) return; m=Math.max(m,e.mult); }); return m; }
 function goldMult(){ return Math.max(1, ...activeEvents().map(e=>e.gold||1)); }
 function eventUntil(e){ if(e.rule==="firstWeekend") return "until Sunday night"; const y=new Date().getFullYear(); const to=e.to.length===5?`${y}-${e.to}`:e.to; return "until "+niceDate(to); }
