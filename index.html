@@ -1018,6 +1018,76 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
   body.printing-cert .cert{width:297mm;height:210mm;max-width:none;box-shadow:none;border-radius:0;aspect-ratio:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
+/* end-of-term report card */
+.rc-overlay{overflow-y:auto;align-items:flex-start}
+.rc-tools{flex-wrap:wrap}
+.rc{width:min(820px,100%);margin:0 auto 24px;background:#FFFDF7;color:#1A2233;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.35);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.rc-in{border:3px double #1F3A5F;margin:10px;border-radius:8px;padding:22px 24px}
+.rc-head{display:flex;gap:14px;align-items:center;border-bottom:2px solid #1F3A5F;padding-bottom:12px}
+.rc-crest{font-size:40px;width:62px;height:62px;display:grid;place-items:center;border:2px solid #1F3A5F;border-radius:50% 50% 46% 46%;background:#EEF3FA;flex:none}
+.rc-kick{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8E1B1B}
+.rc-title{font-family:Georgia,"Times New Roman",serif;font-size:clamp(18px,3.2vw,26px);font-weight:700;color:#1F3A5F;line-height:1.15}
+.rc-sub{font-size:13px;color:#5A6478}
+.rc-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:14px 0 12px}
+.rc-name span{font-size:12px;color:#5A6478;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.rc-name span:last-child{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600}
+.rc-name b{font-family:Georgia,serif;font-size:22px;border-bottom:1px dotted #5A6478;min-width:180px}
+.rc-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
+.rc-stats div,.rc-hl div{background:#F3F0E6;border-radius:10px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.rc-stats b{font-size:20px;color:#1F3A5F}
+.rc-stats span,.rc-hl span{font-size:11px;color:#5A6478;font-weight:700;line-height:1.2}
+.rc-hl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.rc-hl div{background:#EEF3FA}
+.rc-hl b{font-size:15px;color:#1A2233}
+.rc-hl small{font-size:11px;color:#5A6478}
+.rc-badges{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:12px;font-size:20px}
+.rc-badges span{font-size:12px;font-weight:800;color:#5A6478;margin-right:6px;text-transform:uppercase;letter-spacing:.06em}
+.rc-badges i{font-style:normal}
+.rc-badges small{font-size:12px;color:#5A6478}
+.rc-tab{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:14px}
+.rc-tab th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#fff;background:#1F3A5F;padding:6px 8px}
+.rc-tab td{border-bottom:1px solid #E2DCCB;padding:7px 8px;vertical-align:top}
+.rc-tab tr:nth-child(even) td{background:#FAF7EE}
+.rc-g{font-weight:800;font-size:16px;color:#1F3A5F;white-space:nowrap}
+.rc-g small{display:block;font-size:11px;font-weight:600;color:#5A6478}
+.rc-st{color:#D9A21B;font-size:16px;white-space:nowrap;letter-spacing:1px}
+.rc-st i{font-style:normal;color:#D8D2C2}
+.rc-st small{font-size:11px;color:#5A6478;letter-spacing:0}
+.rc-c{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#23407A;font-size:13px}
+.rc-overall{display:flex;gap:12px;align-items:flex-start;background:#FFF6E0;border:1px solid #EBD9A6;border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.rc-overall span{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#8E1B1B}
+.rc-overall p{margin:4px 0 0;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#23407A;font-size:14.5px;line-height:1.5}
+.rc-sq{flex:none;width:78px}
+.rc-foot{display:flex;gap:30px;justify-content:space-between}
+.rc-foot > div{flex:1;display:flex;flex-direction:column;align-items:center}
+.rc-sig{font-family:"Brush Script MT","Segoe Script","Lucida Handwriting",cursive;font-size:26px;color:#1F3A5F;min-height:1.3em}
+.rc-line{border-top:1px solid #5A4E33;width:100%;text-align:center;font-size:11px;color:#5A4E33;padding-top:2px}
+.rc-note{font-size:10.5px;color:#7A8295;margin:10px 0 0;text-align:center}
+@media (max-width:640px){
+  .rc-in{padding:14px 12px;margin:6px}
+  .rc-stats{grid-template-columns:repeat(3,1fr)}
+  .rc-hl{grid-template-columns:1fr}
+  .rc-tab thead{display:none}
+  .rc-tab tr{display:grid;grid-template-columns:1fr auto auto;gap:2px 10px;border-bottom:1px solid #E2DCCB;padding:7px 4px}
+  .rc-tab td{border:0;padding:0;background:none!important}
+  .rc-tab td.rc-c{grid-column:1/-1}
+  .rc-tab tr:nth-child(even){background:#FAF7EE}
+  .rc-name span:last-child{margin-left:0}
+}
+.rc.snap{box-shadow:none;border-radius:0}
+@media print{
+  body.printing-rc > *:not(.rc-overlay){display:none!important}
+  body.printing-rc .rc-overlay{position:static;background:none;padding:0;display:block;overflow:visible}
+  body.printing-rc .rc-tools{display:none}
+  body.printing-rc .rc{box-shadow:none;width:100%;margin:0;border-radius:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.printing-rc .rc-tab tr{break-inside:avoid}
+  body.printing-rc .rc{zoom:.9}
+  body.printing-rc .rc-in{margin:0;padding:14px 18px}
+  body.printing-rc .rc-tab td{padding:5px 8px}
+}
+@page rcp{size:A4 portrait;margin:8mm}
+@media print{body.printing-rc .rc{page:rcp}}
+
 /* secret scrolls */
 .scroll-bonus{display:block;margin-top:6px;font-size:12px;font-weight:800;color:#9A6324}
 .seal{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;font-weight:700;color:var(--muted);width:100%}
@@ -2947,6 +3017,7 @@ function goalMet(){
   const t=today();
   G.streak = (G.last && dayNum(t)-dayNum(G.last)===1) ? G.streak+1 : 1;
   G.last=t; if(G.streak>G.best) G.best=G.streak;
+  try{ const tm=termNow(); G.tbest=G.tbest||{}; if(G.streak>(G.tbest[tm.id]||0)) G.tbest[tm.id]=G.streak; }catch(e){}
   confetti(160); sfx("badge");
   addCoins(10);
   toast("🎯","Daily goal smashed! +50 XP", G.streak>1?`🔥 ${G.streak}-day streak`:"Streak started. Come back tomorrow to build it.");
@@ -5347,6 +5418,7 @@ function renderTrophies(){
     <div class="box act-box"><div class="act-heat"><h3>Last 12 weeks <small>Darker = closer to your goal</small></h3><div class="heat">${cells}</div></div>
       <div class="act-goal"><h3>Daily goal <small>Questions a day to keep your streak</small></h3>
       <div class="seg" role="group" aria-label="Daily goal">${[[15,"Chill"],[30,"Steady"],[50,"Serious"],[100,"Beast mode"]].map(([v,l])=>`<button aria-pressed="${G.goal===v}" data-goal="${v}">${l} · ${v}</button>`).join("")}</div></div></div>
+    <button class="nudge-card rc-btn" data-rc><span class="nc-ic">📜</span><span><b>${termReady()?"Your end-of-term report is ready!":"Your term report so far"}</b><small>${esc(termNow().name)} · Squeaks has written your comments. Save or print it.</small></span></button>
     ${certBoxHTML()}
     <details class="box pg-more" data-pgo="stats" ${pgOpen("stats")}><summary>📊 More stats and personal bests</summary>
       <div class="tiles"><div class="tile"><b>🧊 ${G.freeze}</b><span>Streak freezes (earn one every 7 days)</span></div>
@@ -5389,6 +5461,7 @@ function renderTrophies(){
   if(tp==="pet"){ wirePet(); pgWire(); }
   if(tp==="weak"){ explainListWire(); const wg=$("#wrGo"); if(wg) wg.onclick=()=>{ selectTopics(TOPICS.map(x=>x.key)); goTab("cards"); setFilter("due"); }; }
   document.querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>openCert(b.dataset.cert));
+  document.querySelectorAll("[data-rc]").forEach(b=>b.onclick=openTermReport);
   document.querySelectorAll("[data-scroll]").forEach(b=>b.onclick=()=>showScroll(SECRET_SCROLLS.find(s=>s.id===b.dataset.scroll), false));
   document.querySelectorAll("[data-goal]").forEach(b=>b.onclick=()=>{ G.goal=+b.dataset.goal; if((G.hist[t]||0)>=G.goal && G.last!==t) goalMet(); save(); renderHud(); renderTrophies(); });
 }
@@ -6049,12 +6122,14 @@ function renderPlan(){
       if(inSeason()){ const sc=santaCount(), done=G.santaY===santaKey();
         out.push(`<div class="nudge-card nc-hol"><span class="nc-ic">🎅</span><span><b>Santa's challenge${done?" complete! ✓":""}</b><small>${done?"Santa's Slopes is yours until 5 January, and the Santa hat is yours to keep.":`${Math.min(sc,SANTA_GOAL)}/${SANTA_GOAL} questions between 11 Dec and 5 Jan to unlock Santa's Slopes and a Santa hat for your pet`}</small>${done?"":`<i class="cc-bar"><u style="width:${Math.min(100,sc/SANTA_GOAL*100)}%"></u></i>`}</span></div>`); }
       if(fd) out.push(`<button class="nudge-card nc-fade" id="planFade" data-t="${esc(fd.k)}"><span class="nc-ic">📉</span><span><b>${esc(TMAP[fd.k].name)} is fading</b><small>${fd.n} cards due a review before you forget them</small></span></button>`);
+      if(termReady()){ const seen=(G.rcSeen||{})[termNow().id]; out[seen?"push":"unshift"](`<button class="nudge-card nc-rc" id="planReport"><span class="nc-ic">📜</span><span><b>${seen?"Your term report":"Your end-of-term report is ready!"}</b><small>${seen?"Look at it again, save it or print it":"Squeaks has written your comments. Go on, have a look"}</small></span></button>`); }
       out.push(classHTML());
       out.push(`<button class="nudge-card" id="planRemind"><span class="nc-ic">⏰</span><span><b>${G.remind?"Reminder set for "+esc(G.remind):"Remind me daily"}</b><small>${G.remind?"Tap to change the time":"Add a 10-minute reminder to your calendar"}</small></span></button>`);
       // keep the page calm: show at most two cards that need doing now; everything else folds into "More for today"
       const cards=out.filter(Boolean), QUIET=/nc-tip|id="planTTMake"|wk-dot|id="planBoxLock"|id="planRemind"|nc-hol|nc-light|nc-fs|class-ch|nc-ny"><span class="nc-ic">🎯/;
       const now=cards.filter(c=>!QUIET.test(c)).slice(0,2), rest=cards.filter(c=>!now.includes(c)), open=G.moreOpen===true;
       return `${tipLineHTML()}<div class="plan-extra">${now.join("")}</div>${rest.length?`<button class="linkbtn plan-more" id="planMore" aria-expanded="${open}">${open?"Hide extras ▴":`✨ ${rest.length} more for today ▾`}</button><div class="plan-extra plan-rest" id="planRest" ${open?"":"hidden"}>${rest.join("")}</div>`:""}`; })()}`;
+  const prc=$("#planReport"); if(prc) prc.onclick=openTermReport;
   const pt=$("#planTest"); if(pt) pt.onclick=()=>{ selectTopics([pt.dataset.t]); goTab("cards"); toast("👁️",`${TMAP[pt.dataset.t].name} selected`,"Flashcards are now on this topic. Good luck in the test!",true); };
   const m=$("#planMock"); if(m) m.onclick=()=>{ selectTopics(MOCK_TOPICS); toast("🎯","Mock topics selected","Everything except Language, thought & communication."); };
   $("#planDue").onclick=()=>{ if(!dueAll) return; selectTopics(TOPICS.map(x=>x.key)); goTab("cards"); setFilter("due"); };
@@ -6119,6 +6194,120 @@ function openCert(id){
   o.onclick=e=>{ if(e.target===o) close(); };
   $("#certPrint").onclick=()=>{ if(!G.name){ $("#certName").focus(); return; } document.body.classList.add("printing-cert"); window.print(); setTimeout(()=>document.body.classList.remove("printing-cert"),500); };
   sfx("badge");
+}
+
+/* ================= END-OF-TERM REPORT CARD — edit term dates here =================
+   Everything is worked out on this device from the save. Nothing is uploaded. */
+const SCHOOL_TERMS = [
+  {id:"aut26", name:"Autumn term 2026", from:"2026-09-01", to:"2026-12-17"},
+  {id:"spr27", name:"Spring term 2027", from:"2027-01-04", to:"2027-03-26"},
+  {id:"sum27", name:"Summer term 2027", from:"2027-04-12", to:"2027-07-21"},
+];
+// the term to report on: the one we're in, or the one that has just finished (during the holiday)
+function termNow(){ const t=today(); return SCHOOL_TERMS.find(x=>t>=x.from && t<=x.to) || SCHOOL_TERMS.filter(x=>x.to<t).pop() || SCHOOL_TERMS[0]; }
+// "ready" from the last week of term until the next term starts
+function termReady(){ const tm=termNow(), t=today(), s=new Date(tm.to+"T12:00:00"); s.setDate(s.getDate()-6); return t>=ymd(s) && (G.st.cards||0)>0 && !TEACHER; }
+function rcHash(s){ let h=2166136261; for(const c of s){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
+function rcPick(arr, key){ return arr[rcHash(key)%arr.length]; }
+function rcData(){
+  const tm=termNow(), end=tm.to<today()?tm.to:today(), H=G.hist||{};
+  const days=Object.keys(H).filter(d=>d>=tm.from && d<=end && H[d]>0).sort();
+  const qs=days.reduce((n,d)=>n+H[d],0);
+  const top=days.reduce((b,d)=>H[d]>(b?H[b]:0)?d:b, null);
+  // longest run of goal days in the term (holidays don't break it)
+  const goal=G.goal||15, hol=d=>HOLIDAYS.some(([a,b])=>d>=a && d<=b);
+  let run=0, best=0; for(let d=new Date(tm.from+"T12:00:00"); ymd(d)<=end; d.setDate(d.getDate()+1)){ const k=ymd(d);
+    if((H[k]||0)>=goal){ run++; best=Math.max(best,run); } else if(!hol(k) && k!==today()) run=0; }
+  G.tbest=G.tbest||{}; const streak=Math.max(best, G.tbest[tm.id]||0, tm.id===SCHOOL_TERMS[0].id ? (G.best||0) : 0);
+  const badges=BADGES.filter(b=>{ const d=G.badges[b[0]]; return d && d>=tm.from && d<=tm.to; });
+  const T=msTopics().map(t=>{ const m=msAcc(t.key), ta=(G.tacc||{})[t.key]||[0,0], r=(G.trec||{})[t.key]||"";
+    const rc=[...r].filter(c=>c==="1").length, en=ta[1]-r.length, ea=en>=15 ? (ta[0]-rc)/en : null, ra=r.length>=MS_MIN ? rc/r.length : null;
+    return {k:t.key, name:t.name, ic:t.icon||t.emoji||"", n:ta[1], acc:m.a, stars:msStars(t.key), known:topicPct(DATA.find(d=>d.t===t.key).id), up: ea!==null && ra!==null ? ra-ea : null};
+  });
+  const rated=T.filter(x=>x.acc!==null);
+  const bestT = rated.length ? rated.slice().sort((a,b)=>b.acc-a.acc || b.n-a.n)[0] : (T.filter(x=>x.known>0).sort((a,b)=>b.known-a.known)[0] || null);
+  const upT = T.filter(x=>x.up!==null && x.up>=.05 && x!==bestT).sort((a,b)=>b.up-a.up)[0] || null;
+  const mostT = T.slice().sort((a,b)=>b.n-a.n)[0];
+  return {tm, end, days:days.length, qs, top, streak, badges, T, bestT, upT, mostT, lvl:lvlFor(G.xp), known:knownTotal()};
+}
+function rcEffort(n){ return n>=150 ? ["A*","Tireless"] : n>=80 ? ["A","Excellent"] : n>=40 ? ["B","Good"] : n>=15 ? ["C","Steady"] : n>0 ? ["D","Dipped a toe"] : ["–","Not started"]; }
+function rcTopicComment(x, seed){
+  const nm=x.name;
+  const bank = x.n<MS_MIN ? (x.n ? [`Early days. I've barely had time to sniff this one.`, `Promising start. More please, so I can judge properly.`, `Has peeked inside the ${nm} box. Must open it fully.`]
+      : [`We haven't met yet. I'm told it's lovely.`, `Unexplored. Like the back of my cage.`])
+    : x.stars===3 ? [`Outstanding. Could teach this. Possibly to me.`, `Knows this better than I know the inside of my wheel.`, `Superb. I've stopped marking and started taking notes.`]
+    : x.stars===2 ? [`Very solid. A little polish and it'll sparkle.`, `Strong work. Nearly gold. I can smell it.`, `Good grip on this. Keep it fresh with reviews.`]
+    : x.stars===1 ? [`Getting there. Keep nibbling away at it.`, `Some good bits, some gaps. Like Swiss cheese.`, `On the right track. Little and often will do it.`]
+    : [`Bit wobbly. Short daily sessions will fix this.`, `Needs some love. Try the Weak spots page.`, `Tricky for now. Even I got lost in this maze once.`];
+  return rcPick(bank, seed+x.k);
+}
+function rcOverall(R, seed){
+  const out=[], nm=R.bestT&&R.bestT.name, pick=a=>rcPick(a, seed+out.length);
+  out.push(pick(["A delight to have in class. Must stop chewing the textbooks.", "A pleasure to teach. Must stop hiding cheese in the pencil case.", "Lovely attitude. Must stop gnawing on the whiteboard pens.", "Always cheerful. Must stop leaving crumbs in my maze."]));
+  if(R.streak>=14) out.push(pick([`A ${R.streak}-day streak! Turns up more reliably than the class hamster.`, `${R.streak} days in a row. That's dedication. I can't even run in my wheel that long.`]));
+  else if(R.streak>=5) out.push(pick([`A ${R.streak}-day streak shows real commitment. More of that next term!`, `Good habits forming: ${R.streak} days in a row at best.`]));
+  if(R.qs>=1000) out.push(pick([`Has answered ${R.qs.toLocaleString()} questions this term. That's more than my cheese dinners, and I've had a LOT of cheese dinners.`, `${R.qs.toLocaleString()} questions! I had to have a lie down after counting them.`]));
+  else if(R.qs>=200) out.push(pick([`${R.qs.toLocaleString()} questions this term is a solid effort.`, `Has put in the hours: ${R.qs.toLocaleString()} questions answered.`]));
+  else out.push(pick([`Shows great potential. Has shown it to me at least twice.`, `Clearly capable. I'd love to see a bit more of you next term.`]));
+  if(R.upT) out.push(pick([`${R.upT.name} has come on leaps and bounds. Like me when someone opens a crisp packet.`, `Big improvement in ${R.upT.name}. I'm very proud. My whiskers are twitching.`]));
+  else if(nm && R.bestT.acc!==null) out.push(pick([`Particularly strong in ${nm}.`, `${nm} is a real strength.`]));
+  out.push(pick(["Target for next term: little and often, and keep the reviews ticking over.", "Target for next term: give the weakest topic ten cards a day.", "Target for next term: keep the streak alive (and save me some cheese)."]));
+  return out.join(" ");
+}
+function termReportHTML(){
+  const R=rcData(), seed=(G.name||"")+R.tm.id+(G.created||G.born||""), nm=(G.name&&cleanName(G.name))||"";
+  const row=x=>{ const [g,w]=rcEffort(x.n); return `<tr><td><b>${esc(x.name)}</b></td><td class="rc-g">${g}<small>${w}</small></td><td class="rc-st" aria-label="${x.stars} of 3 stars">${x.acc===null?`<small>Not rated</small>`:"★".repeat(x.stars)+`<i>${"★".repeat(3-x.stars)}</i>`}</td><td class="rc-c">${esc(rcTopicComment(x, seed))}</td></tr>`; };
+  return `<div class="rc"><div class="rc-in">
+    <div class="rc-head"><div class="rc-crest">⛲</div><div><div class="rc-kick">School report · ${esc(R.tm.name)}</div><div class="rc-title">Mr Wakefield's Fount of Knowledge and Wisdom</div><div class="rc-sub">GCSE Psychology · ${esc(YEAR_NAME(YR))}</div></div></div>
+    <div class="rc-name"><span>Student</span><b id="rcNameOut">${esc(nm||"Your name")}</b><span>${R.end<R.tm.to?"Report so far, up to "+esc(niceDate(R.end)):"Issued "+esc(niceDate(R.tm.to))}</span></div>
+    <div class="rc-stats">
+      <div><b>${R.qs.toLocaleString()}</b><span>Questions answered</span></div>
+      <div><b>${R.days}</b><span>Days revised</span></div>
+      <div><b>🔥 ${R.streak}</b><span>Longest streak</span></div>
+      <div><b>${R.known}</b><span>Cards known</span></div>
+      <div><b>${R.lvl}</b><span>Level · ${esc(rankFor(R.lvl))}</span></div>
+      <div><b>${R.badges.length}</b><span>Badges earned</span></div>
+    </div>
+    <div class="rc-hl">
+      <div><span>🏆 Best topic</span><b>${R.bestT?esc(R.bestT.name):"–"}</b><small>${R.bestT&&R.bestT.acc!==null?Math.round(R.bestT.acc*100)+"% accuracy":"Most cards known"}</small></div>
+      <div><span>${R.upT?"📈 Most improved":"💪 Most practised"}</span><b>${R.upT?esc(R.upT.name):R.mostT&&R.mostT.n?esc(R.mostT.name):"–"}</b><small>${R.upT?`Up ${Math.round(R.upT.up*100)} points recently`:R.mostT&&R.mostT.n?R.mostT.n.toLocaleString()+" answers":""}</small></div>
+      <div><span>⚡ Biggest day</span><b>${R.top?(G.hist[R.top]).toLocaleString()+" questions":"–"}</b><small>${R.top?esc(niceDate(R.top)):""}</small></div>
+    </div>
+    ${R.badges.length?`<div class="rc-badges"><span>Badges this term</span>${R.badges.slice(0,14).map(b=>`<i title="${esc(b[2])}">${b[1]}</i>`).join("")}${R.badges.length>14?`<small>+${R.badges.length-14} more</small>`:""}</div>`:""}
+    <table class="rc-tab"><thead><tr><th>Topic</th><th>Effort</th><th>Attainment</th><th>Comment</th></tr></thead><tbody>${R.T.map(row).join("")}</tbody></table>
+    <div class="rc-overall"><div class="rc-sq">${petSVG(petStage("rat"),"happy",78,"rat")}</div><div><span>Form tutor's comment</span><p>${esc(rcOverall(R, seed))}</p></div></div>
+    <div class="rc-foot"><div><span class="rc-sig">Prof. Squeaks</span><span class="rc-line">Head of Rodent Studies</span></div><div><span class="rc-sig">Mr Wakefield</span><span class="rc-line">Teacher</span></div></div>
+    <p class="rc-note">Effort is based on answers in each topic. Attainment stars are for recent accuracy (50%, 75%, 90%). Worked out on this device.</p>
+  </div></div>`;
+}
+async function rcPicture(btn){
+  const card=document.querySelector(".rc"); if(!card) return;
+  btn.disabled=true; const was=btn.textContent; btn.textContent="📸 Making picture…";
+  try{
+    if(!window.html2canvas) await new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); });
+    const cv=await window.html2canvas(card, {scale:2, backgroundColor:"#FFFDF7", logging:false, onclone:d=>{ const r=d.querySelector(".rc"); if(!r) return; r.classList.add("snap");
+      const fix=v=>v.replace(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.e-]+))?\)/g,(m,R,G2,B,A)=>`rgba(${Math.round(R*255)},${Math.round(G2*255)},${Math.round(B*255)},${A===undefined?1:A})`), W=d.defaultView;
+      [r,...r.querySelectorAll("*")].forEach(e=>{ const cs=W.getComputedStyle(e); ["color","background-color","background-image","border-top-color","border-right-color","border-bottom-color","border-left-color","box-shadow","text-shadow","fill","stroke"].forEach(k=>{ const v=cs.getPropertyValue(k); if(v && v.includes("color(")) e.style.setProperty(k, fix(v), "important"); }); }); }});
+    const blob=await new Promise(res=>cv.toBlob(res,"image/png")), file=new File([blob], "my-report.png", {type:"image/png"});
+    if(navigator.canShare && matchMedia("(pointer:coarse)").matches && navigator.canShare({files:[file]})) await navigator.share({files:[file], title:"My term report"}).catch(()=>{});
+    else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="my-report.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000); }
+    toast("📸","Report saved!","It's on your device. Nothing is uploaded."); track("report_pic","");
+  }catch(e){ toast("📸","Couldn't make the picture","Check you're online, or use Print / save as PDF instead."); }
+  finally{ btn.disabled=false; btn.textContent=was; }
+}
+function openTermReport(){
+  const tm=termNow(), o=document.createElement("div"); o.className="overlay rc-overlay";
+  o.innerHTML=`<div class="cert-tools rc-tools"><label>Name on report <input id="rcName" class="search" maxlength="24" value="${esc(G.name||"")}" placeholder="Type your name"></label><button class="btn" id="rcPic">📸 Save picture</button><button class="btn ghost" id="rcPrint">🖨️ Print / PDF</button><button class="btn ghost" id="rcClose">Close</button></div>${termReportHTML()}`;
+  document.body.appendChild(o); o.scrollTop=0;
+  const close=()=>{ o.remove(); document.body.classList.remove("printing-rc"); document.removeEventListener("keydown",k,true); };
+  const k=e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } };
+  document.addEventListener("keydown",k,true);
+  $("#rcName").oninput=e=>{ G.name=e.target.value.trim().slice(0,24); save(); const okN=!G.name||cleanName(G.name); $("#rcNameOut").textContent=(okN&&G.name)||"Your name"; e.target.setCustomValidity(okN?"":"Please use your real name (letters only)."); };
+  $("#rcClose").onclick=close; o.onclick=e=>{ if(e.target===o) close(); };
+  $("#rcPrint").onclick=()=>{ document.body.classList.add("printing-rc"); window.print(); setTimeout(()=>document.body.classList.remove("printing-rc"),500); };
+  $("#rcPic").onclick=e=>rcPicture(e.currentTarget);
+  G.rcSeen=G.rcSeen||{}; if(!G.rcSeen[tm.id]){ G.rcSeen[tm.id]=today(); save(); track("term_report", tm.id); try{ renderPlan(); }catch(e){} }
+  sfx("badge"); if(termReady() && !reduced()) confetti(90);
 }
 
 /* ================= DOUBLE XP EVENTS — edit dates here =================
