@@ -1366,6 +1366,9 @@ body.fx-tickpad{padding-bottom:32px}
 :root[data-skin="holi"] .h1t::after{content:" 🌈";text-shadow:none}
 :root[data-skin="vaisakhi"]{--paper:#FFF6DC;--card:#FFFDF3;--ink:#3A2A08;--muted:#7A6430;--line:#EED9A0;--soft:#FBEBC0;--good:#2E7D32;--good-bg:#DCEFD8;--warn:#B8541C;--warn-bg:#FBE2D2}
 :root[data-skin="vaisakhi"] .h1t::after{content:" 🌾"}
+:root[data-skin="eot"]{--paper:#8E1B1B;--card:#A42626;--ink:#FFF6E8;--muted:#F6D9CF;--line:#C04848;--soft:#B23232;--good:#F7C948;--good-bg:#5A3A10;--warn:#FFD0C2;--warn-bg:#6B1414;--focus:#F7C948;color-scheme:dark}
+:root[data-skin="eot"] .h1t::after{content:" 🎒🎄"}
+:root[data-skin="eot"] .hud,:root[data-skin="eot"] .tabs{border-top:6px solid transparent;border-image:repeating-linear-gradient(90deg,#1E7A46 0 22px,#FFF6E8 22px 44px,#F7C948 44px 66px,#FFF6E8 66px 88px) 6 0 0 0 / 6px 0 0 0}
 :root[data-skin="xmas"]{--paper:#1E3A2B;--card:#26483A;--ink:#FFF6E8;--muted:#CFE0D2;--line:#3A6050;--soft:#2E5444;--good:#FFC857;--good-bg:#4A3E18;--warn:#FF8A80;--warn-bg:#4A1E22;color-scheme:dark}
 :root[data-skin="xmas"] .h1t::after{content:" 🎄"}
 :root[data-skin="xmas"] .hud,:root[data-skin="xmas"] .tabs{border-top:4px solid #C62828}
@@ -2975,7 +2978,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified,
   G.hist[t]=td0+1;
   if(ok && !unverified && td0<60) addCoins(1);   // coins for the den: the same 60-a-day cap as full XP
   if(td0===0) weekCheck();
-  holCheck(); santaCheck();
+  holCheck(); santaCheck(); try{ eotCheck(); }catch(e){}
   if(NY_YEAR()){ const ny="ny"+NY_YEAR(); G.acc=G.acc||{own:[], on:""}; if(!G.acc.own.includes(ny)){ G.acc.own.push(ny); G.acc.on=ny; setTimeout(()=>{ toast("🥳","Happy New Year!",`You've unlocked the ${NY_YEAR()} glasses for ${G.pet.name}. They're on now. Change accessories on the Squeaks tab.`); confetti(220); petHud(); },700); } }
   if(td0+1===10 && missedYesterday()) setTimeout(()=>{ toast("😊", `${G.pet.name} is happy again!`, "Thanks for coming back. See you tomorrow?"); petHud(); }, 600);
   if(topic && TMAP[topic]){ G.tacc=G.tacc||{}; const ta=G.tacc[topic]=G.tacc[topic]||[0,0]; ta[1]++; if(ok) ta[0]++; try{ msNote(topic, ok); }catch(e){} }   // per-topic accuracy for Weak spots
@@ -3138,6 +3141,7 @@ const THEMES = [
   {k:"easter", name:"🐣 Spring Eggs", note:"Seasonal: answer 10 questions over Easter to unlock it", hol:"easter", lvl:0, sw:["#FFF7FB","#3A2140","#E77FB3"]},
   {k:"holi", name:"🌈 Holi Colours", note:"Seasonal: answer 10 questions during Holi to unlock it", hol:"holi", lvl:0, sw:["#FFFDF6","#2A1A3A","#FF4FA3"]},
   {k:"vaisakhi", name:"🌾 Vaisakhi Harvest", note:"Seasonal: answer 10 questions around Vaisakhi to unlock it", hol:"vaisakhi", lvl:0, sw:["#FFF6DC","#3A2A08","#F2A900"]},
+  {k:"eot", name:"🎄 School's Out for Christmas", note:"End of term: answer 10 questions on any day in the last week before the Christmas holidays to unlock it. Yours to keep!", eot:1, lvl:0, sw:["#8E1B1B","#FFF6E8","#F7C948"]},
   {k:"xmas", name:"🎄 Christmas Cosy", note:"Seasonal: answer 10 questions between 11 and 26 December to unlock it", hol:"christmas", lvl:0, sw:["#1E3A2B","#FFF6E8","#FFC857"]},
   {k:"halloween", name:"🎃 Spooky Season", note:"Seasonal: answer 10 questions in Halloween week to unlock it", hol:"halloween", lvl:0, sw:["#1A1020","#FFEFD6","#FF9F1C"]},
   {k:"habit", name:"🌱 Habit Formed", note:"7 days in a row: practice strengthens the connections between neurons (Hebb)", days:7, lvl:0, sw:["#EAF7EE","#12301F","#1E8A4C"]},
@@ -3200,7 +3204,7 @@ function santaCount(){ const y=santaKey(), s=y+"-12-11", e=(y+1)+"-01-05"; retur
 function santaCheck(){ if(!inSeason() || G.santaY===santaKey() || santaCount()<SANTA_GOAL) return; G.santaY=santaKey();
   G.acc=G.acc||{own:[], on:""}; const hat=!G.acc.own.includes("santahat"); if(hat){ G.acc.own.push("santahat"); G.acc.on="santahat"; } save();
   setTimeout(()=>{ toast("🎅","Santa's challenge complete!",`${SANTA_GOAL} questions over the holidays! Santa's Slopes is unlocked until 5 January${hat?`, and ${G.pet.name} gets a Santa hat to keep`:""}.`); confetti(240); petHud(); },1200); }
-const themeOpen = th => DEMO ? true : trialOn(th) ? true : !themeMine(th) ? false : th.season ? inSeason() && (G.santaY===santaKey() || DEMO) : th.hol ? holEarned(HOLS.find(x=>x.id===th.hol)) : th.days ? (G.best||0) >= th.days : th.streak ? (G.st.combo||0) >= th.streak : th.pet ? (()=>{ try{ return petUnlocked(th.pet); }catch(e){ return true; } })() : th.scroll ? !!G.scrolls[th.scroll] && sealDone(th.k) : th.secret ? !!G.flags.keeper : lvlFor(G.xp)>=th.lvl;
+const themeOpen = th => DEMO ? true : trialOn(th) ? true : !themeMine(th) ? false : th.eot ? !!G.eot : th.season ? inSeason() && (G.santaY===santaKey() || DEMO) : th.hol ? holEarned(HOLS.find(x=>x.id===th.hol)) : th.days ? (G.best||0) >= th.days : th.streak ? (G.st.combo||0) >= th.streak : th.pet ? (()=>{ try{ return petUnlocked(th.pet); }catch(e){ return true; } })() : th.scroll ? !!G.scrolls[th.scroll] && sealDone(th.k) : th.secret ? !!G.flags.keeper : lvlFor(G.xp)>=th.lvl;
 function checkSeals(){
   if(typeof TEACHER!=="undefined" && TEACHER) return; G.seals=G.seals||{};
   THEMES.filter(t=>t.scroll && G.scrolls[t.scroll] && !G.seals[t.k] && sealDone(t.k)).forEach((t,i)=>{
@@ -3449,6 +3453,7 @@ Object.assign(THEME_FX, {
   holi:{start(el){ festiveFX(el,{powder:["#FF4FA3","#FFD23F","#2EC4B6","#7B5BE0","#FF7A00","#2E86FF"]}); }},
   vaisakhi:{start(el){ festiveFX(el,{rise:["🌼","🌾","🌼","🌻"], riseMs:2000, sparkle:"#F2A900"}); }},
   halloween:{start(el){ festiveFX(el,{moon:"🌕", float:["🎃",7], rise:["🦇","🦇","👻","🦇","🕸️"], riseMs:2200}); }},
+  eot:{start(el){ festiveFX(el,{snow:110, lights:true, rise:["🎒","📚","✏️","🎁","⭐","✈️","🎉"], riseMs:2000}); }},
   xmas:{start(el){ festiveFX(el,{snow:160, lights:true, rise:["🎁","⭐","🎁","🔔","🦌"], riseMs:2600}); }},
 });
 THEME_FX.santa={ start(el){   // falling snow, a snowy hill and Santa skiing around the background
@@ -5790,6 +5795,12 @@ function holWin(hl){ const t=today();
 const holsNow = () => HOLS.filter(holWin);
 const HOL_BY_THEME = Object.fromEntries(HOLS.filter(x=>x.theme).map(x=>[x.theme,x]));
 const holEarned = hl => { const w=holWin(hl); return !!(w && G.hols && G.hols[hl.id]===w); };
+/* ---- End of the Christmas term: the last school week before the Christmas holidays. 10 questions in a day unlocks the School's Out for Christmas theme for good. ---- */
+const EOT_HOLS = () => HOLIDAYS.filter(([a])=>a.slice(5,7)==="12");
+function eotWin(d){ const t=d||today(); const h=EOT_HOLS().find(([a])=>{ const s=new Date(a+"T12:00:00"); s.setDate(s.getDate()-7); return t>=ymd(s) && t<a; }); return h ? h[0] : null; }
+function eotSoon(){ const t=today(), lim=dayNum(t)+14; return EOT_HOLS().map(([a])=>{ const s=new Date(a+"T12:00:00"); s.setDate(s.getDate()-7); return ymd(s); }).find(s=>s>t && dayNum(s)<=lim) || null; }
+function eotCheck(){ if(TEACHER || G.eot || !eotWin() || (G.hist[today()]||0) < 10) return; G.eot=today(); save(); track("eot_unlocked", today());
+  setTimeout(()=>{ toast("🎄","School's out for Christmas (nearly)!","You've unlocked the School's Out for Christmas theme. It's yours to keep: Progress → Themes."); confetti(160); sfx("badge"); }, 1100); }
 function holCheck(){
   if((G.hist[today()]||0) < 10) return;
   holsNow().forEach(hl=>{ if(holEarned(hl)) return; G.hols=G.hols||{}; G.hols[hl.id]=holWin(hl); G.acc=G.acc||{own:[], on:""};
@@ -6209,7 +6220,7 @@ function themesNext(){
   const lvl=locked.filter(th=>th.lvl>0 && !th.hol && !th.season && !th.days && !th.streak && !th.pet).sort((a,b)=>a.lvl-b.lvl).slice(0,3);
   const days=locked.filter(th=>th.days).sort((a,b)=>a.days-b.days).slice(0,1);
   const combo=locked.filter(th=>th.streak).sort((a,b)=>a.streak-b.streak).slice(0,1);
-  const seasonal=locked.filter(th=>th.hol ? (()=>{ const hl=HOLS.find(x=>x.id===th.hol); return holWin(hl) || holSoon(hl); })() : th.season ? (inSeason() || today().slice(5)>="11-27") : false);
+  const seasonal=locked.filter(th=>th.eot ? !!(eotWin() || eotSoon()) : th.hol ? (()=>{ const hl=HOLS.find(x=>x.id===th.hol); return holWin(hl) || holSoon(hl); })() : th.season ? (inSeason() || today().slice(5)>="11-27") : false);
   return [...seasonal, ...lvl, ...days, ...combo];
 }
 function themesHTML(){
