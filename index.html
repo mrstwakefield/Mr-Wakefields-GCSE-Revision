@@ -4529,6 +4529,8 @@ function denShelfHTML(){ let books="";
   msTopics().forEach(t=>{ const n=msStars(t.key); for(let i=0;i<n;i++) books+=`<button class="den-book" data-book="${esc(t.key)}" style="--c:${t.c};--h:${[80,94,70][i]}%" title="${esc(t.name)} ${"★".repeat(n)}" aria-label="${esc(t.name)}: ${n} mastery star${n>1?"s":""}. Open ${esc(t.name)} flashcards"></button>`; });
   return `<div class="den-shelf" data-fact="shelfwall">${books||'<span class="den-shelf-empty">⭐</span>'}<i class="den-plank"></i></div>`; }
 function denFactFor(id){
+  if(id==="shell") return "A seashell! Hold it to your ear… Your brain fills in the 'sea' sound from what it expects: top-down processing, just like perceptual set. 🐚";
+  if(id==="hay") return "Hay bales for Solomon. Asch found conformity dropped a lot when just one other person disagreed with the group. Sheep with a friend are braver! 🌾";
   if(id==="shelfwall"){ const n=document.querySelectorAll(".den-book").length; return n ? `Your mastery shelf: ${n} book${n>1?"s":""}, one for each topic star on the Progress tab. Tap a book to revise that topic.` : "Your mastery shelf. Earn a topic star on the Progress tab (50% on your last 40 answers) and a book appears here."; }
   if(id==="garden") return gardenFact();
   if(id==="bday") return `It's ${petShort()}'s birthday! ${petBday()} year${petBday()>1?"s":""} of revising together. 🎉`;
