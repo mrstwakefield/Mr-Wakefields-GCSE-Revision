@@ -1895,7 +1895,8 @@ body.fx-tickpad{padding-bottom:32px}
 @keyframes romeoPeek{0%,100%{transform:translateY(18px)}12%,70%{transform:translateY(0)}40%{transform:translateY(0) rotate(-6deg)}55%{transform:translateY(0) rotate(5deg)}}
 @keyframes romeoWag{from{transform:translateY(-4px) rotate(-8deg)}to{transform:translateY(-10px) rotate(8deg)}}
 @keyframes romeoBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-@media (max-width:560px){.romeo-peek{width:72px}}
+:root[data-skin="romeo"] #toasts{bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+@media (max-width:560px){.romeo-peek{width:72px}:root[data-skin="romeo"] #toasts{bottom:calc(86px + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){.romeo-peek,.romeo-peek .romeo-eyes{animation:none}}
 :root[data-skin="fool"]{--paper:#FFF6FB;--card:#FFFFFF;--ink:#2B1A3A;--muted:#7A6585;--line:#F3D6E8;--soft:#FBE6F2;--good:#1C8A5E;--good-bg:#DDF3E8;--warn:#C2185B;--warn-bg:#FCE0EC;color-scheme:light}
 :root[data-skin="fool"] .h1t{background:linear-gradient(90deg,#FF4FA3,#FFB627,#2EC4B6,#7B5BE0,#FF4FA3);-webkit-background-clip:text;background-clip:text;color:transparent}
