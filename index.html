@@ -1108,6 +1108,36 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
   body.printing-rc .rc-tab td{padding:5px 8px}
 }
 @page rcp{size:A4 portrait;margin:8mm}
+.ms-sheet{background:#fff;color:#1F2430;max-width:880px;width:100%;margin:12px auto 30px;border-radius:14px;padding:22px 24px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-family:var(--body)}
+.ms-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;border-bottom:3px solid #1F2430;padding-bottom:10px;margin-bottom:10px}
+.ms-head h2{margin:0;font-size:26px;color:#1F2430}.ms-head p{margin:2px 0 0;color:#5B6170;font-size:14px}
+.ms-tip{font-size:12.5px;color:#5B6170;max-width:300px;background:#FFF8E1;border:1px solid #F3DFA2;border-radius:10px;padding:6px 10px}
+.ms-tab{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+.ms-tab th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#5B6170;padding:4px 8px}
+.ms-tab th:first-child,.ms-tab td.ms-q{width:56%}
+.ms-tab td{padding:7px 8px;vertical-align:top;border-bottom:1px solid #E6E8EE}
+.ms-tab td.ms-a{border-left:2px dashed #9AA1B0;color:#1F2430}
+.ms-th td{background:#F1F3F8;font-weight:800;font-size:13.5px;border-bottom:0;padding:6px 8px}.ms-th small{color:#5B6170;font-weight:600}
+.ms-n{display:inline-block;min-width:22px;color:#8A90A0;font-weight:800}
+.ms-sc{display:block;font-style:italic;color:#5B6170;margin-bottom:3px}
+.ms-x{color:#C2410C;font-weight:800;font-size:12px;white-space:nowrap}
+.ms-why{display:block;color:#5B6170;font-size:12.5px;margin-top:3px}
+.ms-blank{display:block;border-bottom:1px solid #B8BECB;height:20px}
+.ms-key{margin-top:16px;break-before:page}.ms-key h3{margin:0 0 6px}.ms-key ol{columns:2;font-size:13px;margin:0;padding-left:22px}.ms-key li{break-inside:avoid;margin-bottom:3px}
+.ms-empty{font-size:16px;padding:20px 0;text-align:center}
+.ms-foot{margin:14px 0 0;font-size:12px;color:#8A90A0;text-align:center}
+.ms-chk{display:flex!important;flex-direction:row!important;gap:6px;align-items:center;font-weight:600}.ms-chk input{width:18px;height:18px;margin:0;flex:none}
+.ms-tools{align-items:flex-end}.ms-tools select.search{height:40px!important;min-height:0;flex:none;padding:6px 10px;width:auto;max-width:100%}.ms-tools label:not(.ms-chk){display:flex;flex-direction:column;gap:4px;flex:0 1 auto}
+@media (max-width:560px){.ms-sheet{padding:14px 12px}.ms-tab{font-size:13px}.ms-tab td.ms-q,.ms-tab th:first-child{width:52%}.ms-key ol{columns:1}}
+@media print{
+  body.printing-ms > *:not(.ms-overlay){display:none!important}
+  body.printing-ms .ms-overlay{position:static;background:none;padding:0;display:block;overflow:visible}
+  body.printing-ms .ms-tools{display:none}
+  body.printing-ms .ms-sheet{box-shadow:none;margin:0;max-width:none;border-radius:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.printing-ms .ms-tab tr{break-inside:avoid}
+  body.printing-ms .ms-sheet{page:msp}
+}
+@page msp{size:A4 portrait;margin:12mm}
 @media print{body.printing-rc .rc{page:rcp}}
 
 /* Squeaks eats his cheese: three bites, crumbs, a chewing wobble */
@@ -2994,7 +3024,7 @@ function addDays(n){ const d=new Date(); d.setDate(d.getDate()+n); return ymd(d)
 /* Comeback cards: a card you get wrong comes back after 1 day, then 3, then 7. Right at the 7-day check and it graduates. Wrong again and it starts over. */
 const WR_INT=[1,3,7];
 function srsWrong(id, ok){ G.wr=G.wr||{}; const w=G.wr[id];
-  if(!ok){ G.wr[id]={b:0, d:addDays(WR_INT[0])}; return; }
+  if(!ok){ G.wr[id]={b:0, d:addDays(WR_INT[0])}; G.mlog=G.mlog||{}; const m=G.mlog[id]=G.mlog[id]||{n:0}; m.n++; m.d=today(); return; }
   if(!w || w.d>today()) return;
   const b=w.b+1; if(b>=WR_INT.length){ delete G.wr[id]; G.st.comebacks=(G.st.comebacks||0)+1; } else G.wr[id]={b, d:addDays(WR_INT[b])}; }
 const wrDue = id => !!(G.wr && G.wr[id] && G.wr[id].d<=today());
@@ -5692,7 +5722,7 @@ function renderTrophies(){
   if(tp==="save"){ wireSave(); wireReport(); }
   if(tp==="progress") pgWire();
   if(tp==="pet"){ wirePet(); pgWire(); }
-  if(tp==="weak"){ explainListWire(); const wg=$("#wrGo"); if(wg) wg.onclick=()=>{ selectTopics(TOPICS.map(x=>x.key)); goTab("cards"); setFilter("due"); }; }
+  if(tp==="weak"){ explainListWire(); const mg=$("#msGo"); if(mg) mg.onclick=openMistakes; const wg=$("#wrGo"); if(wg) wg.onclick=()=>{ selectTopics(TOPICS.map(x=>x.key)); goTab("cards"); setFilter("due"); }; }
   document.querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>openCert(b.dataset.cert));
   document.querySelectorAll("[data-rc]").forEach(b=>b.onclick=openTermReport);
   document.querySelectorAll("[data-scroll]").forEach(b=>b.onclick=()=>showScroll(SECRET_SCROLLS.find(s=>s.id===b.dataset.scroll), false));
@@ -5730,7 +5760,8 @@ function weakHTML(){
   const weakest=W.filter(w=>w.seen&&w.strength<70).slice(0,3);
   return `<div class="box"><h3>🎯 Weak spots <small>Every topic, weakest first</small></h3>
     <p class="muted" style="margin:0 0 6px">Strength combines how many cards you know, your accuracy (once you've answered 10+ questions on a topic) and your latest mock paper score.</p>
-    ${weakest.length?`<p class="sk-watch" style="margin:8px 0 0"><b>Focus on next:</b> ${weakest.map(w=>esc(w.t.name)).join(", ")}.</p>`:""}${comebackHTML()}</div>
+    ${weakest.length?`<p class="sk-watch" style="margin:8px 0 0"><b>Focus on next:</b> ${weakest.map(w=>esc(w.t.name)).join(", ")}.</p>`:""}${comebackHTML()}
+    <p style="margin:10px 0 0"><button class="btn ghost" id="msGo">🖨️ Printable mistakes sheet${msItems().length?` (${msItems().length})`:""}</button></p></div>
     <div class="weak-list">${W.map(w=>{ const [L,c]=w.seen?lab(w.strength):["Not started","#64748B"];
       return `<div class="box weak-row" style="--c:${w.t.c}"><div class="weak-head"><b>${esc(w.t.name)}</b><span class="weak-tag" style="background:${c}">${L}</span><span class="spacer"></span><b class="weak-pct">${w.strength}%</b></div>
         <div class="weak-bar"><i style="width:${w.strength}%;background:${w.t.c}"></i></div>
@@ -6548,6 +6579,38 @@ async function rcPicture(btn){
   }catch(e){ toast("📸","Couldn't make the picture","Check you're online, or use Print / save as PDF instead."); }
   finally{ btn.disabled=false; btn.textContent=was; }
 }
+/* ---- Printable mistakes sheet: cards you got wrong (comeback cards, the mistake log) and cards marked 'still learning'.
+   Questions on the left, answers on the right: fold the page down the dotted line and test yourself. ---- */
+function msItems(){ const W=G.wr||{}, L=G.mlog||{}, M=G.mistakes||{}, ok=unlockedNow(), ids=new Set([...Object.keys(M), ...Object.keys(W), ...Object.keys(store.p).filter(id=>store.p[id]==="l")]);
+  return [...ids].map(id=>BY_ID[id]).filter(d=>d && ok(d)).map(d=>{ const m=L[d.id]||{}; return {d, n:m.n||1, last:m.d||"", now:M[d.id]!==undefined}; })
+    .sort((a,b)=>(b.now-a.now) || (b.n-a.n) || (b.last>a.last?1:b.last<a.last?-1:0)); }
+const msAns = d => Array.isArray(d.a) ? d.a.join(", ") : String(d.a);
+function msSheetHTML(o){ let items=msItems(); if(o.topic!=="all") items=items.filter(x=>x.d.t===o.topic); items=items.slice(0,o.max);
+  const byT={}; items.forEach(x=>(byT[x.d.t]=byT[x.d.t]||[]).push(x));
+  let n=0; const rows=Object.keys(byT).map(t=>`<tr class="ms-th"><td colspan="2">${esc(t)} <small>${byT[t].length}</small></td></tr>`+byT[t].map(({d,n:c})=>{ n++;
+    return `<tr><td class="ms-q"><b class="ms-n">${n}</b>${d.sc?`<span class="ms-sc">${esc(d.sc)}</span>`:""}${esc(d.q)}${c>1?` <span class="ms-x" title="Times wrong">✗${c}</span>`:""}</td>
+      <td class="ms-a">${o.hide?`<span class="ms-blank"></span><span class="ms-blank"></span>`:`<b>${esc(msAns(d))}</b>${d.why&&o.why?`<span class="ms-why">${esc(d.why)}</span>`:""}`}</td></tr>`; }).join("")).join("");
+  const key = o.hide && items.length ? `<div class="ms-key"><h3>Answers</h3><ol>${items.map(({d})=>`<li>${esc(msAns(d))}</li>`).join("")}</ol></div>` : "";
+  return `<div class="ms-sheet"><div class="ms-head"><div><h2>📝 My mistakes sheet</h2><p>${esc(G.name||"")}${G.name?" · ":""}${niceDate(today())} · ${items.length} question${items.length===1?"":"s"}${o.topic!=="all"?` · ${esc(o.topic)}`:""}</p></div><div class="ms-tip">${o.hide?"✏️ Write your answers from memory, then mark them with the answers at the end. Retrieval practice beats re-reading!":"✂️ Fold along the dotted line, read the question, say the answer, then unfold and check. Tick the ones you get right: ☐"}</div></div>
+    ${items.length?`<table class="ms-tab"><thead><tr><th>Question</th><th>${o.hide?"Write your answer":"Answer"}</th></tr></thead><tbody>${rows}</tbody></table>${key}`:`<p class="ms-empty">🎉 No mistakes to show${o.topic!=="all"?" for this topic":""}! Questions you get wrong, and cards you mark as still learning, will appear here.</p>`}
+    <p class="ms-foot">Mistakes are how memories get stronger: getting it wrong, then checking, beats re-reading. 🐀 Professor Squeaks</p></div>`; }
+function openMistakes(){ const all=msItems(), topics=[...new Set(all.map(x=>x.d.t))];
+  const o={topic:"all", max:30, hide:false, why:true}, ov=document.createElement("div"); ov.className="overlay rc-overlay ms-overlay";
+  ov.innerHTML=`<div class="cert-tools rc-tools ms-tools">
+      <label>Topic <select id="msT" class="search"><option value="all">All topics</option>${topics.map(t=>`<option>${esc(t)}</option>`).join("")}</select></label>
+      <label>How many <select id="msN" class="search"><option>15</option><option selected>30</option><option>60</option><option value="9999">All</option></select></label>
+      <label class="ms-chk"><input type="checkbox" id="msH"> Quiz version (answers at the end)</label>
+      <label class="ms-chk"><input type="checkbox" id="msW" checked> Explanations</label>
+      <button class="btn good" id="msP">🖨️ Print / save PDF</button><button class="btn ghost" id="msC">Close</button></div>
+    <div id="msOut"></div>`;
+  document.body.appendChild(ov); ov.scrollTop=0;
+  const draw=()=>{ $("#msOut").innerHTML=msSheetHTML(o); }; draw();
+  const close=()=>{ ov.remove(); document.body.classList.remove("printing-ms"); document.removeEventListener("keydown",k,true); };
+  const k=e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } }; document.addEventListener("keydown",k,true);
+  $("#msT").onchange=e=>{ o.topic=e.target.value; draw(); }; $("#msN").onchange=e=>{ o.max=+e.target.value; draw(); };
+  $("#msH").onchange=e=>{ o.hide=e.target.checked; draw(); }; $("#msW").onchange=e=>{ o.why=e.target.checked; draw(); };
+  $("#msC").onclick=close; ov.onclick=e=>{ if(e.target===ov) close(); };
+  $("#msP").onclick=()=>{ document.body.classList.add("printing-ms"); track("mistakes_print", String(Math.min(o.max, all.length))); window.print(); setTimeout(()=>document.body.classList.remove("printing-ms"),500); }; }
 function openTermReport(){
   const tm=termNow(), o=document.createElement("div"); o.className="overlay rc-overlay";
   o.innerHTML=`<div class="cert-tools rc-tools"><label>Name on report <input id="rcName" class="search" maxlength="24" value="${esc(G.name||"")}" placeholder="Type your name"></label><button class="btn" id="rcPic">📸 Save picture</button><button class="btn ghost" id="rcPrint">🖨️ Print / PDF</button><button class="btn ghost" id="rcClose">Close</button></div>${termReportHTML()}`;
