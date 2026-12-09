@@ -4661,7 +4661,7 @@ function denLambTalk(l){ const b=l.querySelector(".den-say"); if(b) b.remove(); 
 function denGuestPool(){
   if(denTime()==="night") return [{k:"owl", pet:"owl", name:"Socrates the owl", lines:["Hoot! Up late? Sleep helps you remember what you revised today.","Night owls still need sleep. Hoot hoot!"]}];
   // your other unlocked pets pop round to visit (twice as likely as the other guests)
-  const pets=Object.entries(PETS).filter(([k])=>k!==petKind() && petUnlocked(k)).map(([k,P])=>({k, pet:k, name:`${(G.pet&&G.pet.names&&G.pet.names[k])||P.def} the ${P.noun}`, lines:[PET_SAYS[k]||"Hello!", P.fact||"", `I'm one of your pets too! Switch to me in the ${PETS.rat.icon} Squeaks tab.`].filter(Boolean)}));
+  const pets=Object.entries(PETS).filter(([k])=>k!==petKind() && petUnlocked(k)).map(([k,P])=>({k, pet:k, name:k==="rat"?"Professor Squeaks":`${(G.pet&&G.pet.names&&G.pet.names[k])||P.def} the ${P.noun}`, lines:[PET_SAYS[k]||"Hello!", P.fact||"", `I'm one of your pets too! Switch to me in the ${PETS.rat.icon} Squeaks tab.`].filter(Boolean)}));
   return DEN_GUESTS.concat(pets, pets); }
 function denGuestVisit(){
   const room=document.querySelector(".den-room"); if(!room || room.querySelector(".den-visitor") || document.hidden || TEACHER) return;
@@ -5214,7 +5214,7 @@ document.addEventListener("keydown",e=>{ if(arc.phase!=="psychle" || e.target.ma
 /* ================= REVISION PETS ================= */
 // Professor Squeaks is everyone's first pet. The others unlock as you KNOW more of the cards (% of all cards).
 const PETS = {
-  rat:   {title:"Lab Rat", noun:"lab rat", icon:"🐀", def:"Professor Squeaks", at:0,   treat:["🧀","Cheese"], pr:["him","he","his"], topic:""},
+  rat:   {title:"Professor Squeaks", noun:"rat", icon:"🐀", def:"Professor Squeaks", at:0,   treat:["🧀","Cheese"], pr:["him","he","his"], topic:""},
   bee:   {title:"Von Frisch's Bee", noun:"bee", icon:"🐝", def:"Waggles", at:20, treat:["🌼","Pollen"], pr:["her","she","her"], topic:"Language, thought & communication", fact:"Worker bees are all female. Von Frisch found they dance to tell each other where food is."},
   teddy: {title:"Naughty Teddy", noun:"teddy", icon:"🧸", def:"Teddy", at:40, treat:["🍯","Honey"], pr:["him","he","his"], topic:"Development", fact:"In McGarrigle and Donaldson's study, 'naughty teddy' messed up the counters, and far more children could conserve."},
   goat:  {title:"Gibson's Mountain Goat", noun:"mountain goat", icon:"🐐", def:"Cliff", at:60, treat:["🌿","Grass"], pr:["him","he","his"], topic:"Perception", fact:"Gibson and Walk tested baby goats on the visual cliff too: none of them would step onto the 'deep' side."},
@@ -6237,7 +6237,7 @@ function starterHTML(){ const st=G.starter, n=Math.min(10,(G.st.cards||0)-(st.c0
   return `<div class="starter"><h3>👋 Let's get you started</h3><ol class="st-steps">
     ${step(0,"Pick your topic","Choose what you're revising right now",`<button class="btn" id="stTopic">Pick a topic</button>`)}
     ${step(1,"Do 10 cards",st.s>=1?`${Math.max(0,n)} of 10 done`:"Answer 10 flashcards to warm up",`<button class="btn" id="stCards">${n>0?"Keep going":"Start"}</button>`)}
-    ${step(2,"Meet Professor Squeaks","Your revision lab rat grows as you revise",`<button class="btn" id="stPet">Say hello 🐀</button>`)}
+    ${step(2,"Meet Professor Squeaks","He grows as you revise",`<button class="btn" id="stPet">Say hello 🐀</button>`)}
     </ol><button class="linkbtn st-skip" id="stSkip">Show me everything now</button></div>`; }
 function starterTopics(){ const o=document.createElement("div"); o.className="overlay"; const T=TOPICS.filter(t=>taught(t.key));
   o.innerHTML=`<div class="levelup tour st-pick" role="dialog" aria-modal="true" aria-labelledby="stpH"><h3 id="stpH">What are you revising?</h3><p class="muted" style="text-align:center;margin:0 0 10px">Pick the topic you're doing in class. You can change it any time.</p>
@@ -6667,7 +6667,7 @@ const TOUR = [
   ["🗂️","Flashcards","<p>Pick your topics, then answer each card.</p><ul><li><b>Multiple choice</b>: press A–D or tap an answer.</li><li><b>🔤 Gap fill</b> and <b>✍️ Type it</b>: type your answer and it's marked for you. These earn <b>2× XP</b>.</li></ul><p>Cards you get wrong come back until you know them.</p><p>🎯 Topics unlock in <b>stages</b>: get every topic to 20% known before any goes further, then 40%, and so on.</p>"],
   ["📝","Quiz","<p>Quick quizzes, 9-mark practice, <b>🧩 Exam skills</b> (2× XP) and full <b>mock papers</b> for Paper 1 and Paper 2.</p><p>Parents can test you too in <b>👪 Parent mode</b>.</p>"],
   ["🕹️","Arcade","<p>Boss battles, Psychle, Swipe Sort, Which Study?, Study Matcher, Spot the Flaw and more.</p><p>Check the <b>Game of the day</b> for bonus XP.</p>"],
-  ["🐀","Level up","<p>Every answer earns XP. Climb 80 levels, keep your 🔥 streak, collect badges and unlock themes.</p><p>Your lab rat, <b>Professor Squeaks</b>, grows as you revise and gets sleepy if you stay away. Know more cards to unlock five more pets!</p><p>Psst… there are secret scrolls hidden around the site. 📜</p>"],
+  ["🐀","Level up","<p>Every answer earns XP. Climb 80 levels, keep your 🔥 streak, collect badges and unlock themes.</p><p><b>Professor Squeaks</b> grows as you revise and gets sleepy if you stay away. Know more cards to unlock five more pets!</p><p>Psst… there are secret scrolls hidden around the site. 📜</p>"],
   ["💾","Keep your progress safe","<p>Your progress is saved in <b>this browser only</b>. Nothing goes online.</p><p>Back it up in the <b>💾 Save</b> tab every week or so, especially before you change phone or clear your browser.</p><p>Good luck. Keep right on! 💙</p>"],
 ];
 // bump WHATS_NEW_V and edit WHATS_NEW when you add features; returning students see it once
