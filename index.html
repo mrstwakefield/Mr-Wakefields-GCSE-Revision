@@ -573,6 +573,9 @@ body[data-starter="2"] #tab-pet{animation:stPulse 1.4s ease-in-out infinite;bord
 .tp-rocket{top:auto;bottom:-4px;animation:trFlame 1s ease-in forwards}@keyframes trFlame{0%{opacity:0}10%{opacity:1;transform:translate(-50%,0) scale(1.4)}60%{opacity:0;transform:translate(-50%,-110px)}100%{opacity:0}}
 .trick-finale .pet-svg{animation:trSpin .8s ease-in-out 2}
 .tp-finale{font-size:30px;animation:trBoom 1.6s ease-out forwards}@keyframes trBoom{0%{opacity:0;transform:translate(-50%,10px) scale(.3)}30%{opacity:1;transform:translate(-50%,-30px) scale(1.3)}100%{opacity:0;transform:translate(-50%,-50px) scale(1.6)}}
+.den-tricks{margin-top:8px}
+.pet-sparkler .spk{animation:spk .25s steps(2) infinite;transform-origin:0 0}@keyframes spk{50%{transform:rotate(15deg) scale(.85)}}
+@media (prefers-reduced-motion:reduce){.pet-sparkler .spk{animation:none}}.den-pet.tricking{z-index:9!important}.den-pet.tricking~.den-visitor .dv-say{opacity:.25!important}
 .trick-dead .pet-svg{animation:trDead 1.6s ease-in-out;transform-origin:50% 80%}@keyframes trDead{20%,80%{transform:rotate(180deg) translateY(-10px)}}
 .trick-row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:10px;font-size:14px}.trick-b{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.trick-b:hover{border-color:var(--ink)}.trick-next{font-size:13px}
 .buddy{position:fixed;left:12px;bottom:-140px;z-index:8600;display:flex;align-items:flex-end;gap:4px;pointer-events:none;transition:bottom .45s cubic-bezier(.2,1.4,.4,1)}.buddy.in{bottom:-12px}
@@ -1536,6 +1539,10 @@ body.fx-tickpad{padding-bottom:32px}
 @media (prefers-reduced-motion:reduce){.fes-lights i,.fes-float{animation:none}}
 :root[data-skin="halloween"]{--paper:#1A1020;--card:#2A1830;--ink:#FFEFD6;--muted:#CDB3A8;--line:#4A2A40;--soft:#33203A;--good:#FF9F1C;--good-bg:#3D2A10;--warn:#FF6B6B;--warn-bg:#3D1418;color-scheme:dark}
 :root[data-skin="halloween"] .h1t::after{content:" 🎃"}
+:root[data-skin="bonfire"]{--paper:#0F1430;--card:#1A2048;--ink:#FFF1DE;--muted:#C9C0D8;--line:#2E3566;--soft:#232A58;--good:#FF8A1E;--good-bg:#3A2410;--warn:#FF6B6B;--warn-bg:#3D1418;color-scheme:dark}
+:root[data-skin="bonfire"] body{background-image:radial-gradient(ellipse 120% 40% at 50% 115%,rgba(255,122,24,.45),transparent 60%),linear-gradient(180deg,#0A0E26,#151A40);background-attachment:fixed}
+:root[data-skin="bonfire"] .h1t::after{content:" 🎆🔥"}
+:root[data-skin="bonfire"] .btn.good{color:#1A1020}
 .fes-moon{position:absolute;top:7vh;right:5vw;font-size:96px;line-height:1;filter:drop-shadow(0 0 26px rgba(255,236,170,.7));animation:fesBob 8s ease-in-out infinite}
 @keyframes fesBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 .fes-hang{position:absolute;left:0;right:0;top:0;height:130px}
@@ -3310,6 +3317,7 @@ const THEMES = [
   {k:"vaisakhi", name:"🌾 Vaisakhi Harvest", note:"Seasonal: answer 10 questions around Vaisakhi to unlock it", hol:"vaisakhi", lvl:0, sw:["#FFF6DC","#3A2A08","#F2A900"]},
   {k:"eot", name:"🎄 School's Out for Christmas", note:"End of term: answer 10 questions on any day in the last week before the Christmas holidays to unlock it. Yours to keep!", eot:1, lvl:0, sw:["#8E1B1B","#FFF6E8","#F7C948"]},
   {k:"xmas", name:"🎄 Christmas Cosy", note:"Seasonal: answer 10 questions between 11 and 26 December to unlock it", hol:"christmas", lvl:0, sw:["#1E3A2B","#FFF6E8","#FFC857"]},
+  {k:"bonfire", name:"🎆 Bonfire Night", note:"Seasonal: answer 10 questions in Bonfire Night week (1 to 7 November) to unlock it", hol:"bonfire", lvl:0, sw:["#0F1430","#FFF1DE","#FF8A1E"]},
   {k:"halloween", name:"🎃 Spooky Season", note:"Seasonal: answer 10 questions in Halloween week to unlock it", hol:"halloween", lvl:0, sw:["#1A1020","#FFEFD6","#FF9F1C"]},
   {k:"habit", name:"🌱 Habit Formed", note:"7 days in a row: practice strengthens the connections between neurons (Hebb)", days:7, lvl:0, sw:["#EAF7EE","#12301F","#1E8A4C"]},
   {k:"consolidated", name:"🧠 Consolidated", note:"A month of daily revision: your memories are consolidating into long-term memory", days:30, lvl:0, sw:["#0E1430","#EEF0FF","#7CE0C3"]},
@@ -3621,6 +3629,7 @@ Object.assign(THEME_FX, {
   easter:{start(el){ festiveFX(el,{rise:["🥚","🐣","🌷","🌼","🥚","🐰"], riseMs:1800}); }},
   holi:{start(el){ festiveFX(el,{powder:["#FF4FA3","#FFD23F","#2EC4B6","#7B5BE0","#FF7A00","#2E86FF"]}); }},
   vaisakhi:{start(el){ festiveFX(el,{rise:["🌼","🌾","🌼","🌻"], riseMs:2000, sparkle:"#F2A900"}); }},
+  bonfire:{start(el){ fireworksFX(el); festiveFX(el,{rise:["✨","🎇","✨","🔥"], riseMs:2400}); }},
   halloween:{start(el){ festiveFX(el,{moon:"🌕", float:["🎃",7], rise:["🦇","🦇","👻","🦇","🕸️"], riseMs:2200}); }},
   eot:{start(el){ festiveFX(el,{snow:110, lights:true, rise:["🎒","📚","✏️","🎁","⭐","✈️","🎉"], riseMs:2000}); }},
   xmas:{start(el){ festiveFX(el,{snow:160, lights:true, rise:["🎁","⭐","🎁","🔔","🦌"], riseMs:2600}); }},
@@ -4289,7 +4298,7 @@ function denItemHTML(it, big){
 function denTime(){ const h=new Date().getHours(); return h>=21||h<6 ? "night" : h<12 ? "morning" : h<17 ? "day" : "evening"; }
 /** What the window shows: the season or festival outside, under a sky that follows the time of day. */
 function denWindow(){ const t=today(), md=t.slice(5), h=holsNow()[0], tm=denTime(); let w;
-  if(NY_YEAR()) w={sky:"#1A1440", out:"🎆", fest:1}; else if(h) w={sky:h.id==="halloween"?"#2A1430":"#1B2A4A", out:h.acc[0], fest:1};
+  if(NY_YEAR()) w={sky:"#1A1440", out:"🎆", fest:1}; else if(h) w={sky:h.id==="halloween"?"#2A1430":h.id==="bonfire"?"#10143A":"#1B2A4A", out:h.id==="bonfire"?"🎆":h.acc[0], fest:1};
   else if(md>="12-01"||md<="02-15") w={sky:"#C9DDEE", out:"❄️", snow:1}; else if(md>="03-01"&&md<="05-31") w={sky:"#BFE6FF", out:"🌸"};
   else if(md>="06-01"&&md<="08-31") w={sky:"#9FD8FF", out:"☀️"}; else w={sky:"#E8C9A0", out:"🍂"};
   if(w.fest){ if(tm==="night"||tm==="evening") w.stars=1; }
@@ -4310,6 +4319,7 @@ const DEN_DECOR = {
   holi:{flags:["#FF4FA3","#FFD23F","#2EC4B6","#7B5BE0","#FF7A00"], sill:"🎨", floor:["🌈","🎨"]},
   vaisakhi:{hang:"🌼", sill:"🌾", floor:["🌾","🌻"]},
   halloween:{hang:"🦇", sill:"🕯️", floor:["🎃","🎃"], web:1},
+  bonfire:{hang:"✨", sill:"🧤", floor:["🔥","🍎"]},
 };
 function denDecorHTML(){
   const ids=[...(NY_YEAR()?["newyear"]:[]), ...holsNow().map(x=>x.id)].filter(k=>DEN_DECOR[k]); if(!ids.length) return "";
@@ -4506,6 +4516,7 @@ const DEN_SEASON_GUESTS = {
   halloween:{k:"pumpkin", e:"🎃", name:"Pumpkin Jack", lines:["Boo! Did you jump? That's your fight-or-flight response, powered by adrenaline.","When you're scared, your sympathetic nervous system makes your heart race. Boo!"]},
   christmas:[{k:"reindeer", e:"🦌", name:"Dasher the reindeer", lines:["Reindeer can see ultraviolet light. Human eyes can't!","Santa trains us with carrots. Positive reinforcement works on reindeer too."]},
     {k:"santa", e:"🎅", name:"Santa", night:1, lines:["Ho ho ho! I make a list and check it twice. That's test-retest reliability!","I see you when you're sleeping… for a naturalistic observation, of course. Ho ho ho!","Little and often is the best present you can give your memory. Ho ho ho!","Squeaks has been very good this year. Mostly. Apart from the textbook chewing."]}],
+  bonfire:{k:"hedgehog", e:"🦔", name:"Hazel the hedgehog", night:1, lines:["Please check bonfires before you light them: hedgehogs like me love to snooze in the pile!","BANG! Fireworks make my heart race. That's the fight-or-flight response: adrenaline from my sympathetic nervous system.","Remember, remember the 5th of November… memory works best with rehearsal, so say it twice!","Ooh, sparklers! Write your name in the air and you'll see a trail. That's your eyes' persistence of vision."]},
   easter:{k:"chick", e:"🐣", name:"The Easter chick", lines:["Cheep! I followed the first thing I saw after hatching. Imprinting, just like Lorenz's geese!","Imprinting has to happen soon after hatching. That's called a critical period."]},
 };
 const denSeasonGuest = () => { const h=holsNow().find(x=>DEN_SEASON_GUESTS[x.id]); if(!h) return null; const v=DEN_SEASON_GUESTS[h.id]; return Array.isArray(v) ? v[Math.floor(Math.random()*v.length)] : v; };
@@ -4591,7 +4602,8 @@ function denHTML(){
       ${webs?'<button class="den-web wl" aria-label="Cobweb: answer a question to clear it">🕸️</button>':""}${webs>1?'<button class="den-web wr" aria-label="Cobweb: answer a question to clear it">🕸️</button>':""}
       <div class="den-shade" aria-hidden="true"></div>
     </div>
-    <div class="den-tools"><button class="btn ghost" id="denStyle">🎨 Room style</button><button class="btn ghost" id="denSetsB">📦 Sets ${nSets}/${DEN_SETS.length}</button><button class="btn ghost" id="denSnap">📸 Photo</button><span class="den-tummy" id="denTummy"></span></div>
+    <div class="den-tools"><button class="btn ghost" id="denStyle">🎨 Room style</button><button class="btn ghost" id="denSetsB">📦 Sets ${nSets}/${DEN_SETS.length}</button><button class="btn ghost" id="denSnap">📸 Photo</button>${tricksKnown().length?`<button class="btn ghost" id="denTricksB" aria-expanded="false">🎓 Tricks ${tricksKnown().length}</button>`:""}<span class="den-tummy" id="denTummy"></span></div>
+    <div class="trick-row den-tricks" id="denTricks" hidden>${tricksKnown().map(t=>`<button class="trick-b" data-dtrick="${t[1]}">${t[3]} ${esc(t[2])}</button>`).join("")}</div>
     ${G.acc&&G.acc.own.length?`<div class="acc-pick den-acc"><b>👕 Dress ${esc(G.pet.name)}</b> ${accButtons()}</div>`:""}
     <p class="muted" style="font-size:13px;margin:8px 0 0">🪙 Earn coins: 1 for each right answer (up to 60 a day), 10 for hitting your daily goal, 25 for beating a boss, 30 for escaping the weekly escape room, ${DEN_SET_COINS} for completing a room set, and some mystery boxes.${wheelPlaced()?` 🛞 The wheel turns while you answer questions: 20 minutes in a row earns 5 minutes of double XP on flashcards (${Math.floor(((G.wheel||{}).run||0)/60)}/20 min so far).`:` Tip: buy the 🛞 exercise wheel for the corner. 20 minutes of revision in a row earns double XP!`}${nGuests?` 👋 Visitors so far: ${nGuests}.`:""}</p></div>`;
 }
@@ -4660,7 +4672,7 @@ const DIVE_SUIT=`<svg viewBox="0 0 60 92" width="54" height="83" aria-hidden="tr
   <circle cx="30" cy="23" r="11.5" fill="rgba(255,255,255,.18)"/>
 </svg>`;
 // what shows through the helmet window: [emoji, size, x shift, y shift]
-const DIVE_FACE={reindeer:["🦌",32,7,8], santa:["🎅",17,0,0], pumpkin:["🎃",17,0,0], chick:["🐥",17,0,0], owl:["🦉",17,0,1], rat:["🐭",17,0,0], bee:["🐝",17,0,0], teddy:["🧸",17,0,0], goat:["🐐",30,6,6], finch:["🐦",30,5,5], alien:["👽",17,0,0], rabbit:["🐰",17,0,0], snake:["🐍",28,4,4], sheep:["🐑",30,6,6]};
+const DIVE_FACE={reindeer:["🦌",32,7,8], santa:["🎅",17,0,0], pumpkin:["🎃",17,0,0], hedgehog:["🦔",17,0,0], chick:["🐥",17,0,0], owl:["🦉",17,0,1], rat:["🐭",17,0,0], bee:["🐝",17,0,0], teddy:["🧸",17,0,0], goat:["🐐",30,6,6], finch:["🐦",30,5,5], alien:["👽",17,0,0], rabbit:["🐰",17,0,0], snake:["🐍",28,4,4], sheep:["🐑",30,6,6]};
 function diverHTML(g){ const f=DIVE_FACE[g.pet||g.k] || [g.pet?PETS[g.pet].icon:g.e, 17, 0, 0];
   return `<span class="diver">${DIVE_SUIT}<i class="dface"><i style="font-size:${f[1]}px;transform:translate(${f[2]}px,${f[3]}px)">${f[0]}</i></i></span>`; }
 /* ---- Solomon the sheep: hay bales and two lambs that follow her everywhere (follow the flock!) ---- */
@@ -4694,7 +4706,14 @@ function denGuestVisit(){
   setTimeout(()=>{ el.classList.remove("in"); el.classList.add("out"); setTimeout(()=>el.remove(), reduced()?0:2300); }, 12000); }
 function denGuestTalk(el){ const g=denGuestPool().concat(DEN_GUESTS, Object.values(DEN_SEASON_GUESTS).flat()).find(x=>x.k===el.dataset.g); if(!g) return;
   const i=(+el.dataset.i+1)%g.lines.length; el.dataset.i=i; const s=el.querySelector(".dv-say"); if(s) s.innerHTML=`<b>${esc(g.name)}:</b> ${esc(g.lines[i])}`; sfx("tick"); }
-setInterval(()=>{ if(!DEN_OPEN) return; const r=Math.random(); if(r<.35) denGuestVisit(); else if(r<.5 && xmasNow()) denSleigh(); }, 20000);
+setInterval(()=>{ if(!DEN_OPEN) return; const r=Math.random(); if(r<.35) denGuestVisit(); else if(r<.5 && xmasNow()) denSleigh(); else if(r<.72) denDoTrick(); }, 20000);
+/** The pet does a trick in the den: the one you picked, or a random one it knows when it feels like showing off. */
+function denDoTrick(k, asked){ const pet=document.querySelector(".den-room .den-pet"); if(!pet || TEACHER) return;
+  if(DEN_ACT && DEN_ACT.nap){ if(asked){ denSay(pet, "💤 Zzz… too sleepy for tricks. Try later!"); sfx("snore"); } return; }
+  if(DEN_EATING || pet.classList.contains("walking")){ if(asked) setTimeout(()=>denDoTrick(k, asked), 900); return; }
+  const known=tricksKnown(); if(!known.length) return; const t=k ? known.find(x=>x[1]===k) : known[Math.floor(Math.random()*known.length)]; if(!t) return;
+  pet.classList.add("tricking"); clearTimeout(pet._tk); pet._tk=setTimeout(()=>pet.classList.remove("tricking"), 2700);
+  petTrick(pet.querySelector(".den-pose"), t[1]); denSay(pet, t[4] || (asked ? `${t[3]} ${t[2]}!` : `${t[3]} Look! ${t[2]}!`)); }
 /* ---- Den photo: a picture of the den, made on this device (nothing is uploaded) ---- */
 async function denSnap(){
   const room=document.querySelector(".den-room"), btn=$("#denSnap"); if(!room) return;
@@ -4736,6 +4755,7 @@ function denWire(){
   const st=$("#denStyle"); if(st) st.onclick=denStyleOpen;
   const sb=$("#denSetsB"); if(sb) sb.onclick=denSetsOpen;
   const sn=$("#denSnap"); if(sn) sn.onclick=denSnap;
+  const tb=$("#denTricksB"), tr=$("#denTricks"); if(tb && tr){ tb.onclick=()=>{ tr.hidden=!tr.hidden; tb.setAttribute("aria-expanded", String(!tr.hidden)); }; tr.querySelectorAll("[data-dtrick]").forEach(b=>b.onclick=()=>denDoTrick(b.dataset.dtrick, true)); }
   const go=$("#denGo"); if(go) go.onclick=()=>{ DEN_OPEN=!DEN_OPEN; const box=document.querySelector(".den-box");
     if(DEN_OPEN && !box){ document.querySelector(".pet-box").insertAdjacentHTML("afterend", denHTML()); denWire(); document.querySelector(".den-box").scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); setTimeout(()=>{ if(DEN_OPEN && Math.random()<.5) denGuestVisit(); }, 4000);
       if(xmasNow() && G.sleighSeen!==today()){ G.sleighSeen=today(); setTimeout(()=>{ if(DEN_OPEN) denSleigh(); }, 2500); } }
@@ -6025,10 +6045,21 @@ function weakestTopic(){
 function selectTopics(keys){ store.sel=[...keys]; save(); renderChips(); topicsChanged(); }
 const ACC_POS={"🎩":["head",0,-12,30,0],"👑":["head",0,-9,24,0],"🕶️":["eyes",0,1,30,0],"🎀":["head",17,2,18,20],"🧣":["neck",0,2,28,0],"🎓":["head",0,-8,28,-8],"🌸":["head",-18,3,16,-15],"⭐":["chest",0,0,16,0],
   "🥽":["eyes",0,0,32,0],"🥼":["body",0,0,38,0],"🧪":["paw",0,-4,22,-25],"🔬":["front",0,0,34,0],"🧬":["float",0,0,22,15],"🧠":["chest",0,0,16,0],"⚗️":["side",0,0,26,0],"🩺":["neck",0,3,24,0],"🧲":["paw",0,-2,22,-35],"📋":["paw",-2,0,24,-10],
-  "🌙":["float",0,0,24,-15],"🏮":["paw",0,0,24,0],"🪔":["front",0,0,30,0],"🧧":["paw",0,-2,22,-10],"🕎":["front",0,-4,32,0],"🐣":["front",0,0,28,0],"🌈":["float",0,2,26,0],"🌾":["paw",0,-6,26,-15],"🎃":["side",0,0,28,0],"🎄":["side",0,-6,32,0]};
+  "🌙":["float",0,0,24,-15],"🏮":["paw",0,0,24,0],"🪔":["front",0,0,30,0],"🧧":["paw",0,-2,22,-10],"🕎":["front",0,-4,32,0],"🐣":["front",0,0,28,0],"🌈":["float",0,2,26,0],"🌾":["paw",0,-6,26,-15],"🎃":["head",0,0,0,0],"🎄":["head",0,0,0,0],"🎇":["paw",0,0,0,0]};
 const accPos = acc => acc ? (ACC_POS[acc] || (acc==="santahat"||acc==="antlers" ? ["head",0,0,0,0] : acc==="jumper" ? ["body",0,0,0,0] : /^ny\d{4}$/.test(acc) ? ["eyes",0,0,0,0] : null)) : null;
 /** A drawn Santa hat (no emoji exists), centred at x,y on the pet's head. */
 const santaHatSVG = (x,y,s=1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 4 C-18 -18 4 -30 20 -20 C26 -16 30 -8 32 2 C24 -6 14 -10 8 -6 C14 -2 18 2 20 6 Z" fill="#D62828"/><path d="M-22 4 C-18 -18 4 -30 20 -20" fill="none" stroke="#A61B1B" stroke-width="2" opacity=".5"/><rect x="-26" y="1" width="50" height="11" rx="5.5" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1"/><circle cx="33" cy="4" r="6.5" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1"/></g>`;
+/** A carved pumpkin worn as a hat, and a little Christmas tree hat with baubles. */
+const pumpkinHatSVG = (x,y) => `<g transform="translate(${x} ${y+4})"><path d="M-2 -24 q2 -8 8 -10" stroke="#3E7A2E" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M4 -27 q9 -6 14 0 q-7 4 -14 0z" fill="#58A83A"/>
+  <ellipse cx="-11" cy="-10" rx="12" ry="13" fill="#E9761C"/><ellipse cx="11" cy="-10" rx="12" ry="13" fill="#E9761C"/><ellipse cx="0" cy="-10" rx="11" ry="14.5" fill="#F68D2E"/>
+  <path d="M-11 -22 q-4 12 0 24 M11 -22 q4 12 0 24" stroke="#C85F12" stroke-width="1.4" fill="none" opacity=".7"/>
+  <path d="M-11 -14 l4 -6 l4 6z M3 -14 l4 -6 l4 6z" fill="#4A2008"/><path d="M-10 -6 q10 7 20 0 l-3 3 l-3 -2 l-4 3 l-4 -3 l-3 2z" fill="#4A2008"/>
+  <path d="M-11 -14 l4 -6 l4 6z M3 -14 l4 -6 l4 6z" fill="#FFC94A" opacity=".45" transform="translate(0 1) scale(1 .8)"/></g>`;
+const treeHatSVG = (x,y) => `<g transform="translate(${x} ${y+6})"><rect x="-4" y="-4" width="8" height="7" rx="1.5" fill="#7A4A22"/>
+  <path d="M-22 -2 L0 -22 L22 -2Z" fill="#2E8B57"/><path d="M-17 -14 L0 -32 L17 -14Z" fill="#38A169"/><path d="M-12 -26 L0 -42 L12 -26Z" fill="#48BB78"/>
+  <path d="M-16 -6 q16 6 30 -2 M-11 -18 q11 5 22 -1" stroke="#F2C14E" stroke-width="1.6" fill="none"/>
+  ${[[-10,-6,"#E53E3E"],[8,-5,"#4DA8FF"],[0,-12,"#F2C14E"],[-6,-20,"#FF7AE0"],[7,-21,"#E53E3E"],[0,-30,"#4DA8FF"]].map(([a,b,c])=>`<circle cx="${a}" cy="${b}" r="2.6" fill="${c}"/>`).join("")}
+  <path d="M0 -51 l2.6 5.4 l5.8 .8 l-4.2 4 l1 5.8 l-5.2 -2.8 l-5.2 2.8 l1 -5.8 l-4.2 -4 l5.8 -.8z" fill="#FFD23F" stroke="#E0A800" stroke-width=".8"/></g>`;
 /** The accessory drawn inside the pet's SVG, placed relative to that animal's head, eyes and neck. */
 function accSVG(a){
   const acc=G.acc&&G.acc.on, P=accPos(acc); if(!P) return "";
@@ -6036,6 +6067,11 @@ function accSVG(a){
   const at={head:[hx,hy], eyes:[(ex1+ex2)/2,ey], neck:[nx,ny], chest:a.ch||[nx,ny+12], body:[nx+20,ny+16], paw:[nx-24,ny+16], front:[nx-40,108], side:[nx+58,108], float:[hx+38,hy+6]}[P[0]];
   const x=at[0]+P[1], y=at[1]+P[2];
   if(acc==="santahat") return `<g class="pet-acc">${santaHatSVG(hx, hy-1, .94)}</g>`;
+  if(acc==="🎃") return `<g class="pet-acc">${pumpkinHatSVG(hx, hy)}</g>`;
+  if(acc==="🎄") return `<g class="pet-acc">${treeHatSVG(hx, hy)}</g>`;
+  if(acc==="🎇") return `<g class="pet-acc pet-sparkler" transform="translate(${x} ${y}) scale(1.4)"><path d="M0 0 L-12 -30" stroke="#8A8F98" stroke-width="2.4" stroke-linecap="round"/><path d="M-1 1 L3 9" stroke="#6B4A2A" stroke-width="3" stroke-linecap="round"/>
+    <g transform="translate(-13 -32)"><g class="spk" stroke="#FFD23F" stroke-width="1.6" stroke-linecap="round">${Array.from({length:12},(_,i)=>{ const a=i*Math.PI/6, r=i%2?7:11; return `<path d="M${(Math.cos(a)*3).toFixed(1)} ${(Math.sin(a)*3).toFixed(1)} L${(Math.cos(a)*r).toFixed(1)} ${(Math.sin(a)*r).toFixed(1)}"/>`; }).join("")}</g>
+    <circle r="3.4" fill="#FFF6C8"/><circle r="5.5" fill="#FFB627" opacity=".35"/>${[[-9,-8],[10,-5],[6,9],[-8,7]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="1" fill="#FFE27A"/>`).join("")}</g></g>`;
   if(acc==="antlers") return `<g class="pet-acc" transform="translate(${hx} ${hy+4})" fill="none" stroke="#8B5A2B" stroke-width="4" stroke-linecap="round"><path d="M-10 0 C-14 -14 -22 -22 -30 -30 M-19 -15 L-30 -12 M-24 -23 L-22 -34"/><path d="M10 0 C14 -14 22 -22 30 -30 M19 -15 L30 -12 M24 -23 L22 -34"/><circle cx="0" cy="-2" r="0" /></g>`;
   if(acc==="jumper") return `<g class="pet-acc" transform="translate(${x} ${y})"><path d="M-14 -13 L-6 -16 Q0 -12 6 -16 L14 -13 L22 -2 L16 3 L12 -2 L12 16 L-12 16 L-12 -2 L-16 3 L-22 -2 Z" fill="#C8302F" stroke="#8E1F1E" stroke-width="1.2"/><path d="M-12 4 l4 -4 l4 4 l4 -4 l4 4 l4 -4 l4 4" fill="none" stroke="#FFFFFF" stroke-width="2"/><path d="M0 7 l-4 7 h8 z" fill="#2E8B57"/><circle cx="0" cy="6" r="1.4" fill="#F2C14E"/></g>`;
   if(/^ny\d{4}$/.test(acc)){ const yr=acc.slice(2), d=(ex2-ex1)/2, r=Math.max(8,Math.min(11,d*.9));   // New Year glasses, drawn to fit this pet's eyes
@@ -6058,6 +6094,7 @@ const HOLS = [
   {id:"holi", name:"Holi", greet:"Happy Holi 🌈", acc:["🌈","Holi rainbow"], theme:"holi", win:[["2027-03-21","2027-03-24"],["2028-03-10","2028-03-13"],["2029-02-28","2029-03-03"],["2030-03-19","2030-03-22"]]},
   {id:"vaisakhi", name:"Vaisakhi", greet:"Happy Vaisakhi 🌾", acc:["🌾","Wheat sheaf"], theme:"vaisakhi", yearly:["04-12","04-16"]},
   {id:"halloween", name:"Halloween", greet:"Happy Halloween 🎃", acc:["🎃","Pumpkin"], theme:"halloween", yearly:["10-24","10-31"]},
+  {id:"bonfire", name:"Bonfire Night", greet:"Remember, remember the 5th of November 🎆", acc:["🎇","Sparkler"], theme:"bonfire", yearly:["11-01","11-07"]},
   {id:"christmas", name:"Christmas", greet:"Merry Christmas 🎄", acc:["🎄","Christmas tree"], theme:"xmas", yearly:["12-11","12-26"]},
 ];
 /** The window a holiday is in today (its start date, used as a key), or null. */
@@ -6516,6 +6553,7 @@ function openTermReport(){
 const EVENTS = [
   {id:"firstwknd", rule:"firstWeekend", mult:2,   banner:"⚡ Double XP weekend: everything earns 2× XP"},
   {id:"halloween", from:"10-25", to:"10-31", mult:2, scope:"boss", banner:"🎃 Halloween Boss Rush: 2× XP in boss battles"},
+  {id:"bonfire",   from:"11-04", to:"11-06", mult:2, topics:["Memory"], banner:"🎆 Remember, remember: 2× XP on Memory for Bonfire Night"},
   {id:"advent",    from:"12-01", to:"12-24", gold:2, banner:"🎄 Advent: golden cards are twice as common"},
   {id:"mock",      from:"2026-11-20", to:"2026-12-11", year:"y11", mult:1.5, topics:MOCK_TOPICS, banner:"🎯 Mock countdown: 1.5× XP on mock topics"},
   {id:"perctest",  from:"2026-12-08", to:"2026-12-15", year:"y10", mult:1.5, topics:["Perception"], banner:"👁️ Perception test countdown: 1.5× XP on Perception"},
