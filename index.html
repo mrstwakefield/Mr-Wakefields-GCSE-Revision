@@ -574,6 +574,9 @@ body[data-starter="2"] #tab-pet{animation:stPulse 1.4s ease-in-out infinite;bord
 .trick-finale .pet-svg{animation:trSpin .8s ease-in-out 2}
 .tp-finale{font-size:30px;animation:trBoom 1.6s ease-out forwards}@keyframes trBoom{0%{opacity:0;transform:translate(-50%,10px) scale(.3)}30%{opacity:1;transform:translate(-50%,-30px) scale(1.3)}100%{opacity:0;transform:translate(-50%,-50px) scale(1.6)}}
 .den-tricks{margin-top:8px}
+.trick-pancake .pet-svg{animation:trHop .3s ease-in-out 2 alternate}
+.tp-pancake{font-size:26px;animation:pcFlip 1.6s ease-in-out forwards}
+@keyframes pcFlip{0%{opacity:0;transform:translate(-50%,10px) rotateX(0)}10%{opacity:1}45%{transform:translate(-50%,-60px) rotateX(540deg)}80%{opacity:1;transform:translate(-50%,6px) rotateX(1080deg)}100%{opacity:0;transform:translate(-50%,6px) rotateX(1080deg)}}
 .pet-sparkler .spk{animation:spk .25s steps(2) infinite;transform-origin:0 0}@keyframes spk{50%{transform:rotate(15deg) scale(.85)}}
 @media (prefers-reduced-motion:reduce){.pet-sparkler .spk{animation:none}}.den-pet.tricking{z-index:9!important}.den-pet.tricking~.den-visitor .dv-say{opacity:.25!important}
 .trick-dead .pet-svg{animation:trDead 1.6s ease-in-out;transform-origin:50% 80%}@keyframes trDead{20%,80%{transform:rotate(180deg) translateY(-10px)}}
@@ -1542,6 +1545,10 @@ body.fx-tickpad{padding-bottom:32px}
 :root[data-skin="bonfire"]{--paper:#0F1430;--card:#1A2048;--ink:#FFF1DE;--muted:#C9C0D8;--line:#2E3566;--soft:#232A58;--good:#FF8A1E;--good-bg:#3A2410;--warn:#FF6B6B;--warn-bg:#3D1418;color-scheme:dark}
 :root[data-skin="bonfire"] body{background-image:radial-gradient(ellipse 120% 40% at 50% 115%,rgba(255,122,24,.45),transparent 60%),linear-gradient(180deg,#0A0E26,#151A40);background-attachment:fixed}
 :root[data-skin="bonfire"] .h1t::after{content:" 🎆🔥"}
+:root[data-skin="pancake"]{--paper:#FFF6DD;--card:#FFFDF6;--ink:#3A2A12;--muted:#6E5A3A;--line:#F0DDA8;--soft:#FCEFC9;--good:#2F7A3A;--good-bg:#E2F2D9;--warn:#B23B1E;--warn-bg:#FCE3D8;color-scheme:light}
+:root[data-skin="pancake"] body{background-image:radial-gradient(circle at 30% 30%,rgba(255,255,255,.7) 0 3px,transparent 4px),radial-gradient(circle,#F7D58A 0 18px,#EBB956 19px 21px,transparent 22px),linear-gradient(180deg,#FFF6DD,#FCE8B8);background-size:120px 120px,120px 120px,100% 100%;background-position:0 0,60px 60px,0 0;background-attachment:fixed}
+:root[data-skin="pancake"] .h1t{color:#8A5A10}
+:root[data-skin="pancake"] .h1t::after{content:" 🥞🍋"}
 :root[data-skin="bonfire"] .btn.good{color:#1A1020}
 .fes-moon{position:absolute;top:7vh;right:5vw;font-size:96px;line-height:1;filter:drop-shadow(0 0 26px rgba(255,236,170,.7));animation:fesBob 8s ease-in-out infinite}
 @keyframes fesBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
@@ -3317,6 +3324,7 @@ const THEMES = [
   {k:"vaisakhi", name:"🌾 Vaisakhi Harvest", note:"Seasonal: answer 10 questions around Vaisakhi to unlock it", hol:"vaisakhi", lvl:0, sw:["#FFF6DC","#3A2A08","#F2A900"]},
   {k:"eot", name:"🎄 School's Out for Christmas", note:"End of term: answer 10 questions on any day in the last week before the Christmas holidays to unlock it. Yours to keep!", eot:1, lvl:0, sw:["#8E1B1B","#FFF6E8","#F7C948"]},
   {k:"xmas", name:"🎄 Christmas Cosy", note:"Seasonal: answer 10 questions between 11 and 26 December to unlock it", hol:"christmas", lvl:0, sw:["#1E3A2B","#FFF6E8","#FFC857"]},
+  {k:"pancake", name:"🥞 Pancake Day", note:"Seasonal: answer 10 questions on Pancake Day (Sunday to Shrove Tuesday) to unlock it", hol:"pancake", lvl:0, sw:["#FFF6DD","#3A2A12","#E39B17"]},
   {k:"bonfire", name:"🎆 Bonfire Night", note:"Seasonal: answer 10 questions in Bonfire Night week (1 to 7 November) to unlock it", hol:"bonfire", lvl:0, sw:["#0F1430","#FFF1DE","#FF8A1E"]},
   {k:"halloween", name:"🎃 Spooky Season", note:"Seasonal: answer 10 questions in Halloween week to unlock it", hol:"halloween", lvl:0, sw:["#1A1020","#FFEFD6","#FF9F1C"]},
   {k:"habit", name:"🌱 Habit Formed", note:"7 days in a row: practice strengthens the connections between neurons (Hebb)", days:7, lvl:0, sw:["#EAF7EE","#12301F","#1E8A4C"]},
@@ -3629,6 +3637,7 @@ Object.assign(THEME_FX, {
   easter:{start(el){ festiveFX(el,{rise:["🥚","🐣","🌷","🌼","🥚","🐰"], riseMs:1800}); }},
   holi:{start(el){ festiveFX(el,{powder:["#FF4FA3","#FFD23F","#2EC4B6","#7B5BE0","#FF7A00","#2E86FF"]}); }},
   vaisakhi:{start(el){ festiveFX(el,{rise:["🌼","🌾","🌼","🌻"], riseMs:2000, sparkle:"#F2A900"}); }},
+  pancake:{start(el){ festiveFX(el,{rise:["🥞","🍋","🧈","🍓","🥞","🍫"], riseMs:2000}); }},
   bonfire:{start(el){ fireworksFX(el); festiveFX(el,{rise:["✨","🎇","✨","🔥"], riseMs:2400}); }},
   halloween:{start(el){ festiveFX(el,{moon:"🌕", float:["🎃",7], rise:["🦇","🦇","👻","🦇","🕸️"], riseMs:2200}); }},
   eot:{start(el){ festiveFX(el,{snow:110, lights:true, rise:["🎒","📚","✏️","🎁","⭐","✈️","🎉"], riseMs:2000}); }},
@@ -4319,6 +4328,7 @@ const DEN_DECOR = {
   holi:{flags:["#FF4FA3","#FFD23F","#2EC4B6","#7B5BE0","#FF7A00"], sill:"🎨", floor:["🌈","🎨"]},
   vaisakhi:{hang:"🌼", sill:"🌾", floor:["🌾","🌻"]},
   halloween:{hang:"🦇", sill:"🕯️", floor:["🎃","🎃"], web:1},
+  pancake:{hang:"🍋", flags:["#F7C948","#FFF3C4","#F59E0B"], sill:"🧈", floor:["🥞","🍓"]},
   bonfire:{hang:"✨", sill:"🧤", floor:["🔥","🍎"]},
 };
 function denDecorHTML(){
@@ -4457,9 +4467,10 @@ function denTummy(){ const el=$("#denTummy"); if(!el) return; const h=HUNGER[hun
 
 /* ---- Tricks: one for every 100 right answers (operant conditioning, really) ---- */
 // [right answers needed, id, name, icon, optional line said in the den]
-const TRICKS = [[100,"wave","Wave","👋"],[150,"jump","Star jump","⭐"],[200,"spin","Spin","🌀"],[250,"shake","Shake it off","💦","Shake shake shake! Forgetting the wrong answers…"],[300,"roll","Roll over","🔄"],[350,"beg","Sit pretty","🥺","Pleeease? Positive reinforcement works on me!"],[400,"flip","Backflip","🤸"],[500,"juggle","Juggle","🤹"],[600,"dance","Disco dance","🪩"],[700,"moon","Moonwalk","🕺"],[850,"sing","Sing a song","🎵","🎵 Primacy, recency, la la la… 🎶"],[1000,"bow","Take a bow","🎩"],[1200,"magic","Vanish","🪄","Now you see me… now you don't! (That's an illusion, like Müller-Lyer.)"],[1500,"dead","Play dead","💤"],[1750,"hand","Handstand","🙃","Everything looks upside down! Good job my brain can adapt…"],[2000,"bell","Ring the bell","🔔","Ding! Bell means food now. Thanks, Pavlov! 🤤"],[2500,"hula","Hula hoop","⭕"],[3000,"rocket","Blast off","🚀","3… 2… 1… revision rocket!"],[4000,"finale","Grand finale","🎆","Thank you, thank you! 4000 right answers! 🎉"]];
-const TRICK_PROP = {juggle:()=>{ const t=(petOf().treat||["🧀"])[0]; return t+t+t; }, sing:()=>"🎵🎶", magic:()=>"🪄✨", bell:()=>"🔔", finale:()=>"🎆🎇🎆", dance:()=>"🪩", rocket:()=>"🔥", hula:()=>""};
-const tricksKnown = () => TRICKS.filter(t=>(G.st.right||0)>=t[0]);
+const TRICKS = [[100,"wave","Wave","👋"],[150,"jump","Star jump","⭐"],[200,"spin","Spin","🌀"],[250,"shake","Shake it off","💦","Shake shake shake! Forgetting the wrong answers…"],[300,"roll","Roll over","🔄"],[350,"beg","Sit pretty","🥺","Pleeease? Positive reinforcement works on me!"],[400,"flip","Backflip","🤸"],[500,"juggle","Juggle","🤹"],[600,"dance","Disco dance","🪩"],[700,"moon","Moonwalk","🕺"],[850,"sing","Sing a song","🎵","🎵 Primacy, recency, la la la… 🎶"],[1000,"bow","Take a bow","🎩"],[1200,"magic","Vanish","🪄","Now you see me… now you don't! (That's an illusion, like Müller-Lyer.)"],[1500,"dead","Play dead","💤"],[1750,"hand","Handstand","🙃","Everything looks upside down! Good job my brain can adapt…"],[2000,"bell","Ring the bell","🔔","Ding! Bell means food now. Thanks, Pavlov! 🤤"],[2500,"hula","Hula hoop","⭕"],[3000,"rocket","Blast off","🚀","3… 2… 1… revision rocket!"],[4000,"finale","Grand finale","🎆","Thank you, thank you! 4000 right answers! 🎉"],
+  [Infinity,"pancake","Pancake flip","🥞","Flip! Practice makes perfect: that's procedural memory! 🥞",()=>!!(G.flags&&G.flags.pancake)]];   // earned on Pancake Day
+const TRICK_PROP = {juggle:()=>{ const t=(petOf().treat||["🧀"])[0]; return t+t+t; }, sing:()=>"🎵🎶", pancake:()=>"🥞", magic:()=>"🪄✨", bell:()=>"🔔", finale:()=>"🎆🎇🎆", dance:()=>"🪩", rocket:()=>"🔥", hula:()=>""};
+const tricksKnown = () => TRICKS.filter(t=>t[5] ? t[5]() : (G.st.right||0)>=t[0]);
 function trickCheck(){ if(TEACHER) return; const n=G.st.right||0, t=TRICKS.find(x=>x[0]===n); if(!t) return; track("trick", t[1]);
   setTimeout(()=>{ toast(t[3], `${petShort()} learned a trick: ${t[2]}!`, `${n} right answers. Rewarded behaviour gets repeated: that's positive reinforcement! Tap ${petShort()} in the den to see it.`); sfx("badge"); }, 700); }
 function petTrick(host, k){
@@ -4467,7 +4478,7 @@ function petTrick(host, k){
   TRICKS.forEach(x=>host.classList.remove("trick-"+x[1])); host.querySelectorAll(".trick-prop").forEach(x=>x.remove()); void host.offsetWidth; host.classList.add("trick-"+k);
   const pr=document.createElement("span"); pr.className="trick-prop tp-"+k; pr.textContent=TRICK_PROP[k]?TRICK_PROP[k]():t[3]; host.appendChild(pr);
   setTimeout(()=>{ host.classList.remove("trick-"+k); pr.remove(); }, 1700); sfx("squeak"); G.st.tricks=(G.st.tricks||0)+1; }
-function trickRowHTML(){ const known=tricksKnown(), next=TRICKS.find(t=>(G.st.right||0)<t[0]);
+function trickRowHTML(){ const known=tricksKnown(), next=TRICKS.find(t=>!t[5] && (G.st.right||0)<t[0]);
   return `<div class="trick-row"><b>🎓 Tricks</b> ${known.map(t=>`<button class="trick-b" data-trick="${t[1]}">${t[3]} ${esc(t[2])}</button>`).join("")}${next?`<span class="muted trick-next">🔒 Next: ${esc(next[2])} at ${next[0]} right answers (${G.st.right||0} so far)</span>`:`<span class="muted trick-next">All tricks learned! 🏆</span>`}</div>`; }
 
 /* ---- Birthday: the anniversary of your first day revising ---- */
@@ -4517,6 +4528,7 @@ const DEN_SEASON_GUESTS = {
   christmas:[{k:"reindeer", e:"🦌", name:"Dasher the reindeer", lines:["Reindeer can see ultraviolet light. Human eyes can't!","Santa trains us with carrots. Positive reinforcement works on reindeer too."]},
     {k:"santa", e:"🎅", name:"Santa", night:1, lines:["Ho ho ho! I make a list and check it twice. That's test-retest reliability!","I see you when you're sleeping… for a naturalistic observation, of course. Ho ho ho!","Little and often is the best present you can give your memory. Ho ho ho!","Squeaks has been very good this year. Mostly. Apart from the textbook chewing."]}],
   bonfire:{k:"hedgehog", e:"🦔", name:"Hazel the hedgehog", night:1, lines:["Please check bonfires before you light them: hedgehogs like me love to snooze in the pile!","BANG! Fireworks make my heart race. That's the fight-or-flight response: adrenaline from my sympathetic nervous system.","Remember, remember the 5th of November… memory works best with rehearsal, so say it twice!","Ooh, sparklers! Write your name in the air and you'll see a trail. That's your eyes' persistence of vision."]},
+  pancake:{k:"chef", e:"🧑‍🍳", name:"Chef Crêpe", lines:["Flip! I've practised so much I don't even think about it now. That's procedural memory!","Smell is strongly linked to memory. The smell of pancakes might bring back a childhood memory!","Tell people these are posh pancakes and they say they taste better. Expectations change perception!","Lemon and sugar or chocolate? Everyone else picked chocolate, so… chocolate. Hello, conformity!"]},
   easter:{k:"chick", e:"🐣", name:"The Easter chick", lines:["Cheep! I followed the first thing I saw after hatching. Imprinting, just like Lorenz's geese!","Imprinting has to happen soon after hatching. That's called a critical period."]},
 };
 const denSeasonGuest = () => { const h=holsNow().find(x=>DEN_SEASON_GUESTS[x.id]); if(!h) return null; const v=DEN_SEASON_GUESTS[h.id]; return Array.isArray(v) ? v[Math.floor(Math.random()*v.length)] : v; };
@@ -4672,7 +4684,7 @@ const DIVE_SUIT=`<svg viewBox="0 0 60 92" width="54" height="83" aria-hidden="tr
   <circle cx="30" cy="23" r="11.5" fill="rgba(255,255,255,.18)"/>
 </svg>`;
 // what shows through the helmet window: [emoji, size, x shift, y shift]
-const DIVE_FACE={reindeer:["🦌",32,7,8], santa:["🎅",17,0,0], pumpkin:["🎃",17,0,0], hedgehog:["🦔",17,0,0], chick:["🐥",17,0,0], owl:["🦉",17,0,1], rat:["🐭",17,0,0], bee:["🐝",17,0,0], teddy:["🧸",17,0,0], goat:["🐐",30,6,6], finch:["🐦",30,5,5], alien:["👽",17,0,0], rabbit:["🐰",17,0,0], snake:["🐍",28,4,4], sheep:["🐑",30,6,6]};
+const DIVE_FACE={reindeer:["🦌",32,7,8], santa:["🎅",17,0,0], pumpkin:["🎃",17,0,0], hedgehog:["🦔",17,0,0], chef:["🧑‍🍳",17,0,0], chick:["🐥",17,0,0], owl:["🦉",17,0,1], rat:["🐭",17,0,0], bee:["🐝",17,0,0], teddy:["🧸",17,0,0], goat:["🐐",30,6,6], finch:["🐦",30,5,5], alien:["👽",17,0,0], rabbit:["🐰",17,0,0], snake:["🐍",28,4,4], sheep:["🐑",30,6,6]};
 function diverHTML(g){ const f=DIVE_FACE[g.pet||g.k] || [g.pet?PETS[g.pet].icon:g.e, 17, 0, 0];
   return `<span class="diver">${DIVE_SUIT}<i class="dface"><i style="font-size:${f[1]}px;transform:translate(${f[2]}px,${f[3]}px)">${f[0]}</i></i></span>`; }
 /* ---- Solomon the sheep: hay bales and two lambs that follow her everywhere (follow the flock!) ---- */
@@ -5271,7 +5283,9 @@ function petInit(){ G.pet=G.pet||{name:"Professor Squeaks", born:today(), stage:
   p.start=p.start||{}; p.start.rat=0; Object.keys(p.got).forEach(k=>{ if(k!=="rat" && p.start[k]===undefined) p.start[k]=G.st.cards||0; });
   p.stages=p.stages||{rat:p.stage||0}; return p; }
 const petKind = () => PETS[(G.pet&&G.pet.kind)||"rat"] ? (G.pet&&G.pet.kind)||"rat" : "rat";
-const petOf = () => PETS[petKind()];
+// on Pancake Day every pet eats pancakes
+const pancakeNow = () => { try{ return holsNow().some(h=>h.id==="pancake"); }catch(e){ return false; } };
+const petOf = () => pancakeNow() ? {...PETS[petKind()], treat:["🥞","Pancakes"]} : PETS[petKind()];
 const knownPct = () => DATA.length ? knownTotal()/DATA.length*100 : 0;
 const dailyDoneN = () => Object.values(G.daily||{}).filter(v=>v&&v.done).length;
 const petUnlocked = k => DEMO || k==="rat" || (PETS[k].lvl ? (lvlFor(G.xp)>=PETS[k].lvl || !!(G.pet&&G.pet.got&&G.pet.got[k])) : PETS[k].daily ? dailyDoneN() >= PETS[k].daily || !!(G.pet&&G.pet.got&&G.pet.got[k]) : PETS[k].streak ? (G.st.combo||0) >= PETS[k].streak : PETS[k].done ? topicFrac(PETS[k].done) >= 1-1e-9 : knownPct() >= PETS[k].at - 1e-9);
@@ -6045,7 +6059,7 @@ function weakestTopic(){
 function selectTopics(keys){ store.sel=[...keys]; save(); renderChips(); topicsChanged(); }
 const ACC_POS={"🎩":["head",0,-12,30,0],"👑":["head",0,-9,24,0],"🕶️":["eyes",0,1,30,0],"🎀":["head",17,2,18,20],"🧣":["neck",0,2,28,0],"🎓":["head",0,-8,28,-8],"🌸":["head",-18,3,16,-15],"⭐":["chest",0,0,16,0],
   "🥽":["eyes",0,0,32,0],"🥼":["body",0,0,38,0],"🧪":["paw",0,-4,22,-25],"🔬":["front",0,0,34,0],"🧬":["float",0,0,22,15],"🧠":["chest",0,0,16,0],"⚗️":["side",0,0,26,0],"🩺":["neck",0,3,24,0],"🧲":["paw",0,-2,22,-35],"📋":["paw",-2,0,24,-10],
-  "🌙":["float",0,0,24,-15],"🏮":["paw",0,0,24,0],"🪔":["front",0,0,30,0],"🧧":["paw",0,-2,22,-10],"🕎":["front",0,-4,32,0],"🐣":["front",0,0,28,0],"🌈":["float",0,2,26,0],"🌾":["paw",0,-6,26,-15],"🎃":["head",0,0,0,0],"🎄":["head",0,0,0,0],"🎇":["paw",0,0,0,0]};
+  "🌙":["float",0,0,24,-15],"🏮":["paw",0,0,24,0],"🪔":["front",0,0,30,0],"🧧":["paw",0,-2,22,-10],"🕎":["front",0,-4,32,0],"🐣":["front",0,0,28,0],"🌈":["float",0,2,26,0],"🌾":["paw",0,-6,26,-15],"🎃":["head",0,0,0,0],"🎄":["head",0,0,0,0],"🎇":["paw",0,0,0,0],"🍳":["paw",0,0,0,0]};
 const accPos = acc => acc ? (ACC_POS[acc] || (acc==="santahat"||acc==="antlers" ? ["head",0,0,0,0] : acc==="jumper" ? ["body",0,0,0,0] : /^ny\d{4}$/.test(acc) ? ["eyes",0,0,0,0] : null)) : null;
 /** A drawn Santa hat (no emoji exists), centred at x,y on the pet's head. */
 const santaHatSVG = (x,y,s=1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 4 C-18 -18 4 -30 20 -20 C26 -16 30 -8 32 2 C24 -6 14 -10 8 -6 C14 -2 18 2 20 6 Z" fill="#D62828"/><path d="M-22 4 C-18 -18 4 -30 20 -20" fill="none" stroke="#A61B1B" stroke-width="2" opacity=".5"/><rect x="-26" y="1" width="50" height="11" rx="5.5" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1"/><circle cx="33" cy="4" r="6.5" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1"/></g>`;
@@ -6069,6 +6083,7 @@ function accSVG(a){
   if(acc==="santahat") return `<g class="pet-acc">${santaHatSVG(hx, hy-1, .94)}</g>`;
   if(acc==="🎃") return `<g class="pet-acc">${pumpkinHatSVG(hx, hy)}</g>`;
   if(acc==="🎄") return `<g class="pet-acc">${treeHatSVG(hx, hy)}</g>`;
+  if(acc==="🍳") return `<g class="pet-acc" transform="translate(${x} ${y}) scale(1.25)"><path d="M1 3 L-9 -14" stroke="#3B3340" stroke-width="4" stroke-linecap="round"/><ellipse cx="-16" cy="-22" rx="13" ry="6" fill="#2F3440" transform="rotate(-20 -16 -22)"/><ellipse cx="-16" cy="-23" rx="10" ry="4" fill="#F2B84B" transform="rotate(-20 -16 -23)"/><ellipse cx="-18" cy="-24" rx="3" ry="1.4" fill="#FFF3C4" transform="rotate(-20 -18 -24)"/><circle cx="-13" cy="-24" r="1" fill="#C9831E"/><circle cx="-20" cy="-21" r=".9" fill="#C9831E"/></g>`;
   if(acc==="🎇") return `<g class="pet-acc pet-sparkler" transform="translate(${x} ${y}) scale(1.4)"><path d="M0 0 L-12 -30" stroke="#8A8F98" stroke-width="2.4" stroke-linecap="round"/><path d="M-1 1 L3 9" stroke="#6B4A2A" stroke-width="3" stroke-linecap="round"/>
     <g transform="translate(-13 -32)"><g class="spk" stroke="#FFD23F" stroke-width="1.6" stroke-linecap="round">${Array.from({length:12},(_,i)=>{ const a=i*Math.PI/6, r=i%2?7:11; return `<path d="M${(Math.cos(a)*3).toFixed(1)} ${(Math.sin(a)*3).toFixed(1)} L${(Math.cos(a)*r).toFixed(1)} ${(Math.sin(a)*r).toFixed(1)}"/>`; }).join("")}</g>
     <circle r="3.4" fill="#FFF6C8"/><circle r="5.5" fill="#FFB627" opacity=".35"/>${[[-9,-8],[10,-5],[6,9],[-8,7]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="1" fill="#FFE27A"/>`).join("")}</g></g>`;
@@ -6092,6 +6107,7 @@ const HOLS = [
   {id:"hanukkah", name:"Hanukkah", greet:"Happy Hanukkah 🕎", acc:["🕎","Menorah"], theme:"hanukkah", win:[["2026-12-04","2026-12-12"],["2027-12-24","2028-01-01"],["2028-12-12","2028-12-20"],["2029-12-01","2029-12-09"],["2030-12-20","2030-12-28"]]},
   {id:"easter", name:"Easter", greet:"Happy Easter 🐣", acc:["🐣","Easter chick"], theme:"easter", win:[["2027-03-26","2027-04-04"],["2028-04-14","2028-04-23"],["2029-03-30","2029-04-08"],["2030-04-19","2030-04-28"]]},
   {id:"holi", name:"Holi", greet:"Happy Holi 🌈", acc:["🌈","Holi rainbow"], theme:"holi", win:[["2027-03-21","2027-03-24"],["2028-03-10","2028-03-13"],["2029-02-28","2029-03-03"],["2030-03-19","2030-03-22"]]},
+  {id:"pancake", name:"Pancake Day", greet:"Happy Pancake Day 🥞", acc:["🍳","Frying pan"], theme:"pancake", win:[["2027-02-07","2027-02-09"],["2028-02-27","2028-02-29"],["2029-02-11","2029-02-13"],["2030-03-03","2030-03-05"]]},
   {id:"vaisakhi", name:"Vaisakhi", greet:"Happy Vaisakhi 🌾", acc:["🌾","Wheat sheaf"], theme:"vaisakhi", yearly:["04-12","04-16"]},
   {id:"halloween", name:"Halloween", greet:"Happy Halloween 🎃", acc:["🎃","Pumpkin"], theme:"halloween", yearly:["10-24","10-31"]},
   {id:"bonfire", name:"Bonfire Night", greet:"Remember, remember the 5th of November 🎆", acc:["🎇","Sparkler"], theme:"bonfire", yearly:["11-01","11-07"]},
@@ -6114,6 +6130,7 @@ function holCheck(){
   if((G.hist[today()]||0) < 10) return;
   holsNow().forEach(hl=>{ if(holEarned(hl)) return; G.hols=G.hols||{}; G.hols[hl.id]=holWin(hl); G.acc=G.acc||{own:[], on:""};
     const newAcc=!G.acc.own.includes(hl.acc[0]); if(newAcc){ G.acc.own.push(hl.acc[0]); G.acc.on=hl.acc[0]; }
+    if(hl.id==="pancake" && !(G.flags&&G.flags.pancake)){ G.flags=G.flags||{}; G.flags.pancake=1; setTimeout(()=>toast("🥞",`${petShort()} learned a trick: Pancake flip!`,"It's yours to keep. Try it in the den!"), 2600); }
     const th=hl.theme && THEMES.find(x=>x.k===hl.theme);
     setTimeout(()=>{ toast(hl.greet.split(" ").pop(), hl.greet.replace(/ \S+$/,"")+"!", `You've unlocked ${newAcc?`the ${hl.acc[1].toLowerCase()} for ${G.pet.name}`:""}${newAcc&&th?" and ":""}${th?`the ${th.name} theme (Progress → Themes, while ${hl.name} lasts)`:""}.`); confetti(200); petHud(); renderPlan(); }, 900); });
 }
