@@ -1890,7 +1890,7 @@ body.fx-tickpad{padding-bottom:32px}
 :root[data-skin="romeo"] .h1t::after{content:" 🐾🧡"}
 .romeo-peek{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:-14px;width:96px;z-index:41;background:none;border:0;padding:0;cursor:pointer;line-height:0;animation:romeoPeek 7s ease-in-out infinite;transform-origin:50% 100%}
 .romeo-peek svg{width:100%;height:auto;display:block;filter:drop-shadow(0 3px 6px rgba(74,36,16,.25))}
-.romeo-peek .romeo-eyes{animation:romeoBlink 5s infinite;transform-origin:60px 52px}
+.romeo-peek .romeo-eyes{animation:romeoBlink 5s infinite;transform-origin:60px 53px}
 .romeo-peek.wag{animation:romeoWag .18s ease-in-out 6 alternate}
 @keyframes romeoPeek{0%,100%{transform:translateY(18px)}12%,70%{transform:translateY(0)}40%{transform:translateY(0) rotate(-6deg)}55%{transform:translateY(0) rotate(5deg)}}
 @keyframes romeoWag{from{transform:translateY(-4px) rotate(-8deg)}to{transform:translateY(-10px) rotate(8deg)}}
@@ -4813,21 +4813,30 @@ function denLambsFollow(now){ const room=document.querySelector(".den-room"), pe
 function denLambTalk(l){ const b=l.querySelector(".den-say"); if(b) b.remove(); const s=document.createElement("span"); s.className="den-say tmp"; s.textContent=LAMB_LINES[Math.floor(Math.random()*LAMB_LINES.length)]; l.appendChild(s); sfx("tick"); l.classList.remove("hop"); void l.offsetWidth; l.classList.add("hop"); setTimeout(()=>s.remove(), 3200); }
 /* ---- Romeo: a very, very secret theme. Open the den, then type "romeo" (or tap the den window 7 times quickly). ---- */
 const ROMEO_SVG=`<svg viewBox="0 0 120 112" aria-hidden="true">
-  <ellipse cx="60" cy="114" rx="44" ry="22" fill="#D9702A"/>
-  <path d="M30 98 Q60 109 90 98" stroke="#C8302F" stroke-width="7" fill="none" stroke-linecap="round"/>
-  <path d="M60 110 C52 104 50 100 54 97 C57 95 60 97 60 99 C60 97 63 95 66 97 C70 100 68 104 60 110Z" fill="#F2C14E" stroke="#B8860B" stroke-width="1"/>
-  <path d="M14 40 C8 24 12 8 28 9 C37 12 40 22 38 34Z" fill="#D06A22"/><path d="M106 40 C112 24 108 8 92 9 C83 12 80 22 82 34Z" fill="#D06A22"/>
-  <path d="M28 9 C36 10 42 17 37 26 C32 22 28 17 28 9Z" fill="#A9501A"/><path d="M92 9 C84 10 78 17 83 26 C88 22 92 17 92 9Z" fill="#A9501A"/>
-  <ellipse cx="60" cy="56" rx="47" ry="39" fill="#E07B2E"/>
-  <ellipse cx="60" cy="30" rx="26" ry="12" fill="#EC9550" opacity=".5"/>
-  <g class="romeo-eyes"><circle cx="35" cy="52" r="13" fill="#2A1408"/><circle cx="85" cy="52" r="13" fill="#2A1408"/><circle cx="30" cy="47" r="4.2" fill="#fff"/><circle cx="80" cy="47" r="4.2" fill="#fff"/><circle cx="39" cy="57" r="1.8" fill="#fff" opacity=".7"/><circle cx="89" cy="57" r="1.8" fill="#fff" opacity=".7"/></g>
-  <path d="M24 36 q9 -6 19 -1 M77 35 q10 -5 19 1" stroke="#A9501A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-  <ellipse cx="60" cy="69" rx="17" ry="12.5" fill="#9E4A16"/>
-  <ellipse cx="60" cy="82" rx="12" ry="6" fill="#8A3E12"/>
-  <path d="M53.5 65 q6.5 -6 13 0 q-1 5 -6.5 5.5 q-5.5 -.5 -6.5 -5.5z" fill="#1A0E08"/><ellipse cx="58" cy="63.6" rx="2.2" ry="1.1" fill="#fff" opacity=".5"/>
-  <path d="M60 70.5 v4.5 M50 76 q10 4 20 0" stroke="#2A1206" stroke-width="2" fill="none" stroke-linecap="round"/>
-  <path d="M53 78.5 l1.8 -3.4 l1.8 3.4z M63.4 78.5 l1.8 -3.4 l1.8 3.4z" fill="#FFFFFF"/>
-  <ellipse cx="22" cy="68" rx="5.5" ry="3.2" fill="#FF8C7A" opacity=".45"/><ellipse cx="98" cy="68" rx="5.5" ry="3.2" fill="#FF8C7A" opacity=".45"/>
+  <defs><radialGradient id="rmCoat" cx="50%" cy="38%" r="65%"><stop offset="0" stop-color="#C46A2A"/><stop offset=".7" stop-color="#A8551F"/><stop offset="1" stop-color="#8E4418"/></radialGradient>
+    <radialGradient id="rmEye" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#B8742E"/><stop offset=".75" stop-color="#8A4A1E"/><stop offset="1" stop-color="#4A240E"/></radialGradient></defs>
+  <ellipse cx="60" cy="116" rx="46" ry="24" fill="#A8551F"/><path d="M38 104 q8 -6 14 2 M72 102 q8 -4 12 4" stroke="#5A2E14" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>
+  <path d="M12 42 C4 26 10 10 26 10 C36 12 40 22 38 34Z" fill="#3A2418"/><path d="M108 42 C116 26 110 10 94 10 C84 12 80 22 82 34Z" fill="#3A2418"/>
+  <path d="M26 10 C35 11 41 18 36 27 C31 23 27 18 26 10Z" fill="#241510"/><path d="M94 10 C85 11 79 18 84 27 C89 23 93 18 94 10Z" fill="#241510"/>
+  <ellipse cx="60" cy="56" rx="47" ry="40" fill="url(#rmCoat)"/>
+  <path d="M50 22 q5 6 3 13 M70 22 q-5 6 -3 13" stroke="#5A2E14" stroke-width="2.4" fill="none" opacity=".22" stroke-linecap="round"/>
+  <path d="M60 41 C53 41 49 48 45 52 C35 56 30 65 33 75 C36 86 47 93 60 93 C73 93 84 86 87 75 C90 65 85 56 75 52 C71 48 67 41 60 41Z" fill="#9A9590" opacity=".8"/>
+  <path d="M60 44 C54 44 50 50 46 54 C38 58 34 66 36 74 C38 84 48 90 60 90 C72 90 82 84 84 74 C86 66 82 58 74 54 C70 50 66 44 60 44Z" fill="#1E1612"/>
+  <path d="M28 46 C24 54 28 62 36 62 C30 58 28 52 28 46Z M92 46 C96 54 92 62 84 62 C90 58 92 52 92 46Z" fill="#2A1A12" opacity=".6"/>
+  <g class="romeo-eyes">
+    <circle cx="35" cy="52" r="12.5" fill="#E9DCCB"/><circle cx="85" cy="52" r="12.5" fill="#E9DCCB"/>
+    <circle cx="36" cy="52.5" r="11.6" fill="url(#rmEye)"/><circle cx="84" cy="52.5" r="11.6" fill="url(#rmEye)"/>
+    <circle cx="36.5" cy="53" r="5.2" fill="#0E0806"/><circle cx="83.5" cy="53" r="5.2" fill="#0E0806"/>
+    <ellipse cx="32" cy="48.5" rx="3.2" ry="2.4" fill="#fff" opacity=".9"/><ellipse cx="80" cy="48.5" rx="3.2" ry="2.4" fill="#fff" opacity=".9"/>
+    <circle cx="35" cy="52" r="12.5" fill="none" stroke="#2A1A12" stroke-width="1.6"/><circle cx="85" cy="52" r="12.5" fill="none" stroke="#2A1A12" stroke-width="1.6"/>
+  </g>
+  <path d="M22 40 C28 38 36 36 45 33 C44 37 38 39 22 42Z M98 40 C92 38 84 36 75 33 C76 37 82 39 98 42Z" fill="#2A1A12" opacity=".85"/>
+  <path d="M23 39 C30 37 37 35 44 32.5 M97 39 C90 37 83 35 76 32.5" stroke="#B7B0A8" stroke-width="1" fill="none" opacity=".7" stroke-linecap="round"/>
+  <path d="M49 60 q11 -9 22 0 q0 8 -11 9 q-11 -1 -11 -9z" fill="#0A0605"/><path d="M53.5 62 q2.5 2.4 5 0 M61.5 62 q2.5 2.4 5 0" stroke="#3A2A24" stroke-width="1.8" fill="none"/><ellipse cx="56" cy="58" rx="3.4" ry="1.4" fill="#fff" opacity=".22"/>
+  <path d="M60 69 v5" stroke="#3A2A24" stroke-width="1.6"/><path d="M50 76 q10 -2.5 20 0" stroke="#3A2A24" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <defs><radialGradient id="rmChin" cx="50%" cy="60%" r="55%"><stop offset="0" stop-color="#D9D3CB"/><stop offset=".6" stop-color="#B9B2AA" stop-opacity=".8"/><stop offset="1" stop-color="#9A9590" stop-opacity="0"/></radialGradient></defs>
+  <path d="M44 86 C50 93 70 93 76 86 C70 90 50 90 44 86Z" fill="#CFC9C1" opacity=".85"/><ellipse cx="60" cy="91" rx="13" ry="3.6" fill="url(#rmChin)"/>
+  <g stroke="#E8E3DC" stroke-width=".8" opacity=".75" stroke-linecap="round"><path d="M44 70 L22 66 M44 73 L24 74 M76 70 L98 66 M76 73 L96 74"/></g>
 </svg>`;
 const ROMEO_SAYS=["Woof! Romeo thinks you're doing brilliantly 🧡","Romeo would like a biscuit. You'd like a grade 9. Everybody wins.","*happy snort* Keep going!","Romeo has reviewed your revision. Verdict: very good human.","Romeo: small dog, big ambitions. Just like you.","Boop! That's for luck in your exams 🐾"];
 let ROMEO_TAPS=[];
