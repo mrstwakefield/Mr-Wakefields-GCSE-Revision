@@ -1138,6 +1138,25 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
   body.printing-ms .ms-sheet{page:msp}
 }
 @page msp{size:A4 portrait;margin:12mm}
+.rf-nudge{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--card);border:2px solid var(--c,var(--line));border-left-width:6px}
+.rf-link{font-size:13px;margin-right:8px}
+.rf-nudge span{flex:1 1 220px}.rf-nudge .btn{padding:6px 14px}
+.rf-sheet{background:#fff;color:#1F2430;max-width:960px;width:100%;margin:12px auto 30px;border-radius:14px;padding:20px 22px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-family:var(--body);border-top:8px solid var(--c)}
+.rf-head h2{margin:0;font-size:24px;color:#1F2430}.rf-head h2 small{font-size:14px;color:#5B6170;font-weight:700}.rf-head p{margin:4px 0 12px;color:#5B6170;font-size:14px}
+.rf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 22px}
+.rf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:7px 0;border-bottom:1px solid #E6E8EE;font-size:13.5px;line-height:1.35;break-inside:avoid}
+.rf-q{color:#5B6170}.rf-a{font-weight:700;color:#1F2430}
+.rf-timer{font-weight:800;font-size:18px;padding:6px 12px;border-radius:99px;background:var(--soft);font-variant-numeric:tabular-nums;align-self:center}.rf-timer.low{background:#FCE3D8;color:#B23B1E}
+.rf-tools{position:sticky;top:0;z-index:2}.rf-tools select.search{height:40px!important;flex:none;padding:6px 10px;width:auto;max-width:100%}.rf-tools label{display:flex;flex-direction:column;gap:4px}
+.rf-up{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:#FFF8E1;border:2px solid #F3C14E;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px}.rf-up b{font-size:18px}.rf-up span{flex:1 1 240px}
+@media (max-width:560px){.rf-tools{gap:6px;padding:8px}.rf-tools label{flex:1 1 40%;font-size:12px;min-width:0}.rf-tools select.search{height:36px!important;font-size:14px;width:100%}.rf-tools .btn{padding:6px 10px;font-size:14px}.rf-timer{font-size:15px;padding:4px 10px}.rf-sheet{padding:14px 12px}.rf-grid{grid-template-columns:1fr}.rf-row{font-size:13px}}
+@media print{
+  body.printing-rf > *:not(.rf-overlay){display:none!important}
+  body.printing-rf .rf-overlay{position:static;background:none;padding:0;display:block;overflow:visible}
+  body.printing-rf .rf-tools,body.printing-rf .rf-up{display:none}
+  body.printing-rf .rf-sheet{box-shadow:none;margin:0;max-width:none;border-radius:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;page:msp}
+  body.printing-rf .rf-grid{display:block;columns:2;column-gap:18px}body.printing-rf .rf-row{font-size:11px;padding:4px 0}
+}
 @media print{body.printing-rc .rc{page:rcp}}
 
 /* Squeaks eats his cheese: three bites, crumbs, a chewing wobble */
@@ -1939,10 +1958,11 @@ body.fx-tickpad{padding-bottom:32px}
   <section class="topics" aria-labelledby="topicsTitle">
     <div class="topics-head">
       <h2 id="topicsTitle">Topics to revise</h2><span class="topics-sum" id="topicsSum"></span>
-      <div class="topics-acts"><button class="linkbtn" id="mockTopics">🎯 Mock topics</button><button class="linkbtn" id="allTopics">Select all</button><button class="linkbtn" id="noTopics">Clear</button></div><button class="btn ghost topics-tog" id="topicsTog" aria-expanded="true" aria-controls="chips">Hide topics ▴</button>
+      <div class="topics-acts"><button class="linkbtn" id="rfTopics">📖 Read first</button><button class="linkbtn" id="mockTopics">🎯 Mock topics</button><button class="linkbtn" id="allTopics">Select all</button><button class="linkbtn" id="noTopics">Clear</button></div><button class="btn ghost topics-tog" id="topicsTog" aria-expanded="true" aria-controls="chips">Hide topics ▴</button>
     </div>
     <div class="stagebar" id="stagebar" hidden></div>
     <div class="chips" id="chips"></div>
+    <div id="rfNudge"></div>
   </section>
 
   <!-- FLASHCARDS -->
@@ -2442,16 +2462,63 @@ function renderChips(){
 }
 $("#chips").addEventListener("click", e=>{
   const b=e.target.closest(".chip"); if(!b) return;
-  const k=b.dataset.key; store.sel = store.sel.includes(k)? store.sel.filter(x=>x!==k) : [...store.sel,k];
-  save(); renderChips(); topicsChanged();
+  const k=b.dataset.key, adding=!store.sel.includes(k); store.sel = adding ? [...store.sel,k] : store.sel.filter(x=>x!==k);
+  save(); renderChips(); topicsChanged(); if(adding) rfNudge(k); else if($("#rfNudge").dataset.k===k) $("#rfNudge").innerHTML="";
 });
+$("#rfTopics").onclick=()=>openReadFirst();
 $("#allTopics").onclick=()=>{store.sel=TOPICS.map(t=>t.key);save();renderChips();topicsChanged();};
 $("#noTopics").onclick=()=>{store.sel=[];save();renderChips();topicsChanged();};
+/* ---- Read first: a 2-minute skim of a topic's flashcards, then test yourself. Built from the cards, so it stays in sync.
+   A one-off nudge for topics you've never tried, and a small XP bonus for testing yourself within a day of reading. ---- */
+const RF_SECS=120, RF_BONUS=20, RF_NEED=5;
+const rfCards = k => { const ok=unlockedNow(); return DATA.filter(d=>d.t===k && !d.sc && d.q && d.a!=null && ok(d)).sort((a,b)=>a.id-b.id); };
+const RF_PART=25;   // about the right amount for a 2-minute skim
+function rfParts(k){ const C=rfCards(k), P=[]; for(let i=0;i<C.length;i+=RF_PART) P.push(C.slice(i,i+RF_PART)); if(P.length>1 && P[P.length-1].length<10) P[P.length-2].push(...P.pop()); return P; }
+const rfReadParts = k => ((G.rfRead||{})[k]||[]);
+const rfTried = k => !!(G.tacc && G.tacc[k] && G.tacc[k][1]);
+function rfNudge(k){ const el=$("#rfNudge"); if(!el || TEACHER || rfTried(k) || !TMAP[k] || !rfCards(k).length) return; G.rfSeen=G.rfSeen||{}; if(G.rfSeen[k]) return; G.rfSeen[k]=1; save();
+  el.dataset.k=k; el.innerHTML=`<div class="rf-nudge" style="--c:${TMAP[k].c}"><span>📖 <b>New to ${esc(TMAP[k].name)}?</b> Skim it first (2 min), then test yourself.</span><button class="btn" data-rf="${esc(k)}">Skim it</button><button class="linkbtn" id="rfNo">No thanks</button></div>`;
+  $("#rfNo").onclick=()=>{ el.innerHTML=""; }; }
+document.addEventListener("click", e=>{ const b=e.target.closest("[data-rf]"); if(!b) return; e.preventDefault(); const n=$("#rfNudge"); if(n) n.innerHTML=""; openReadFirst(b.dataset.rf); });
+function rfSheetHTML(k, part){ const t=TMAP[k], P=rfParts(k), C=part<0 ? P.flat() : P[part]||[];
+  return `<div class="rf-sheet" style="--c:${t.c}"><div class="rf-head"><h2>📖 ${esc(t.name)}: read first${part>=0&&P.length>1?` <small>part ${part+1} of ${P.length}</small>`:""}</h2><p>${C.length} flashcards. Skim them, don't try to memorise. Then test yourself: getting some wrong is how it sticks.</p></div>
+    <div class="rf-grid">${C.map(d=>`<div class="rf-row"><span class="rf-q">${esc(d.q)}</span><span class="rf-a">${esc(Array.isArray(d.a)?d.a.join(", "):d.a)}</span></div>`).join("")}</div></div>`; }
+function openReadFirst(k){ if(!k || !TMAP[k]){ const sel=store.sel.filter(x=>TMAP[x]); k=sel[0]||TOPICS[0].key; }
+  const topics=TOPICS.filter(t=>rfCards(t.key).length), ov=document.createElement("div"); ov.className="overlay rc-overlay rf-overlay"; let left=RF_SECS, tm=null, part=0;
+  const firstUnread = () => { const P=rfParts(k), R=rfReadParts(k); const i=P.findIndex((_,j)=>!R.includes(j)); return i<0?0:i; };
+  const partOpts = () => { const P=rfParts(k), R=rfReadParts(k); return P.map((c,i)=>`<option value="${i}" ${i===part?"selected":""}>Part ${i+1} of ${P.length}${R.includes(i)?" ✓":""}</option>`).join("")+(P.length>1?`<option value="-1" ${part<0?"selected":""}>Whole topic (${P.flat().length})</option>`:""); };
+  part=firstUnread();
+  ov.innerHTML=`<div class="cert-tools rc-tools rf-tools"><label>Topic <select id="rfT" class="search">${topics.map(t=>`<option value="${esc(t.key)}" ${t.key===k?"selected":""}>${esc(t.name)}</option>`).join("")}</select></label><label>Part <select id="rfPt" class="search">${partOpts()}</select></label>
+      <span class="rf-timer" id="rfClock" role="timer" aria-live="off">⏱️ 2:00</span><button class="btn good" id="rfTest">🧠 Test myself now</button><button class="btn ghost" id="rfPrint">🖨️ Print</button><button class="btn ghost" id="rfC">Close</button></div>
+    <div id="rfOut"></div>`;
+  document.body.appendChild(ov); ov.scrollTop=0; track("read_first", k); G.rfSeen=G.rfSeen||{}; G.rfSeen[k]=1;
+  const clock=()=>{ const el=$("#rfClock"); if(el){ el.textContent=`⏱️ ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`; el.classList.toggle("low", left<=20); } };
+  const draw=()=>{ $("#rfOut").innerHTML=rfSheetHTML(k, part); left=part<0 ? RF_SECS*Math.min(4,rfParts(k).length) : RF_SECS; clock(); };
+  const markRead=()=>{ G.rf=G.rf||{}; const r=G.rf[k]; if(!r || r.d!==today()) G.rf[k]={d:today(), n:0, paid:0};
+    if(part>=0){ G.rfRead=G.rfRead||{}; const R=G.rfRead[k]=G.rfRead[k]||[]; if(!R.includes(part)) R.push(part); } save(); };
+  const restart=()=>{ clearInterval(tm); draw(); tm=setInterval(tick, 1000); };
+  const close=()=>{ clearInterval(tm); ov.remove(); document.body.classList.remove("printing-rf"); document.removeEventListener("keydown",kd,true); };
+  const kd=e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } }; document.addEventListener("keydown",kd,true);
+  const test=()=>{ markRead(); const P=rfParts(k), ids=(part<0?P.flat():P[part]||[]).map(d=>d.id); close(); selectTopics([k]); goTab("cards"); try{ setFilter("all"); }catch(e){}
+    if(ids.length){ deck=shuffle(ids); pos=0; flipped=false; sessionRes={}; MC_DONE={}; renderCard(); } toast("🧠",`Test yourself on ${TMAP[k].name}`,`Answer ${RF_NEED} questions today or tomorrow for a +${RF_BONUS} XP read-then-test bonus.`,true); };
+  const timeUp=()=>{ clearInterval(tm); markRead(); sfx("tick"); const sh=$("#rfOut"); if(!sh || sh.querySelector(".rf-up")) return;
+    sh.insertAdjacentHTML("afterbegin",`<div class="rf-up" role="alert"><b>⏰ Time's up!</b><span>Now test yourself on ${part<0?"these cards":"these "+(rfParts(k)[part]||[]).length+" cards"} while they're fresh. Answer ${RF_NEED} questions on ${esc(TMAP[k].name)} by tomorrow for +${RF_BONUS} XP.</span><button class="btn good" id="rfGo">🧠 Test myself now</button><button class="linkbtn" id="rfMore">Keep reading</button></div>`);
+    $("#rfGo").onclick=test; $("#rfMore").onclick=()=>{ const u=sh.querySelector(".rf-up"); if(u) u.remove(); }; ov.scrollTop=0; };
+  const tick=()=>{ if(!document.body.contains(ov)) return clearInterval(tm); if(document.hidden) return; left--; clock(); if(left<=0) timeUp(); };
+  draw(); tm=setInterval(tick, 1000);
+  $("#rfT").onchange=e=>{ k=e.target.value; G.rfSeen=G.rfSeen||{}; G.rfSeen[k]=1; part=firstUnread(); $("#rfPt").innerHTML=partOpts(); restart(); track("read_first", k); };
+  $("#rfPt").onchange=e=>{ part=+e.target.value; restart(); };
+  $("#rfTest").onclick=test; $("#rfC").onclick=close; ov.onclick=e=>{ if(e.target===ov) close(); };
+  $("#rfPrint").onclick=()=>{ document.body.classList.add("printing-rf"); window.print(); setTimeout(()=>document.body.classList.remove("printing-rf"),500); }; }
+/** After reading: answer RF_NEED questions on that topic today or tomorrow for a small bonus. */
+function rfAnswered(topic){ const r=G.rf&&G.rf[topic]; if(!r || r.paid) return; if(dayNum(today())-dayNum(r.d)>1){ delete G.rf[topic]; return; }
+  r.n++; if(r.n>=RF_NEED){ r.paid=1; addXP(RF_BONUS, false); setTimeout(()=>{ toast("📖","Read it, then tested it!",`+${RF_BONUS} XP. Reading first and then testing yourself is a great combo.`); sfx("lvl"); }, 500); } }
 function topicsChanged(){ newDeck(); if(quiz.phase!=="run") renderQuiz(); renderBrowse(); if(typeof arc!=="undefined" && arc.phase==="menu") renderArcade(); }
 
 /* ---------- tabs ---------- */
 let tab="cards";
-function goTab(name, tp){ try{ if(name==="trophies"||name==="browse"){ FXQ.until=0; fxQuietSync(); } }catch(e){}
+function goTab(name, tp){ if((name==="cards"||name==="quiz") && typeof rfNudge==="function") setTimeout(()=>{ try{ const k=store.sel.find(x=>TMAP[x] && !rfTried(x) && !(G.rfSeen||{})[x] && rfCards(x).length); if(k) rfNudge(k); }catch(e){} }, 0);
+  try{ if(name==="trophies"||name==="browse"){ FXQ.until=0; fxQuietSync(); } }catch(e){}
   if(name==="trophies" && tp) G.tpage=tp;
   if(name==="trophies" && tp==="pet") try{ starterDone(3); }catch(e){}
   if(tab==="arcade" && name!=="arcade" && arc.phase==="play"){ arc.quit=true; arcFinish(); }
@@ -3192,7 +3259,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified,
   holCheck(); santaCheck(); try{ eotCheck(); }catch(e){}
   if(NY_YEAR()){ const ny="ny"+NY_YEAR(); G.acc=G.acc||{own:[], on:""}; if(!G.acc.own.includes(ny)){ G.acc.own.push(ny); G.acc.on=ny; setTimeout(()=>{ toast("🥳","Happy New Year!",`You've unlocked the ${NY_YEAR()} glasses for ${G.pet.name}. They're on now. Change accessories on the Squeaks tab.`); confetti(220); petHud(); },700); } }
   if(td0+1===10 && missedYesterday()) setTimeout(()=>{ toast("😊", `${G.pet.name} is happy again!`, "Thanks for coming back. See you tomorrow?"); petHud(); }, 600);
-  if(topic && TMAP[topic]){ G.tacc=G.tacc||{}; const ta=G.tacc[topic]=G.tacc[topic]||[0,0]; ta[1]++; if(ok) ta[0]++; try{ msNote(topic, ok); }catch(e){} }   // per-topic accuracy for Weak spots
+  if(topic && TMAP[topic]){ G.tacc=G.tacc||{}; const ta=G.tacc[topic]=G.tacc[topic]||[0,0]; ta[1]++; if(ok) ta[0]++; try{ msNote(topic, ok); }catch(e){} try{ rfAnswered(topic); }catch(e){} }   // per-topic accuracy for Weak spots
   if(topic){ if(!G.tday || G.tday.d!==t) G.tday={d:t, c:{}}; G.tday.c[topic]=(G.tday.c[topic]||0)+1; }
   if(gold && ok){ sfx("gold"); confetti(70); } else sfx(ok?"ok":"no");
   addXP(xp, el, "+"+xp+" XP"+(mult>1?"  ×"+mult:"")+(tired<1?" 🥱":""));
@@ -5763,7 +5830,7 @@ function weakHTML(){
     ${weakest.length?`<p class="sk-watch" style="margin:8px 0 0"><b>Focus on next:</b> ${weakest.map(w=>esc(w.t.name)).join(", ")}.</p>`:""}${comebackHTML()}
     <p style="margin:10px 0 0"><button class="btn ghost" id="msGo">🖨️ Printable mistakes sheet${msItems().length?` (${msItems().length})`:""}</button></p></div>
     <div class="weak-list">${W.map(w=>{ const [L,c]=w.seen?lab(w.strength):["Not started","#64748B"];
-      return `<div class="box weak-row" style="--c:${w.t.c}"><div class="weak-head"><b>${esc(w.t.name)}</b><span class="weak-tag" style="background:${c}">${L}</span><span class="spacer"></span><b class="weak-pct">${w.strength}%</b></div>
+      return `<div class="box weak-row" style="--c:${w.t.c}"><div class="weak-head"><b>${esc(w.t.name)}</b><span class="weak-tag" style="background:${c}">${L}</span><span class="spacer"></span>${rfCards(w.t.key).length?`<button class="linkbtn rf-link" data-rf="${esc(w.t.key)}">📖 Read first</button>`:""}<b class="weak-pct">${w.strength}%</b></div>
         <div class="weak-bar"><i style="width:${w.strength}%;background:${w.t.c}"></i></div>
         <div class="weak-stats">
           <span>📚 Known <b>${w.k}/${w.n}</b></span>
