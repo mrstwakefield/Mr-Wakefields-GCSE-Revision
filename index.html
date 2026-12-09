@@ -557,6 +557,22 @@ body[data-starter="2"] #tab-pet{animation:stPulse 1.4s ease-in-out infinite;bord
 .trick-juggle .pet-svg{animation:trHop .4s ease-in-out 4 alternate}@keyframes trHop{to{transform:translateY(-6px)}}
 .trick-moon .pet-svg{animation:trMoon 1.6s ease-in-out}@keyframes trMoon{0%,100%{transform:translateX(0) scaleX(-1)}50%{transform:translateX(-22px) scaleX(-1)}}
 .trick-bow .pet-svg{animation:trBow 1.4s ease-in-out;transform-origin:50% 95%}@keyframes trBow{30%,70%{transform:rotate(22deg)}}
+.trick-jump .pet-svg{animation:trJump .8s cubic-bezier(.3,.7,.4,1) 2}@keyframes trJump{40%{transform:translateY(-30px) scale(1.08,.94)}}
+.trick-shake .pet-svg{animation:trShake .12s linear 10}@keyframes trShake{25%{transform:translateX(-4px) rotate(-3deg)}75%{transform:translateX(4px) rotate(3deg)}}
+.trick-beg .pet-svg{animation:trBeg 1.6s ease-in-out;transform-origin:50% 95%}@keyframes trBeg{20%,80%{transform:scale(.94,1.12) rotate(-4deg)}50%{transform:scale(.94,1.12) rotate(4deg)}}
+.trick-dance .pet-svg{animation:trDance .4s ease-in-out 4 alternate;transform-origin:50% 95%}@keyframes trDance{from{transform:rotate(-12deg) translateX(-6px)}to{transform:rotate(12deg) translateX(6px) translateY(-6px)}}
+.trick-dance{filter:drop-shadow(0 0 6px #FF4FD8) hue-rotate(0deg)}
+.trick-sing .pet-svg{animation:trHop .4s ease-in-out 4 alternate}
+.trick-magic .pet-svg{animation:trMagic 1.6s ease-in-out}@keyframes trMagic{30%,60%{opacity:0;transform:scale(.3) rotate(90deg)}}
+.trick-hand .pet-svg{animation:trHand 1.6s ease-in-out;transform-origin:50% 60%}@keyframes trHand{25%,75%{transform:rotate(180deg) translateY(4px)}50%{transform:rotate(172deg) translateY(4px)}}
+.trick-bell .pet-svg{animation:trBell .15s ease-in-out 8 alternate;transform-origin:50% 95%}@keyframes trBell{to{transform:rotate(5deg)}}
+.tp-bell{animation:trBellP .15s ease-in-out 8 alternate,trProp 1.6s ease-out forwards}@keyframes trBellP{to{rotate:25deg}}
+.trick-hula .pet-svg{animation:trHula .25s ease-in-out 6 alternate}@keyframes trHula{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
+.tp-hula{top:auto;bottom:18%;width:70%;height:16px;border:4px solid #FF4FA3;border-radius:50%;animation:trHoop .25s ease-in-out 6 alternate;opacity:.9}@keyframes trHoop{from{transform:translateX(-58%) rotate(-8deg)}to{transform:translateX(-42%) rotate(8deg)}}
+.trick-rocket .pet-svg{animation:trRocket 1.6s ease-in}@keyframes trRocket{10%{transform:translateY(3px)}60%{transform:translateY(-120px) rotate(-6deg)}61%{transform:translateY(80px);opacity:0}62%{opacity:1}100%{transform:translateY(0)}}
+.tp-rocket{top:auto;bottom:-4px;animation:trFlame 1s ease-in forwards}@keyframes trFlame{0%{opacity:0}10%{opacity:1;transform:translate(-50%,0) scale(1.4)}60%{opacity:0;transform:translate(-50%,-110px)}100%{opacity:0}}
+.trick-finale .pet-svg{animation:trSpin .8s ease-in-out 2}
+.tp-finale{font-size:30px;animation:trBoom 1.6s ease-out forwards}@keyframes trBoom{0%{opacity:0;transform:translate(-50%,10px) scale(.3)}30%{opacity:1;transform:translate(-50%,-30px) scale(1.3)}100%{opacity:0;transform:translate(-50%,-50px) scale(1.6)}}
 .trick-dead .pet-svg{animation:trDead 1.6s ease-in-out;transform-origin:50% 80%}@keyframes trDead{20%,80%{transform:rotate(180deg) translateY(-10px)}}
 .trick-row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:10px;font-size:14px}.trick-b{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.trick-b:hover{border-color:var(--ink)}.trick-next{font-size:13px}
 .buddy{position:fixed;left:12px;bottom:-140px;z-index:8600;display:flex;align-items:flex-end;gap:4px;pointer-events:none;transition:bottom .45s cubic-bezier(.2,1.4,.4,1)}.buddy.in{bottom:-12px}
@@ -4430,14 +4446,16 @@ let DEN_EATING=0;
 function denTummy(){ const el=$("#denTummy"); if(!el) return; const h=HUNGER[hunger()], n=cheeseLeft(); el.innerHTML=`${h[0]} Tummy: <b>${h[1]}</b>${n?` · tap the bowl to give 🧀 ${n}`:""}`; }
 
 /* ---- Tricks: one for every 100 right answers (operant conditioning, really) ---- */
-const TRICKS = [[100,"wave","Wave","👋"],[200,"spin","Spin","🌀"],[300,"roll","Roll over","🔄"],[400,"flip","Backflip","🤸"],[500,"juggle","Juggle cheese","🧀"],[700,"moon","Moonwalk","🕺"],[1000,"bow","Take a bow","🎩"],[1500,"dead","Play dead","💤"]];
+// [right answers needed, id, name, icon, optional line said in the den]
+const TRICKS = [[100,"wave","Wave","👋"],[150,"jump","Star jump","⭐"],[200,"spin","Spin","🌀"],[250,"shake","Shake it off","💦","Shake shake shake! Forgetting the wrong answers…"],[300,"roll","Roll over","🔄"],[350,"beg","Sit pretty","🥺","Pleeease? Positive reinforcement works on me!"],[400,"flip","Backflip","🤸"],[500,"juggle","Juggle","🤹"],[600,"dance","Disco dance","🪩"],[700,"moon","Moonwalk","🕺"],[850,"sing","Sing a song","🎵","🎵 Primacy, recency, la la la… 🎶"],[1000,"bow","Take a bow","🎩"],[1200,"magic","Vanish","🪄","Now you see me… now you don't! (That's an illusion, like Müller-Lyer.)"],[1500,"dead","Play dead","💤"],[1750,"hand","Handstand","🙃","Everything looks upside down! Good job my brain can adapt…"],[2000,"bell","Ring the bell","🔔","Ding! Bell means food now. Thanks, Pavlov! 🤤"],[2500,"hula","Hula hoop","⭕"],[3000,"rocket","Blast off","🚀","3… 2… 1… revision rocket!"],[4000,"finale","Grand finale","🎆","Thank you, thank you! 4000 right answers! 🎉"]];
+const TRICK_PROP = {juggle:()=>{ const t=(petOf().treat||["🧀"])[0]; return t+t+t; }, sing:()=>"🎵🎶", magic:()=>"🪄✨", bell:()=>"🔔", finale:()=>"🎆🎇🎆", dance:()=>"🪩", rocket:()=>"🔥", hula:()=>""};
 const tricksKnown = () => TRICKS.filter(t=>(G.st.right||0)>=t[0]);
 function trickCheck(){ if(TEACHER) return; const n=G.st.right||0, t=TRICKS.find(x=>x[0]===n); if(!t) return; track("trick", t[1]);
   setTimeout(()=>{ toast(t[3], `${petShort()} learned a trick: ${t[2]}!`, `${n} right answers. Rewarded behaviour gets repeated: that's positive reinforcement! Tap ${petShort()} in the den to see it.`); sfx("badge"); }, 700); }
 function petTrick(host, k){
   const t=TRICKS.find(x=>x[1]===k); if(!t || !host) return;
   TRICKS.forEach(x=>host.classList.remove("trick-"+x[1])); host.querySelectorAll(".trick-prop").forEach(x=>x.remove()); void host.offsetWidth; host.classList.add("trick-"+k);
-  const pr=document.createElement("span"); pr.className="trick-prop tp-"+k; pr.textContent=k==="juggle"?"🧀🧀🧀":t[3]; host.appendChild(pr);
+  const pr=document.createElement("span"); pr.className="trick-prop tp-"+k; pr.textContent=TRICK_PROP[k]?TRICK_PROP[k]():t[3]; host.appendChild(pr);
   setTimeout(()=>{ host.classList.remove("trick-"+k); pr.remove(); }, 1700); sfx("squeak"); G.st.tricks=(G.st.tricks||0)+1; }
 function trickRowHTML(){ const known=tricksKnown(), next=TRICKS.find(t=>(G.st.right||0)<t[0]);
   return `<div class="trick-row"><b>🎓 Tricks</b> ${known.map(t=>`<button class="trick-b" data-trick="${t[1]}">${t[3]} ${esc(t[2])}</button>`).join("")}${next?`<span class="muted trick-next">🔒 Next: ${esc(next[2])} at ${next[0]} right answers (${G.st.right||0} so far)</span>`:`<span class="muted trick-next">All tricks learned! 🏆</span>`}</div>`; }
@@ -4706,7 +4724,7 @@ function denWire(){
   if(room && DEN_ACT) requestAnimationFrame(()=>{ const pe=room.querySelector(".den-pet"); if(pe){ pe.style.transition="none"; denPlace(pe, DEN_ACT); pe.offsetWidth; pe.style.transition=""; } denLambsFollow(true); denUse(DEN_ACT); });
   if(room){ room.onclick=e=>{ const t=e.target;
     const fb=t.closest(".den-fact"); if(fb){ const c=t.closest("[data-chg]"); if(c||t.closest(".den-fact-x")) fb.remove(); if(c) denOpen(c.dataset.chg); return; }
-    const pet=t.closest(".den-pet"); if(pet){ if(DEN_ACT && DEN_ACT.nap){ denSay(pet, DEN_ACT.night ? `Shh, ${petShort()} is sleeping 💤` : "💤 Zzz… five more minutes…"); sfx("snore"); } else { const k=tricksKnown(); if(k.length && Math.random()<.7 && !pet.classList.contains("walking")){ const tr=k[Math.floor(Math.random()*k.length)]; petTrick(pet.querySelector(".den-pose"), tr[1]); denSay(pet, `${tr[3]} ${tr[2]}!`); } else { denPetApply(true); sfx("squeak"); } } return; }
+    const pet=t.closest(".den-pet"); if(pet){ if(DEN_ACT && DEN_ACT.nap){ denSay(pet, DEN_ACT.night ? `Shh, ${petShort()} is sleeping 💤` : "💤 Zzz… five more minutes…"); sfx("snore"); } else { const k=tricksKnown(); if(k.length && Math.random()<.7 && !pet.classList.contains("walking")){ const tr=k[Math.floor(Math.random()*k.length)]; petTrick(pet.querySelector(".den-pose"), tr[1]); denSay(pet, tr[4] || `${tr[3]} ${tr[2]}!`); } else { denPetApply(true); sfx("squeak"); } } return; }
     const g=t.closest(".den-visitor"); if(g){ denGuestTalk(g); return; }
     const lb=t.closest(".den-lamb"); if(lb){ denLambTalk(lb); return; }
     const wb=t.closest(".den-web"); if(wb){ denFact(room, wb, `A bit dusty in here! Answer a question today and the cobwebs will clear.`); return; }
