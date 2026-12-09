@@ -1884,6 +1884,19 @@ body.fx-tickpad{padding-bottom:32px}
 :root[data-skin="nap"] .btn.good{color:#1A1830}
 :root[data-skin="pavlov"]{--paper:#FBF3E4;--card:#FFFDF8;--ink:#3A2A14;--muted:#7D6744;--line:#EBDCBF;--soft:#F4E7CF;--good:#9A6A10;--good-bg:#F6E7C4;--warn:#B4531B;--warn-bg:#FBE7D9;color-scheme:light}
 :root[data-skin="pavlov"] .h1t::after{content:" 🔔"}
+:root[data-skin="romeo"]{--paper:#FFF4E8;--card:#FFFCF7;--ink:#4A2410;--muted:#7A5236;--line:#F2D9C0;--soft:#FCE8D4;--good:#2F7A3A;--good-bg:#E2F2D9;--warn:#B23B1E;--warn-bg:#FCE3D8;color-scheme:light}
+:root[data-skin="romeo"] body{background-image:radial-gradient(circle at 50% 60%,rgba(224,123,46,.16) 0 7px,transparent 8px),radial-gradient(circle at 38% 40%,rgba(224,123,46,.14) 0 3px,transparent 4px),radial-gradient(circle at 50% 34%,rgba(224,123,46,.14) 0 3px,transparent 4px),radial-gradient(circle at 62% 40%,rgba(224,123,46,.14) 0 3px,transparent 4px),linear-gradient(180deg,#FFF4E8,#FDE6CF);background-size:90px 90px,90px 90px,90px 90px,90px 90px,100% 100%;background-attachment:fixed}
+:root[data-skin="romeo"] .h1t{color:#C25A18}
+:root[data-skin="romeo"] .h1t::after{content:" 🐾🧡"}
+.romeo-peek{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:-14px;width:96px;z-index:41;background:none;border:0;padding:0;cursor:pointer;line-height:0;animation:romeoPeek 7s ease-in-out infinite;transform-origin:50% 100%}
+.romeo-peek svg{width:100%;height:auto;display:block;filter:drop-shadow(0 3px 6px rgba(74,36,16,.25))}
+.romeo-peek .romeo-eyes{animation:romeoBlink 5s infinite;transform-origin:60px 52px}
+.romeo-peek.wag{animation:romeoWag .18s ease-in-out 6 alternate}
+@keyframes romeoPeek{0%,100%{transform:translateY(18px)}12%,70%{transform:translateY(0)}40%{transform:translateY(0) rotate(-6deg)}55%{transform:translateY(0) rotate(5deg)}}
+@keyframes romeoWag{from{transform:translateY(-4px) rotate(-8deg)}to{transform:translateY(-10px) rotate(8deg)}}
+@keyframes romeoBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@media (max-width:560px){.romeo-peek{width:72px}}
+@media (prefers-reduced-motion:reduce){.romeo-peek,.romeo-peek .romeo-eyes{animation:none}}
 :root[data-skin="fool"]{--paper:#FFF6FB;--card:#FFFFFF;--ink:#2B1A3A;--muted:#7A6585;--line:#F3D6E8;--soft:#FBE6F2;--good:#1C8A5E;--good-bg:#DDF3E8;--warn:#C2185B;--warn-bg:#FCE0EC;color-scheme:light}
 :root[data-skin="fool"] .h1t{background:linear-gradient(90deg,#FF4FA3,#FFB627,#2EC4B6,#7B5BE0,#FF4FA3);-webkit-background-clip:text;background-clip:text;color:transparent}
 :root[data-skin="fool"] h1::before{content:"🃏 "}
@@ -3457,6 +3470,7 @@ const THEMES = [
   {k:"volts", name:"⚡ 450 Volts", lvl:1, secret:true, scroll:"milgram", sw:["#101014","#FFF7D6","#FFD60A"]},
   {k:"nap", name:"😴 Nap Time", lvl:1, secret:true, scroll:"ring", sw:["#1A1830","#E9E6FA","#A99BFF"]},
   {k:"pavlov", name:"🔔 Pavlov's Bell", lvl:1, secret:true, scroll:"pavlov", sw:["#FBF3E4","#3A2A14","#C8902A"]},
+  {k:"romeo", name:"🐾 Romeo", lvl:1, secret:true, romeo:true, sw:["#FFF4E8","#4A2410","#E07B2E"]},   // very very secret: not in the scroll count, no hints anywhere
   {k:"fool", name:"🃏 Deception", note:"Research methods: an ethical issue (fine for an April Fool)", lvl:1, secret:true, scroll:"april", sw:["#FFF6FB","#2B1A3A","#FF4FA3"]},
 ];
 // scroll themes are found by the scroll, then "sealed" until a piece of revision breaks the seal
@@ -3482,7 +3496,7 @@ function santaCount(){ const y=santaKey(), s=y+"-12-11", e=(y+1)+"-01-05"; retur
 function santaCheck(){ if(!inSeason() || G.santaY===santaKey() || santaCount()<SANTA_GOAL) return; G.santaY=santaKey();
   G.acc=G.acc||{own:[], on:""}; const hat=!G.acc.own.includes("santahat"); if(hat){ G.acc.own.push("santahat"); G.acc.on="santahat"; } save();
   setTimeout(()=>{ toast("🎅","Santa's challenge complete!",`${SANTA_GOAL} questions over the holidays! Santa's Slopes is unlocked until 5 January${hat?`, and ${G.pet.name} gets a Santa hat to keep`:""}.`); confetti(240); petHud(); },1200); }
-const themeOpen = th => DEMO ? true : trialOn(th) ? true : !themeMine(th) ? false : th.eot ? !!G.eot : th.season ? inSeason() && (G.santaY===santaKey() || DEMO) : th.hol ? holEarned(HOLS.find(x=>x.id===th.hol)) : th.days ? (G.best||0) >= th.days : th.streak ? (G.st.combo||0) >= th.streak : th.pet ? (()=>{ try{ return petUnlocked(th.pet); }catch(e){ return true; } })() : th.scroll ? !!G.scrolls[th.scroll] && sealDone(th.k) : th.secret ? !!G.flags.keeper : lvlFor(G.xp)>=th.lvl;
+const themeOpen = th => DEMO ? true : trialOn(th) ? true : !themeMine(th) ? false : th.romeo ? !!(G.flags&&G.flags.romeo) : th.eot ? !!G.eot : th.season ? inSeason() && (G.santaY===santaKey() || DEMO) : th.hol ? holEarned(HOLS.find(x=>x.id===th.hol)) : th.days ? (G.best||0) >= th.days : th.streak ? (G.st.combo||0) >= th.streak : th.pet ? (()=>{ try{ return petUnlocked(th.pet); }catch(e){ return true; } })() : th.scroll ? !!G.scrolls[th.scroll] && sealDone(th.k) : th.secret ? !!G.flags.keeper : lvlFor(G.xp)>=th.lvl;
 function checkSeals(){
   if(typeof TEACHER!=="undefined" && TEACHER) return; G.seals=G.seals||{};
   THEMES.filter(t=>t.scroll && G.scrolls[t.scroll] && !G.seals[t.k] && sealDone(t.k)).forEach((t,i)=>{
@@ -3585,7 +3599,7 @@ function pfBurst(x, y, kind, cols, n){
     pfAdd(o); }
 }
 const BURST={snowdome:["snow"], gold:["star"], spark:["spark"], volts:["spark"], retro:["spark"], neon:["spark"], midnight:["star"], nap:["star"],
-  greens:["text",["🥦","🫛","🥬"],7], pavlov:["text",["🦴","🐾"],7], petbee:["text",["🐝","🍯"],7], bullring:["text",["🛍️","💙"],7], pinkpen:["text",["✓","✓","✓"],9]};
+  greens:["text",["🥦","🫛","🥬"],7], pavlov:["text",["🦴","🐾"],7], romeo:["text",["❤️","🐾","🧡"],8], petbee:["text",["🐝","🍯"],7], bullring:["text",["🛍️","💙"],7], pinkpen:["text",["✓","✓","✓"],9]};
 /** Called on every right answer. */
 function fxRight(){
   fxStudy(); if(TEACHER || reduced() || FXQ.on) return;
@@ -3629,6 +3643,11 @@ const THEME_FX={
         let px=x0, py=y0; for(let i=0;i<6;i++){ const nx=px+rnd(-22,22), ny=py+rnd(8,22); pfAdd({shape:"line", x:nx, y:ny, vx:(nx-px)/3, vy:(ny-py)/3, col:"#FFE45C", glow:"#7FB2FF", blur:10, lw:2, max:16+i*2, delay:i*2}); px=nx; py=ny; } }); },
     show(){ const v=Math.min(450,15+FX.v*15); FX.dial.querySelector("b").textContent=v+"V"; FX.dial.querySelector("u").style.width=(v/450*100)+"%"; FX.dial.classList.toggle("max", v>=450); },
     right(x,y){ FX.v++; THEME_FX.volts.show(); if(15+FX.v*15>=450 && !FX.vmax){ FX.vmax=1; for(let i=0;i<4;i++) fxLater(i*250,()=>pfBurst(rnd(80,innerWidth-80), rnd(120,innerHeight-120),"spark",["#FFE45C","#7FB2FF","#fff"],30)); fxLater(4000,()=>{ FX.v=0; FX.vmax=0; THEME_FX.volts.show(); }); } } },
+  romeo:{ start(el){   // hearts and paw prints float up; Romeo peeks in from the corner and gets excited when you're right
+      FX.romeo=fxExtra(`<button class="romeo-peek" aria-label="Romeo">${ROMEO_SVG}</button>`); FX.romeo.removeAttribute("aria-hidden");
+      FX.romeo.onclick=()=>{ FX.romeo.classList.remove("wag"); void FX.romeo.offsetWidth; FX.romeo.classList.add("wag"); sfx("squeak"); const r=FX.romeo.getBoundingClientRect(); try{ pfBurst(r.left+r.width/2, r.top+20, "text", ["❤️","🧡","🐾"], 14); }catch(e){} toast("🐾", ROMEO_SAYS[Math.floor(Math.random()*ROMEO_SAYS.length)], "", true); };
+      fxEvery(2400, ()=>fxRise(el, pick(["🧡","🐾","❤️","🐾","🦴"]), Math.round(rnd(18,32)), rnd(13,19).toFixed(1))); for(let i=0;i<3;i++) fxLater(i*600, ()=>fxRise(el,"🧡",26,15)); },
+    right(){ const r=FX.romeo; if(!r) return; r.classList.remove("wag"); void r.offsetWidth; r.classList.add("wag"); } },
   pavlov:{ start(el){   // the bell swings on every right answer; paw prints trot along the bottom
       FX.bell=fxExtra('<div class="pv-bell">🔔</div>');
       const trot=()=>{ const dir=Math.random()<.5?1:-1, H=innerHeight; for(let i=0;i<14;i++){ const x=dir>0?40+i*70:innerWidth-40-i*70; if(x<0||x>innerWidth) break;
@@ -4792,6 +4811,30 @@ function denLambsFollow(now){ const room=document.querySelector(".den-room"), pe
     l.style.left=Math.max(0,Math.min(92,x)).toFixed(1)+"%"; l.style.bottom=Math.max(3, B-1).toFixed(1)+"%"; l.classList.toggle("flip", side<0);
     if(now){ l.offsetWidth; l.style.transition=""; } }); }
 function denLambTalk(l){ const b=l.querySelector(".den-say"); if(b) b.remove(); const s=document.createElement("span"); s.className="den-say tmp"; s.textContent=LAMB_LINES[Math.floor(Math.random()*LAMB_LINES.length)]; l.appendChild(s); sfx("tick"); l.classList.remove("hop"); void l.offsetWidth; l.classList.add("hop"); setTimeout(()=>s.remove(), 3200); }
+/* ---- Romeo: a very, very secret theme. Open the den, then type "romeo" (or tap the den window 7 times quickly). ---- */
+const ROMEO_SVG=`<svg viewBox="0 0 120 112" aria-hidden="true">
+  <ellipse cx="60" cy="114" rx="44" ry="22" fill="#D9702A"/>
+  <path d="M30 98 Q60 109 90 98" stroke="#C8302F" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M60 110 C52 104 50 100 54 97 C57 95 60 97 60 99 C60 97 63 95 66 97 C70 100 68 104 60 110Z" fill="#F2C14E" stroke="#B8860B" stroke-width="1"/>
+  <path d="M14 40 C8 24 12 8 28 9 C37 12 40 22 38 34Z" fill="#D06A22"/><path d="M106 40 C112 24 108 8 92 9 C83 12 80 22 82 34Z" fill="#D06A22"/>
+  <path d="M28 9 C36 10 42 17 37 26 C32 22 28 17 28 9Z" fill="#A9501A"/><path d="M92 9 C84 10 78 17 83 26 C88 22 92 17 92 9Z" fill="#A9501A"/>
+  <ellipse cx="60" cy="56" rx="47" ry="39" fill="#E07B2E"/>
+  <ellipse cx="60" cy="30" rx="26" ry="12" fill="#EC9550" opacity=".5"/>
+  <g class="romeo-eyes"><circle cx="35" cy="52" r="13" fill="#2A1408"/><circle cx="85" cy="52" r="13" fill="#2A1408"/><circle cx="30" cy="47" r="4.2" fill="#fff"/><circle cx="80" cy="47" r="4.2" fill="#fff"/><circle cx="39" cy="57" r="1.8" fill="#fff" opacity=".7"/><circle cx="89" cy="57" r="1.8" fill="#fff" opacity=".7"/></g>
+  <path d="M24 36 q9 -6 19 -1 M77 35 q10 -5 19 1" stroke="#A9501A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <ellipse cx="60" cy="69" rx="17" ry="12.5" fill="#9E4A16"/>
+  <ellipse cx="60" cy="82" rx="12" ry="6" fill="#8A3E12"/>
+  <path d="M53.5 65 q6.5 -6 13 0 q-1 5 -6.5 5.5 q-5.5 -.5 -6.5 -5.5z" fill="#1A0E08"/><ellipse cx="58" cy="63.6" rx="2.2" ry="1.1" fill="#fff" opacity=".5"/>
+  <path d="M60 70.5 v4.5 M50 76 q10 4 20 0" stroke="#2A1206" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M53 78.5 l1.8 -3.4 l1.8 3.4z M63.4 78.5 l1.8 -3.4 l1.8 3.4z" fill="#FFFFFF"/>
+  <ellipse cx="22" cy="68" rx="5.5" ry="3.2" fill="#FF8C7A" opacity=".45"/><ellipse cx="98" cy="68" rx="5.5" ry="3.2" fill="#FF8C7A" opacity=".45"/>
+</svg>`;
+const ROMEO_SAYS=["Woof! Romeo thinks you're doing brilliantly 🧡","Romeo would like a biscuit. You'd like a grade 9. Everybody wins.","*happy snort* Keep going!","Romeo has reviewed your revision. Verdict: very good human.","Romeo: small dog, big ambitions. Just like you.","Boop! That's for luck in your exams 🐾"];
+let ROMEO_TAPS=[];
+function foundRomeo(){ if(TEACHER || document.querySelector(".scroll-overlay")) return; G.flags=G.flags||{}; const first=!G.flags.romeo; if(first){ G.flags.romeo=today(); save(); }
+  showScroll({id:"romeo", title:"🐾 You found Romeo!", text:"This is Romeo, Mr W's Brussels griffon. He is short-haired, ginger, very small, very dramatic, and the most cherished dog in the world. He's been watching you revise and he is extremely proud. This one is very, very secret: please don't tell anyone how you found it. — Mr W (and Romeo 🐾)"}, first);
+  if(first) setTimeout(()=>{ toast("🐾","Very secret theme unlocked: Romeo","Find it in Progress → Themes.",true); try{ confetti(160,["#E07B2E","#C8302F","#F2C14E","#FFF4E8"]); }catch(e){} }, 700); }
+document.addEventListener("click", e=>{ if(!e.target.closest || !e.target.closest(".den-window")) return; const now=Date.now(); ROMEO_TAPS=ROMEO_TAPS.filter(x=>now-x<4000); ROMEO_TAPS.push(now); if(ROMEO_TAPS.length>=7){ ROMEO_TAPS=[]; foundRomeo(); } });
 /* ---- Visitors: now and then another study animal pops in for a chat ---- */
 function denGuestPool(){
   if(denTime()==="night") return [{k:"owl", pet:"owl", name:"Socrates the owl", lines:["Hoot! Up late? Sleep helps you remember what you revised today.","Night owls still need sleep. Hoot hoot!"]}];
@@ -6758,7 +6801,7 @@ function showScroll(s, first){
   const blues=s.id==="blues", big=s.id==="konami";
   const o=document.createElement("div"); o.className="overlay scroll-overlay";
   o.innerHTML=`<div class="scroll ${blues?"blues":""}" role="dialog" aria-modal="true" aria-label="Secret scroll"><div class="scroll-rod"></div><div class="scroll-body">
-    <div class="scroll-kick">${first?"📜 Secret scroll found!":"📜 Secret scroll"}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
+    <div class="scroll-kick">${s.id==="romeo"?"🤫 Very, very secret":first?"📜 Secret scroll found!":"📜 Secret scroll"}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
     <button class="btn" id="scrollOk">Roll it up</button></div><div class="scroll-rod"></div></div>`;
   document.body.appendChild(o);
   const close=()=>{ o.remove(); document.removeEventListener("keydown",k,true); };
@@ -6794,7 +6837,7 @@ function themesNext(){
 }
 function themesHTML(){
   const mine=THEMES.filter(th=>themeOpen(th)), sealed=THEMES.filter(th=>th.scroll && G.scrolls[th.scroll] && !themeOpen(th)), next=themesNext();
-  const hiddenSecrets=THEMES.filter(th=>th.secret && !themeOpen(th) && !(th.scroll && G.scrolls[th.scroll])).length;
+  const hiddenSecrets=THEMES.filter(th=>th.secret && !th.romeo && !themeOpen(th) && !(th.scroll && G.scrolls[th.scroll])).length;
   return `<div class="box"><h3>🎨 Your themes <small>${mine.length} unlocked · tap one to use it</small></h3><div class="themes">${mine.map(themeCard).join("")}</div></div>
     ${sealed.length?`<div class="box"><h3>🔒 Sealed secret themes <small>You found these in secret scrolls. Break the seal to unlock them</small></h3><div class="themes">${sealed.map(themeCard).join("")}</div></div>`:""}
     ${next.length?`<div class="box"><h3>⬆️ Coming up next <small>Level up, keep a daily streak going, or look out for festivals</small></h3><div class="themes">${next.map(themeCard).join("")}</div></div>`:""}
@@ -6819,6 +6862,7 @@ document.addEventListener("keydown",e=>{
   else if(ends([..."tamworth"])) foundScroll("tamworth");
   else if(ends([..."blues"])||ends([..."kro"])) foundScroll("blues");
   else if(ends([..."stan"])) foundScroll("stan");
+  else if(ends([..."romeo"]) && DEN_OPEN) foundRomeo();
 });
 const tapper=(el, n, ms, fn)=>{ if(!el) return; let ts=[]; el.addEventListener("click",()=>{ const now=Date.now(); ts=ts.filter(x=>now-x<ms); ts.push(now); if(ts.length>=n){ ts=[]; fn(); } }); };
 tapper(document.querySelector(".top h1"), 5, 2500, ()=>{ flag("stan"); foundScroll("title"); });
