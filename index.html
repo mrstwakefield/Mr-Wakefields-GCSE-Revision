@@ -1117,6 +1117,46 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
 @keyframes slGallop{from{transform:translateY(0)}to{transform:translateY(-4px)}}
 @media (max-width:560px){.sl-deer{font-size:22px}.sl-deer.d2{font-size:20px}.sl-sled{width:40px;height:32px}.sl-santa{font-size:20px;left:9px}.sl-gift{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.den-sleigh{animation:none;left:auto;right:6%}.sl-fly,.sl-deer{animation:none!important}}
+/* Chunk's underwater den */
+.den-room.den-water .den-wall{background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.12) 30%,transparent 40%,transparent 55%,rgba(255,255,255,.1) 63%,transparent 72%),linear-gradient(180deg,#5EC8F2 0%,#2A8BC4 55%,#1B6FA3 100%)!important}
+.den-room.den-water .den-floor{background:radial-gradient(circle at 20% 30%,#E9D29A 0 2px,transparent 3px) 0 0/22px 18px,linear-gradient(180deg,#E3C98A,#D2B271)!important;box-shadow:inset 0 10px 14px rgba(27,111,163,.45)}
+.den-room.den-water .den-window{border-radius:50%;width:auto;aspect-ratio:1;height:36%;border-color:#90A4AE;background:radial-gradient(circle,#0D3B66,#062541);box-shadow:0 0 0 4px #78909C,0 2px 6px rgba(0,0,0,.3)}
+.den-room.den-water .den-window::before,.den-room.den-water .den-window::after,.den-room.den-water .den-window .den-snow{display:none}
+.den-room.den-water .den-window>span{font-size:22px}
+.den-room.den-water .den-pet .den-pose{animation:denSwim 7s ease-in-out infinite}
+.den-room.den-water .den-pet.pose-lie .den-pose,.den-room.den-water .den-pet.pose-sit .den-pose{animation:denFloat 4s ease-in-out infinite}
+.den-room.den-water .den-blanket{display:none}
+.den-weed{position:absolute;bottom:22%;font-size:44px;line-height:1;transform-origin:50% 100%;animation:weedSway 3s ease-in-out infinite alternate;z-index:1;pointer-events:none}
+.den-shell{position:absolute;left:46%;bottom:4%;font-size:22px;z-index:1;cursor:pointer}
+.den-bubbles{position:absolute;inset:0;pointer-events:none;z-index:3;background-image:radial-gradient(circle,rgba(255,255,255,.75) 0 2.5px,rgba(255,255,255,.2) 3px,transparent 4px),radial-gradient(circle,rgba(255,255,255,.6) 0 1.6px,transparent 2.6px);background-size:70px 90px,46px 70px;animation:denBubbles 5s linear infinite}
+@keyframes denBubbles{from{background-position:10px 250px,30px 250px}to{background-position:20px 0,22px -40px}}
+@keyframes weedSway{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes denSwim{0%,100%{transform:translate(0,-10px)}25%{transform:translate(-26px,-22px) rotate(-3deg)}50%{transform:translate(-8px,-4px)}75%{transform:translate(22px,-18px) rotate(3deg)}}
+@keyframes denFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+/* visitors in diving suits, and the goldfish visiting dry dens in her bowl */
+.den-visitor.scuba .dv-art{animation:swimBob 1.4s ease-in-out infinite alternate}
+@keyframes swimBob{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-8px) rotate(6deg)}}
+.den-visitor .diver{display:block;position:relative;width:54px;height:83px;line-height:0;transform:scale(1.2);transform-origin:50% 100%}.den-visitor .diver svg{display:block;overflow:visible}
+.den-visitor .diver .dface{position:absolute;left:17px;top:10px;width:20px;height:20px;border-radius:50%;overflow:hidden;opacity:.95;display:flex;align-items:center;justify-content:center;font-style:normal}
+.den-visitor .diver .dface>i{font-style:normal;line-height:1;flex:none}
+.den-visitor .vbub{position:absolute;left:48px;top:-40px;width:12px;height:40px;background:radial-gradient(circle,rgba(255,255,255,.85) 0 2px,transparent 3px) 0 0/12px 13px;animation:vBub 1.5s linear infinite;pointer-events:none}
+@keyframes vBub{to{background-position:0 -26px}}
+.den-visitor .dv-bowl{display:block;position:relative;width:76px;height:76px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7) 0 6%,transparent 7%),linear-gradient(180deg,rgba(200,235,255,.35) 0 22%,rgba(94,200,242,.55) 23%);border:2px solid rgba(160,210,235,.9);overflow:hidden}
+.den-visitor .dv-bowl .pet-svg{width:70px!important;height:auto;position:absolute;left:3px;bottom:6px}
+/* Solomon's farm den: straw floor, hay bales and lambs */
+.den-room.den-farm .den-floor{background:repeating-linear-gradient(100deg,transparent 0 6px,rgba(201,154,46,.35) 6px 8px),repeating-linear-gradient(80deg,transparent 0 9px,rgba(243,217,138,.5) 9px 11px),linear-gradient(180deg,#E9CF7A,#D9B65A)!important}
+.den-hay{position:absolute;z-index:1;line-height:0;cursor:pointer}.den-hay svg{width:100%;height:auto;display:block}
+.den-hay.hb1{left:2%;bottom:3%;width:64px}.den-hay.hb2{left:7%;bottom:15%;width:52px;filter:brightness(.95)}
+.den-lamb{position:absolute;left:55%;bottom:4%;width:46px;z-index:2;background:none;border:0;padding:0;cursor:pointer;line-height:0;transition:left 2.4s ease-in-out,bottom 2.4s ease-in-out}
+.den-lamb.lb1{width:40px}.den-lamb svg{width:100%;height:auto;display:block;animation:lambHop 1.8s ease-in-out infinite}.den-lamb.lb1 svg{animation-delay:-.7s}
+.den-lamb.flip svg{transform:scaleX(-1)}.den-lamb.flip svg{animation-name:lambHopF}
+.den-lamb.hop{z-index:7}.den-lamb.hop svg{animation:lambJump .5s ease-out 2}
+.den-lamb .den-say{bottom:100%;line-height:1.35;white-space:normal;width:max-content;max-width:min(220px,60vw);text-align:left;font-size:13px}
+@keyframes lambHop{0%,80%,100%{transform:translateY(0)}88%{transform:translateY(-6px)}}
+@keyframes lambHopF{0%,80%,100%{transform:scaleX(-1) translateY(0)}88%{transform:scaleX(-1) translateY(-6px)}}
+@keyframes lambJump{50%{transform:translateY(-14px)}}
+@media (max-width:560px){.den-lamb{width:36px}.den-lamb.lb1{width:31px}.den-hay.hb1{width:50px}.den-hay.hb2{width:40px}.den-weed{font-size:34px}}
+@media (prefers-reduced-motion:reduce){.den-room.den-water .den-pet .den-pose,.den-weed,.den-bubbles,.den-visitor.scuba .dv-art,.den-visitor .vbub,.den-lamb svg{animation:none!important}.den-lamb{transition:none}}
 /* secret scrolls */
 .scroll-bonus{display:block;margin-top:6px;font-size:12px;font-weight:800;color:#9A6324}
 .seal{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;font-weight:700;color:var(--muted);width:100%}
@@ -1630,6 +1670,16 @@ body.fx-tickpad{padding-bottom:32px}
 :root[data-skin="petrabbit"] .h1t{background:linear-gradient(90deg,#E8457F,#8A5BD6 50%,#E8457F);-webkit-background-clip:text;background-clip:text;color:transparent}
 :root[data-skin="petrabbit"] h1::before{content:"🐇 "}
 :root[data-skin="petrabbit"] .h1t::after{content:" 🐇";color:initial;-webkit-text-fill-color:initial;opacity:.45}
+:root[data-skin="petfish"]{--paper:#0B3A5C;--card:#114B73;--ink:#EAF7FF;--muted:#A9D2EA;--line:#1F6A98;--soft:#155A86;--good:#FFC46B;--good-bg:#4A3714;--warn:#FF9A8A;--warn-bg:#4A2026;color-scheme:dark}
+:root[data-skin="petfish"] body{background-image:radial-gradient(circle,rgba(255,255,255,.22) 0 3px,transparent 4px),radial-gradient(circle,rgba(255,255,255,.14) 0 2px,transparent 3px),linear-gradient(180deg,#0E4A72,#082C47);background-size:90px 120px,54px 80px,100% 100%;background-attachment:fixed}
+:root[data-skin="petfish"] .h1t{background:linear-gradient(90deg,#FFB347,#FF7A1A 50%,#FFB347);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-skin="petfish"] h1::before{content:"🐠 "}
+:root[data-skin="petfish"] .btn.good{color:#0B3A5C}
+:root[data-skin="petsheep"]{--paper:#EEF6E4;--card:#FFFFFF;--ink:#2A2A22;--muted:#56584A;--line:#CFE2B8;--soft:#F4F0E2;--good:#3E6E1C;--good-bg:#E0EFCF;--warn:#9A3A12;--warn-bg:#FCE2D2;color-scheme:light}
+:root[data-skin="petsheep"] body{background-image:radial-gradient(circle at 30% 40%,#FFFFFF 0 9px,transparent 10px),radial-gradient(circle at 42% 34%,#FFFFFF 0 11px,transparent 12px),radial-gradient(circle at 54% 42%,#FFFFFF 0 9px,transparent 10px),linear-gradient(180deg,#EEF6E4,#DCEBC6);background-size:150px 110px,150px 110px,150px 110px,100% 100%;background-attachment:fixed}
+:root[data-skin="petsheep"] .h1t{color:#3E6E1C}
+:root[data-skin="petsheep"] h1::before{content:"🐑 "}
+:root[data-skin="petsheep"] .h1t::after{content:" 🐑🐑🐑";font-size:.6em;opacity:.6}
 :root[data-skin="petsnake"]{--paper:#0E2416;--card:#163222;--ink:#ECF8E8;--muted:#AFCBB2;--line:#28503A;--soft:#1C3D2A;--good:#F5D547;--good-bg:#3A3414;--warn:#FFA27A;--warn-bg:#40261E;color-scheme:dark}
 :root[data-skin="petsnake"] body{background-image:radial-gradient(ellipse 18px 12px at 50% 100%,rgba(79,175,94,.22) 0 60%,transparent 62%),radial-gradient(ellipse 18px 12px at 50% 100%,rgba(79,175,94,.22) 0 60%,transparent 62%);background-size:36px 22px;background-position:0 0,18px 11px}
 :root[data-skin="petsnake"] .h1t{background:repeating-linear-gradient(90deg,#F5D547 0 .7em,#7BE08A .7em 1.4em);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -3269,6 +3319,8 @@ const THEMES = [
   {k:"petalien", name:"👽 Affordance Alien", lvl:0, pet:"alien", sw:["#120B2E","#F1EEFF","#8CF06A"]},
   {k:"petrabbit", name:"🐇 Replication Rabbit", lvl:0, pet:"rabbit", sw:["#E3F8EA","#1F1635","#FF7BB0"]},
   {k:"petsnake", name:"🐍 Serial Position", lvl:0, pet:"snake", sw:["#0E2416","#ECF8E8","#F5D547"]},
+  {k:"petfish", name:"🐠 Chunk's Fishbowl", lvl:0, pet:"goldfish", sw:["#0B3A5C","#EAF7FF","#FF9F2E"]},
+  {k:"petsheep", name:"🐑 Follow the Flock", lvl:0, pet:"sheep", sw:["#EEF6E4","#2A2A22","#7BAA3E"]},
   {k:"wakefield", name:"✦ Wakefield Mode", lvl:1, secret:true, sw:["#0D2A1E","#F6F0DC","#E6C35C"]},
   {k:"retro", name:"👾 Electrical Impulse", note:"Brain & neuro: messages zap along the axon to the synapse", lvl:1, secret:true, scroll:"konami", sw:["#0A0A12","#39FF14","#FF2BD6"]},
   {k:"snowdome", name:"❄️ Snowdome", lvl:1, secret:true, scroll:"tamworth", sw:["#EFEBDD","#4E9C8E","#2B54C8"]},
@@ -4309,7 +4361,7 @@ function denPetApply(force, forced){
   DEN_ACT=a; denActAt=Date.now();
   const tmp=document.createElement("div"); tmp.innerHTML=denPetHTML(a); const nu=tmp.firstElementChild;
   cur.className=nu.className+" walking"; cur.setAttribute("style", nu.getAttribute("style")||""); cur.title=nu.title;
-  cur.innerHTML=nu.innerHTML; denPlace(cur, a);
+  cur.innerHTML=nu.innerHTML; denPlace(cur, a); denLambsFollow();
   room.querySelectorAll(".den-slot.in-use").forEach(x=>x.classList.remove("in-use"));
   setTimeout(()=>{ if(DEN_ACT!==a) return; cur.classList.remove("walking"); denUse(a);
     if(((a.id==="bowl" && !a.feed)||a.id==="skinner") && DEN_OPEN && !document.hidden) sfx("chomp"); }, reduced()?50:2400);
@@ -4442,7 +4494,7 @@ const denSeasonGuest = () => { const h=holsNow().find(x=>DEN_SEASON_GUESTS[x.id]
 const xmasNow = () => holsNow().some(x=>x.id==="christmas");
 /* ---- Santa's sleigh flies across the den now and then at Christmas. Tap it to wave: a few coins, once a day ---- */
 function denSleigh(){
-  const room=document.querySelector(".den-room"); if(!room || !xmasNow() || room.querySelector(".den-sleigh") || document.hidden || TEACHER) return;
+  const room=document.querySelector(".den-room"); if(!room || !xmasNow() || room.classList.contains("den-water") || room.querySelector(".den-sleigh") || document.hidden || TEACHER) return;
   const el=document.createElement("button"); el.className="den-sleigh"; el.setAttribute("aria-label","Santa's sleigh is flying past. Tap to wave");
   el.style.setProperty("--y", (6+Math.floor(Math.random()*16))+"%");
   el.innerHTML=`<span class="sl-fly"><b class="sl-deer">🦌</b><b class="sl-deer d2">🦌</b><span class="sl-rein"></span><span class="sl-sled"><b class="sl-santa">🎅</b><b class="sl-gift">🎁</b><i></i></span></span><i class="sl-trail"></i>`;
@@ -4507,15 +4559,15 @@ function denHTML(){
   const slot=s=>{ const it=item(s); return `<button class="den-slot ds-${s} ${it?"has":""} ${it&&dark&&DEN_GLOW.includes(it.id)?"lit":""}" data-den="${s}" ${it?`data-item="${it.id}"`:""} aria-label="${DEN_SLOTS[s]}: ${it?esc(it.name)+". Tap for a fact, or to change it":"empty, tap to decorate"}">${it?denItemHTML(it):'<span class="den-plus">＋</span>'}</button>`; };
   const nSets=DEN_SETS.filter(denSetDone).length, nGuests=(den.guests||[]).length;
   return `<div class="box den-box"><h3 style="margin:0 0 8px">🏠 ${esc(G.pet.name)}'${/s$/i.test(G.pet.name)?"":"s"} den <small><span class="den-coin">🪙 <b id="denCoins">${G.coins}</b> coins</span> · tap ＋ to decorate, or tap anything for a fact</small><button class="btn ghost den-close" id="denClose">✕ Leave the den</button></h3>
-    <div class="den-room rt-${rt||"classic"} tm-${w.tm} ${denDusty()?"dusty":"happy"}">
-      <div class="den-wall"></div><div class="den-floor"></div>
+    <div class="den-room rt-${rt||"classic"} tm-${w.tm} ${denDusty()?"dusty":"happy"} ${denWater()?"den-water":""} ${petKind()==="sheep"?"den-farm":""}">
+      <div class="den-wall"></div><div class="den-floor"></div>${denWater()?`<span class="den-weed" style="left:3%" aria-hidden="true">🌿</span><span class="den-weed" style="left:27%;animation-delay:-1.3s" aria-hidden="true">🌿</span><span class="den-weed" style="right:30%;animation-delay:-.6s" aria-hidden="true">🌿</span><span class="den-shell" data-fact="shell">🐚</span><i class="den-bubbles" aria-hidden="true"></i>`:""}${petKind()==="sheep"?`<span class="den-hay hb1" data-fact="hay">${HAY_BALE}</span><span class="den-hay hb2" data-fact="hay">${HAY_BALE}</span><i class="den-straw" aria-hidden="true"></i>`:""}
       <div class="den-window" style="--sky:${w.sky}"><span>${w.out}</span>${w.snow?'<i class="den-snow"></i>':""}${w.stars?'<i class="den-wstars"></i>':""}${denWeatherHTML(w)}</div>
       ${denDecorHTML()}
       ${denShelfHTML()}${denDecalHTML(rt)}${denGardenHTML()}
       ${slot("wall")}${slot("wall2")}${slot("ceil")}${slot("corner")}${slot("rug")}${slot("floorL")}${slot("floorR")}
-      <span class="den-bed" data-fact="bed">🛏️</span><span class="den-bowl" data-feed="1" title="Tap to feed ${esc(petShort())}">🥣${cheeseLeft()?`<i class="den-cheese">${petOf().treat[0]}</i>`:""}</span>
+      <span class="den-bed" data-fact="bed">${denWater()?"🪸":petKind()==="sheep"?"🌾":"🛏️"}</span><span class="den-bowl" data-feed="1" title="Tap to feed ${esc(petShort())}">🥣${cheeseLeft()?`<i class="den-cheese">${petOf().treat[0]}</i>`:""}</span>
       ${petBday()?'<span class="den-cake" data-fact="bday">🎂</span><span class="den-balloons" aria-hidden="true">🎈🎈</span>':""}
-      ${(()=>{ const a=denChoose(false); DEN_ACT=a; denActAt=denActAt||Date.now(); return denPetHTML(a); })()}
+      ${(()=>{ const a=denChoose(false); DEN_ACT=a; denActAt=denActAt||Date.now(); return denPetHTML(a); })()}${petKind()==="sheep"?denLambsHTML():""}
       ${webs?'<button class="den-web wl" aria-label="Cobweb: answer a question to clear it">🕸️</button>':""}${webs>1?'<button class="den-web wr" aria-label="Cobweb: answer a question to clear it">🕸️</button>':""}
       <div class="den-shade" aria-hidden="true"></div>
     </div>
@@ -4566,17 +4618,57 @@ function denSay(pet, text){ pet.querySelectorAll(".den-say.tmp").forEach(x=>x.re
 /** Mark the item Squeaks is using, so it can animate (the globe spins, the plant gets watered…). */
 function denUse(a){ const room=document.querySelector(".den-room"); if(!room) return; room.querySelectorAll(".den-slot.in-use").forEach(x=>x.classList.remove("in-use"));
   if(a && !a.nap && DEN_SLOTS[a.at]){ const s=room.querySelector(".ds-"+a.at); if(s) s.classList.add("in-use"); } }
+/* ---- Chunk the goldfish lives underwater; visitors wear old brass diving suits ---- */
+const denWater = () => petKind()==="goldfish";
+const DIVE_SUIT=`<svg viewBox="0 0 60 92" width="54" height="83" aria-hidden="true">
+  <path d="M44 14 C58 6 60 -4 52 -10" stroke="#5D4037" stroke-width="3" fill="none"/>
+  <path d="M18 46 H42 L46 74 H14Z" fill="#9E8F6E" stroke="#6D5E40" stroke-width="1.5"/>
+  <path d="M18 50 L8 64 L12 67 L21 56 M42 50 L52 64 L48 67 L39 56" fill="#9E8F6E" stroke="#6D5E40" stroke-width="1.5"/>
+  <circle cx="9" cy="66" r="4" fill="#795548"/><circle cx="51" cy="66" r="4" fill="#795548"/>
+  <rect x="14" y="58" width="32" height="5" fill="#5D4037"/><rect x="27" y="57.5" width="6" height="6" rx="1" fill="#D4A017"/>
+  <path d="M16 74 H28 V84 H16Z M32 74 H44 V84 H32Z" fill="#9E8F6E" stroke="#6D5E40" stroke-width="1.5"/>
+  <rect x="12" y="83" width="18" height="8" rx="2" fill="#37474F"/><rect x="30" y="83" width="18" height="8" rx="2" fill="#37474F"/>
+  <path d="M12 44 Q30 52 48 44 L46 38 H14Z" fill="#C9A227" stroke="#8D6E1A" stroke-width="1.5"/>
+  ${[17,24,31,38,44].map(x=>`<circle cx="${x}" cy="44.5" r="1.2" fill="#8D6E1A"/>`).join("")}
+  <circle cx="30" cy="22" r="20" fill="#D4A017" stroke="#8D6E1A" stroke-width="2"/>
+  <circle cx="30" cy="22" r="20" fill="url(#brassSheen)" opacity=".5"/>
+  <defs><radialGradient id="brassSheen" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".5" stop-color="#FFF3B0" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="30" cy="23" r="11.5" fill="#B3E5FC" stroke="#8D6E1A" stroke-width="3"/>
+  <path d="M20 23 H40 M30 12 V34" stroke="#8D6E1A" stroke-width="1" opacity=".5"/>
+  <circle cx="11" cy="22" r="4.5" fill="#B3E5FC" stroke="#8D6E1A" stroke-width="2"/><circle cx="49" cy="22" r="4.5" fill="#B3E5FC" stroke="#8D6E1A" stroke-width="2"/>
+  <rect x="40" y="9" width="7" height="6" rx="1.5" fill="#B8860B" stroke="#8D6E1A"/>
+  <circle cx="30" cy="23" r="11.5" fill="rgba(255,255,255,.18)"/>
+</svg>`;
+// what shows through the helmet window: [emoji, size, x shift, y shift]
+const DIVE_FACE={reindeer:["🦌",32,7,8], santa:["🎅",17,0,0], pumpkin:["🎃",17,0,0], chick:["🐥",17,0,0], owl:["🦉",17,0,1], rat:["🐭",17,0,0], bee:["🐝",17,0,0], teddy:["🧸",17,0,0], goat:["🐐",30,6,6], finch:["🐦",30,5,5], alien:["👽",17,0,0], rabbit:["🐰",17,0,0], snake:["🐍",28,4,4], sheep:["🐑",30,6,6]};
+function diverHTML(g){ const f=DIVE_FACE[g.pet||g.k] || [g.pet?PETS[g.pet].icon:g.e, 17, 0, 0];
+  return `<span class="diver">${DIVE_SUIT}<i class="dface"><i style="font-size:${f[1]}px;transform:translate(${f[2]}px,${f[3]}px)">${f[0]}</i></i></span>`; }
+/* ---- Solomon the sheep: hay bales and two lambs that follow her everywhere (follow the flock!) ---- */
+const HAY_BALE=`<svg viewBox="0 0 60 40" aria-hidden="true"><rect x="2" y="6" width="56" height="32" rx="5" fill="#E8C35A"/><g stroke="#C99A2E" stroke-width="1.6" opacity=".8"><path d="M6 14 h48 M6 22 h48 M6 30 h48"/></g><g stroke="#B5462E" stroke-width="3"><path d="M18 6 v32 M42 6 v32"/></g><g stroke="#F3D98A" stroke-width="1.5" stroke-linecap="round"><path d="M8 6 l-3 -4 M20 6 l1 -5 M33 6 l-2 -5 M50 6 l3 -4 M56 20 l4 -2"/></g></svg>`;
+const LAMB_SVG=`<svg viewBox="0 0 60 46" aria-hidden="true"><g fill="#3B3340"><rect x="18" y="32" width="4" height="12" rx="2"/><rect x="26" y="33" width="4" height="11" rx="2"/><rect x="36" y="33" width="4" height="11" rx="2"/><rect x="44" y="32" width="4" height="12" rx="2"/></g><g fill="#FFFFFF" stroke="#E4E0EA" stroke-width="1.5"><circle cx="26" cy="26" r="9"/><circle cx="37" cy="23" r="10"/><circle cx="46" cy="27" r="8"/><circle cx="33" cy="32" r="8"/></g><ellipse cx="9" cy="16" rx="6" ry="3" fill="#E8C9B0" transform="rotate(-20 9 16)"/><ellipse cx="27" cy="16" rx="6" ry="3" fill="#E8C9B0" transform="rotate(20 27 16)"/><ellipse cx="18" cy="21" rx="9" ry="10" fill="#F3E6D8"/><circle cx="18" cy="11" r="4.5" fill="#FFFFFF" stroke="#E4E0EA" stroke-width="1.2"/><circle cx="14.5" cy="20" r="1.8" fill="#2A2230"/><circle cx="21.5" cy="20" r="1.8" fill="#2A2230"/><path d="M16 25 q2 1.5 4 0" stroke="#B88A78" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`;
+const LAMB_LINES=["Baa! I'm copying Mum. That's conformity!","Mum went to the bowl, so I'm going to the bowl. Everyone else is!","I'd follow Mum off a (visual) cliff. Actually, no: Gibson and Walk say I wouldn't!","Baa! Normative influence: I just want to fit in with the flock.","Mum knows best. That's informational social influence!"];
+function denLambsHTML(){ return [0,1].map(i=>`<button class="den-lamb lb${i}" data-lamb="${i}" aria-label="A lamb. Tap to say hello">${LAMB_SVG}</button>`).join(""); }
+function denLambsFollow(now){ const room=document.querySelector(".den-room"), pet=room&&room.querySelector(".den-pet"); if(!pet) return;
+  room.querySelectorAll(".den-lamb").forEach((l,i)=>{ const L=parseFloat(pet.style.left)||40, B=parseFloat(pet.style.bottom)||4, rw=room.offsetWidth||600, pw=(pet.offsetWidth||110)/rw*100;
+    const side = L+pw+18 < 100 ? 1 : -1, x = side>0 ? L+pw-4+i*9 : L-10-i*9;
+    if(now) l.style.transition="none"; l.style.transitionDelay = now ? "0s" : (0.5+i*0.45)+"s";
+    l.style.left=Math.max(0,Math.min(92,x)).toFixed(1)+"%"; l.style.bottom=Math.max(3, B-1).toFixed(1)+"%"; l.classList.toggle("flip", side<0);
+    if(now){ l.offsetWidth; l.style.transition=""; } }); }
+function denLambTalk(l){ const b=l.querySelector(".den-say"); if(b) b.remove(); const s=document.createElement("span"); s.className="den-say tmp"; s.textContent=LAMB_LINES[Math.floor(Math.random()*LAMB_LINES.length)]; l.appendChild(s); sfx("tick"); l.classList.remove("hop"); void l.offsetWidth; l.classList.add("hop"); setTimeout(()=>s.remove(), 3200); }
 /* ---- Visitors: now and then another study animal pops in for a chat ---- */
 function denGuestPool(){
   if(denTime()==="night") return [{k:"owl", pet:"owl", name:"Socrates the owl", lines:["Hoot! Up late? Sleep helps you remember what you revised today.","Night owls still need sleep. Hoot hoot!"]}];
-  const pets=Object.entries(PETS).filter(([k])=>k!==petKind()).map(([k,P])=>({k, pet:k, name:`${P.def} the ${P.noun}`, lines:[PET_SAYS[k]||"Hello!", P.fact||""].filter(Boolean)}));
-  return DEN_GUESTS.concat(pets); }
+  // your other unlocked pets pop round to visit (twice as likely as the other guests)
+  const pets=Object.entries(PETS).filter(([k])=>k!==petKind() && petUnlocked(k)).map(([k,P])=>({k, pet:k, name:`${(G.pet&&G.pet.names&&G.pet.names[k])||P.def} the ${P.noun}`, lines:[PET_SAYS[k]||"Hello!", P.fact||"", `I'm one of your pets too! Switch to me in the ${PETS.rat.icon} Squeaks tab.`].filter(Boolean)}));
+  return DEN_GUESTS.concat(pets, pets); }
 function denGuestVisit(){
   const room=document.querySelector(".den-room"); if(!room || room.querySelector(".den-visitor") || document.hidden || TEACHER) return;
   const pool=denGuestPool(), sg=denSeasonGuest(), g = sg && (denTime()!=="night" || sg.night) && Math.random()<.5 ? sg : pool[Math.floor(Math.random()*pool.length)]; if(!g) return;
   const el=document.createElement("button"); el.className="den-visitor"; el.dataset.g=g.k; el.dataset.i="0"; el.setAttribute("aria-label", `${g.name} is visiting. Tap to chat`);
   el.style.setProperty("--x", (8+Math.floor(Math.random()*16))+"%");
-  el.innerHTML=`<span class="dv-art">${g.pet?petSVG(1,"happy",70,g.pet):`<b>${g.e}</b>`}</span><span class="den-say dv-say"><b>${esc(g.name)}:</b> ${esc(g.lines[0])}</span>`;
+  const water=room.classList.contains("den-water"), fish=g.pet==="goldfish", art=g.pet?petSVG(Math.max(1, petUnlocked(g.pet)?petStage(g.pet):1),"happy",70,g.pet):`<b>${g.e}</b>`;
+  if(water && !fish) el.classList.add("scuba"); else if(fish && !water) el.classList.add("in-bowl");
+  el.innerHTML=`<span class="dv-art">${water && !fish ? diverHTML(g) : fish && !water ? `<span class="dv-bowl">${art}</span>` : art}</span>${water&&!fish?'<i class="vbub" aria-hidden="true"></i>':""}<span class="den-say dv-say"><b>${esc(g.name)}:</b> ${esc(g.lines[0])}</span>`;
   room.appendChild(el); requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("in")));
   const den=denInit(); den.guests=den.guests||[]; if(!den.guests.includes(g.k)){ den.guests.push(g.k); save(); }
   setTimeout(()=>{ el.classList.remove("in"); el.classList.add("out"); setTimeout(()=>el.remove(), reduced()?0:2300); }, 12000); }
@@ -4609,11 +4701,12 @@ async function denSnap(){
 function denRefresh(){ const b=document.querySelector(".den-box"); if(b){ b.outerHTML=denHTML(); denWire(); } }
 function denWire(){
   const room=document.querySelector(".den-room"), den=denInit();
-  if(room && DEN_ACT) requestAnimationFrame(()=>{ const pe=room.querySelector(".den-pet"); if(pe){ pe.style.transition="none"; denPlace(pe, DEN_ACT); pe.offsetWidth; pe.style.transition=""; } denUse(DEN_ACT); });
+  if(room && DEN_ACT) requestAnimationFrame(()=>{ const pe=room.querySelector(".den-pet"); if(pe){ pe.style.transition="none"; denPlace(pe, DEN_ACT); pe.offsetWidth; pe.style.transition=""; } denLambsFollow(true); denUse(DEN_ACT); });
   if(room){ room.onclick=e=>{ const t=e.target;
     const fb=t.closest(".den-fact"); if(fb){ const c=t.closest("[data-chg]"); if(c||t.closest(".den-fact-x")) fb.remove(); if(c) denOpen(c.dataset.chg); return; }
     const pet=t.closest(".den-pet"); if(pet){ if(DEN_ACT && DEN_ACT.nap){ denSay(pet, DEN_ACT.night ? `Shh, ${petShort()} is sleeping 💤` : "💤 Zzz… five more minutes…"); sfx("snore"); } else { const k=tricksKnown(); if(k.length && Math.random()<.7 && !pet.classList.contains("walking")){ const tr=k[Math.floor(Math.random()*k.length)]; petTrick(pet.querySelector(".den-pose"), tr[1]); denSay(pet, `${tr[3]} ${tr[2]}!`); } else { denPetApply(true); sfx("squeak"); } } return; }
     const g=t.closest(".den-visitor"); if(g){ denGuestTalk(g); return; }
+    const lb=t.closest(".den-lamb"); if(lb){ denLambTalk(lb); return; }
     const wb=t.closest(".den-web"); if(wb){ denFact(room, wb, `A bit dusty in here! Answer a question today and the cobwebs will clear.`); return; }
     const bk=t.closest("[data-book]"); if(bk){ selectTopics([bk.dataset.book]); goTab("cards"); toast("📚", (TMAP[bk.dataset.book]||{name:bk.dataset.book}).name, "Opened from your mastery shelf. Keep those stars coming!"); return; }
     const sl=t.closest("[data-den]"); if(sl){ const id=den.place[sl.dataset.den]; if(!id){ denOpen(sl.dataset.den); return; } denFact(room, sl, denFactFor(id), sl.dataset.den); sfx("tick"); return; }
@@ -5127,6 +5220,8 @@ const PETS = {
   owl:   {title:"The Wise Owl", noun:"owl", icon:"🦉", def:"Socrates", at:100, treat:["📚","Books"], pr:["him","he","his"], topic:"", fact:"Named after Socrates, the ancient Greek philosopher who asked big questions about how we think and know things, long before psychology was a subject. Only students who know every single card get to meet him."},
   alien: {title:"Affordance Alien", noun:"alien", icon:"👽", def:"Gibby", at:null, lvl:100, treat:["✨","Stardust"], pr:["it","it","its"], topic:"Perception", fact:"Gibson said we see affordances: what objects are FOR, like a chair affording sitting. Gibby has just discovered chairs."},
   rabbit:{title:"Replication Rabbit", noun:"rabbit", icon:"🐇", def:"Replica", at:null, streak:50, treat:["🥕","Carrots"], pr:["him","he","his"], topic:"RM", fact:"Replication means repeating a study and getting the same results. 50 right in a row? That's reliable!"},
+  goldfish:{title:"Chunk the Goldfish", noun:"goldfish", icon:"🐠", def:"Chunk", at:null, daily:7, treat:["🦐","Shrimp"], pr:["her","she","her"], topic:"Memory", fact:"Goldfish don't have a 3-second memory: they can remember things for months! Chunk is named after chunking, which lets short-term memory hold more than its usual 7 or so items."},
+  sheep: {title:"Asch's Sheep", noun:"sheep", icon:"🐑", def:"Solomon", at:null, streak:25, treat:["🌾","Hay"], pr:["her","she","her"], topic:"Social influence", fact:"Named after Solomon Asch. In his line study, 75% of people went along with a clearly wrong group answer at least once. Solomon follows the flock… and her lambs follow her."},
   snake: {title:"Serial Position Snake", noun:"snake", icon:"🐍", def:"Murdock", at:null, streak:100, treat:["🥚","Eggs"], pr:["him","he","his"], topic:"Memory", fact:"Murdock found we remember the start and end of a list best: the serial position effect. 100 in a row is one very long list!"},
 };
 const PET_STAGES = [[0,"Baby"],[100,"Little"],[400,"Teen"],[1000,"Grown-up"],[2500,"Wise"],[6000,"Legendary"]];
@@ -5138,11 +5233,12 @@ function petInit(){ G.pet=G.pet||{name:"Professor Squeaks", born:today(), stage:
 const petKind = () => PETS[(G.pet&&G.pet.kind)||"rat"] ? (G.pet&&G.pet.kind)||"rat" : "rat";
 const petOf = () => PETS[petKind()];
 const knownPct = () => DATA.length ? knownTotal()/DATA.length*100 : 0;
-const petUnlocked = k => DEMO || k==="rat" || (PETS[k].lvl ? (lvlFor(G.xp)>=PETS[k].lvl || !!(G.pet&&G.pet.got&&G.pet.got[k])) : PETS[k].streak ? (G.st.combo||0) >= PETS[k].streak : PETS[k].done ? topicFrac(PETS[k].done) >= 1-1e-9 : knownPct() >= PETS[k].at - 1e-9);
-const petNeed = k => PETS[k].lvl ? `Reach level ${PETS[k].lvl}` : PETS[k].streak ? `${PETS[k].streak} correct in a row` : PETS[k].done ? `Know all of ${TMAP[PETS[k].done].name}` : `${PETS[k].at}% of cards known`;
+const dailyDoneN = () => Object.values(G.daily||{}).filter(v=>v&&v.done).length;
+const petUnlocked = k => DEMO || k==="rat" || (PETS[k].lvl ? (lvlFor(G.xp)>=PETS[k].lvl || !!(G.pet&&G.pet.got&&G.pet.got[k])) : PETS[k].daily ? dailyDoneN() >= PETS[k].daily || !!(G.pet&&G.pet.got&&G.pet.got[k]) : PETS[k].streak ? (G.st.combo||0) >= PETS[k].streak : PETS[k].done ? topicFrac(PETS[k].done) >= 1-1e-9 : knownPct() >= PETS[k].at - 1e-9);
+const petNeed = k => PETS[k].lvl ? `Reach level ${PETS[k].lvl}` : PETS[k].daily ? `Finish ${PETS[k].daily} Daily 10s (${Math.min(dailyDoneN(),PETS[k].daily)}/${PETS[k].daily})` : PETS[k].streak ? `${PETS[k].streak} correct in a row` : PETS[k].done ? `Know all of ${TMAP[PETS[k].done].name}` : `${PETS[k].at}% of cards known`;
 const petStageName = (st,k) => `${PET_STAGES[st][1]} ${PETS[k||petKind()].noun}`;
 // later pets grow faster so they can still reach Legendary
-const PET_SCALE = {rat:1, bee:.8, teddy:.65, goat:.5, finch:.4, owl:.3, alien:.5, rabbit:.6, snake:.45};
+const PET_SCALE = {rat:1, bee:.8, teddy:.65, goat:.5, finch:.4, owl:.3, alien:.5, rabbit:.6, snake:.45, goldfish:.7, sheep:.6};
 const petStagesFor = k => PET_STAGES.map(([v,n])=>[Math.round(v*(PET_SCALE[k]||1)), n]);
 const petAnswers = k => Math.max(0, (G.st.cards||0) - ((((G.pet||{}).start)||{})[k]||0));
 function petStage(k){ k=k||petKind(); const n=petAnswers(k); let s=0; petStagesFor(k).forEach(([v],i)=>{ if(n>=v) s=i; }); return s; }
@@ -5247,6 +5343,26 @@ const PET_ART = {
       <circle cx="70" cy="60" r="22" fill="#FAF8FC"/>`,
     face:()=>`<ellipse cx="56" cy="66" rx="4" ry="2.6" fill="#F7B8CB" opacity=".9"/><ellipse cx="84" cy="66" rx="4" ry="2.6" fill="#F7B8CB" opacity=".9"/><path d="M67 64 l3 3 l3 -3z" fill="#E88AA2"/>
       <g stroke="#B9AFC6" stroke-width="1.3"><path d="M60 67 l-16 -2"/><path d="M60 70 l-16 3"/><path d="M80 67 l16 -2"/><path d="M80 70 l16 3"/></g>`},
+  goldfish:{ a:{e:[50,66,64], m:[52,80], hd:[66,44], nk:[92,62], ch:[92,86]},
+    body:()=>`<g fill="none" stroke="#9FD8F0" stroke-width="2"><circle cx="34" cy="34" r="4"/><circle cx="26" cy="20" r="3"/><circle cx="36" cy="10" r="2"/></g>
+      <path d="M102 72 C 120 52, 140 40, 148 44 C 140 58, 138 66, 140 72 C 138 78, 140 86, 148 100 C 140 104, 120 92, 102 72 Z" fill="#F07F1A"/>
+      <path d="M110 72 C 124 60, 136 52, 142 52 M110 72 C 124 84, 136 92, 142 92" stroke="#FFB45E" stroke-width="2" fill="none" opacity=".8"/>
+      <path d="M56 50 C 66 30, 92 32, 100 50 Z" fill="#F07F1A"/>
+      <ellipse cx="72" cy="72" rx="38" ry="28" fill="#F99B2E"/>
+      <ellipse cx="66" cy="82" rx="26" ry="14" fill="#FFC870"/>
+      <g stroke="#E8811C" stroke-width="1.6" fill="none" opacity=".7"><path d="M84 60 q6 6 0 12"/><path d="M94 62 q6 6 0 12"/><path d="M89 74 q6 6 0 12"/><path d="M79 72 q6 6 0 12"/></g>
+      <path d="M72 92 q6 14 18 14 q-6 -8 -6 -16z" fill="#F07F1A"/>
+      <path d="M86 78 q14 4 18 16 q-12 -2 -20 -8z" fill="#F07F1A" opacity=".9"/>`,
+    face:()=>`<ellipse cx="44" cy="74" rx="4" ry="2.6" fill="#FF6B8A" opacity=".55"/><ellipse cx="74" cy="74" rx="4" ry="2.6" fill="#FF6B8A" opacity=".55"/>`},
+  sheep:{ a:{e:[52,66,60], m:[59,72], hd:[59,38], nk:[70,82], ch:[104,90]},
+    body:()=>`<g fill="#3B3340"><rect x="70" y="96" width="8" height="20" rx="3"/><rect x="84" y="98" width="8" height="18" rx="3"/><rect x="104" y="98" width="8" height="18" rx="3"/><rect x="118" y="96" width="8" height="20" rx="3"/></g>
+      <g fill="#FFFFFF" stroke="#E4E0EA" stroke-width="2">${[[78,74,16],[98,70,17],[118,76,15],[88,90,15],[110,92,14],[128,88,11],[70,88,12]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>
+      <ellipse cx="98" cy="82" rx="30" ry="18" fill="#FFFFFF"/>
+      <circle cx="136" cy="78" r="6" fill="#FFFFFF" stroke="#E4E0EA" stroke-width="2"/>
+      <ellipse cx="38" cy="54" rx="11" ry="5" fill="#E8C9B0" transform="rotate(-25 38 54)"/><ellipse cx="80" cy="54" rx="11" ry="5" fill="#E8C9B0" transform="rotate(25 80 54)"/>
+      <ellipse cx="59" cy="64" rx="18" ry="21" fill="#F3E6D8"/>
+      <g fill="#FFFFFF" stroke="#E4E0EA" stroke-width="2"><circle cx="50" cy="45" r="8"/><circle cx="60" cy="41" r="9"/><circle cx="69" cy="46" r="7.5"/></g>`,
+    face:()=>`<ellipse cx="46" cy="70" rx="4" ry="2.6" fill="#F4A7B4" opacity=".8"/><ellipse cx="72" cy="70" rx="4" ry="2.6" fill="#F4A7B4" opacity=".8"/><path d="M56 68 q3 2 6 0" stroke="#B88A78" stroke-width="2" fill="none" stroke-linecap="round"/>`},
   snake:{ a:{e:[116,130,54], m:[123,65], hd:[123,38], nk:[112,74], ch:[58,100]},
     body:()=>`<path d="M18 104 C 36 84, 64 120, 90 102 S 132 92, 118 72" stroke="#4FAF5E" stroke-width="20" stroke-linecap="round" fill="none"/>
       <path d="M18 104 C 36 84, 64 120, 90 102 S 132 92, 118 72" stroke="#F5D547" stroke-width="20" stroke-dasharray="5 15" fill="none"/>
@@ -5312,7 +5428,7 @@ function cleanName(raw){
   if(words.some(w=>NAME_BLOCK[1].some(b=>squash(b)===w)) || NAME_BLOCK[1].some(b=>squash(b)===flat)) return null;
   return n;
 }
-const PET_SAYS = {rat:"Squeak squeak! 🧀", bee:"Waggle waggle! 🌼", teddy:"Hehe, I messed up your counters!", goat:"Baa! Mind the cliff!", finch:"Tweet tweet! 🌾", owl:"Hoot! Know thyself. 🦉", alien:"Ooh, a chair! It affords sitting! 🪑", rabbit:"Same result again! So reliable! 🥕", snake:"Ssstart and end of the list are my favourite! 🐍"};
+const PET_SAYS = {goldfish:"Blub blub! 3-second memory? I remember you from last week! 🫧", sheep:"Baa… everyone else said line A, so… line A? 🐑", rat:"Squeak squeak! 🧀", bee:"Waggle waggle! 🌼", teddy:"Hehe, I messed up your counters!", goat:"Baa! Mind the cliff!", finch:"Tweet tweet! 🌾", owl:"Hoot! Know thyself. 🦉", alien:"Ooh, a chair! It affords sitting! 🪑", rabbit:"Same result again! So reliable! 🥕", snake:"Ssstart and end of the list are my favourite! 🐍"};
 function petTapDance(){
   const art=$("#petArt"); if(!art) return; const svg=art.querySelector(".pet-svg"), m=petMood(), asleep=m==="sleepy"||m==="asleep";
   if(svg){ svg.classList.remove("tapdance","tapsnooze"); void svg.getBoundingClientRect(); svg.classList.add(asleep?"tapsnooze":"tapdance"); setTimeout(()=>svg.classList.remove("tapdance","tapsnooze"),1300); }
@@ -5347,7 +5463,7 @@ function petCheck(){
   if(p.mood!=="ecstatic" && m==="ecstatic" && p.mood) setTimeout(()=>toast(P.icon,`${p.name} is ${petKind()==="bee"?"doing a waggle dance":"dancing"}!`,`Daily goal smashed. ${P.treat[0].repeat(3)}`,true),800);
   if(p.mood!==m){ p.mood=m; save(); }
   let newN=0; if(!DEMO) Object.keys(PETS).forEach(k=>{ if(!p.got[k] && petUnlocked(k)){ const i=newN++; p.got[k]=1; track("pet_unlocked", k); p.start[k]=G.st.cards||0; p.stages[k]=0; save();
-    setTimeout(()=>{ toast(PETS[k].icon,`New pet: ${PETS[k].title}!`,`${PETS[k].lvl?`You reached level ${PETS[k].lvl}!`:PETS[k].streak?`${PETS[k].streak} right in a row!`:PETS[k].done?`You completed ${TMAP[PETS[k].done].name}!`:`You know ${PETS[k].at}% of the cards.`} ${PETS[k].pr[1][0].toUpperCase()+PETS[k].pr[1].slice(1)} starts as a baby: switch pets in the 🐀 Squeaks tab, and try ${PETS[k].noun==="owl"?"his":"its"} new theme: ${(THEMES.find(t=>t.pet===k)||{}).name||""}.`,true); confetti(160); sfx("lvl"); },1500+i*900); } });
+    setTimeout(()=>{ toast(PETS[k].icon,`New pet: ${PETS[k].title}!`,`${PETS[k].lvl?`You reached level ${PETS[k].lvl}!`:PETS[k].daily?`You've finished ${PETS[k].daily} Daily 10s!`:PETS[k].streak?`${PETS[k].streak} right in a row!`:PETS[k].done?`You completed ${TMAP[PETS[k].done].name}!`:`You know ${PETS[k].at}% of the cards.`} ${PETS[k].pr[1][0].toUpperCase()+PETS[k].pr[1].slice(1)} starts as a baby: switch pets in the 🐀 Squeaks tab, and try ${PETS[k].noun==="owl"?"his":"its"} new theme: ${(THEMES.find(t=>t.pet===k)||{}).name||""}.`,true); confetti(160); sfx("lvl"); },1500+i*900); } });
   petHud();
 }
 
