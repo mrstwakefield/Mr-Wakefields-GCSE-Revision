@@ -366,8 +366,8 @@ const gm = {kind:null, items:[], i:0, step:0, score:0, max:0, picked:[], wrongs:
 function gmStart(kind){ anPlay(kind);
   clearInterval(arc.timer); arc.phase="game"; arc.mode=kind;
   Object.assign(gm,{kind, i:0, step:0, score:0, picked:[], wrongs:0, xp:0, log:[], locked:false});
-  if(kind==="flaw"){ gm.items=shuffle(FLAWS).slice(0,8).map(f=>({f, o1:shuffle([f[1],...f[2]]), o2:shuffle([f[3],...f[4]])})); gm.max=16; }
-  else { gm.items=shuffle(ORDERS).slice(0,6).map(o=>({o, pool:shuffle(o[1].map((s,i)=>({s,i})))})); gm.max=gm.items.reduce((a)=>a+3,0); }
+  if(kind==="flaw"){ gm.items=freshTake("flaw",FLAWS,8,f=>f[0]).map(f=>({f, o1:shuffle([f[1],...f[2]]), o2:shuffle([f[3],...f[4]])})); gm.max=16; }
+  else { gm.items=freshTake("order",ORDERS,6,o=>o[0]).map(o=>({o, pool:shuffle(o[1].map((s,i)=>({s,i})))})); gm.max=gm.items.reduce((a)=>a+3,0); }
   resetCombo(); gmRender(); arcToTop();
 }
 function gmTop(){ const m=MODES[gm.kind]; return `<div class="arc-top"><span class="big">${m.icon} ${m.name}</span><span class="spacer"></span><span>Points</span><span class="big">${gm.score}</span><span class="big">${gm.i+1}/${gm.items.length}</span></div><div class="progressline"><i style="width:${gm.i/gm.items.length*100}%"></i></div>`; }
@@ -474,7 +474,8 @@ function mtStart(mode){ anPlay("match:"+mode);
   if(!mode){ mtMenu(); return; }
   const types = mode==="mixed" ? shuffle(Object.keys(MT_TYPES)) : [mode,mode,mode];
   const used=new Set();
-  const rounds=types.map(ty=>{ let pool=shuffle(STUDY_FACTS.filter(s=>!used.has(s[0]))); if(pool.length<5) pool=shuffle(STUDY_FACTS); const pick=pool.slice(0,5); pick.forEach(s=>used.add(s[0])); return {ty, items:pick}; });
+  const MT_ORDER=freshTake("match",STUDY_FACTS,STUDY_FACTS.length,s=>s[0],types.length*5);
+  const rounds=types.map(ty=>{ let pool=MT_ORDER.filter(s=>!used.has(s[0])); if(pool.length<5) pool=shuffle(STUDY_FACTS); const pick=pool.slice(0,5); pick.forEach(s=>used.add(s[0])); return {ty, items:pick}; });
   Object.assign(mt,{mode, rounds, r:0, sel:null, done:new Set(), wrong:0, t0:Date.now(), pen:0, xp:0, missed:[]});
   mt.right=shuffle([0,1,2,3,4]); resetCombo();
   mt.timer=setInterval(mtTick,200); mtRender(); arcToTop();
@@ -621,7 +622,7 @@ function swMenu(){
   arc.phase="swipe";
   $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">👉 Swipe Sort</span><span class="spacer"></span><button class="btn ghost" id="arcMenu" style="padding:7px 14px">Back</button></div>
     <p class="muted">Sort each statement left or right as fast as you can: swipe, tap the buttons or use the ← → keys. 45 seconds. Wrong answers cost a point.</p>
-    <div class="modes">${SWIPE.map((d,i)=>d[3].length<SWIPE_MIN?"":`<button class="mode" style="--c:#9A6324" data-sw="${i}"><span class="mi">${["🧠","⚖️","🧬","✍️","🔬","👁️","🧪","🌍","🧩","📈"][i]||"👉"}</span><h3>${esc(d[0])}</h3><p>${esc(d[1])} ← → ${esc(d[2])}</p><span class="best">${(G.st.swipe||{})[i]?`Best: ${G.st.swipe[i]}`:"No score yet"}</span></button>`).join("")}</div>`;
+    <div class="modes">${SWIPE.map((d,i)=>d[3].length<SWIPE_MIN?"":`<button class="mode" style="--c:#9A6324" data-sw="${i}"><span class="mi">${["🧠","⚖️","🧬","✍️","🔬","👁️","🧪","🌍","🧩","📈","💾","📔","🔭","🫡"][i]||"👉"}</span><h3>${esc(d[0])}</h3><p>${esc(d[1])} ← → ${esc(d[2])}</p><span class="best">${(G.st.swipe||{})[i]?`Best: ${G.st.swipe[i]}`:"No score yet"}</span></button>`).join("")}</div>`;
   $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); };
   document.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>swStart(+b.dataset.sw));
 }
@@ -688,7 +689,7 @@ CLUESETS.push(...[["Godden and Baddeley", ["The participants were members of a c
 const ws = {items:[], i:0, clue:0, score:0, xp:0, locked:false, opts:[], log:[]};
 function wsStart(){ anPlay("which-study");
   clearInterval(arc.timer); arc.phase="which"; arc.mode="which";
-  Object.assign(ws,{items:shuffle(CLUESETS).slice(0,8), i:0, clue:0, score:0, xp:0, locked:false, log:[]}); resetCombo(); wsNew(); arcToTop();
+  Object.assign(ws,{items:freshTake("which",CLUESETS,8,s=>s[0]), i:0, clue:0, score:0, xp:0, locked:false, log:[]}); resetCombo(); wsNew(); arcToTop();
 }
 function wsNew(){ const s=ws.items[ws.i]; ws.clue=0; ws.locked=false; ws.opts=shuffle([s[0],...shuffle(CLUESETS.filter(x=>x!==s)).slice(0,5).map(x=>x[0])]); wsRender(); }
 function wsRender(){
@@ -738,7 +739,7 @@ const NX_OWN={}; function nxOwnTerm(x){ if(x.id in NX_OWN) return NX_OWN[x.id]; 
 const NX_BUILD = {
   truths(){
     const F=["Aim","Method","Finding","Conclusion"];
-    return shuffle(STUDY_FACTS).slice(0,NX_ROUNDS.truths).map(s=>{
+    return freshTake("truths",STUDY_FACTS,NX_ROUNDS.truths,s=>s[0]).map(s=>{
       const others=STUDY_FACTS.filter(x=>x!==s); if(!others.length) return null;
       const lf=nxPick1([3,3,2,1]), o=nxPick1(others), keep=shuffle([1,2,3,4].filter(f=>f!==lf)).slice(0,2);
       const st=shuffle([...keep.map(f=>({label:F[f-1], text:s[f], lie:false})), {label:F[lf-1], text:o[lf], lie:true}]);
@@ -766,11 +767,14 @@ const NX_BUILD = {
     }
     return out;
   },
-  examiner(){ return shuffle(EXAMINER.filter(e=>taught(e[0]))).slice(0,NX_ROUNDS.examiner); },
-  tdee(){ return shuffle(TDEE.filter(e=>taught(e[0]))).slice(0,NX_ROUNDS.tdee).map(e=>({e, pool:shuffle([...e[2].map((s,i)=>({s,i})), ...e[3].map((s,j)=>({s,i:-1-j}))])})); },
+  examiner(){ return freshTake("examiner",EXAMINER.filter(e=>taught(e[0])),NX_ROUNDS.examiner,e=>e[1]); },
+  tdee(){ return freshTake("tdee",TDEE.filter(e=>taught(e[0])),NX_ROUNDS.tdee,e=>e[1]).map(e=>({e, pool:shuffle([...e[2].map((s,i)=>({s,i})), ...e[3].map((s,j)=>({s,i:-1-j}))])})); },
   synoptic(){
-    const ok=SYNOPTIC.filter(l=>taught(l[0]) && taught(l[2]));
-    return shuffle(ok).slice(0,NX_ROUNDS.synoptic).map(l=>{ const dist=ok.filter(x=>x[3]!==l[3] && x[2]!==l[0] && x[2]!==l[2]); const opts=shuffle([l[3], ...shuffle(dist.length>=3?dist:ok.filter(x=>x[3]!==l[3] && x[2]!==l[0])).slice(0,3).map(x=>x[3])]); return {l, opts, correct:opts.indexOf(l[3])}; });
+    // each link can be asked either way round, so there are twice as many questions
+    const ok=SYNOPTIC.filter(l=>taught(l[0]) && taught(l[2])).flatMap(l=>[l, [l[2],l[3],l[0],l[1],l[4]]]);
+    const picked=[]; for(const l of freshTake("synoptic",ok,ok.length,l=>l[1]+">"+l[3],0)){ if(picked.length>=NX_ROUNDS.synoptic) break; if(!picked.some(x=>x[1]===l[3]&&x[3]===l[1])) picked.push(l); }
+    freshTake("synoptic",picked,picked.length,l=>l[1]+">"+l[3],undefined,Math.floor(ok.length*.75));
+    return picked.map(l=>{ const dist=ok.filter(x=>x[3]!==l[3] && x[2]!==l[0] && x[2]!==l[2]); const opts=shuffle([l[3], ...shuffle(dist.length>=3?dist:ok.filter(x=>x[3]!==l[3] && x[2]!==l[0])).slice(0,3).map(x=>x[3])]); return {l, opts, correct:opts.indexOf(l[3])}; });
   },
 };
 const NX_PTS = {truths:1, odd:1, examiner:3, tdee:3, synoptic:2};
@@ -2039,13 +2043,192 @@ function pmRate(r, el){
 }
 
 
+/* ================= MORE GAME CONTENT (Dec 2026) + less repetition ================= */
+// Spot the Flaw items written flat ([scenario, flaw, w, w, w, fix, w, w, w, why]) → the nested shape the game uses
+// Pick n items, preferring ones this student hasn't seen recently (remembers roughly the last three-quarters of the deck)
+function freshTake(kind, arr, n, key, mark, cap){
+  key = key || (x=>JSON.stringify(x)); const h=x=>rcHash(key(x)).toString(36);
+  G.gseen=G.gseen||{}; const seen=G.gseen[kind]||[], rank=new Map(seen.map((k,i)=>[k,i]));
+  const fresh=shuffle(arr.filter(x=>!rank.has(h(x)))), old=shuffle(arr.filter(x=>rank.has(h(x)))).sort((a,b)=>rank.get(h(a))-rank.get(h(b)));
+  const out=fresh.concat(old).slice(0,n), keys=out.slice(0, mark===undefined?n:mark).map(h);
+  G.gseen[kind]=seen.filter(k=>!keys.includes(k)).concat(keys).slice(-Math.max(n, cap||Math.floor(arr.length*.75)));
+  try{ save(); }catch(e){}
+  return out; }
+
+SYNOPTIC.push(...[
+ ["Memory","Clive Wearing can still play the piano but can't form new episodic memories","Brain & neuropsychology","The hippocampus plays a key role in memory","The virus damaged his hippocampus, linking a brain structure to the loss of new episodic memories."],
+ ["Memory","Loftus and Pickrell planted a false 'lost in the mall' memory","RM","Ethics: deception and protection from harm","Participants were misled and might be upset by a false childhood memory, so a full debrief was essential."],
+ ["Memory","Murdock: words in the middle of a list were recalled least","RM","Lab experiments: high control but low mundane realism","Learning lists of words in a lab is well controlled, but it isn't how we use memory in everyday life."],
+ ["Memory","Godden and Baddeley: the learning context acts as a cue for recall","Development","Willingham: create useful cues when learning to help recall later","Both show that cues present at learning make information easier to retrieve later."],
+ ["Memory","Long-term memory can store a huge amount for years","Brain & neuropsychology","Maguire: London taxi drivers had a larger posterior hippocampus","Learning the layout of London's streets changed brain structure, showing memory storage is physical."],
+ ["Perception","Gregory: we use past experience to make sense of what we see","Development","Piaget: children build schemas through experience","Both are on the nurture side: knowledge built up from experience shapes how we understand the world."],
+ ["Perception","Fantz: newborns looked longest at a face pattern","Language, thought & communication","Darwin: facial expressions are innate and universal","Both suggest we're born ready to process faces, an ability that helped our ancestors survive."],
+ ["Perception","Bruner and Minturn: the same shape was seen as 13 or B depending on context","Memory","Bartlett: schemas changed how the story was recalled","Both are top-down processes: expectations from context or schemas change what we perceive or remember."],
+ ["Perception","McGinnies: emotional words caused a bigger sweat response before being 'seen'","Brain & neuropsychology","The sympathetic nervous system causes sweating when we're aroused","McGinnies measured arousal through skin conductance, which comes from the sympathetic nervous system."],
+ ["Perception","Hudson: culture affected whether people used depth cues in drawings","RM","Generalisability: one culture may not represent everyone","If perception differs across cultures, findings from Western samples may not apply everywhere."],
+ ["Perception","Retinal disparity: each eye sees a slightly different image","Brain & neuropsychology","The occipital lobe processes visual information","The brain's visual area in the occipital lobe combines the two images to give us depth."],
+ ["Development","Hughes: 90% of young children passed when the task made sense to them","RM","Mundane realism","Hiding a doll from a policeman made sense to children, unlike Piaget's mountains, so it gave a truer picture of their ability."],
+ ["Development","Piaget developed his ideas by studying his own children","RM","Researcher bias and small samples","Watching his own children could bias what he noticed, and a few children may not represent everyone."],
+ ["Development","Willingham: there is little evidence for learning styles","RM","Scientific research tests claims objectively","Learning styles are popular, but when tested properly the evidence doesn't support them."],
+ ["Development","Early brain development: the cortex keeps developing through childhood","Brain & neuropsychology","The cortex is divided into lobes with different jobs","The frontal lobe, used for planning and decisions, is among the last areas to mature."],
+ ["Social influence","Asch's confederates gave the wrong answer on purpose","RM","Deception","Participants were misled about the aim. This reduces demand characteristics but breaks ethical guidelines."],
+ ["Social influence","Asch's participants were all male American students","RM","Generalisability","An all-male American sample from the 1950s may not represent women, other cultures or people today."],
+ ["Social influence","Social loafing is more common in individualist cultures","Language, thought & communication","Yuki: Japanese and American students read emotions differently","Both show culture shapes behaviour and interpretation, e.g. collectivist Japan vs individualist USA."],
+ ["Social influence","Milgram's participants sweated, trembled and laughed nervously","Brain & neuropsychology","The fight or flight response","Their stress showed the sympathetic nervous system's fight or flight response in action."],
+ ["Social influence","Latané and Darley: two people in the smoke room were told to ignore it","RM","Confederates: actors working for the researcher","The passive people were confederates, used to create the same social situation for each participant."],
+ ["Social influence","Piliavin's observers sat in the carriage recording who helped","RM","Covert observation","Passengers didn't know they were being watched, so their behaviour was natural."],
+ ["Brain & neuropsychology","Penfield: stimulating the temporal lobe brought back vivid memories","Memory","Episodic memory: memories of personal experiences","Patients relived personal events, linking episodic memory to the temporal lobe."],
+ ["Brain & neuropsychology","Penfield's patients all had severe epilepsy","RM","Generalisability","Brains affected by epilepsy may not work like other people's, so the findings may not generalise."],
+ ["Brain & neuropsychology","Broca's area: speech production","Language, thought & communication","Human language is far more complex than animal communication","Human language relies on specialised brain areas such as Broca's and Wernicke's."],
+ ["Brain & neuropsychology","James-Lange: the body's arousal comes before the emotion","Language, thought & communication","Darwin: facial expressions of emotion evolved","Both are biological explanations of emotion that focus on what the body does."],
+ ["Brain & neuropsychology","fMRI scans show which brain areas are active","RM","Objective, scientific data","Brain scans measure activity directly rather than relying on what people say."],
+ ["Brain & neuropsychology","Hebb: neurons that fire together wire together","Development","Dweck: with effort, ability can grow (growth mindset)","Both say ability isn't fixed: practice strengthens connections in the brain."],
+ ["Psychological problems","Wiles: patients were randomly given usual care, or usual care plus CBT","RM","Random allocation to conditions","Random allocation spreads participant variables evenly, so the groups can be fairly compared."],
+ ["Psychological problems","Beck: depressed people have negative schemas about themselves","Memory","Schemas shape how we process information","Negative schemas bias how events are interpreted, just as Bartlett's schemas biased recall."],
+ ["Psychological problems","Aversion therapy can make patients feel very sick","RM","Ethics: protection from harm","Therapies and studies must weigh up distress to participants against the possible benefits."],
+ ["Psychological problems","Diathesis-stress: genes plus a stressful environment can lead to addiction","Development","Nature and nurture work together","An interactionist view: neither genes nor experience explain behaviour on their own."],
+ ["Language, thought & communication","Von Frisch watched bees in a glass hive for about 20 years","RM","Naturalistic observation","Observing bees in a natural (but visible) setting meant their behaviour was genuine."],
+ ["Language, thought & communication","Brown and Lenneberg: Zuni speakers mixed up yellow and orange","Memory","Encoding: having a label helps us store information","Having a separate word for a colour helps encode it, so language affects what we remember."],
+ ["Language, thought & communication","Fisher: a librarian's light touch made students rate the library more positively","RM","Field experiments in a real setting","Students in a real library didn't know they were in a study, so their reactions were natural."],
+ ["Language, thought & communication","Yuki: participants rated emoticons on a numbered scale","RM","Quantitative data","Rating scales give numbers that are easy to compare between the Japanese and American groups."],
+]);
+
+STUDY_FACTS.push(...[
+ ["Levine","To see whether people are more likely to help someone from their own group","Manchester United fans walked past a jogger who fell and seemed hurt, wearing a Man U shirt, a Liverpool shirt or a plain shirt","The jogger was helped far more often in a Man U shirt (about 92%) than in a Liverpool (30%) or plain shirt (33%)","We are more likely to help people we see as part of our own group"],
+ ["Latané (social loafing)","To see whether people put in less effort when they're in a group","84 male students shouted or clapped as loudly as they could alone, in pairs or in groups of six","Each person made less noise as the group got bigger","People loaf in groups because their own effort can't be picked out"],
+ ["Yuki","To see whether culture affects how people read emotion from the eyes and mouth","American and Japanese students rated how happy or sad faces and emoticons looked, with eyes and mouths mixed and matched","Japanese students focused on the eyes; American students focused on the mouth","Culture affects how we interpret facial expressions"],
+ ["von Frisch","To find out how bees tell each other where food is","He watched marked bees in a glass hive after moving dishes of sugar water closer to or further from the hive","Bees did a round dance for nearby food and a waggle dance for food further away","Bees communicate the distance and direction of food through dance"],
+ ["Fantz","To see whether babies are born with a preference for faces","Babies aged from a few days to 6 months were shown a face pattern, a scrambled face and a plain shape while their looking time was recorded","Babies of all ages looked longest at the real face pattern","Some face perception seems to be innate (nature), supporting Gibson"],
+ ["Kendler","To see whether genes play a part in alcohol addiction","Alcohol problems were compared in thousands of pairs of male Swedish twins, both MZ and DZ","Concordance was 48% for MZ twins and 33% for DZ twins","Genes play a part in addiction, but they aren't the whole story"],
+ ["Brown and Lenneberg","To see whether having words for colours affects how well we remember them","Zuni and English speakers were shown colours and later asked to pick them out again","Zuni speakers, who use one word for yellow and orange, mixed those colours up more","The words our language gives us affect how we remember what we see"],
+ ["Fisher (touch)","To see whether a brief touch affects how people feel about someone","A university librarian lightly touched some students' hands, and not others', when handing back their library cards","Touched students rated the librarian and the library more positively, even if they didn't notice the touch","Touch is a powerful non-verbal signal"],
+ ["Clive Wearing","To understand how brain damage affects different types of memory (a case study)","A musician whose hippocampus was damaged by a virus was studied over many years","He couldn't form new episodic memories but could still play the piano","There are separate types of long-term memory"],
+ ["Yeager","To see whether a short growth mindset lesson can improve grades","Over 10,000 American secondary students did either a short online growth mindset lesson or a control lesson","Lower-achieving students who had the mindset lesson got better maths grades","Teaching a growth mindset can raise achievement"],
+ ["Broca (Tan)","To find out why a patient could understand speech but couldn't speak","Broca studied a patient who could only say the word 'tan', then examined his brain after he died","There was damage to an area of the left frontal lobe","Speech production is localised in what is now called Broca's area"],
+ ["Bahrick","To see how long memories of people from school can last","About 400 people aged 17 to 74 were tested on the names and faces of classmates from their high school yearbooks","Within 15 years of leaving, face recognition was about 90% accurate; after 48 years it was still 70–80%","Long-term memory can last for a lifetime"],
+ ["Bruner and Goodman","To see whether how much we value something affects how we perceive it","Children from richer and poorer families estimated the size of coins by adjusting a patch of light","Poorer children overestimated the size of the coins more than richer children","Motivation and value affect perception"],
+ ["Sanford","To see whether hunger affects how we interpret what we see","Participants who had gone different lengths of time without food described what they saw in ambiguous pictures","The longer people had gone without food, the more they interpreted pictures as food","Motivation (hunger) creates a perceptual set, supporting Gilchrist and Nesberg"],
+ ["Ekman","To see whether facial expressions of emotion are universal","People from different cultures, including some with little contact with the West, were shown photos of faces and asked which emotion each showed","People everywhere recognised the same basic emotions, such as happiness, sadness, anger and fear","Basic facial expressions are universal, supporting Darwin's theory"],
+]);
+
+CLUESETS.push(...[
+ ["Yuki",["Participants came from two different countries.","They rated faces and emoticons.","Eyes and mouths were mixed and matched.","One group focused on the eyes, the other on the mouth.","Japanese vs American students reading emotions."]],
+ ["von Frisch",["He studied animals in their natural setting for about 20 years.","He used a glass-walled home so he could watch.","He moved a dish of sugar water.","Close food got one dance, distant food another.","The waggle dance of honeybees."]],
+ ["Fantz",["The youngest participants were only a few days old.","They lay looking up at shapes held above them.","Looking time was recorded.","One shape was a jumbled-up version of another.","Babies preferred a face pattern."]],
+ ["Kendler",["Thousands of pairs took part.","The participants were all from Sweden.","Two kinds of pair were compared.","The figures were 48% and 33%.","MZ and DZ twins and alcohol problems."]],
+ ["Brown and Lenneberg",["It compared speakers of two languages.","Participants had to recognise things they'd seen earlier.","One language had a single word for two things.","Those two things got mixed up more.","The Zuni and the colours yellow and orange."]],
+ ["Fisher (touch)",["It took place at a university.","Participants didn't know it was a study.","Something was handed back to them.","Some felt a light brush on the hand.","A librarian's touch made students rate the library higher."]],
+ ["Yeager",["Over 10,000 secondary students took part.","It was done online, in school.","The lesson was short: under an hour.","Lower achievers improved most in maths.","A growth mindset lesson."]],
+ ["Broca (Tan)",["It took place in 19th-century France.","The patient understood what people said to him.","He could only say one word.","His brain was examined after he died.","'Tan' and damage to the left frontal lobe."]],
+ ["Hudson",["Participants came from different groups in South Africa.","They were shown drawings.","They were asked which animal was nearer the man.","Some groups didn't use depth cues in pictures.","An elephant, an antelope and a hunter with a spear."]],
+ ["Maguire",["The participants all had the same job.","They had passed a famously hard test.","Their brains were scanned with MRI.","Part of the hippocampus was bigger.","London taxi drivers."]],
+ ["Ekman",["People from many cultures took part.","Some had had very little contact with the West.","They were shown photographs.","They had to name the emotion.","The same basic facial expressions were recognised everywhere."]],
+ ["Bahrick",["About 400 people took part, aged 17 to 74.","They were tested on people they had known.","Photos came from old school books.","Faces were recognised far better than names were recalled.","High school yearbooks and very long-term memory."]],
+ ["Bruner and Goodman",["The participants were 10-year-old children.","They adjusted a patch of light to match the size of objects.","The children came from richer and poorer families.","Some children overestimated sizes more than others.","Poorer children saw coins as bigger."]],
+ ["Sanford",["Participants were tested at different times.","Some had not eaten for hours.","They were shown pictures that could be seen in more than one way.","The hungrier they were, the more food they saw.","Hunger and interpreting ambiguous pictures."]],
+]);
+
+ORDERS.push(...[
+ ["Bartlett's War of the Ghosts",["Participants read an unfamiliar Native American folk story","They retold it after a delay, several times","Details that didn't fit their culture were changed or dropped","The story got shorter and more like an English story","Bartlett concluded memory is reconstructed using schemas"]],
+ ["Godden and Baddeley's procedure",["Divers were put into one of four conditions","They learned 36 unrelated words on land or underwater","They recalled the words on land or underwater","Recall was compared across the four conditions","Recall was best when the context matched"]],
+ ["Loftus and Pickrell's 'lost in the mall' study",["Relatives provided three true childhood events","A false story about being lost in a shopping mall was added","Participants wrote what they remembered about each story","They were interviewed twice over the next few weeks","About a quarter 'remembered' the false event"]],
+ ["Murdock's serial position procedure",["Participants heard a list of words read aloud","Words were read at a fixed rate","They recalled as many words as they could, in any order","Recall was plotted against position in the list","A U-shaped curve showed primacy and recency effects"]],
+ ["Gibson and Walk's visual cliff",["A baby was placed on a central board","Glass covered a 'shallow' side and a 'deep' side","The baby's mother called from each side in turn","Researchers recorded which way the baby crawled","Most babies refused to crawl over the deep side"]],
+ ["Asch's procedure",["A real participant joined a group of confederates","Everyone was shown a standard line and three comparison lines","Each person said out loud which line matched","On critical trials the confederates all gave the same wrong answer","The real participant answered near the end"]],
+ ["Latané and Darley's smoke-filled room",["Participants were alone, with two passive confederates, or with two other participants","They sat filling in a questionnaire","Smoke started coming into the room through a vent","Researchers recorded whether and when they reported it","75% of people alone reported it, far fewer in groups"]],
+ ["Penfield's procedure",["Patients with severe epilepsy needed brain surgery","They stayed awake under a local anaesthetic","A weak electrical current stimulated points on the cortex","Patients described what they experienced","Some relived memories when the temporal lobe was stimulated"]],
+ ["The waggle dance",["A forager bee finds food over 100 m from the hive","It flies back to the hive","It dances a figure-of-eight on the honeycomb","The angle of the waggle run shows the direction compared with the sun","Other bees follow the dance and fly to the food"]],
+ ["Wiles' CBT trial",["Patients with depression who hadn't improved on antidepressants were recruited","They were randomly allocated to one of two groups","One group had usual care, the other usual care plus CBT","Symptoms were measured after 6 and 12 months","The CBT group showed a bigger drop in symptoms"]],
+ ["Kaij's twin study",["Male twins were found through Swedish records of alcohol problems","Each pair was checked to see if they were MZ or DZ","The co-twin was assessed for alcohol abuse","Concordance rates for MZ and DZ twins were compared","MZ concordance (about 54%) was higher than DZ (about 28%)"]],
+ ["Piaget's three mountains task",["A child sat in front of a model of three mountains","A doll was placed at a different viewpoint","The child was shown pictures of the model from different angles","They picked the picture showing the doll's view","Children under 7 usually picked their own view (egocentrism)"]],
+ ["Conservation of liquid",["A child agrees two identical glasses hold the same amount","Liquid from one is poured into a taller, thinner glass","The child is asked which glass has more","A pre-operational child says the tall glass","A concrete operational child knows they're still the same"]],
+ ["Gregory explains the Müller-Lyer illusion",["We see a line with outward-pointing fins","From experience, it looks like the far corner of a room","So the brain assumes that line is further away","Size constancy makes us scale it up","So it looks longer than the other line"]],
+ ["Bahrick's yearbook study",["About 400 people aged 17 to 74 took part","They were shown photos from their high school yearbooks","They matched faces and recalled names of classmates","Accuracy was compared for different times since leaving school","Face recognition stayed 70–80% accurate even after 48 years"]],
+ ["Sensory memory to recall",["Information is picked up by the senses","It enters sensory memory for a moment","If we pay attention, it moves into STM","Rehearsal moves it into LTM","Later, retrieval brings it back to STM"]],
+ ["Testing a hypothesis",["Write a hypothesis","Operationalise the IV and DV","Collect data using a standardised procedure","Analyse the results","Accept or reject the hypothesis"]],
+]);
+
+FLAWS.push(...[
+ ["A researcher tested whether caffeine speeds up reactions. Participants knew whether their drink had caffeine in it.", ["Demand characteristics: knowing they had caffeine may change how they act", ["The sample was too large to analyse","Order effects: everyone did the test twice","Low mundane realism: people drink coffee every day"]], ["Give a placebo drink that looks and tastes the same, so they don't know", ["Tell participants the hypothesis","Use a bigger sample of coffee drinkers","Run it in a café instead"]], "If they know they've had caffeine, they might try harder, which could explain faster reactions."],
+ ["Two observers counted aggressive acts in a playground but ended up with very different totals.", ["Low inter-observer reliability", ["The sample of children was too large","Order effects between the two observers","Demand characteristics: the observers were confederates"]], ["Agree clear behaviour categories and practise together before starting", ["Use only one observer","Tell the children they are being watched","Watch for a shorter time"]], "If observers can't agree, we can't trust that the counts are accurate."],
+ ["To test a new revision method, students chose for themselves whether to use the new method or their usual one.", ["No random allocation: keener students may pick the new method", ["Order effects: the new method was always used second","The DV was not measured","Low mundane realism: students don't revise"]], ["Randomly allocate students to the two conditions", ["Let students swap halfway through","Only test students who chose the new method","Ask students which method they prefer"]], "If keen students choose the new method, any improvement could be due to them, not the method."],
+ ["A questionnaire asked teenagers how much they smoke. They wrote their names on it and handed it to their form tutor.", ["Social desirability bias: they may under-report smoking", ["The questions were too open","Order effects: the questions were in a fixed order","The sample was too small"]], ["Make it anonymous and collect it in a sealed box", ["Ask the form tutor to read the answers aloud","Add more questions about smoking","Only give it to students who don't smoke"]], "People are less honest about behaviour they think others will disapprove of."],
+ ["In a memory experiment, one condition was tested at 9am and the other at 3pm.", ["Confounding variable: time of day and tiredness could affect memory", ["The sample was too large","Participants were not debriefed","Low ecological validity: memory is never tested"]], ["Test both conditions at the same time of day", ["Test both conditions at different times","Use a bigger sample in the morning","Tell participants which condition they're in"]], "Tiredness in the afternoon, not the IV, might explain any difference in recall."],
+ ["A researcher found gamers reported more angry feelings, and concluded that video games cause aggression.", ["Correlation doesn't show cause: angrier people may choose violent games", ["The sample was too large","It was a lab experiment so it lacks control","Order effects: gamers were asked first"]], ["Run an experiment that randomly allocates people to play violent or non-violent games", ["Ask more gamers the same question","Only study professional gamers","Remove the people who reported anger"]], "Without controlling the IV, we can't tell which came first: the games or the anger."],
+ ["Researchers secretly watched shoppers in a private changing room to study how people choose clothes.", ["Ethics: invasion of privacy", ["The sample was too small","Order effects: shoppers saw clothes in a fixed order","The DV was not operationalised"]], ["Only observe people in public places where they'd expect to be seen", ["Use a hidden camera instead","Watch for longer","Use more observers"]], "People in a changing room have every right to expect privacy."],
+ ["Halfway through a study, several participants said the instructions were confusing.", ["No pilot study was done to check the procedure first", ["The sample was too large","There was no IV","Demand characteristics: participants guessed the aim"]], ["Run a small pilot study first and improve the instructions", ["Carry on and ignore the comments","Give each participant different instructions","Make the instructions longer and more complicated"]], "A pilot study spots problems with materials and instructions before the real study."],
+ ["Participants in a stress study were told they had to finish every task before they could leave.", ["Ethics: participants weren't given the right to withdraw", ["The sample was too small","Order effects: the tasks were in a fixed order","Low ecological validity: stress isn't real"]], ["Tell participants they can stop and leave at any time", ["Pay them more to stay","Make the tasks shorter","Tell them the aim afterwards only"]], "Participants must always know they can leave, whatever stage they've reached."],
+ ["A study on sleep and memory had 20 participants in the 'sleep' group and only 3 in the 'no sleep' group.", ["The groups are unequal and one is far too small to compare fairly", ["Order effects: they slept first","The DV was not operationalised","Deception: they were lied to about sleep"]], ["Use equal, larger groups in each condition", ["Move everyone into the sleep group","Add more people to the sleep group only","Use the 3 people for both conditions"]], "With only 3 people, one unusual result could distort the whole group's average."],
+ ["Memory was tested with a 5-word list and almost everyone scored 5 out of 5 in both conditions.", ["The task was too easy, so any difference between conditions can't show", ["The sample was biased","Order effects: the lists were the same","Demand characteristics: participants knew the aim"]], ["Use a longer or harder list so scores can spread out", ["Use a 3-word list","Give everyone the answers","Only count the people who scored 5"]], "If everyone gets full marks, the test can't detect whether the IV had any effect."],
+ ["A researcher studied the effect of exercise on mood but measured mood by asking 'Do you feel good?' while smiling and nodding.", ["Investigator effects: the researcher's behaviour could lead participants' answers", ["The sample was too large","Order effects: mood was measured twice","Low mundane realism: exercise is artificial"]], ["Use a standardised mood questionnaire given in the same neutral way to everyone", ["Smile and nod more","Only ask people who exercise","Ask the question twice"]], "Smiling and nodding signals the answer the researcher wants, so mood scores may be inflated."],
+]);
+
+TDEE.push(...[
+ ["Memory","Evaluate Bartlett's War of the Ghosts study",["One weakness of Bartlett's study is that it lacked control.","This means the procedure wasn't standardised for every participant.","For example, participants weren't given the same instructions or told to be as accurate as possible.","This is a weakness because some changes may have been guesses or deliberate, not genuine memory errors."],["Bartlett asked participants to read The War of the Ghosts.","This study is good because the story was interesting."]],
+ ["Memory","Evaluate Godden and Baddeley's study",["One strength of Godden and Baddeley's study is that it took place in a natural setting.","This means the environment was real rather than an artificial lab.","For example, the divers learned and recalled words on a real beach and underwater.","This is a strength because the findings are more likely to apply to real life."],["The divers learned 36 words.","Everyone remembers more when they are underwater."]],
+ ["Perception","Evaluate Gibson's direct theory of perception",["One strength of Gibson's theory is research support.","This means there is evidence that matches what the theory predicts.","For example, Gibson and Walk found most babies wouldn't crawl over the visual cliff, suggesting depth perception is innate.","This is a strength because it suggests we don't need past experience to perceive depth."],["Gibson said perception is direct.","This theory is better than every other theory."]],
+ ["Development","Evaluate Dweck's mindset theory",["One strength of Dweck's theory is research support.","This means studies have found evidence that matches what the theory predicts.","For example, Yeager found a short growth mindset lesson improved lower achievers' maths grades.","This is a strength because it suggests mindset really does affect achievement."],["Dweck described fixed and growth mindsets.","Everyone should have a growth mindset because it is nice."]],
+ ["Social influence","Evaluate Asch's study",["One weakness of Asch's study is that it lacks generalisability.","This means the findings may not apply to people outside the sample.","For example, the participants were all male American students tested in the 1950s.","This is a weakness because women, other cultures or people today might conform less or more."],["Asch used lines of different lengths.","75% of participants conformed at least once."]],
+ ["Social influence","Evaluate Latané and Darley's smoke-filled room study",["One weakness of the smoke-filled room study is that it lacks mundane realism.","This means the situation is not like everyday life.","For example, sitting in a waiting room as it fills with smoke is very unusual.","This is a weakness because people might behave differently in real emergencies."],["Smoke came through a vent in the wall.","This study was carried out by two researchers."]],
+ ["RM","Evaluate field experiments",["One weakness of field experiments is that there is less control over extraneous variables.","This means things other than the IV could affect the DV.","For example, in Piliavin's subway study the number of passengers in the carriage changed from trial to trial.","This is a weakness because we can be less sure that the IV caused the change in the DV."],["Field experiments take place in a natural setting.","Field experiments are always better than lab experiments."]],
+ ["RM","Evaluate questionnaires",["One weakness of questionnaires is social desirability bias.","This means people may answer in a way that makes them look good.","For example, students might under-report how much time they spend on their phones.","This is a weakness because the answers may not be honest, which lowers validity."],["Questionnaires can have open and closed questions.","Questionnaires are a type of research method."]],
+ ["Brain & neuropsychology","Evaluate Hebb's theory of learning",["One weakness of Hebb's theory is that it is reductionist.","This means it explains complex behaviour by breaking it down into simple parts.","For example, it explains learning only in terms of neurons, ignoring things like motivation and the environment.","This is a weakness because it may give an incomplete explanation of how we learn."],["Hebb said neurons that fire together wire together.","Hebb's theory is about the brain."]],
+ ["Psychological problems","Evaluate twin studies of addiction",["One weakness of twin studies is that twins share an environment as well as genes.","This means we can't be sure the higher concordance is caused only by genes.","For example, MZ twins are often treated more alike than DZ twins, which could explain why they are more similar.","This is a weakness because environment, not genes, could explain some of the results."],["Kaij studied twins in Sweden.","Twins are interesting to study."]],
+]);
+
+EXAMINER.push(...[
+ ["Memory","Explain what is meant by the recency effect.",2,["Words at the end of a list are recalled well (1)","Because they are still in STM when recall starts (1)"],"The recency effect is when you remember the last words in a list.",1,"Correct description, but doesn't explain why: the last words are still in short-term memory."],
+ ["Memory","Describe what Godden and Baddeley found.",2,["Recall was better when learning and recall happened in the same context (1)","e.g. learned underwater and recalled underwater / on land and on land (1)"],"They found divers remembered more words when they learned and recalled in the same place, like learning underwater and recalling underwater too.",2,"Clear finding plus an accurate example of matching contexts: full marks."],
+ ["Memory","Explain one way interference can cause forgetting.",2,["Names a type: proactive or retroactive (1)","Explains it: old information disrupts new / new disrupts old (1)"],"Interference is when memories get confused.",0,"Too vague: no type of interference is named and the explanation doesn't say how old or new information gets in the way."],
+ ["Perception","Explain what is meant by perceptual set.",2,["A tendency to perceive things in a certain way (1)","Because of factors such as expectation, motivation, emotion or culture (1)"],"Perceptual set is when you are more likely to see something in a certain way because of what you expect to see.",2,"Defines perceptual set and links it to a factor (expectation): full marks."],
+ ["Perception","Describe what Gibson and Walk found.",2,["Most babies would not crawl onto the 'deep' side (1)","Suggesting depth perception is innate / present early (1)"],"The babies didn't want to go over the deep side even when their mum called.",1,"Correct finding, but no conclusion about depth perception being innate."],
+ ["Development","Explain what is meant by egocentrism.",2,["Seeing the world only from your own point of view (1)","e.g. three mountains task / pre-operational children (1)"],"Egocentrism means only being able to see things from your own point of view, like in the three mountains task where children picked their own view instead of the doll's.",2,"Accurate definition plus a relevant example: full marks."],
+ ["Development","Explain one criticism of learning styles.",2,["There is little evidence that teaching to a learning style improves learning (1)","Teaching should suit the content, not the student's style (Willingham) (1)"],"Learning styles are bad because not everyone learns the same way.",0,"This actually supports learning styles rather than criticising them, and gives no evidence."],
+ ["Social influence","Explain one situational factor that affects obedience.",2,["Names a factor, e.g. proximity, location, uniform (1)","Explains how it affects obedience, with an example (1)"],"Uniform. People obey more when someone wears a uniform because it makes them look like a legitimate authority, like a police officer.",2,"Factor identified and clearly explained: full marks."],
+ ["Social influence","Describe what is meant by diffusion of responsibility.",2,["When others are present, each person feels less responsible for helping (1)","So people are less likely to help in a group (1)"],"It's when there are lots of people so nobody helps.",1,"Gets the outcome, but doesn't explain the key idea that each person feels less personal responsibility."],
+ ["RM","Explain why a researcher might use counterbalancing.",2,["To reduce order effects (e.g. practice or fatigue) (1)","in a repeated measures design, by having half do condition A first and half condition B first (1)"],"To stop order effects like getting better from practice, half the participants do condition A then B, and half do B then A.",2,"Purpose and method both explained: full marks."],
+ ["RM","Identify one ethical issue in a study where participants are not told the true aim, and explain how to deal with it.",2,["Identifies deception (1)","Explains a way to deal with it, e.g. a full debrief / right to withdraw their data (1)"],"Deception. They should be told the true aim at the end and allowed to withdraw their results.",2,"Issue identified and dealt with appropriately: full marks."],
+ ["Brain & neuropsychology","Describe the function of Broca's area.",2,["Speech production (1)","Located in the left frontal lobe / damage causes slow, effortful speech (1)"],"Broca's area is for understanding language.",0,"Incorrect: understanding language is Wernicke's area. Broca's area is for producing speech."],
+ ["Brain & neuropsychology","Outline the James-Lange theory of emotion.",3,["An event causes physical arousal (1)","We notice the arousal (1)","and label it as an emotion: arousal comes before emotion (1)"],"We see something scary, our heart races, and then we feel afraid because we notice our heart racing.",3,"Clear sequence from event to arousal to emotion: full marks."],
+ ["Psychological problems","Describe one difference between unipolar depression and bipolar depression.",2,["Unipolar: only low mood/depression (1)","Bipolar: periods of depression and periods of mania (1)"],"Bipolar is worse than unipolar.",0,"Not a valid difference: it needs to say that bipolar includes episodes of mania as well as depression."],
+]);
+
+SWIPE.push(...[
+ ["STM or LTM?","Short-term memory","Long-term memory",[
+  ["Holds about 7 items",0,"STM has a limited capacity of around 5–9 items."],["Can last a lifetime",1,"LTM duration is potentially unlimited."],
+  ["Lasts about 18–30 seconds without rehearsal",0,"Information in STM fades quickly unless it's rehearsed."],["Mainly semantic encoding (by meaning)",1,"LTM stores information mainly by meaning."],
+  ["Mainly acoustic encoding (by sound)",0,"STM stores information mainly by how it sounds."],["Remembering your last birthday party",1,"An episodic memory, stored in LTM."],
+  ["A phone number you just heard",0,"Held briefly in STM while you dial it."],["Knowing how to ride a bike",1,"A procedural memory, stored in LTM."],
+  ["Information can be pushed out by new information (displacement)",0,"Displacement happens because STM's capacity is small."],["Unlimited capacity",1,"There's no known limit to what LTM can hold."]]],
+ ["Episodic or semantic?","Episodic","Semantic",[
+  ["Your first day at secondary school",0,"A personal event with a time and place."],["Paris is the capital of France",1,"A general fact you know."],
+  ["What you had for breakfast today",0,"A personal experience from a specific time."],["The meaning of the word 'schema'",1,"Knowledge of meanings is semantic."],
+  ["A holiday you went on last summer",0,"Your own experience: episodic."],["Knowing that 7 × 8 = 56",1,"A fact, not tied to when you learned it."],
+  ["The time you scored a goal in a school match",0,"A personal memory with feelings attached."],["Knowing that dogs are mammals",1,"General knowledge about the world."],
+  ["Remembering where you were when you heard some big news",0,"A specific personal event."],["Knowing what a neuron is",1,"Factual knowledge: semantic."]]],
+ ["Top-down or bottom-up?","Top-down","Bottom-up",[
+  ["Gregory's constructivist theory",0,"Uses past experience and expectations: top-down."],["Gibson's direct theory",1,"Perception comes straight from the senses: bottom-up."],
+  ["Perceptual set",0,"Expectations shape what we see: top-down."],["Using motion parallax as you move",1,"Information picked up directly from the light: bottom-up."],
+  ["Seeing 13 or B depending on the context",0,"Context creates an expectation: top-down."],["Babies avoiding the deep side of the visual cliff",1,"Supports innate, direct perception: bottom-up."],
+  ["Misreading a word because you expected a different one",0,"Expectation overrides what's actually there."],["Texture gradient giving depth information",1,"A cue available directly in the environment."]]],
+ ["Agentic or autonomous?","Agentic state","Autonomous state",[
+  ["'I was only following orders'",0,"Responsibility is handed to the authority figure."],["Deciding for yourself to hand in a wallet you found",1,"Acting on your own conscience."],
+  ["A soldier carrying out a command they disagree with",0,"Acting as an agent of someone else."],["Refusing to carry on in Milgram's study",1,"Taking back responsibility for your own actions."],
+  ["Feeling the person in charge is responsible, not you",0,"The key feature of the agentic state."],["Choosing what to revise tonight",1,"Free to act by your own choice."],
+  ["A worker cutting corners because the boss told them to",0,"Obeying and passing on responsibility."],["Feeling guilty about something you chose to do",1,"You see yourself as responsible: autonomous."]]],
+]);
+
+// normalise every Spot the Flaw item to [scenario, flaw, [wrong flaws], fix, [wrong fixes], why]
+FLAWS.forEach((f,i)=>{ if(f.length===10 && typeof f[2]==="string") FLAWS[i]=[f[0], f[1], [f[2],f[3],f[4]], f[5], [f[6],f[7],f[8]], f[9]];
+  else if(f.length===4 && Array.isArray(f[1])) FLAWS[i]=[f[0], f[1][0], f[1][1], f[2][0], f[2][1], f[3]]; });
+
 // strip not-yet-taught material from the untagged game decks
 (function(){
   const open = (...ks) => ks.every(k=>!k || taught(k));
   const strip=(arr,keep)=>{ for(let i=arr.length-1;i>=0;i--) if(!keep(arr[i])) arr.splice(i,1); };
   strip(STUDY_FACTS, s=>open(nameTopic(s[0])) && !heldItem(null, s.join(" "))); strip(CLUESETS, s=>open(nameTopic(s[0])) && !heldItem(null, JSON.stringify(s)));
   strip(ORDERS, o=>open(ideaTopic(o[0])) && !heldItem(null, JSON.stringify(o))); strip(FLAWS, f=>open("RM", nameTopic(f.join(" "))) && !heldItem(null, f.join(" ")));
-  const DECK_TOPIC = {"Monocular or binocular?":"Perception","IV or DV?":"RM","Situational or dispositional?":"Social influence","Positive or negative correlation?":"RM"};
+  const DECK_TOPIC = {"Monocular or binocular?":"Perception","IV or DV?":"RM","Situational or dispositional?":"Social influence","Positive or negative correlation?":"RM","STM or LTM?":"Memory","Episodic or semantic?":"Memory","Top-down or bottom-up?":"Perception","Agentic or autonomous?":"Social influence"};
   SWIPE.forEach(d=>strip(d[3], it=>open(DECK_TOPIC[d[0]], ideaTopic(it[0]+" "+it[2])) && !heldItem(null, it.join(" "))));
 })();
 // which arcade games have enough content for this year group right now

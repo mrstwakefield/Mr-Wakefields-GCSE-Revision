@@ -2239,13 +2239,13 @@ const taught = k => !NOT_YET.has(k);
 const nextUnlocks = () => Object.entries(SCHEDULE[YR]||{}).filter(([k,d])=>d!==NEVER && d>dstr(new Date())).sort((a,b)=>a[1]<b[1]?-1:1);
 // game content that isn't tagged by topic: work out its topic from study names and key ideas
 const TOPIC_NAMES = [
-  ["Language, thought & communication", /von frisch|\byuki\b|emoticon|sapir|whorf|waggle|round dance|\bbees?\b|darwin|language determines|links to language/i],
-  ["Psychological problems", /\bkaij\b|\bwiles\b|\bbeck\b|antabuse/i],
-  ["Brain & neuropsychology", /penfield|tulving|maguire|\bhebb/i],
+  ["Language, thought & communication", /von frisch|\byuki\b|fisher \(touch\)|brown and lenneberg|\bzuni\b|\bekman\b|emoticon|sapir|whorf|waggle|round dance|\bbees?\b|darwin|language determines|links to language/i],
+  ["Psychological problems", /\bkaij\b|kendler|\bwiles\b|\bbeck\b|antabuse/i],
+  ["Brain & neuropsychology", /penfield|broca \(tan\)|tulving|maguire|\bhebb/i],
   ["Social influence", /milgram|\basch\b|piliavin|lat[aá]n[eé]|darley|zimbardo|levine/i],
-  ["Development", /piaget|hughes|mcgarrigle|donaldson|naughty teddy|three mountains|dweck|willingham/i],
-  ["Perception", /bruner|minturn|gilchrist|nesberg|gibson|visual cliff|hudson|mcginnies|gregory/i],
-  ["Memory", /murdock|bartlett|godden|baddeley|loftus|pickrell|clive wearing|war of the ghosts/i],
+  ["Development", /piaget|yeager|hughes|mcgarrigle|donaldson|naughty teddy|three mountains|dweck|willingham/i],
+  ["Perception", /bruner|fantz|sanford|minturn|gilchrist|nesberg|gibson|visual cliff|hudson|mcginnies|gregory/i],
+  ["Memory", /murdock|bahrick|bartlett|godden|baddeley|loftus|pickrell|clive wearing|war of the ghosts/i],
 ];
 const TOPIC_IDEAS = [
   ["Language, thought & communication", /postur|eye contact|personal space|non-verbal|animal communication/i],
@@ -3903,7 +3903,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=66046ce822"); add("extras.js?v=f654afdee4", true); }
+  add("content-extra.js?v=66046ce822"); add("extras.js?v=ea591d37b4", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }
