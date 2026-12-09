@@ -2468,16 +2468,16 @@ $("#chips").addEventListener("click", e=>{
 $("#rfTopics").onclick=()=>openReadFirst();
 $("#allTopics").onclick=()=>{store.sel=TOPICS.map(t=>t.key);save();renderChips();topicsChanged();};
 $("#noTopics").onclick=()=>{store.sel=[];save();renderChips();topicsChanged();};
-/* ---- Read first: a 2-minute skim of a topic's flashcards, then test yourself. Built from the cards, so it stays in sync.
-   A one-off nudge for topics you've never tried, and a small XP bonus for testing yourself within a day of reading. ---- */
-const RF_SECS=120, RF_BONUS=20, RF_NEED=5;
+/* ---- Read first: a 1-minute skim of a topic's flashcards, then test yourself. Built from the cards, so it stays in sync.
+   A one-off nudge for topics you've never tried. No XP for reading: the points come from testing yourself. ---- */
+const RF_SECS=60;
 const rfCards = k => { const ok=unlockedNow(); return DATA.filter(d=>d.t===k && !d.sc && d.q && d.a!=null && ok(d)).sort((a,b)=>a.id-b.id); };
-const RF_PART=25;   // about the right amount for a 2-minute skim
+const RF_PART=15;   // about the right amount for a 1-minute skim
 function rfParts(k){ const C=rfCards(k), P=[]; for(let i=0;i<C.length;i+=RF_PART) P.push(C.slice(i,i+RF_PART)); if(P.length>1 && P[P.length-1].length<10) P[P.length-2].push(...P.pop()); return P; }
 const rfReadParts = k => ((G.rfRead||{})[k]||[]);
 const rfTried = k => !!(G.tacc && G.tacc[k] && G.tacc[k][1]);
 function rfNudge(k){ const el=$("#rfNudge"); if(!el || TEACHER || rfTried(k) || !TMAP[k] || !rfCards(k).length) return; G.rfSeen=G.rfSeen||{}; if(G.rfSeen[k]) return; G.rfSeen[k]=1; save();
-  el.dataset.k=k; el.innerHTML=`<div class="rf-nudge" style="--c:${TMAP[k].c}"><span>📖 <b>New to ${esc(TMAP[k].name)}?</b> Skim it first (2 min), then test yourself.</span><button class="btn" data-rf="${esc(k)}">Skim it</button><button class="linkbtn" id="rfNo">No thanks</button></div>`;
+  el.dataset.k=k; el.innerHTML=`<div class="rf-nudge" style="--c:${TMAP[k].c}"><span>📖 <b>New to ${esc(TMAP[k].name)}?</b> Skim it first (1 min), then test yourself.</span><button class="btn" data-rf="${esc(k)}">Skim it</button><button class="linkbtn" id="rfNo">No thanks</button></div>`;
   $("#rfNo").onclick=()=>{ el.innerHTML=""; }; }
 document.addEventListener("click", e=>{ const b=e.target.closest("[data-rf]"); if(!b) return; e.preventDefault(); const n=$("#rfNudge"); if(n) n.innerHTML=""; openReadFirst(b.dataset.rf); });
 function rfSheetHTML(k, part){ const t=TMAP[k], P=rfParts(k), C=part<0 ? P.flat() : P[part]||[];
@@ -2489,20 +2489,19 @@ function openReadFirst(k){ if(!k || !TMAP[k]){ const sel=store.sel.filter(x=>TMA
   const partOpts = () => { const P=rfParts(k), R=rfReadParts(k); return P.map((c,i)=>`<option value="${i}" ${i===part?"selected":""}>Part ${i+1} of ${P.length}${R.includes(i)?" ✓":""}</option>`).join("")+(P.length>1?`<option value="-1" ${part<0?"selected":""}>Whole topic (${P.flat().length})</option>`:""); };
   part=firstUnread();
   ov.innerHTML=`<div class="cert-tools rc-tools rf-tools"><label>Topic <select id="rfT" class="search">${topics.map(t=>`<option value="${esc(t.key)}" ${t.key===k?"selected":""}>${esc(t.name)}</option>`).join("")}</select></label><label>Part <select id="rfPt" class="search">${partOpts()}</select></label>
-      <span class="rf-timer" id="rfClock" role="timer" aria-live="off">⏱️ 2:00</span><button class="btn good" id="rfTest">🧠 Test myself now</button><button class="btn ghost" id="rfPrint">🖨️ Print</button><button class="btn ghost" id="rfC">Close</button></div>
+      <span class="rf-timer" id="rfClock" role="timer" aria-live="off">⏱️ 1:00</span><button class="btn good" id="rfTest">🧠 Test myself now</button><button class="btn ghost" id="rfPrint">🖨️ Print</button><button class="btn ghost" id="rfC">Close</button></div>
     <div id="rfOut"></div>`;
   document.body.appendChild(ov); ov.scrollTop=0; track("read_first", k); G.rfSeen=G.rfSeen||{}; G.rfSeen[k]=1;
   const clock=()=>{ const el=$("#rfClock"); if(el){ el.textContent=`⏱️ ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`; el.classList.toggle("low", left<=20); } };
   const draw=()=>{ $("#rfOut").innerHTML=rfSheetHTML(k, part); left=part<0 ? RF_SECS*Math.min(4,rfParts(k).length) : RF_SECS; clock(); };
-  const markRead=()=>{ G.rf=G.rf||{}; const r=G.rf[k]; if(!r || r.d!==today()) G.rf[k]={d:today(), n:0, paid:0};
-    if(part>=0){ G.rfRead=G.rfRead||{}; const R=G.rfRead[k]=G.rfRead[k]||[]; if(!R.includes(part)) R.push(part); } save(); };
+  const markRead=()=>{ if(part>=0){ G.rfRead=G.rfRead||{}; const R=G.rfRead[k]=G.rfRead[k]||[]; if(!R.includes(part)) R.push(part); } save(); };
   const restart=()=>{ clearInterval(tm); draw(); tm=setInterval(tick, 1000); };
   const close=()=>{ clearInterval(tm); ov.remove(); document.body.classList.remove("printing-rf"); document.removeEventListener("keydown",kd,true); };
   const kd=e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } }; document.addEventListener("keydown",kd,true);
   const test=()=>{ markRead(); const P=rfParts(k), ids=(part<0?P.flat():P[part]||[]).map(d=>d.id); close(); selectTopics([k]); goTab("cards"); try{ setFilter("all"); }catch(e){}
-    if(ids.length){ deck=shuffle(ids); pos=0; flipped=false; sessionRes={}; MC_DONE={}; renderCard(); } toast("🧠",`Test yourself on ${TMAP[k].name}`,`Answer ${RF_NEED} questions today or tomorrow for a +${RF_BONUS} XP read-then-test bonus.`,true); };
+    if(ids.length){ deck=shuffle(ids); pos=0; flipped=false; sessionRes={}; MC_DONE={}; renderCard(); } toast("🧠",`Test yourself on ${TMAP[k].name}`,"Getting some wrong is fine: that's how it sticks.",true); };
   const timeUp=()=>{ clearInterval(tm); markRead(); sfx("tick"); const sh=$("#rfOut"); if(!sh || sh.querySelector(".rf-up")) return;
-    sh.insertAdjacentHTML("afterbegin",`<div class="rf-up" role="alert"><b>⏰ Time's up!</b><span>Now test yourself on ${part<0?"these cards":"these "+(rfParts(k)[part]||[]).length+" cards"} while they're fresh. Answer ${RF_NEED} questions on ${esc(TMAP[k].name)} by tomorrow for +${RF_BONUS} XP.</span><button class="btn good" id="rfGo">🧠 Test myself now</button><button class="linkbtn" id="rfMore">Keep reading</button></div>`);
+    sh.insertAdjacentHTML("afterbegin",`<div class="rf-up" role="alert"><b>⏰ Time's up!</b><span>Now test yourself on ${part<0?"these cards":"these "+(rfParts(k)[part]||[]).length+" cards"} while they're fresh.</span><button class="btn good" id="rfGo">🧠 Test myself now</button><button class="linkbtn" id="rfMore">Keep reading</button></div>`);
     $("#rfGo").onclick=test; $("#rfMore").onclick=()=>{ const u=sh.querySelector(".rf-up"); if(u) u.remove(); }; ov.scrollTop=0; };
   const tick=()=>{ if(!document.body.contains(ov)) return clearInterval(tm); if(document.hidden) return; left--; clock(); if(left<=0) timeUp(); };
   draw(); tm=setInterval(tick, 1000);
@@ -2510,9 +2509,6 @@ function openReadFirst(k){ if(!k || !TMAP[k]){ const sel=store.sel.filter(x=>TMA
   $("#rfPt").onchange=e=>{ part=+e.target.value; restart(); };
   $("#rfTest").onclick=test; $("#rfC").onclick=close; ov.onclick=e=>{ if(e.target===ov) close(); };
   $("#rfPrint").onclick=()=>{ document.body.classList.add("printing-rf"); window.print(); setTimeout(()=>document.body.classList.remove("printing-rf"),500); }; }
-/** After reading: answer RF_NEED questions on that topic today or tomorrow for a small bonus. */
-function rfAnswered(topic){ const r=G.rf&&G.rf[topic]; if(!r || r.paid) return; if(dayNum(today())-dayNum(r.d)>1){ delete G.rf[topic]; return; }
-  r.n++; if(r.n>=RF_NEED){ r.paid=1; addXP(RF_BONUS, false); setTimeout(()=>{ toast("📖","Read it, then tested it!",`+${RF_BONUS} XP. Reading first and then testing yourself is a great combo.`); sfx("lvl"); }, 500); } }
 function topicsChanged(){ newDeck(); if(quiz.phase!=="run") renderQuiz(); renderBrowse(); if(typeof arc!=="undefined" && arc.phase==="menu") renderArcade(); }
 
 /* ---------- tabs ---------- */
@@ -3259,7 +3255,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified,
   holCheck(); santaCheck(); try{ eotCheck(); }catch(e){}
   if(NY_YEAR()){ const ny="ny"+NY_YEAR(); G.acc=G.acc||{own:[], on:""}; if(!G.acc.own.includes(ny)){ G.acc.own.push(ny); G.acc.on=ny; setTimeout(()=>{ toast("🥳","Happy New Year!",`You've unlocked the ${NY_YEAR()} glasses for ${G.pet.name}. They're on now. Change accessories on the Squeaks tab.`); confetti(220); petHud(); },700); } }
   if(td0+1===10 && missedYesterday()) setTimeout(()=>{ toast("😊", `${G.pet.name} is happy again!`, "Thanks for coming back. See you tomorrow?"); petHud(); }, 600);
-  if(topic && TMAP[topic]){ G.tacc=G.tacc||{}; const ta=G.tacc[topic]=G.tacc[topic]||[0,0]; ta[1]++; if(ok) ta[0]++; try{ msNote(topic, ok); }catch(e){} try{ rfAnswered(topic); }catch(e){} }   // per-topic accuracy for Weak spots
+  if(topic && TMAP[topic]){ G.tacc=G.tacc||{}; const ta=G.tacc[topic]=G.tacc[topic]||[0,0]; ta[1]++; if(ok) ta[0]++; try{ msNote(topic, ok); }catch(e){} }   // per-topic accuracy for Weak spots
   if(topic){ if(!G.tday || G.tday.d!==t) G.tday={d:t, c:{}}; G.tday.c[topic]=(G.tday.c[topic]||0)+1; }
   if(gold && ok){ sfx("gold"); confetti(70); } else sfx(ok?"ok":"no");
   addXP(xp, el, "+"+xp+" XP"+(mult>1?"  ×"+mult:"")+(tired<1?" 🥱":""));
