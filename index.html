@@ -1208,12 +1208,17 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
 .pc-overlay{display:grid;place-items:center;padding:16px;overflow:auto}
 .pc-card{width:min(720px,100%);display:grid;grid-template-columns:1fr 1.2fr;background:#FFFDF6;color:#2A2416;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.4)}
 .pc-front{background:linear-gradient(160deg,var(--c),#1A1A2E);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 14px;gap:6px}
-.pc-front .pc-ic{font-size:72px;line-height:1}.pc-greet{font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}.pc-front b{font-family:var(--display);font-size:24px;line-height:1.1}
+.pc-photo{background:#fff;padding:8px 8px 22px;border-radius:3px;box-shadow:0 8px 20px rgba(0,0,0,.35);transform:rotate(-3deg);margin-bottom:8px}
+.pc-scene{position:relative;width:200px;height:150px;overflow:hidden;background:linear-gradient(180deg,#8FD3FF,#D8F1FF 70%);border-radius:2px}
+.pc-sun{position:absolute;top:12px;right:16px;width:26px;height:26px;border-radius:50%;background:#FFD34D;box-shadow:0 0 0 6px rgba(255,211,77,.3)}
+.pc-ground{position:absolute;left:-10%;right:-10%;bottom:-38px;height:70px;border-radius:50%;background:#7CC46A}
+.pc-front .pc-scene .pc-ic{position:absolute;left:14px;bottom:20px;font-size:72px;line-height:1;z-index:1;filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}
+.pc-sq{position:absolute;right:-8px;bottom:-6px;z-index:2;line-height:0;transform:scale(1.9);transform-origin:100% 100%}.pc-sq svg{display:block}.pc-greet{font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}.pc-front b{font-family:var(--display);font-size:24px;line-height:1.1}
 .pc-back{position:relative;padding:18px 20px;font-size:15px;line-height:1.45;border-left:2px dashed #D9CBA8}.pc-back p{margin:0 0 8px}
 .pc-stamp{float:right;margin:-4px -4px 6px 10px;font-size:28px;border:2px dashed #C9A86A;border-radius:4px;padding:2px 6px;background:#FFF6DA;transform:rotate(6deg)}
 .pc-sign{font-style:italic}.pc-qq{background:#F4EBD6;border-radius:10px;padding:10px 12px;margin:6px 0}.pc-ans{font-weight:700;color:#2F6F5E}.pc-done{font-weight:700}
 .pc-card .btn{background:#2A2416;color:#FFFDF6;border-color:#2A2416}.pc-card .btn.ghost{background:transparent;color:#2A2416}
-@media (max-width:600px){.pc-card{grid-template-columns:1fr}.pc-front{padding:16px}.pc-front .pc-ic{font-size:52px}.pc-back{border-left:0;border-top:2px dashed #D9CBA8}}
+@media (max-width:600px){.pc-card{grid-template-columns:1fr}.pc-front{padding:16px}.pc-scene{width:180px;height:130px}.pc-front .pc-scene .pc-ic{font-size:64px}.pc-back{border-left:0;border-top:2px dashed #D9CBA8}}
 .den-grad{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:6;background:#1E2235;color:#F2C14E;font-weight:800;font-size:13px;padding:4px 12px;border-radius:99px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .nb-box{background:linear-gradient(180deg,#17213F,#22305A);color:#EEF1FA;border-radius:18px;padding:20px 22px;position:relative;overflow:hidden}
 .nb-box h3{font-family:var(--display);font-size:26px;margin:0 0 6px;color:#FFE7A3}.nb-moon{position:absolute;right:16px;top:10px;font-size:46px;opacity:.85}
@@ -7184,7 +7189,7 @@ function pcAlbumHTML(){ if(TEACHER) return ""; const got=Object.keys((G.pc||{}).
 function openPostcard(k){ const p=PC_BY[k]; if(!p) return; G.pc=G.pc||{got:{},d:{},seen:{}}; G.pc.seen=G.pc.seen||{}; if(G.pc.d[today()]===k) G.pc.seen[today()]=1; save(); track("postcard", k);
   const P=petOf(), o=document.createElement("div"); o.className="overlay pc-overlay";
   o.innerHTML=`<div class="pc-card" role="dialog" aria-modal="true" aria-label="Postcard from ${esc(p.place)}">
-    <div class="pc-front" style="--c:${p.c}"><span class="pc-ic">${p.ic}</span><span class="pc-greet">Greetings from</span><b>${esc(p.place)}</b></div>
+    <div class="pc-front" style="--c:${p.c}"><div class="pc-photo"><div class="pc-scene"><span class="pc-sun"></span><span class="pc-ic">${p.ic}</span><span class="pc-ground"></span><span class="pc-sq">${petSVG(petStage("rat"),"happy",84,"rat")}</span></div></div><span class="pc-greet">Greetings from</span><b>${esc(p.place)}</b></div>
     <div class="pc-back"><span class="pc-stamp">${P.icon}</span><p>Dear ${esc((G.name&&cleanName(G.name))||"you")},</p><p><b>${esc(p.fact)}</b></p><p>Wish you were here! Have a proper rest, and if you're bored, I've left you 3 quick questions.</p><p class="pc-sign">From ${esc(G.pet.name)} ${P.treat[0]}</p>
       <div id="pcQ"></div><div class="card-actions"><button class="btn ghost" id="pcQs">🧠 3 quick questions</button><button class="btn" id="pcX">Close</button></div></div></div>`;
   document.body.appendChild(o); const close=()=>{ o.remove(); renderPlan(); }; $("#pcX").onclick=close; o.onclick=e=>{ if(e.target===o) close(); }; $("#pcX").focus({preventScroll:true});
