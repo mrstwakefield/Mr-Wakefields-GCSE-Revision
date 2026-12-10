@@ -1200,6 +1200,33 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
 .stroop-btns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:440px;margin:0 auto}.stroop-btns small{opacity:.5;margin-right:4px}.stroop-q{letter-spacing:.04em}
 .pf-face{background:none;border:0;padding:0 2px;margin:0 2px;line-height:0;vertical-align:middle;color:currentColor;opacity:.32;cursor:pointer}.pf-face.got{opacity:.85;color:#E07A2E}.pf-face:hover{opacity:.7}
 @media (prefers-reduced-motion:reduce){.retro-marq span,.necker-c .nk-f,.necker-c .nk-b{animation:none}}
+
+/* ---- diary, postcards, graduation, night before, stickers ---- */
+.diary .dy-page{background:#FFFDF4;color:#3A2E1E;border-radius:10px;padding:12px 16px;background-image:repeating-linear-gradient(180deg,transparent 0 25px,#EADFC4 25px 26px);font-size:15px;line-height:26px;border-left:4px solid #E3A0A0}
+.diary .dy-page p{margin:0}.dy-head{font-weight:800;color:#8C3B2E}.dy-sign{font-style:italic;text-align:right}.dy-old summary{cursor:pointer;margin:10px 0 6px;font-weight:700}.dy-old .dy-page{margin-bottom:8px;opacity:.9}
+.pc-grid{display:flex;flex-wrap:wrap;gap:8px}.pc-mini{display:flex;align-items:center;gap:6px;border:2px solid var(--c);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer}.pc-mini span{font-size:20px}
+.pc-overlay{display:grid;place-items:center;padding:16px;overflow:auto}
+.pc-card{width:min(720px,100%);display:grid;grid-template-columns:1fr 1.2fr;background:#FFFDF6;color:#2A2416;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.pc-front{background:linear-gradient(160deg,var(--c),#1A1A2E);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 14px;gap:6px}
+.pc-front .pc-ic{font-size:72px;line-height:1}.pc-greet{font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}.pc-front b{font-family:var(--display);font-size:24px;line-height:1.1}
+.pc-back{position:relative;padding:18px 20px;font-size:15px;line-height:1.45;border-left:2px dashed #D9CBA8}.pc-back p{margin:0 0 8px}
+.pc-stamp{position:absolute;top:12px;right:14px;font-size:28px;border:2px dashed #C9A86A;border-radius:4px;padding:2px 6px;background:#FFF6DA;transform:rotate(6deg)}
+.pc-sign{font-style:italic}.pc-qq{background:#F4EBD6;border-radius:10px;padding:10px 12px;margin:6px 0}.pc-ans{font-weight:700;color:#2F6F5E}.pc-done{font-weight:700}
+.pc-card .btn{background:#2A2416;color:#FFFDF6;border-color:#2A2416}.pc-card .btn.ghost{background:transparent;color:#2A2416}
+@media (max-width:600px){.pc-card{grid-template-columns:1fr}.pc-front{padding:16px}.pc-front .pc-ic{font-size:52px}.pc-back{border-left:0;border-top:2px dashed #D9CBA8}}
+.den-grad{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:6;background:#1E2235;color:#F2C14E;font-weight:800;font-size:13px;padding:4px 12px;border-radius:99px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.nb-box{background:linear-gradient(180deg,#17213F,#22305A);color:#EEF1FA;border-radius:18px;padding:20px 22px;position:relative;overflow:hidden}
+.nb-box h3{font-family:var(--display);font-size:26px;margin:0 0 6px;color:#FFE7A3}.nb-moon{position:absolute;right:16px;top:10px;font-size:46px;opacity:.85}
+.nb-lead{margin:0 0 12px;max-width:60ch;color:#D6DCF0}.nb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px 14px}
+.nb-item{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.06);cursor:pointer}.nb-item input{width:20px;height:20px;flex:none}.nb-item.done span{text-decoration:line-through;opacity:.7}
+.nb-prog{margin:12px 0 8px;font-weight:700;color:#FFE7A3}.nb-box .btn{background:#FFE7A3;color:#17213F;border-color:#FFE7A3}.nb-box .btn.ghost{background:transparent;color:#FFE7A3}.nb-box .linkbtn{color:#BFD0FF}
+.album-d summary{cursor:pointer;font-weight:700;margin-bottom:8px}.album-page{border-top:3px solid var(--c);padding:8px 0 4px;margin-top:8px}.album-page h4{margin:0 0 8px;font-size:16px}.album-page h4 small{color:var(--muted);font-weight:600}
+.stk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.stk{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;background:var(--soft);border:2px dashed var(--line);border-radius:14px;padding:8px 6px;color:var(--muted);cursor:pointer}
+.stk .stk-ic{font-size:26px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px dashed var(--line);font-weight:800}
+.stk b{font-size:12.5px;color:var(--ink);line-height:1.2}.stk small{font-size:11px}
+.stk.got{background:var(--card);border:2px solid var(--c);color:var(--ink);transform:rotate(-2deg)}.stk.got .stk-ic{border:3px solid var(--c);background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.stk:disabled{opacity:.55;cursor:default}
 @media print{
   body.printing-fr > *:not(.fr-print){display:none!important}
   body.printing-fr .fr-print{display:block;color:#1F2430;font-family:var(--body);page:msp}
@@ -3168,6 +3195,7 @@ let REPEAT_NOW=false;
 const REPEAT_MAX=3;
 function trackMistake(id, ok){
   if(!id || !BY_ID[id]) return;
+  if(ok && !TEACHER){ G.rc=G.rc||{}; G.rc[id]=(G.rc[id]||0)+1; try{ stkCheck(id); }catch(e){} }
   const t=today(); if(!G.rep || G.rep.d!==t) G.rep={d:t, c:{}}; const n=G.rep.c[id]=(G.rep.c[id]||0)+1; REPEAT_NOW = n>REPEAT_MAX;
   if(!REPEAT_NOW) anCard(id, ok);
   srsWrong(id, ok);
@@ -4661,7 +4689,7 @@ function denPlace(el, a){
 }
 setInterval(()=>{ try{ denPetApply(false); }catch(e){} }, 3000);
 /** The accessory buttons (used on the pet box and in the den). */
-const accButtons = () => ["",...G.acc.own].map(a=>`<button class="acc-b ${(G.acc.on||"")===a?"on":""}" data-acc="${a}" aria-pressed="${(G.acc.on||"")===a}" title="${a?esc((ACCS.find(x=>x[0]===a)||["",""])[1]):"None"}">${a==="antlers"?"🦌":a==="rednose"?"🔴":a==="jumper"?"🧶":a==="santahat"?`<svg viewBox="-30 -26 70 42" width="30" height="18" aria-hidden="true">${santaHatSVG(0,0)}</svg>`:/^ny/.test(a)?`<span class="acc-ny">${a.slice(2)}</span>`:a||"✖️"}</button>`).join("");
+const accButtons = () => ["",...G.acc.own].map(a=>`<button class="acc-b ${(G.acc.on||"")===a?"on":""}" data-acc="${a}" aria-pressed="${(G.acc.on||"")===a}" title="${a?esc((ACCS.find(x=>x[0]===a)||["",""])[1]):"None"}">${a==="antlers"?"🦌":a==="gown"?"🎓":a==="rednose"?"🔴":a==="jumper"?"🧶":a==="santahat"?`<svg viewBox="-30 -26 70 42" width="30" height="18" aria-hidden="true">${santaHatSVG(0,0)}</svg>`:/^ny/.test(a)?`<span class="acc-ny">${a.slice(2)}</span>`:a||"✖️"}</button>`).join("");
 /* ---- Feeding: Squeaks gets peckish if you haven't revised, and you feed him the cheese you earn (one per 10 answers, up to 3) ---- */
 const petTreatsToday = () => Math.min(3, Math.floor(((G.hist||{})[today()]||0)/10));
 const cheeseLeft = () => Math.max(0, petTreatsToday() - (G.feed && G.feed.d===today() ? G.feed.n : 0));
@@ -4833,7 +4861,7 @@ function denHTML(){
   const slot=s=>{ const it=item(s); return `<button class="den-slot ds-${s} ${it?"has":""} ${it&&dark&&DEN_GLOW.includes(it.id)?"lit":""}" data-den="${s}" ${it?`data-item="${it.id}"`:""} aria-label="${DEN_SLOTS[s]}: ${it?esc(it.name)+". Tap for a fact, or to change it":"empty, tap to decorate"}">${it?denItemHTML(it):'<span class="den-plus">＋</span>'}</button>`; };
   const nSets=DEN_SETS.filter(denSetDone).length, nGuests=(den.guests||[]).length;
   return `<div class="box den-box"><h3 style="margin:0 0 8px">🏠 ${esc(G.pet.name)}'${/s$/i.test(G.pet.name)?"":"s"} den <small><span class="den-coin">💰 <b id="denCoins">${G.coins}</b> coins</span>${faceBtn(3)} · tap ＋ to decorate, or tap anything for a fact</small><button class="btn ghost den-close" id="denClose">✕ Leave the den</button></h3>
-    <div class="den-room rt-${rt||"classic"} tm-${w.tm} ${denDusty()?"dusty":"happy"} ${denWater()?"den-water":""} ${petKind()==="sheep"?"den-farm":""}">
+    <div class="den-room rt-${rt||"classic"} tm-${w.tm} ${denDusty()?"dusty":"happy"} ${denWater()?"den-water":""} ${petKind()==="sheep"?"den-farm":""}">${gradRecent()?`<div class="den-grad">🎓 Class of ${esc(gradYear())} · Moving on! 🎓</div>`:""}
       <div class="den-wall"></div><div class="den-floor"></div>${denWater()?`<span class="den-weed" style="left:3%" aria-hidden="true">🌿</span><span class="den-weed" style="left:27%;animation-delay:-1.3s" aria-hidden="true">🌿</span><span class="den-weed" style="right:30%;animation-delay:-.6s" aria-hidden="true">🌿</span><span class="den-shell" data-fact="shell">🐚</span><i class="den-bubbles" aria-hidden="true"></i>`:""}${petKind()==="sheep"?`<span class="den-hay hb1" data-fact="hay">${HAY_BALE}</span><span class="den-hay hb2" data-fact="hay">${HAY_BALE}</span><i class="den-straw" aria-hidden="true"></i>`:""}
       <div class="den-window" style="--sky:${w.sky}"><span>${w.out}</span>${w.snow?'<i class="den-snow"></i>':""}${w.stars?'<i class="den-wstars"></i>':""}${denWeatherHTML(w)}</div>
       ${denDecorHTML()}
@@ -5912,6 +5940,7 @@ function renderTrophies(){
       <div class="tile"><b>${G.st.cards.toLocaleString()}</b><span>Questions answered</span></div>
       <div class="tile"><b>${acc}%</b><span>Accuracy</span></div></div>
     ${masteryHTML()}
+    ${albumHTML()}
     <div class="box act-box"><div class="act-heat"><h3>Last 12 weeks <small>Darker = closer to your goal</small></h3><div class="heat">${cells}</div></div>
       <div class="act-goal"><h3>Daily goal <small>Questions a day to keep your streak</small></h3>
       <div class="seg" role="group" aria-label="Daily goal">${[[15,"Chill"],[30,"Steady"],[50,"Serious"],[100,"Beast mode"]].map(([v,l])=>`<button aria-pressed="${G.goal===v}" data-goal="${v}">${l} · ${v}</button>`).join("")}</div></div></div>
@@ -5935,7 +5964,8 @@ function renderTrophies(){
       <div class="tile"><b>${Object.keys((G.ext||{}).done||{}).length}</b><span>9-mark answers done</span></div>
       <div class="tile"><b>${G.st.focus||0}</b><span>Focus sessions</span></div></div></details>`,
     pet: `${petBoxHTML()}
-    ${DEN_OPEN?denHTML():""}`,
+    ${DEN_OPEN?denHTML():""}
+    ${diaryHTML()}${pcAlbumHTML()}`,
     weak: weakHTML()+explainListHTML(),
     badges:`<div class="box"><h3>Badges <small>${got} of ${BADGES.length} unlocked</small></h3>
       <div class="xpbar" style="margin:0 0 12px"><i style="width:${got/BADGES.length*100}%"></i></div>
@@ -6327,7 +6357,7 @@ function selectTopics(keys){ store.sel=[...keys]; save(); renderChips(); topicsC
 const ACC_POS={"🎩":["head",0,-12,30,0],"👑":["head",0,-9,24,0],"🕶️":["eyes",0,1,30,0],"🎀":["head",17,2,18,20],"🧣":["neck",0,2,28,0],"🎓":["head",0,-8,28,-8],"🌸":["head",-18,3,16,-15],"⭐":["chest",0,0,16,0],
   "🥽":["eyes",0,0,32,0],"🥼":["body",0,0,38,0],"🧪":["paw",0,-4,22,-25],"🔬":["front",0,0,34,0],"🧬":["float",0,0,22,15],"🧠":["chest",0,0,16,0],"⚗️":["side",0,0,26,0],"🎧":["neck",0,3,24,0],"🧲":["paw",0,-2,22,-35],"📋":["paw",-2,0,24,-10],
   "🌙":["float",0,0,24,-15],"💡":["float",0,0,24,0],"📖":["paw",0,-2,24,-10],"💚":["chest",0,0,16,0],"💌":["paw",0,-2,22,-10],"🏮":["paw",0,0,24,0],"🕯️":["front",0,0,30,0],"🧧":["paw",0,-2,22,-10],"🕎":["front",0,-4,32,0],"🐣":["front",0,0,28,0],"🌈":["float",0,2,26,0],"🌾":["paw",0,-6,26,-15],"🎃":["head",0,0,0,0],"🎄":["head",0,0,0,0],"🎇":["paw",0,0,0,0],"🍳":["paw",0,0,0,0]};
-const accPos = acc => acc ? (ACC_POS[acc] || (acc==="santahat"||acc==="antlers" ? ["head",0,0,0,0] : acc==="rednose" ? ["eyes",0,0,0,0] : acc==="jumper" ? ["body",0,0,0,0] : /^ny\d{4}$/.test(acc) ? ["eyes",0,0,0,0] : null)) : null;
+const accPos = acc => acc ? (ACC_POS[acc] || (acc==="santahat"||acc==="antlers"||acc==="gown" ? ["head",0,0,0,0] : acc==="rednose" ? ["eyes",0,0,0,0] : acc==="jumper" ? ["body",0,0,0,0] : /^ny\d{4}$/.test(acc) ? ["eyes",0,0,0,0] : null)) : null;
 /** A drawn Santa hat (no emoji exists), centred at x,y on the pet's head. */
 const santaHatSVG = (x,y,s=1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 4 C-18 -18 4 -30 20 -20 C26 -16 30 -8 32 2 C24 -6 14 -10 8 -6 C14 -2 18 2 20 6 Z" fill="#D62828"/><path d="M-22 4 C-18 -18 4 -30 20 -20" fill="none" stroke="#A61B1B" stroke-width="2" opacity=".5"/><rect x="-26" y="1" width="50" height="11" rx="5.5" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1"/><circle cx="33" cy="4" r="6.5" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1"/></g>`;
 /** A carved pumpkin worn as a hat, and a little Christmas tree hat with baubles. */
@@ -6354,6 +6384,8 @@ function accSVG(a){
   if(acc==="🎇") return `<g class="pet-acc pet-sparkler" transform="translate(${x} ${y}) scale(1.4)"><path d="M0 0 L-12 -30" stroke="#8A8F98" stroke-width="2.4" stroke-linecap="round"/><path d="M-1 1 L3 9" stroke="#6B4A2A" stroke-width="3" stroke-linecap="round"/>
     <g transform="translate(-13 -32)"><g class="spk" stroke="#FFD23F" stroke-width="1.6" stroke-linecap="round">${Array.from({length:12},(_,i)=>{ const a=i*Math.PI/6, r=i%2?7:11; return `<path d="M${(Math.cos(a)*3).toFixed(1)} ${(Math.sin(a)*3).toFixed(1)} L${(Math.cos(a)*r).toFixed(1)} ${(Math.sin(a)*r).toFixed(1)}"/>`; }).join("")}</g>
     <circle r="3.4" fill="#FFF6C8"/><circle r="5.5" fill="#FFB627" opacity=".35"/>${[[-9,-8],[10,-5],[6,9],[-8,7]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="1" fill="#FFE27A"/>`).join("")}</g></g>`;
+  if(acc==="gown"){ const bx=nx, by=ny+14; return `<g class="pet-acc"><path d="M${bx-16} ${by-12} L${bx-6} ${by-15} L${bx} ${by-6} L${bx+6} ${by-15} L${bx+16} ${by-12} L${bx+22} ${by+18} L${bx-22} ${by+18} Z" fill="#1E2235"/><path d="M${bx-6} ${by-15} L${bx} ${by-6} L${bx+6} ${by-15}" fill="none" stroke="#F2C14E" stroke-width="2.4"/>
+    <g transform="translate(${hx} ${hy-2})"><path d="M-8 -2 L8 -2 L8 6 Q0 9 -8 6 Z" fill="#1E2235"/><path d="M0 -12 L22 -4 L0 4 L-22 -4 Z" fill="#2A2F45"/><circle cx="0" cy="-4" r="1.8" fill="#F2C14E"/><path d="M0 -4 L14 0 L14 12" fill="none" stroke="#F2C14E" stroke-width="1.6"/><circle cx="14" cy="13" r="2" fill="#F2C14E"/></g></g>`; }
   if(acc==="rednose"){ const m=a.m||[(ex1+ex2)/2,ey+16], nx2=m[0], ny2=ey+(m[1]-ey)*.55; return `<g class="pet-acc"><circle cx="${nx2}" cy="${ny2}" r="6.5" fill="#E10600"/><circle cx="${nx2-2}" cy="${ny2-2.2}" r="1.8" fill="#FF8A80"/></g>`; }
   if(acc==="antlers") return `<g class="pet-acc" transform="translate(${hx} ${hy+4})" fill="none" stroke="#8B5A2B" stroke-width="4" stroke-linecap="round"><path d="M-10 0 C-14 -14 -22 -22 -30 -30 M-19 -15 L-30 -12 M-24 -23 L-22 -34"/><path d="M10 0 C14 -14 22 -22 30 -30 M19 -15 L30 -12 M24 -23 L22 -34"/><circle cx="0" cy="-2" r="0" /></g>`;
   if(acc==="jumper") return `<g class="pet-acc" transform="translate(${x} ${y})"><path d="M-14 -13 L-6 -16 Q0 -12 6 -16 L14 -13 L22 -2 L16 3 L12 -2 L12 16 L-12 16 L-12 -2 L-16 3 L-22 -2 Z" fill="#C8302F" stroke="#8E1F1E" stroke-width="1.2"/><path d="M-12 4 l4 -4 l4 4 l4 -4 l4 4 l4 -4 l4 4" fill="none" stroke="#FFFFFF" stroke-width="2"/><path d="M0 7 l-4 7 h8 z" fill="#2E8B57"/><circle cx="0" cy="6" r="1.4" fill="#F2C14E"/></g>`;
@@ -6423,7 +6455,7 @@ const NY_YEAR = () => { const t=today(), md=t.slice(5); return md>="12-31" ? +t.
 const NY_NEXT = () => NY_YEAR() || +today().slice(0,4)+1;
 for(let y=2027; y<=Math.max(2027, NY_YEAR()||+today().slice(0,4)); y++) ACCS.push(["ny"+y, y+" New Year glasses"]);
 HOLS.forEach(hl=>ACCS.push(hl.acc));
-ACCS.push(["santahat","Santa hat"], ["antlers","Reindeer antlers"], ["jumper","Christmas jumper"]);
+ACCS.push(["santahat","Santa hat"], ["antlers","Reindeer antlers"], ["jumper","Christmas jumper"], ["gown","Graduation cap and gown"]);
 const HOL_ACC = new Set([...HOLS.map(hl=>hl.acc[0]), "santahat", "antlers", "jumper"]);
 const boxReady = () => { if(DEMO) return true; const dd=G.daily[today()]; return !!(dd&&dd.done) && (!G.box || G.box.d!==today()); };
 function openBox(){
@@ -6611,6 +6643,7 @@ function renderPlan(){
     const p=$("#stPet"); if(p) p.onclick=()=>goTab("trophies","pet");
     $("#stSkip").onclick=()=>{ G.starter.s=3; save(); starterSync(); track("starter_skip"); renderPlan(); toast("🗺️","Everything's open","Explore the tabs: Arcade, Squeaks, Badges, Themes and more.",true); };
     return; }
+  { const nb=nbExam(); if(nb && (G.nbSkip||"")!==nb.d){ el.innerHTML=nbHTML(nb); nbWire(nb); return; } }
   const t=today();
   if(!G.plan || G.plan.d!==t) G.plan={d:t, weak:weakestTopic(), done:false};
   const next=EXAMS.filter(x=>!x.year||x.year===YR).find(x=>x.d>=t), weak=G.plan.weak, nu=nextUnlocks()[0];
@@ -6649,6 +6682,8 @@ function renderPlan(){
     <div class="plan-tasks"><b class="plan-h">Today's plan</b>${tasks.map(x=>`<button class="task ${x.done?"done":""}" id="${x.id}" ${x.done&&x.id==="planDaily"?"disabled":""}><span class="tick">${x.done?"✅":"⬜"}</span><span>${x.txt}</span></button>`).join("")}
     <span class="plan-bonus ${all?"got":""}">${all?`✓ +${PLAN_BONUS} XP earned`:`All 3 = +${PLAN_BONUS} XP`}</span></div>
     ${(()=>{ const wd=weekDays(), wa=weekActive(), fd=fadingTopic(), out=[luckHTML()];
+      { const pc=pcToday(); if(pc) out.push(`<button class="nudge-card nc-pc" data-pc="${pc.k}"><span class="nc-ic">✉️</span><span><b>A postcard from ${esc(G.pet.name)}!</b><small>${(G.pc.seen||{})[today()]?"Read it again":"From "+esc(pc.place)}</small></span></button>`); }
+      if(gradRecent()) out.push(`<button class="nudge-card nc-grad"><span class="nc-ic">🎓</span><span><b>Graduation day!</b><small>Your certificate is ready, and ${esc(G.pet.name)} has a cap and gown</small></span></button>`);
       out.push(wmhdCardHTML(), rmNewCardHTML(), mrevCardHTML(), advCardHTML(), pmCardHTML(), lightsCardHTML(), eggCardHTML(), nyCardHTML(), fsCardHTML());
       { const nx=ttNext(); out.push(`<button class="nudge-card" id="planTTMake"><span class="nc-ic">📅</span><span><b>${G.tt&&G.tt.d>today()?"Your revision timetable":"Make a revision timetable"}</b><small>${G.tt&&G.tt.d>today()?(nx?`Next: ${nx[0]===today()?"today":niceDate(nx[0])}, ${ttNames(nx[1])}`:"No more sessions planned"):"Pick your exam and free evenings for a spaced plan"}</small></span></button>`); }
       out.push(`<div class="nudge-card"><span class="nc-ic">🗓️</span><span><b>This week: ${wa} day${wa===1?"":"s"}</b> ${wd.map(x=>`<i class="wk-dot ${(G.hist||{})[x]>0?"on":""} ${x===today()?"now":""}" title="${x}"></i>`).join("")}<small>${wa>=7?"Perfect week! 🌟":wa>=4?`4-day bonus earned ✓ · 7 days for +250 XP`:`${4-wa} more day${4-wa===1?"":"s"} for +100 XP`}</small></span></div>`);
@@ -6697,6 +6732,7 @@ const CERT_LEVELS = [5,10,20,30,40,50,60,70,80,90,100];
 function certList(){
   const n=lvlFor(G.xp);
   const l=CERT_LEVELS.map(v=>({id:"L"+v, open:n>=v, title:`Level ${v}: ${rankFor(v)}`, need:`Reach level ${v}`}));
+  if(YR==="y11" || G.flags.grad) l.push({id:"grad", open:!!(G.flags&&G.flags.grad), title:`Graduate, Class of ${gradYear()}: GCSE Psychology`, need:"Finish your last GCSE psychology exam"});
   l.push({id:"dungeon", open:!!G.badges.bossall, title:"Dungeon cleared: every boss defeated", need:"Defeat all 9 bosses"});
   G.certs=G.certs||{}; l.forEach(c=>{ if(c.open && !G.certs[c.id]) G.certs[c.id]=today(); c.date=G.certs[c.id]; });
   return l;
@@ -6999,6 +7035,130 @@ function sealHTML(t){
   const [a,b]=SEALS[t.k].prog();
   return `<span class="seal"><span>🔒 ${esc(t.name)}: ${esc(SEALS[t.k].text)}</span>${b>1?`<span class="seal-bar"><i style="width:${a/b*100}%"></i></span><span class="seal-n">${a}/${b}</span>`:""}</span>`;
 }
+
+
+/* ================= 📔 PET DIARY: a weekly entry written from your stats ================= */
+const DAYN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function weekStart(off){ const d=new Date(today()+"T12:00:00"); const dow=(d.getDay()+6)%7; d.setDate(d.getDate()-dow-7*off); return d; }
+function diaryEntry(off){
+  const s=weekStart(off), P=petOf(), nm=G.pet.name, tr=P.treat, lines=[], t=today(); let any=false;
+  for(let i=0;i<7;i++){ const d=new Date(s); d.setDate(d.getDate()+i); const k=ymd(d); if(k>t) break; const r=rngFrom("diary"+k), pk=a=>a[Math.floor(r()*a.length)], n=(G.hist||{})[k]||0, day=DAYN[d.getDay()];
+    if(n>0){ any=true; let l = n>=60 ? pk([`${n} questions! My head is still spinning.`,`${n} questions. We are basically professors now.`])
+        : n>=30 ? pk([`we did ${n} questions. I had ${tr[1].toLowerCase()} to celebrate. ${tr[0]}`,`${n} questions. I wrote the best ones on the wall.`])
+        : n>=10 ? pk([`${n} questions. A good, solid day. I approve.`,`${n} questions, then a nap. Perfect.`])
+        : pk([`just ${n} question${n===1?"":"s"}, but that still counts. Little and often!`,`${n} question${n===1?"":"s"}. Short and sweet.`]);
+      if((G.daily||{})[k]&&G.daily[k].done) l+=" We did the Daily 10 too.";
+      lines.push(`<b>${day}:</b> ${l}`); }
+    else if(k<t) lines.push(`<b>${day}:</b> ${pk(["no revising. I tidied the den and waited by the door.","a day off. I had a long nap. Brains need rest too.","quiet day. I practised my tricks on my own.","you were busy. I counted my "+tr[1].toLowerCase()+" instead."])}`);
+    else lines.push(`<b>${day}:</b> it's today! Shall we do a few?`); }
+  const e=new Date(s); e.setDate(e.getDate()+6); const a=ymd(s), b=ymd(e);
+  const miss=Object.entries(G.mlog||{}).filter(([id,v])=>v.d>=a && v.d<=b && BY_ID[id]).sort((x,y)=>y[1].n-x[1].n)[0];
+  if(miss){ const q=BY_ID[miss[0]].q.replace(/<[^>]*>/g,""); lines.push(`We got the one about “${esc(q.length>70?q.slice(0,68)+"…":q)}” wrong${miss[1].n>1?" "+miss[1].n+" times":""}, and I think about it a lot. <button class="linkbtn" data-dfix="${miss[0]}">Try it again</button>`); }
+  if(off===0 && (G.streak||0)>=3) lines.push(`Our streak is ${G.streak} days. I've drawn it on the wall.`);
+  return {a, any, html:`<p class="dy-head">Week of ${esc(niceDate(a))}</p>${lines.map(l=>`<p>${l}</p>`).join("")}<p class="dy-sign">Love, ${esc(nm)} ${tr[0]}</p>`}; }
+function diaryHTML(){ if(TEACHER) return ""; const now=diaryEntry(0), past=[1,2,3].map(diaryEntry).filter(x=>x.any);
+  return `<div class="box diary"><h3>📔 ${esc(G.pet.name)}'${/s$/i.test(G.pet.name)?"":"s"} diary <small>written from your week</small></h3><div class="dy-page">${now.html}</div>
+    ${past.length?`<details class="dy-old"><summary>Older pages (${past.length})</summary>${past.map(x=>`<div class="dy-page">${x.html}</div>`).join("")}</details>`:""}</div>`; }
+document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("[data-dfix]"); if(!b) return; const id=+b.dataset.dfix, d=BY_ID[id]; if(!d) return;
+  selectTopics([d.t]); goTab("cards"); try{ setFilter("all"); }catch(_){}; deck=[id]; pos=0; flipped=false; sessionRes={}; MC_DONE={}; renderCard(); toast("📔","One card to fix",`${G.pet.name} believes in you.`,true); });
+
+/* ================= ✉️ HOLIDAY POSTCARDS from famous places in psychology ================= */
+const PC_PLACES=[
+  ["leipzig","Leipzig, Germany","🧪","#7B5BE0","Wilhelm Wundt opened the first psychology laboratory here in 1879."],
+  ["yale","Yale University, USA","🏛️","#1F3A8A","Milgram ran his obedience studies here: 65% went all the way to 450 volts."],
+  ["stanford","Stanford, California","🌴","#B23B1E","Zimbardo's prison study here was meant to last two weeks but was stopped after six days."],
+  ["vienna","Vienna, Austria","🎻","#8C3B2E","Freud saw patients at Berggasse 19 for almost 50 years. It's a museum now."],
+  ["petersburg","St Petersburg, Russia","🔔","#2E6F8E","Pavlov won a Nobel Prize for studying digestion before his famous work on dogs and bells."],
+  ["cambridge","Cambridge, England","🚣","#2F6F5E","Bartlett published his 'War of the Ghosts' research on reconstructive memory here in 1932."],
+  ["swarthmore","Swarthmore College, USA","📏","#B5651D","Asch ran his line-judging conformity studies here in the early 1950s."],
+  ["cornell","Cornell University, USA","🍼","#C2185B","Gibson and Walk built the visual cliff here to test whether depth perception is innate."],
+  ["geneva","Geneva, Switzerland","⛲","#2563EB","Piaget built his stage theory partly by watching his own three children."],
+  ["edinburgh","Edinburgh, Scotland","🏰","#4A58B8","McGarrigle and Donaldson's 'naughty teddy' study took place here in 1974."],
+  ["altenberg","Altenberg, Austria","🦆","#3F7D3A","Lorenz's goslings imprinted on him here and followed him everywhere."],
+  ["harvard","Harvard University, USA","🕊️","#8B1E3F","Skinner trained pigeons here, and even taught some to play ping-pong."],
+  ["subway","New York subway, USA","🚇","#E0533D","Piliavin's field experiment had a 'victim' collapse on trains between stops."],
+  ["paris","Paris, France","🗼","#1D4ED8","Broca found the speech area of the brain after studying a patient who could only say 'tan'."],
+  ["breslau","Wrocław, Poland","🗣️","#7A4A1E","Wernicke described the brain area for understanding language here in 1874. The city was called Breslau then."],
+  ["toronto","Toronto, Canada","🍁","#D62828","Tulving scanned brains here to show episodic and semantic memories light up different areas."],
+  ["sweden","Sweden","👯","#0E7490","Kendler used Sweden's huge register of twins to estimate how much genes affect depression."],
+  ["indiana","Indiana University, USA","🔢","#9A3412","Peterson and Peterson showed short-term memories fade within about 18 seconds without rehearsal."],
+  ["seattle","Seattle, USA","🚗","#475569","Loftus and Palmer showed that the word 'smashed' made people remember a faster crash."]];
+const PC_BY=Object.fromEntries(PC_PLACES.map(p=>[p[0],{k:p[0],place:p[1],ic:p[2],c:p[3],fact:p[4]}]));
+function pcToday(){ if(TEACHER || !isHoliday(today())) return null; G.pc=G.pc||{got:{}, d:{}, seen:{}}; const t=today();
+  if(!G.pc.d[t]){ const order=shuffleR(PC_PLACES.map(p=>p[0]), rngFrom("pc"+t.slice(0,7))), fresh=order.filter(k=>!G.pc.got[k]); const k=(fresh[0]||order[0]); G.pc.d[t]=k; if(!G.pc.got[k]) G.pc.got[k]=t; save(); }
+  return PC_BY[G.pc.d[t]]; }
+function pcAlbumHTML(){ if(TEACHER) return ""; const got=Object.keys((G.pc||{}).got||{}).filter(k=>PC_BY[k]); if(!got.length && !isHoliday(today())) return "";
+  return `<div class="box pc-album"><h3>✉️ Postcards from ${esc(G.pet.name)} <small>${got.length} of ${PC_PLACES.length} places · a new one each day of the school holidays</small></h3>
+    ${got.length?`<div class="pc-grid">${got.map(k=>{ const p=PC_BY[k]; return `<button class="pc-mini" data-pc="${k}" style="--c:${p.c}"><span>${p.ic}</span><b>${esc(p.place)}</b></button>`; }).join("")}</div>`:`<p class="muted" style="margin:0">Visit on a holiday day for ${esc(G.pet.name)}'s first postcard.</p>`}</div>`; }
+function openPostcard(k){ const p=PC_BY[k]; if(!p) return; G.pc=G.pc||{got:{},d:{},seen:{}}; G.pc.seen=G.pc.seen||{}; if(G.pc.d[today()]===k) G.pc.seen[today()]=1; save(); track("postcard", k);
+  const P=petOf(), o=document.createElement("div"); o.className="overlay pc-overlay";
+  o.innerHTML=`<div class="pc-card" role="dialog" aria-modal="true" aria-label="Postcard from ${esc(p.place)}">
+    <div class="pc-front" style="--c:${p.c}"><span class="pc-ic">${p.ic}</span><span class="pc-greet">Greetings from</span><b>${esc(p.place)}</b></div>
+    <div class="pc-back"><span class="pc-stamp">${P.icon}</span><p>Dear ${esc((G.name&&cleanName(G.name))||"you")},</p><p><b>${esc(p.fact)}</b></p><p>Wish you were here! Have a proper rest, and if you're bored, I've left you 3 quick questions.</p><p class="pc-sign">Love, ${esc(G.pet.name)} ${P.treat[0]}</p>
+      <div id="pcQ"></div><div class="card-actions"><button class="btn ghost" id="pcQs">🧠 3 quick questions</button><button class="btn" id="pcX">Close</button></div></div></div>`;
+  document.body.appendChild(o); const close=()=>{ o.remove(); renderPlan(); }; $("#pcX").onclick=close; o.onclick=e=>{ if(e.target===o) close(); }; $("#pcX").focus({preventScroll:true});
+  $("#pcQs").onclick=()=>{ $("#pcQs").remove(); const r=rngFrom("pcq"+today()), pool=DATA.filter(d=>taught(d.t) && !d.sc && d.q.length<160), known=pool.filter(d=>store.p[d.id]==="k"), src=known.length>=3?known:pool;
+    const qs=shuffleR(src, r).slice(0,3); let i=0;
+    const show=()=>{ const d=qs[i]; if(!d){ $("#pcQ").innerHTML=`<p class="pc-done">✅ All done. ${esc(G.pet.name)} is proud. Back to your holiday!</p>`; return; }
+      $("#pcQ").innerHTML=`<div class="pc-qq"><p><b>${i+1}/3</b> ${esc(d.q)}</p><button class="btn ghost" id="pcA">Show answer</button></div>`;
+      $("#pcA").onclick=()=>{ $("#pcQ").querySelector(".pc-qq").insertAdjacentHTML("beforeend",`<p class="pc-ans">${esc(d.a)}</p><button class="btn ghost" id="pcN">${i<2?"Next":"Finish"}</button>`); $("#pcA").remove(); $("#pcN").onclick=()=>{ i++; show(); }; }; };
+    show(); }; }
+document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("[data-pc]"); if(b){ e.preventDefault(); openPostcard(b.dataset.pc); } });
+
+/* ================= 🎓 GRADUATION (Year 11, after the last exam) ================= */
+const gradYear = () => (cdPapers().slice(-1)[0]||String(new Date().getFullYear())).slice(0,4);
+function gradDue(){ const last=cdPapers().slice(-1)[0]; if(!last || YR!=="y11") return false; const t=today(); return t>last || (t===last && new Date().getHours()>=17); }
+const gradRecent = () => !!(G.flags&&G.flags.grad) && dayNum(today())-dayNum(G.flags.grad)<=30;
+function gradCheck(){ if(TEACHER || !gradDue() || (G.flags&&G.flags.grad)) return; G.flags=G.flags||{}; G.flags.grad=today(); G.acc=G.acc||{own:[],on:""}; if(!G.acc.own.includes("gown")) G.acc.own.push("gown"); G.acc.on="gown"; save(); track("graduated", gradYear());
+  setTimeout(()=>{ toast("🎓","You did it! Graduation day!",`Every exam done. ${G.pet.name} is wearing a cap and gown, and your certificate is in Progress → Certificates. Mr W is so proud of you.`,true); confetti(360,["#F2C14E","#1E2235","#FFFFFF","#5AB0FF"]); sfx("lvl"); petHud(); renderPlan(); },1400); }
+
+/* ================= 🌙 NIGHT BEFORE an exam: a calm checklist instead of the usual plan ================= */
+const P1_TOPICS=["Memory","Perception","Development","RM"], P2_TOPICS=["Social influence","Language, thought & communication","Brain & neuropsychology","Psychological problems"];
+function nbExam(){ if(TEACHER) return null; const now=new Date(); if(now.getHours()<17) return null; const tm=new Date(now); tm.setDate(tm.getDate()+1); const d=ymd(tm);
+  return EXAMS.find(x=>x.d===d && (!x.year || x.year===YR)) || null; }
+function nbTopics(x){ return (x.topic?[x.topic]:x.mock?MOCK_TOPICS:/Paper 1/.test(x.name)?P1_TOPICS:/Paper 2/.test(x.name)?P2_TOPICS:TOPICS.map(t=>t.key)).filter(taught); }
+function nbList(x){ return x.topic ? ["Black pen and a spare","Pencil and ruler","Water bottle","Pack your bag tonight","Go to bed at your normal time"]
+  : ["Two black pens (and a spare)","Pencil, ruler and rubber","Calculator, for the maths questions","Clear water bottle, no label","Watch that isn't a smartwatch, or none at all","Pack your bag tonight","Set an alarm, and a backup","Plan a proper breakfast","Go to bed at your normal time"]; }
+function nbHTML(x){ const L=nbList(x), C=(G.nbChk||{})[x.d]||{}, done=L.filter((_,i)=>C[i]).length;
+  return `<div class="nb-box"><div class="nb-moon" aria-hidden="true">🌙</div><h3>${esc(x.name)} is tomorrow</h3>
+    <p class="nb-lead">Tonight is about calm, not cramming. Sleep is when your brain moves today's learning into long-term memory, so an early night is the best revision you can do.</p>
+    <div class="nb-list" role="group" aria-label="Exam checklist">${L.map((t,i)=>`<label class="nb-item ${C[i]?"done":""}"><input type="checkbox" data-nbi="${i}" ${C[i]?"checked":""}> <span>${esc(t)}</span></label>`).join("")}</div>
+    <p class="nb-prog">${done===L.length?`✅ All packed. Now rest. ${esc(G.pet.name)} says good luck! ${petOf().treat[0]}`:`${done} of ${L.length} ready`}</p>
+    <div class="card-actions" style="justify-content:flex-start"><button class="btn" id="nbQuiz">🧠 5-minute essentials (10 cards)</button><button class="btn ghost" id="nbBreathe">🌬️ 1-minute breathing</button></div>
+    <p style="margin:10px 0 0"><button class="linkbtn" id="nbSkip">Show my normal plan instead</button></p></div>`; }
+function nbWire(x){ document.querySelectorAll("[data-nbi]").forEach(c=>c.onchange=()=>{ G.nbChk=G.nbChk||{}; const C=G.nbChk[x.d]=G.nbChk[x.d]||{}; if(c.checked) C[c.dataset.nbi]=1; else delete C[c.dataset.nbi]; save(); renderPlan(); });
+  $("#nbSkip").onclick=()=>{ G.nbSkip=x.d; save(); renderPlan(); };
+  $("#nbBreathe").onclick=()=>{ try{ breatheOpen(); }catch(e){} };
+  $("#nbQuiz").onclick=()=>{ const T=nbTopics(x), pool=DATA.filter(d=>T.includes(d.t) && !d.sc), known=shuffle(pool.filter(d=>store.p[d.id]==="k")), rest=shuffle(pool.filter(d=>store.p[d.id]!=="k"));
+    const ids=[...known.slice(0,6), ...rest].slice(0,10).map(d=>d.id); if(!ids.length) return; selectTopics(T); goTab("cards"); try{ setFilter("all"); }catch(e){}
+    deck=shuffle(ids); pos=0; flipped=false; sessionRes={}; MC_DONE={}; renderCard(); track("night_before", x.name); toast("🌙","Just 10 cards","Mostly ones you already know, to remind you how much you've got. Then stop and rest.",true); }; }
+
+/* ================= 📒 STUDY STICKER ALBUM: a sticker for each key study, earned by getting its cards right 3 times ================= */
+const STICKERS=[
+  ["murdock","Murdock","Memory","📋",/murdock/i],["bartlett","Bartlett","Memory","👻",/bartlett|war of the ghosts/i],["peterson","Peterson & Peterson","Memory","⏱️",/peterson/i],["miller","Miller","Memory","7️⃣",/miller/i],["baddeley","Baddeley","Memory","🔊",/baddeley/i],
+  ["gibsonwalk","Gibson & Walk","Perception","🍼",/gibson and walk|gibson & walk|visual cliff/i],["bruner","Bruner & Minturn","Perception","🅱️",/bruner|minturn/i],["haber","Haber & Levin","Perception","🏀",/haber/i],["hudson","Hudson","Perception","🐘",/hudson/i],["gilchrist","Gilchrist & Nesberg","Perception","🍔",/gilchrist|nesberg/i],["bugelski","Bugelski & Alampay","Perception","🐀",/bugelski|alampay/i],
+  ["piaget","Piaget","Development","🧸",/piaget/i],["mcgarrigle","McGarrigle & Donaldson","Development","🐻",/mcgarrigle|naughty teddy/i],["hughes","Hughes","Development","👮",/hughes|policeman doll/i],["willingham","Willingham","Development","📚",/willingham/i],["dweck","Dweck","Development","🌱",/dweck|mindset/i],
+  ["asch","Asch","Social influence","📏",/\basch\b/i],["milgram","Milgram","Social influence","⚡",/milgram/i],["piliavin","Piliavin","Social influence","🚇",/piliavin/i],["adorno","Adorno","Social influence","👔",/adorno|authoritarian/i],["bickman","Bickman","Social influence","👷",/bickman/i],["zimbardo","Zimbardo","Social influence","🔒",/zimbardo/i],
+  ["frisch","von Frisch","Language, thought & communication","🐝",/frisch|waggle/i],["yuki","Yuki","Language, thought & communication","🙂",/yuki|emoticon/i],["whorf","Sapir & Whorf","Language, thought & communication","🌈",/sapir|whorf/i],
+  ["tulving","Tulving","Brain & neuropsychology","✨",/tulving/i],["penfield","Penfield","Brain & neuropsychology","🔌",/penfield/i],["hebb","Hebb","Brain & neuropsychology","🔗",/hebb/i],["broca","Broca","Brain & neuropsychology","🗣️",/broca/i],["wernicke","Wernicke","Brain & neuropsychology","👂",/wernicke/i],
+  ["kendler","Kendler","Psychological problems","👯",/kendler/i],["caspi","Caspi","Psychological problems","🧬",/caspi/i],["wiles","Wiles","Psychological problems","💬",/wiles/i],["kaij","Kaij","Psychological problems","🍺",/kaij/i]];
+let STK=null;
+function stkInit(){ if(STK) return STK; STK={list:[], byId:{}}; STICKERS.forEach(([k,n,t,ic,re])=>{ const ids=DATA.filter(d=>d.t===t && re.test(d.q+" "+d.a)).map(d=>d.id); if(!ids.length) return; STK.list.push({k,n,t,ic,ids}); ids.forEach(id=>(STK.byId[id]=STK.byId[id]||[]).push(k)); }); return STK; }
+const stkRight = id => Math.max((G.rc||{})[id]||0, store.p[id]==="k" ? 1+(((G.srs||{})[id]||{}).b||0) : 0);
+const stkScore = s => Math.min(3, s.ids.reduce((a,id)=>a+stkRight(id),0));
+function stkCheck(id){ const S=stkInit(); (S.byId[id]||[]).forEach(k=>{ const s=S.list.find(x=>x.k===k); G.stk=G.stk||{}; if(G.stk[k] || stkScore(s)<3) return; G.stk[k]=today(); save();
+  setTimeout(()=>{ toast(s.ic,`New sticker: ${s.n}!`,`Stuck in your study album (${Object.keys(G.stk).length} of ${S.list.length}). Progress → Sticker album.`); sfx("badge"); },700); }); }
+function albumHTML(){ if(TEACHER) return ""; const S=stkInit(); G.stk=G.stk||{}; S.list.forEach(s=>{ if(!G.stk[s.k] && stkScore(s)>=3) G.stk[s.k]=today(); });
+  const got=S.list.filter(s=>G.stk[s.k]).length;
+  return `<div class="box album"><h3>📒 Study sticker album <small>${got} of ${S.list.length} stickers · get a study's cards right 3 times to earn its sticker</small></h3>
+    <details class="album-d" data-pgo="album" ${pgOpen("album")}><summary>${got?`Open your album (${got} stuck in)`:"Open your album"}</summary>
+    ${TOPICS.filter(t=>S.list.some(s=>s.t===t.key)).map(t=>{ const L=S.list.filter(s=>s.t===t.key), open=taught(t.key);
+      return `<div class="album-page" style="--c:${t.c}"><h4>${esc(t.name)} <small>${L.filter(s=>G.stk[s.k]).length}/${L.length}</small></h4><div class="stk-grid">${L.map(s=>{ const g=!!G.stk[s.k], sc=stkScore(s);
+        return `<button class="stk ${g?"got":""}" ${open?`data-stk="${s.k}"`:"disabled"} title="${g?"Earned":"Tap to practise its cards"}"><span class="stk-ic">${g?s.ic:"?"}</span><b>${esc(s.n)}</b><small>${!open?"🔒 Not taught yet":g?"✓ Stuck in":`${sc}/3 right`}</small></button>`; }).join("")}</div></div>`; }).join("")}</details></div>`; }
+document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("[data-stk]"); if(!b) return; const s=stkInit().list.find(x=>x.k===b.dataset.stk); if(!s) return;
+  selectTopics([s.t]); goTab("cards"); try{ setFilter("all"); }catch(_){}; deck=shuffle(s.ids.slice()); pos=0; flipped=false; sessionRes={}; MC_DONE={}; renderCard(); toast(s.ic,`${s.n}: ${s.ids.length} card${s.ids.length===1?"":"s"}`,"Get them right to earn the sticker.",true); });
+setTimeout(()=>{ try{ gradCheck(); }catch(e){} }, 1400);
+document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest(".nc-grad"); if(b) openCert("grad"); });
 
 /* ================= NEW THEME UNLOCKS ================= */
 function themeEarn(k){ if(TEACHER) return; G.flags=G.flags||{}; if(G.flags[k]) return; G.flags[k]=today(); save();
