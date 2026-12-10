@@ -622,7 +622,7 @@ function swMenu(){
   arc.phase="swipe";
   $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">👉 Swipe Sort</span><span class="spacer"></span><button class="btn ghost" id="arcMenu" style="padding:7px 14px">Back</button></div>
     <p class="muted">Sort each statement left or right as fast as you can: swipe, tap the buttons or use the ← → keys. 45 seconds. Wrong answers cost a point.</p>
-    <div class="modes">${SWIPE.map((d,i)=>d[3].length<SWIPE_MIN?"":`<button class="mode" style="--c:#9A6324" data-sw="${i}"><span class="mi">${["🧠","⚖️","🧬","✍️","🔬","👁️","🧪","🌍","🧩","📈","💾","📔","🔭","🫡"][i]||"👉"}</span><h3>${esc(d[0])}</h3><p>${esc(d[1])} ← → ${esc(d[2])}</p><span class="best">${(G.st.swipe||{})[i]?`Best: ${G.st.swipe[i]}`:"No score yet"}</span></button>`).join("")}</div>`;
+    <div class="modes">${SWIPE.map((d,i)=>d[3].length<SWIPE_MIN?"":`<button class="mode" style="--c:#9A6324" data-sw="${i}"><span class="mi">${["🧠","⚖️","🧬","✍️","🔬","👁️","🧪","🌍","🧩","📈","💾","📔","🔭","🙋"][i]||"👉"}</span><h3>${esc(d[0])}</h3><p>${esc(d[1])} ← → ${esc(d[2])}</p><span class="best">${(G.st.swipe||{})[i]?`Best: ${G.st.swipe[i]}`:"No score yet"}</span></button>`).join("")}</div>`;
   $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); };
   document.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>swStart(+b.dataset.sw));
 }
@@ -1097,7 +1097,7 @@ function rareScores(p){
   return f.map(x=> hi===lo ? 50 : Math.round(10+90*(1-Math.log(1+x-lo)/Math.log(1+hi-lo)))); }
 const rareMemo={};
 function rareScoresFor(p){ return rareMemo[p.q] || (rareMemo[p.q]=rareScores(p)); }
-const RARE_TIERS=[[80,"Ultra rare","💎","#7B2FF7"],[55,"Rare","🟣","#B04BD6"],[30,"Uncommon","🔵","#2563EB"],[0,"Common","⚪","#6B7280"]];
+const RARE_TIERS=[[80,"Ultra rare","💎","#7B2FF7"],[55,"Rare","💜","#B04BD6"],[30,"Uncommon","🔵","#2563EB"],[0,"Common","⚪","#6B7280"]];
 const rareTier = pts => RARE_TIERS.find(t=>pts>=t[0]);
 const RARE_ZONES=[[0,"🌊 Conscious mind"],[700,"🌫️ Preconscious"],[1500,"🌑 Unconscious"],[2500,"🔥 The deepest depths"]];
 const rareZone = m => RARE_ZONES.filter(z=>m>=z[0]).pop()[1];
@@ -1219,7 +1219,7 @@ const ESC_ROOMS = [
   {k:"order", q:"Put Darwin's explanation of wide eyes in order.", items:["An animal widens its eyes when threatened","This helps it spot escape routes and survive","The behaviour is passed on in genes","Humans now widen their eyes to show fear or surprise"]},
   {k:"match", q:"Match each researcher to what they studied.", pairs:[["Von Frisch","Bee dances"],["Yuki","Emoticons in the USA and Japan"],["Kendon","Eye contact and turn-taking"],["Fisher","Touch in a library"],["Collett","Personal space and liking"]]},
   {k:"truth", q:"Three of these are true. Pick the FALSE one to escape.", opts:["The Zuni have one word for yellow and orange","Yuki found Japanese participants read emotion from the eyes","Displacement is a feature of animal communication","Children blind from birth show normal facial expressions"], a:2}]},
- {t:"Psychological problems", icon:"🩺", name:"The Clinic", story:"The clinic's doors are locked for the night. Use what you know to get out…", locks:[
+ {t:"Psychological problems", icon:"🎧", name:"The Clinic", story:"The clinic's doors are locked for the night. Use what you know to get out…", locks:[
   {k:"code", q:"How many participants took part in Wiles' CoBalT trial?", a:"469", hint:"Between 450 and 480."},
   {k:"word", q:"Spell the password from the first letter of each answer.", clues:["Needing more of a substance to get the same effect","Unpleasant symptoms when a substance is stopped","An attribution that blames yourself (not external)","Beck's … triad: self, world and future"], a:"TWIN", hint:"Tolerance, Withdrawal…"},
   {k:"order", q:"Put aversion therapy for alcoholism in order.", items:["The patient takes Antabuse","The patient drinks alcohol","Antabuse causes nausea and vomiting","After repeated pairings, alcohol is linked with sickness","The urge to drink falls"]},
@@ -2011,7 +2011,7 @@ function renderParent(){
         <div class="q">${esc(d.q)}</div>
         ${pm.shown?`<div class="parent-ans"><span class="muted">Answer</span><b>${esc(d.a)}</b>${whyHTML(BY_ID[d.id])}</div>
           <p class="muted" style="margin:6px 0 10px;font-size:15px">How did they do?</p>
-          <div class="parent-rate"><button class="btn good" data-pr="k">✅ Got it</button><button class="btn ghost" data-pr="h">🟨 Partly</button><button class="btn ghost" data-pr="l">❌ Not yet</button></div>`
+          <div class="parent-rate"><button class="btn good" data-pr="k">✅ Got it</button><button class="btn ghost" data-pr="h">🤔 Partly</button><button class="btn ghost" data-pr="l">❌ Not yet</button></div>`
         :`<div class="card-actions"><button class="btn" id="pmShow">Show answer</button></div>`}</div>
       <p style="text-align:right;margin-top:10px"><button class="linkbtn" id="pmStop">Finish early</button></p>`;
     const sh=$("#pmShow"); if(sh){ sh.onclick=()=>{ pm.shown=true; renderParent(); }; sh.focus({preventScroll:true}); }
@@ -2028,7 +2028,7 @@ function renderParent(){
   area.innerHTML=`<div class="empty"><h3>👪 Parent quiz complete</h3><p class="score">${got}/${n}</p><p class="muted">${part?`${part} partly right · `:""}${msg}</p>
     <button class="btn" id="pmAgain">Test again</button> <button class="btn ghost" id="pmBack">Change topics</button></div>
     ${revisit.length?`<div class="box"><h3 style="margin-top:0">To go over together</h3><ul class="results">${revisit.map(r=>`<li class="no"><b>${esc(r.d.q)}</b><div class="ans">${esc(r.d.a)}</div>${whyHTML(BY_ID[r.d.id])}</li>`).join("")}</ul>
-      <p class="muted" style="font-size:14px">These have been added to your child's "still learning" pile and their 🩹 Fix my mistakes list, so the site will bring them back.</p></div>`:""}`;
+      <p class="muted" style="font-size:14px">These have been added to your child's "still learning" pile and their 🔧 Fix my mistakes list, so the site will bring them back.</p></div>`:""}`;
   $("#pmAgain").onclick=()=>{ pmBuild(); pm.i=0; pm.res=[]; pm.shown=false; pm.claimed=false; pm.phase="run"; renderParent(); };
   $("#pmBack").onclick=()=>{ pm.phase="setup"; pm.claimed=false; renderParent(); };
 }
