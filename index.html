@@ -847,7 +847,7 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
 @media (max-width:560px){.plan{padding:10px 12px}.task{width:100%}.plan-bonus{margin-left:0}}
 
 /* 9-mark practice */
-#extArea[hidden],#quizArea[hidden],#skillArea[hidden],#mockArea[hidden],#parentArea[hidden]{display:none}
+#extArea[hidden],#frameArea[hidden],#quizArea[hidden],#skillArea[hidden],#mockArea[hidden],#parentArea[hidden]{display:none}
 .pl-intro{background:var(--soft);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:15px}
 .pl-score{border:2px solid var(--good);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:15px}
 .pl-wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -1129,6 +1129,27 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
 .ms-chk{display:flex!important;flex-direction:row!important;gap:6px;align-items:center;font-weight:600}.ms-chk input{width:18px;height:18px;margin:0;flex:none}
 .ms-tools{align-items:flex-end}.ms-tools select.search{height:40px!important;min-height:0;flex:none;padding:6px 10px;width:auto;max-width:100%}.ms-tools label:not(.ms-chk){display:flex;flex-direction:column;gap:4px;flex:0 1 auto}
 @media (max-width:560px){.ms-sheet{padding:14px 12px}.ms-tab{font-size:13px}.ms-tab td.ms-q,.ms-tab th:first-child{width:52%}.ms-key ol{columns:1}}
+.fr-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:0 0 12px}
+.fr-type{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.35}.fr-type b{font-size:15px}
+.fr-shape{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.fr-shape i{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--soft)}
+.fr-q{border-left:6px solid var(--c)}.fr-q h3{margin:0}.fr-sc{margin:8px 0}.fr-qq{margin:8px 0 4px;font-size:17px}.fr-how{margin:0;font-size:14px}
+.fr-boxes{display:grid;gap:10px;margin:12px 0}.fr-boxes.pairs{grid-template-columns:1fr 1fr}
+.fr-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.fr-box.link{border-style:dashed}
+.fr-box label{font-size:14px}.fr-box textarea{width:100%;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);resize:vertical;box-sizing:border-box}
+.fr-ta{position:relative}.fr-st{position:absolute;right:6px;bottom:8px;font-size:12px;padding:3px 8px;border-radius:99px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-chk{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}.fr-chk .ok{color:var(--ink)}
+.fr-sum{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;position:sticky;bottom:8px;z-index:2}.fr-sum .spacer{flex:1}
+.fr-cmp{display:grid;gap:8px;margin:10px 0}
+.fr-row{display:grid;grid-template-columns:110px 1fr 1fr 96px;gap:10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.4}
+.fr-model{background:var(--soft);border-radius:8px;padding:6px 9px}.fr-mine{padding:6px 0}.fr-got{white-space:nowrap}
+@media (max-width:700px){.fr-boxes.pairs{grid-template-columns:1fr}.fr-row{grid-template-columns:1fr}.fr-mine:before{content:"You: ";font-weight:700}.fr-model:before{content:"Model: ";font-weight:700}.fr-st{position:static;margin-top:4px;max-width:100%}}
+.fr-print{display:none}
+@media print{
+  body.printing-fr > *:not(.fr-print){display:none!important}
+  body.printing-fr .fr-print{display:block;color:#1F2430;font-family:var(--body);page:msp}
+  .fr-print h2{margin:0 0 6px}.fr-print h2 small{font-size:14px;color:#5B6170}.fr-print .fr-psc{background:#F3F4F7;padding:8px 10px;border-radius:8px}
+  .fr-print table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}.fr-print td,.fr-print th{border:1px solid #CCD;padding:7px;vertical-align:top;text-align:left}.fr-print tr{break-inside:avoid}.fr-print td:first-child{width:14%}.fr-print th:last-child,.fr-print td:last-child{width:5%;text-align:center}.fr-print th:first-child{width:14%}
+}
 @media print{
   body.printing-ms > *:not(.ms-overlay){display:none!important}
   body.printing-ms .ms-overlay{position:static;background:none;padding:0;display:block;overflow:visible}
@@ -1998,9 +2019,10 @@ body.fx-tickpad{padding-bottom:32px}
 
   <!-- QUIZ -->
   <section class="panel" id="p-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
-    <div class="bar-row"><div class="seg" role="group" aria-label="Quiz type"><button aria-pressed="true" data-qm="quick">⚡ Quick quiz</button><button aria-pressed="false" data-qm="ext">✍️ 9-mark practice <span class="x2">2× XP</span></button><button aria-pressed="false" data-qm="skills">🧩 Exam skills <span class="x2">2× XP</span></button><button aria-pressed="false" data-qm="mock">📝 Mock papers</button><button aria-pressed="false" data-qm="parent">👪 Parent mode</button></div></div>
+    <div class="bar-row"><div class="seg" role="group" aria-label="Quiz type"><button aria-pressed="true" data-qm="quick">⚡ Quick quiz</button><button aria-pressed="false" data-qm="ext">✍️ 9-mark practice <span class="x2">2× XP</span></button><button aria-pressed="false" data-qm="frame">🧱 Structure practice</button><button aria-pressed="false" data-qm="skills">🧩 Exam skills <span class="x2">2× XP</span></button><button aria-pressed="false" data-qm="mock">📝 Mock papers</button><button aria-pressed="false" data-qm="parent">👪 Parent mode</button></div></div>
     <div id="quizArea"></div>
     <div id="extArea" hidden></div>
+    <div id="frameArea" hidden></div>
     <div id="skillArea" hidden></div>
     <div id="mockArea" hidden></div>
     <div id="parentArea" hidden></div>
@@ -4096,7 +4118,7 @@ const bossLine = B => B.says[Math.floor(Math.random()*B.says.length)];
    live in extras.js (with the exam-skills material and card explanations in content-extra.js), which load
    straight after the page appears. Until then these stand-ins wait for them. */
 let EXTRAS_OK=false; const EXTRAS_Q=[];
-const EXTRAS_AREA={renderArcade:"#arcArea", renderExt:"#extArea", renderSkills:"#skillArea", renderMocks:"#mockArea", renderParent:"#parentArea"};
+const EXTRAS_AREA={renderArcade:"#arcArea", renderExt:"#extArea", renderFrame:"#frameArea", renderSkills:"#skillArea", renderMocks:"#mockArea", renderParent:"#parentArea"};
 function extrasLoading(sel){ const el=sel && $(sel); if(el) el.innerHTML='<p class="muted ext-loading" style="padding:28px 12px;text-align:center">⏳ Loading…</p>'; }
 function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) return window[n](...a); if(EXTRAS_Q.some(f=>f.n===n)) return; const job=()=>window[n](...a); job.n=n; EXTRAS_Q.push(job); extrasLoading(EXTRAS_AREA[n]); loadExtras(); return /HTML$/.test(n) ? "" : undefined; }
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
@@ -4205,6 +4227,7 @@ function extTick(...a){ return extrasStub("extTick", a); }
 function skStimHTML(...a){ return extrasStub("skStimHTML", a); }
 function skProgress(...a){ return extrasStub("skProgress", a); }
 function renderSkills(...a){ return extrasStub("renderSkills", a); }
+function renderFrame(...a){ return extrasStub("renderFrame", a); }
 function skRerender(...a){ return extrasStub("skRerender", a); }
 function renderSkillsBind(...a){ return extrasStub("renderSkillsBind", a); }
 function skItemHTML(...a){ return extrasStub("skItemHTML", a); }
@@ -4223,14 +4246,15 @@ function pmBuild(...a){ return extrasStub("pmBuild", a); }
 function renderParent(...a){ return extrasStub("renderParent", a); }
 function pmRate(...a){ return extrasStub("pmRate", a); }
 function modeLock(...a){ return extrasStub("modeLock", a); }
-[bestLabel,renderArcade,fmtTime,untilMidnight,shareText,streamItem,startBoss,arcToTop,startArc,arcNewQ,arcTick,logResult,arcPick,arcAdvance,blanksHTML,gapHint,gapCheck,gapDone,arcFinish,gmStart,gmTop,gmRender,gmPick,gmOrder,gmFinish,mtStart,mtMenu,mtTick,mtRender,mtPick,mtFinish,swStart,swMenu,swTick,swRender,swPick,swFinish,wsStart,wsNew,wsRender,wsPick,wsFinish,nxStart,nxTop,nxOpts,nxRender,nxNext,nxPick,nxTdee,nxFinish,labMenu,labShell,labWire,labDone,labStart,labMurdock,labDigits,labMuller,labBruner,psyToday,psyState,psyMarks,rareRound,rarePrompts,rareScores,rareScoresFor,rareMatch,rareState,rareStart,rareGauge,rareRender,rareSubmit,rareFinish,rareShare,escWeek,escRoom,escState,escStart,escRender,escMsg,escTry,escSolve,escShareText,plSlots,plCards,seeded,plState,plSlotHTML,plJudge,plModelFor,renderEssayPlan,plSummaryHTML,extList,renderExt,extModelHTML,extOpen,extTick,skStimHTML,skProgress,renderSkills,skRerender,renderSkillsBind,skItemHTML,skClaim,mockBuild,mockCur,mockDef,renderMocks,mockTick,mockQHTML,mockScore,mockResults,mockResultsHTML,pmPickTopics,pmBuild,renderParent,pmRate,modeLock].forEach(fn=>fn.__stub=1);
+[bestLabel,renderArcade,fmtTime,untilMidnight,shareText,streamItem,startBoss,arcToTop,startArc,arcNewQ,arcTick,logResult,arcPick,arcAdvance,blanksHTML,gapHint,gapCheck,gapDone,arcFinish,gmStart,gmTop,gmRender,gmPick,gmOrder,gmFinish,mtStart,mtMenu,mtTick,mtRender,mtPick,mtFinish,swStart,swMenu,swTick,swRender,swPick,swFinish,wsStart,wsNew,wsRender,wsPick,wsFinish,nxStart,nxTop,nxOpts,nxRender,nxNext,nxPick,nxTdee,nxFinish,labMenu,labShell,labWire,labDone,labStart,labMurdock,labDigits,labMuller,labBruner,psyToday,psyState,psyMarks,rareRound,rarePrompts,rareScores,rareScoresFor,rareMatch,rareState,rareStart,rareGauge,rareRender,rareSubmit,rareFinish,rareShare,escWeek,escRoom,escState,escStart,escRender,escMsg,escTry,escSolve,escShareText,plSlots,plCards,seeded,plState,plSlotHTML,plJudge,plModelFor,renderEssayPlan,plSummaryHTML,extList,renderExt,extModelHTML,extOpen,extTick,skStimHTML,skProgress,renderSkills,renderFrame,skRerender,renderSkillsBind,skItemHTML,skClaim,mockBuild,mockCur,mockDef,renderMocks,mockTick,mockQHTML,mockScore,mockResults,mockResultsHTML,pmPickTopics,pmBuild,renderParent,pmRate,modeLock].forEach(fn=>fn.__stub=1);
 function setQuizMode(m){
-  if(m!=="quick" && !EXTRAS_OK){ document.querySelectorAll("[data-qm]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.qm===m)); const A={ext:"#extArea",skills:"#skillArea",mock:"#mockArea",parent:"#parentArea"}; ["#quizArea",...Object.values(A)].forEach(sel=>{ const el=$(sel); if(el) el.hidden = sel!==A[m]; }); extrasLoading(A[m]); extrasWait(()=>setQuizMode(m)); return; }
+  if(m!=="quick" && !EXTRAS_OK){ document.querySelectorAll("[data-qm]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.qm===m)); const A={ext:"#extArea",frame:"#frameArea",skills:"#skillArea",mock:"#mockArea",parent:"#parentArea"}; ["#quizArea",...Object.values(A)].forEach(sel=>{ const el=$(sel); if(el) el.hidden = sel!==A[m]; }); extrasLoading(A[m]); extrasWait(()=>setQuizMode(m)); return; }
   document.querySelectorAll("[data-qm]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.qm===m));
-  $("#quizArea").hidden = m!=="quick"; $("#extArea").hidden = m!=="ext"; $("#skillArea").hidden = m!=="skills"; $("#mockArea").hidden = m!=="mock"; $("#parentArea").hidden = m!=="parent";
+  $("#quizArea").hidden = m!=="quick"; $("#extArea").hidden = m!=="ext"; $("#frameArea").hidden = m!=="frame"; $("#skillArea").hidden = m!=="skills"; $("#mockArea").hidden = m!=="mock"; $("#parentArea").hidden = m!=="parent";
   if(m==="parent") renderParent();
   if(m==="mock") renderMocks();
   if(m==="ext") renderExt();
+  if(m==="frame") renderFrame();
   if(m==="skills") renderSkills();
 }
 

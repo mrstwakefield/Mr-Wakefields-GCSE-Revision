@@ -2252,3 +2252,188 @@ function modeLock(k){
   if(k==="odd" && NX_BUILD.odd().length<4) return "Needs a few more topics first."+when;
   return "";
 }
+
+/* ---------- 🧱 Structure practice (writing frames) ---------- */
+// All questions and model answers here are original, written for this site.
+const FR_LINK=["\\bbecause\\b","\\bso\\b","therefore","which means","this means","\\bas\\b","shows","suggests"];
+const FR_TYPES={
+  w2:{name:"2-mark evaluate", short:"2-mark", icon:"✌️", marks:2, how:"Make one point, then explain why it matters. Two boxes, two marks.",
+    boxes:[{l:"Point",s:"One weakness is…",min:5,tip:"Name the weakness in one short sentence."},
+           {l:"Explain",s:"This is a problem because…",min:8,need:FR_LINK,needL:"Uses a link word (because, so, this means)",tip:"Say why it is a problem. Use 'because' or 'so'."}]},
+  d4:{name:"4-mark describe", short:"4-mark", icon:"📋", marks:4, how:"Four separate points. For a study, that is aim, method, results and conclusion.",
+    boxes:[{l:"Aim",s:"The aim was to…",min:6,need:["\\baim","to see","to find","to test","whether","investigat"],needL:"Says what they wanted to find out"},
+           {l:"Method",s:"Participants were… They…",min:10,tip:"Who took part and what happened to them."},
+           {l:"Results",s:"They found that…",min:8,need:["found","showed","\\bmost\\b","\\bmore\\b","\\bless\\b","fewer","%","\\bonly\\b"],needL:"Says what they found"},
+           {l:"Conclusion",s:"This suggests that…",min:6,need:["suggest","show","conclu","\\bmeans?\\b","support"],needL:"Says what it tells us"}]},
+  a6:{name:"6-mark apply", short:"6-mark", icon:"🎯", marks:6, how:"Three points from psychology, each linked to the scenario. Point, link, point, link, point, link.",
+    boxes:[1,2,3].flatMap(n=>[{l:`Point ${n}`,s:n===1?"Psychologists say that…":n===2?"Another reason is…":"Also,…",min:6,tip:"Use a psychology term."},
+           {l:`Link ${n}`,s:"In the scenario,…",min:6,scen:true,tip:"Use names or details from the scenario."}])},
+  p4:{name:"TDEE paragraph", short:"TDEE", icon:"🧱", marks:4, how:"One evaluation paragraph: Term, Define, Evidence, Explain. Write three of these in a 9-mark answer.",
+    boxes:[{l:"Term",s:"One strength / weakness is…",min:4,need:["strength","weakness"],needL:"Says strength or weakness",tip:"Name the point."},
+           {l:"Define",s:"This means…",min:6,need:["\\bmeans?\\b","is when","refers","\\bso that\\b"],needL:"Says what the term means"},
+           {l:"Evidence",s:"For example,…",min:8,need:["for example","e\\.g","such as","found","stud","research"],needL:"Gives an example or a study"},
+           {l:"Explain",s:"This is a strength / weakness because…",min:6,need:FR_LINK,needL:"Uses a link word (because, so, this shows)"}]}
+};
+const FRAME=[
+  // Memory
+  {id:"fm1",t:"Memory",ty:"w2",q:"Give one weakness of the multi-store model of memory.",
+    m:["One weakness is that it says short-term memory is just one store.","This is a problem because some people with brain damage lose their memory for sounds but can still remember pictures, which suggests STM has more than one part."]},
+  {id:"fm2",t:"Memory",ty:"d4",q:"Describe Murdock's serial position study.",
+    m:["The aim was to see whether the position of a word in a list affects how likely it is to be remembered.","Participants heard lists of words read out one at a time. Straight after each list they wrote down as many words as they could, in any order.","Words at the start and the end of the list were remembered best. Words in the middle were remembered least.","This suggests there are separate short-term and long-term stores: early words had been rehearsed into LTM and the last words were still in STM."]},
+  {id:"fm3",t:"Memory",ty:"a6",sc:"Priya reads her history notes over and over in her bedroom. In the exam hall she can't remember much. Her friend Tom tested himself with flashcards and remembered far more.",
+    q:"Use your knowledge of memory to explain Priya's and Tom's experiences.",kw:["Priya","Tom","notes","bedroom","exam hall","hall","flashcard","history","reads","rereading","tested"],
+    m:["Psychologists say we recall more when we are in the same context as when we learned.","In the scenario, Priya revised in her bedroom but was tested in the exam hall, so there were no cues to help her remember.","Another reason is that information has to be processed and rehearsed to get into long-term memory.","In the scenario, Tom tested himself with flashcards, which makes him go over the information again and again, so more of it reached his LTM.","Also, long-term memory mostly stores things by their meaning (semantic encoding).","In the scenario, just rereading her notes means Priya may not have thought about what the history meant, so it was not encoded well."]},
+  {id:"fm4",t:"Memory",ty:"p4",q:"Write one TDEE paragraph evaluating the theory of reconstructive memory.",
+    m:["One strength is that there is research support for the theory.","This means studies have tested the idea and found results that match it.","For example, Bartlett found that when people retold an unfamiliar folk story, they changed details to fit their own culture, such as changing 'canoes' to 'boats'.","This is a strength because it shows we use our schemas to fill in memories, which is what the theory says."]},
+  // Perception
+  {id:"fp1",t:"Perception",ty:"w2",q:"Give one weakness of the constructivist theory of perception.",
+    m:["One weakness is that it can't easily explain why perception is usually accurate.","This is a problem because if we were always guessing from past experience, we would make mistakes far more often than we do, so seeing may rely more on direct information."]},
+  {id:"fp2",t:"Perception",ty:"d4",q:"Describe Gibson and Walk's visual cliff study.",
+    m:["The aim was to find out whether depth perception is innate.","Babies aged 6 to 14 months were put on a glass table. A checked pattern was right under the glass on one side and far below it on the other side, so it looked like a drop. Their mothers called them from each side.","Most babies crawled over the shallow side but only a few would crawl onto the 'deep' side.","This suggests depth perception may be innate, although the babies could already crawl, so they might have learned it."]},
+  {id:"fp3",t:"Perception",ty:"a6",sc:"Jake is starving on his walk home. He sees a blurry sign in the distance and reads it as 'Pizza'. Up close, it says 'Plaza'. His friend Ella, who has just eaten, read it correctly.",
+    q:"Use your knowledge of perceptual set to explain what happened.",kw:["Jake","Ella","starving","hungry","sign","pizza","plaza","eaten","blurry","distance","food"],
+    m:["Psychologists say perceptual set is being ready to see things in a certain way, and motivation can affect it.","In the scenario, Jake is starving, so he is motivated by food and sees the sign as 'Pizza'.","Another reason is that when information is unclear, we fill in the gaps with what we expect (top-down processing).","In the scenario, the sign was blurry and far away, so Jake's brain guessed from what he wanted rather than the real letters.","Also, people have different perceptual sets because their motivation is different.","In the scenario, Ella had just eaten, so she wasn't thinking about food and read 'Plaza' correctly."]},
+  {id:"fp4",t:"Perception",ty:"p4",q:"Write one TDEE paragraph evaluating Gibson's direct theory of perception.",
+    m:["One strength is that it explains how we can perceive so quickly.","This means it accounts for how we react to the world almost instantly, without stopping to think.","For example, Gibson studied pilots landing planes, who use optic flow to judge their speed and distance from the runway straight away.","This is a strength because it shows perception can happen from the sensory information alone, without needing past experience."]},
+  // Research methods
+  {id:"fr1",t:"RM",ty:"w2",q:"Give one weakness of a laboratory experiment.",
+    m:["One weakness is that it can have low ecological validity.","This is a problem because the setting is artificial, so people may not act as they would in real life and the results may not apply outside the lab."]},
+  {id:"fr2",t:"RM",ty:"d4",q:"Describe what a pilot study is and why a researcher might use one.",lab:["Point 1","Point 2","Point 3","Point 4"],st:["A pilot study is…","It uses…","It lets the researcher…","This means…"],noNeed:1,
+    m:["A pilot study is a small trial run of the research before the main study.","It uses a few participants who are similar to the target population.","It lets the researcher check that the instructions are clear and the timings work.","This means problems, like confusing questions, can be fixed before time and money are spent on the full study."]},
+  {id:"fr3",t:"RM",ty:"a6",sc:"A researcher wants to know if music affects how many words students remember. 30 Year 9 students are split into two groups. One group learns a word list in silence. The other learns it with music playing.",
+    q:"Explain three things the researcher should do to make this a fair test.",kw:["music","silence","word","list","group","students","Year 9","30","room","volume"],
+    m:["Psychologists say a fair test uses standardised procedures, so everyone has the same experience.","In the scenario, both groups should get the same word list, the same instructions and the same time to learn it, so the only difference is the music.","Another way is to control extraneous variables.","In the scenario, the room, the time of day and the volume of the music should be kept the same, or noise could change how many words the students remember.","Also, participants should be randomly allocated to the conditions.","In the scenario, the 30 students' names could be drawn from a hat to decide who is in the silence group and who is in the music group."]},
+  {id:"fr4",t:"RM",ty:"p4",q:"Write one TDEE paragraph evaluating questionnaires.",
+    m:["One weakness is social desirability bias.","This means people may give answers that make them look good rather than true answers.","For example, on a questionnaire about revision, students may say they revise for more hours than they really do.","This is a weakness because the data may not be valid, so any conclusions could be wrong."]},
+  // Social influence
+  {id:"fs1",t:"Social influence",ty:"w2",q:"Give one weakness of Asch's study of conformity.",
+    m:["One weakness is that the task was artificial.","This is a problem because judging the length of lines is not like the real situations where people conform, so the results may lack ecological validity."]},
+  {id:"fs2",t:"Social influence",ty:"d4",q:"Describe Piliavin's subway study.",
+    m:["The aim was to see whether the type of victim affects how often people help in an emergency.","In a field experiment on underground trains, a man pretended to collapse. Sometimes he carried a walking cane and seemed ill; other times he smelled of alcohol and carried a bottle. Observers recorded who helped and how quickly.","The 'ill' victim was helped in almost every trial, but the 'drunk' victim was helped in only about half.","This suggests people weigh up the costs and rewards of helping, and helping a drunk person seems to cost more."]},
+  {id:"fs3",t:"Social influence",ty:"a6",sc:"Lily's class is on a trip to a busy city. A man drops his shopping and nobody stops to help. Lily assumes someone else will. Later, the teacher, wearing a hi-vis jacket, tells everyone to stay together and they obey straight away.",
+    q:"Use your knowledge of social influence to explain the behaviour in this scenario.",kw:["Lily","man","shopping","busy","crowd","teacher","hi-vis","jacket","class","trip","city","nobody"],
+    m:["Psychologists say diffusion of responsibility means the more people there are, the less responsible each person feels.","In the scenario, the city is busy, so Lily thinks someone else will help the man with his shopping.","Another reason is that bystanders look at what others do to decide if help is needed.","In the scenario, nobody else stops, so Lily may decide the man doesn't need help.","Also, people are more likely to obey someone they see as a legitimate authority, especially in a uniform.","In the scenario, the teacher is an authority figure and the hi-vis jacket acts like a uniform, so the class obeys straight away."]},
+  {id:"fs4",t:"Social influence",ty:"p4",q:"Write one TDEE paragraph evaluating the authoritarian personality as an explanation of obedience.",
+    m:["One weakness is that it ignores the situation.","This means it only looks at personality and not at the setting someone is in.","For example, in Milgram's research, obedience dropped when the setting was moved from a university to a run-down office, even though people's personalities would not have changed.","This is a weakness because it shows obedience can't be explained by personality alone."]},
+  // Brain
+  {id:"fb1",t:"Brain & neuropsychology",ty:"w2",q:"Give one weakness of using brain scans to study the brain.",
+    m:["One weakness is that scans only show that an area is active during a task.","This is a problem because activity does not prove that area causes the behaviour, so we can't be sure what the area actually does."]},
+  {id:"fb2",t:"Brain & neuropsychology",ty:"d4",q:"Describe Tulving's 'gold' memory study.",
+    m:["The aim was to see whether different types of long-term memory use different parts of the brain.","Six volunteers were injected with a small radioactive dose and had PET scans while they thought about personal events (episodic) or general facts (semantic).","Episodic memories showed more activity towards the front of the brain, and semantic memories showed more towards the back.","This suggests episodic and semantic memories are stored in different areas, so they are different types of LTM."]},
+  {id:"fb3",t:"Brain & neuropsychology",ty:"a6",sc:"After a bike accident, Owen has damage to the left side of his brain. He finds it hard to move his right hand. He can understand what people say, but struggles to find the words to reply.",
+    q:"Use your knowledge of the brain to explain Owen's problems.",kw:["Owen","bike","accident","left","right hand","hand","words","understand","reply","speak","talking"],
+    m:["Psychologists say the motor cortex controls voluntary movement.","In the scenario, Owen finds it hard to move his hand, so his motor area may have been damaged.","Another point is that each side of the brain controls the opposite side of the body.","In the scenario, the damage is on the left, which is why Owen's right hand is affected.","Also, Broca's area in the left frontal lobe is linked to producing speech.","In the scenario, Owen understands speech but can't find the words, which suggests damage to Broca's area rather than Wernicke's area."]},
+  {id:"fb4",t:"Brain & neuropsychology",ty:"p4",q:"Write one TDEE paragraph evaluating the idea that brain functions are localised.",
+    m:["One strength is support from case studies of brain damage.","This means that when one area is damaged, one specific ability is lost.","For example, people with damage to Broca's area can understand language but struggle to speak fluently.","This is a strength because it shows specific abilities are linked to specific areas of the brain."]},
+  // Psychological problems
+  {id:"fq1",t:"Psychological problems",ty:"w2",q:"Give one weakness of using antidepressants to treat depression.",
+    m:["One weakness is that they can have side effects.","This is a problem because side effects like feeling sick may make people stop taking them, so the treatment doesn't work."]},
+  {id:"fq2",t:"Psychological problems",ty:"d4",q:"Describe Kendler et al.'s twin study of depression.",
+    m:["The aim was to find out how much genes contribute to depression, and whether this is different for men and women.","A very large sample of twins from a national register in Sweden were interviewed about symptoms of depression. Identical and non-identical twins were compared.","Depression was found to be around 38% heritable, and higher for women than for men.","This suggests genes play a part in depression, especially for women, but the environment matters more."]},
+  {id:"fq3",t:"Psychological problems",ty:"a6",sc:"Kai started smoking at 15 because all his friends did. His dad also smokes heavily. Now Kai feels anxious and irritable if he goes a few hours without a cigarette.",
+    q:"Use your knowledge of addiction to explain Kai's behaviour.",kw:["Kai","friends","dad","smok","cigarette","anxious","irritable","15","hours"],
+    m:["Psychologists say peer influence can lead people to start using a substance to fit in.","In the scenario, Kai started because all his friends smoked, so he may have wanted to be part of the group.","Another reason is that addiction can run in families because of genes.","In the scenario, Kai's dad smokes heavily, so Kai may have inherited a vulnerability to addiction.","Also, withdrawal is when unpleasant symptoms appear after a substance is stopped.","In the scenario, Kai feels anxious and irritable after a few hours without a cigarette, which are withdrawal symptoms."]},
+  {id:"fq4",t:"Psychological problems",ty:"p4",q:"Write one TDEE paragraph evaluating CBT as a treatment for depression.",
+    m:["One strength is that there is research support for CBT.","This means studies have found that it helps people with depression.","For example, a trial found that people given CBT as well as antidepressants improved more than people given antidepressants alone.","This is a strength because it shows CBT is an effective treatment, especially when combined with drugs."]},
+  // Language
+  {id:"fl1",t:"Language, thought & communication",ty:"w2",q:"Give one weakness of the Sapir-Whorf hypothesis.",
+    m:["One weakness is that the strong version isn't supported by evidence.","This is a problem because people can still think about and tell apart things they have no word for, such as colours, so language can't fully decide thought."]},
+  {id:"fl2",t:"Language, thought & communication",ty:"d4",q:"Describe von Frisch's study of bee communication.",
+    m:["The aim was to find out how bees tell other bees where to find food.","He used hives with glass walls, put food at different distances, marked bees and watched how they moved when they got back to the hive.","Bees did a round dance when food was close and a waggle dance when it was further away. The angle and speed of the waggle showed the direction and distance.","This suggests bees communicate using dances, but only about food, so it is not the same as human language."]},
+  {id:"fl3",t:"Language, thought & communication",ty:"a6",sc:"Maya's dog barks at the front door whenever the postman arrives. Maya tells her friend a funny story about something that happened at school last week.",
+    q:"Use your knowledge of communication to explain differences between Maya and her dog.",kw:["Maya","dog","bark","postman","door","friend","story","school","last week","funny"],
+    m:["Psychologists say animal communication is mainly about survival, such as warnings and territory.","In the scenario, the dog barks to warn about the postman, who it sees as coming into its territory.","Another difference is that human language has displacement: we can talk about things that are not here and now.","In the scenario, Maya talks about something that happened last week, which the dog couldn't do.","Also, human language is creative, so we can make up sentences we have never heard before.","In the scenario, Maya tells her funny story in her own new words, while the dog's bark is the same fixed signal each time."]},
+  {id:"fl4",t:"Language, thought & communication",ty:"p4",q:"Write one TDEE paragraph evaluating the Sapir-Whorf hypothesis.",
+    m:["One strength is that there is support for the weak version.","This means language may affect how easily we think about things, even if it doesn't decide our thoughts.","For example, research has found that people whose language has separate words for two shades of a colour can tell those shades apart more quickly.","This is a strength because it suggests language does influence thought."]},
+  // Development
+  {id:"fd1",t:"Development",ty:"w2",q:"Give one weakness of Piaget's stage theory.",
+    m:["One weakness is that it underestimates what young children can do.","This is a problem because later studies, like 'naughty teddy', showed children could conserve at a younger age when the task made sense to them."]},
+  {id:"fd2",t:"Development",ty:"d4",q:"Describe McGarrigle and Donaldson's 'naughty teddy' study.",
+    m:["The aim was to see whether children fail conservation tasks because an adult changes the display on purpose.","Children aged 4 to 6 saw two equal rows of counters. Sometimes the researcher spread one row out; other times a 'naughty teddy' puppet messed it up by 'accident'. Then the children were asked if the rows had the same number.","Far more children conserved when naughty teddy changed the row (about 62%) than when the adult did (about 16%).","This suggests young children can conserve earlier than Piaget thought, and the original task confused them."]},
+  {id:"fd3",t:"Development",ty:"a6",sc:"Ruby gets a low mark in a maths test and says, \"I'm just not a maths person.\" Her brother Leo also gets a low mark but says, \"I need to practise fractions more.\"",
+    q:"Use your knowledge of mindset theory to explain Ruby's and Leo's reactions.",kw:["Ruby","Leo","maths","test","mark","fractions","practise","practice","maths person"],
+    m:["Psychologists say people with a fixed mindset believe their ability can't change.","In the scenario, Ruby says she is 'not a maths person', which shows a fixed mindset.","Another idea is that people with a growth mindset believe ability grows with effort.","In the scenario, Leo plans to practise fractions, which shows a growth mindset.","Also, praising effort rather than intelligence can help build a growth mindset.","In the scenario, Ruby's teacher could praise her effort in maths so she sees that she can improve."]},
+  {id:"fd4",t:"Development",ty:"p4",q:"Write one TDEE paragraph evaluating the learning styles theory.",
+    m:["One weakness is a lack of evidence.","This means studies have not found that teaching to a student's preferred style helps them learn more.","For example, Willingham argues that lessons should match the content, such as using maps in geography, rather than a student's learning style.","This is a weakness because teachers may waste time matching styles when it doesn't improve learning."]}
+];
+const fr={cur:null, ty:"all", rev:false, got:{}};
+function frState(){ G.frame=G.frame||{done:{},drafts:{}}; G.frame.done=G.frame.done||{}; G.frame.drafts=G.frame.drafts||{}; return G.frame; }
+function frBoxes(x){ const T=FR_TYPES[x.ty]; return T.boxes.map((b,i)=>Object.assign({},b, x.lab?{l:x.lab[i]}:{}, x.st?{s:x.st[i]}:{}, x.noNeed?{need:null}:{})); }
+const frWords = s => String(s||"").trim().split(/\s+/).filter(Boolean).length;
+function frChecks(x, i, txt){
+  const b=frBoxes(x)[i], low=String(txt||"").toLowerCase(), out=[];
+  out.push({ok:frWords(txt)>=b.min, l:`At least ${b.min} words`});
+  if(b.need) out.push({ok:b.need.some(r=>new RegExp(r,"i").test(low)), l:b.needL||"Uses a link word"});
+  if(b.scen) out.push({ok:(x.kw||[]).some(k=>low.includes(k.toLowerCase())), l:"Mentions the scenario"});
+  return out;
+}
+function frList(){ return FRAME.filter(x=>taught(x.t)); }
+function renderFrame(){
+  const area=$("#frameArea"), S=frState();
+  if(!fr.cur){
+    const all=frList(), list=all.filter(x=>fr.ty==="all"||x.ty===fr.ty), done=all.filter(x=>S.done[x.id]).length;
+    area.innerHTML=`<div class="ext-intro"><div><h3>🧱 Structure practice</h3><p class="muted">Knowing the stuff is half of it. The other half is laying it out the way examiners look for. Pick a question, fill in one box at a time, and the checklist ticks as you go. Then compare with a model answer. ${done}/${all.length} done.</p></div>
+      <button class="btn ghost" id="fr9">✍️ Full 9-mark practice</button></div>
+      <div class="fr-types">${Object.entries(FR_TYPES).map(([k,T])=>`<div class="fr-type"><b>${T.icon} ${esc(T.name)}</b><span>${esc(T.how)}</span><span class="fr-shape">${T.boxes.map(b=>`<i>${esc(b.l.replace(/ \d$/,""))}</i>`).join("")}</span></div>`).join("")}</div>
+      <div class="ext-filters" role="group" aria-label="Question type"><button class="chip" aria-pressed="${fr.ty==="all"}" data-frty="all">All</button>${Object.entries(FR_TYPES).map(([k,T])=>`<button class="chip" aria-pressed="${fr.ty===k}" data-frty="${k}">${T.icon} ${esc(T.short)}</button>`).join("")}</div>
+      ${list.length?`<div class="ext-list">${list.map(x=>{ const T=FR_TYPES[x.ty], d=S.done[x.id], dr=S.drafts[x.id];
+        return `<button class="ext-item" style="--c:${(TMAP[x.t]||{}).c||"#888"}" data-fr="${x.id}"><span class="tag">${esc((TMAP[x.t]||{name:x.t}).name)} · ${T.icon} ${esc(T.short)}</span><b>${esc(x.q)}</b><span class="ext-st">${d?`✅ Done · ${d.m}/${d.of} parts`:dr?"✏️ Started":"Not tried yet"}</span></button>`; }).join("")}</div>`
+        :`<p class="muted">No questions of this type for the topics you've studied yet.</p>`}`;
+    area.querySelectorAll("[data-frty]").forEach(b=>b.onclick=()=>{ fr.ty=b.dataset.frty; renderFrame(); });
+    area.querySelectorAll("[data-fr]").forEach(b=>b.onclick=()=>{ fr.cur=FRAME.find(x=>x.id===b.dataset.fr); fr.rev=false; fr.got={}; renderFrame(); area.scrollIntoView({behavior:reduced()?"auto":"smooth"}); track("frame_open", fr.cur.id); });
+    $("#fr9").onclick=()=>setQuizMode("ext");
+    return;
+  }
+  const x=fr.cur, T=FR_TYPES[x.ty], B=frBoxes(x), dr=S.drafts[x.id]||[], pair=x.ty==="a6";
+  const head=`<div class="card-actions" style="justify-content:flex-start;margin:0 0 10px"><button class="btn ghost" id="frBack">← All questions</button></div>
+    <div class="box fr-q" style="--c:${(TMAP[x.t]||{}).c||"#888"}"><div class="muted sk-no">${esc((TMAP[x.t]||{name:x.t}).name)} · ${T.icon} ${esc(T.name)}</div>
+      ${x.sc?`<p class="sc fr-sc">${esc(x.sc)}</p>`:""}<p class="fr-qq"><b>${esc(x.q)}</b> <span class="sk-m">[${T.marks} marks]</span></p><p class="muted fr-how">${esc(T.how)}</p></div>`;
+  if(!fr.rev){
+    area.innerHTML=head+`<div class="fr-boxes ${pair?"pairs":""}">${B.map((b,i)=>`<div class="fr-box ${b.scen?"link":""}"><label for="frb${i}"><b>${esc(b.l)}</b>${b.tip?` <span class="muted">${esc(b.tip)}</span>`:""}</label>
+        <div class="fr-ta"><textarea id="frb${i}" data-frb="${i}" rows="${b.min>=10?4:3}" placeholder="${esc(b.s)}">${esc(dr[i]||"")}</textarea>${dr[i]?"":`<button class="fr-st" data-frst="${i}" title="Start with this">+ ${esc(b.s)}</button>`}</div>
+        <div class="fr-chk" data-frc="${i}"></div></div>`).join("")}</div>
+      <div class="fr-sum box"><span id="frSum"></span><span class="spacer"></span><button class="btn" id="frRev">👀 Compare with a model answer</button></div>`;
+    const upd=()=>{ let ok=0, tot=0; B.forEach((b,i)=>{ const c=frChecks(x,i,$(`#frb${i}`).value); tot+=c.length; ok+=c.filter(z=>z.ok).length;
+        area.querySelector(`[data-frc="${i}"]`).innerHTML=c.map(z=>`<span class="${z.ok?"ok":""}">${z.ok?"✅":"⬜"} ${esc(z.l)}</span>`).join(""); });
+      $("#frSum").innerHTML=`<b>${ok}/${tot}</b> checks ticked${ok===tot?" · looking well structured 👏":""}`; };
+    let st; area.querySelectorAll("[data-frb]").forEach(ta=>ta.oninput=()=>{ upd(); clearTimeout(st); st=setTimeout(()=>{ const a=B.map((_,i)=>$(`#frb${i}`).value); if(a.some(v=>v.trim())) S.drafts[x.id]=a; else delete S.drafts[x.id]; save(); },400);
+      const s=area.querySelector(`[data-frst="${ta.dataset.frb}"]`); if(s && ta.value) s.remove(); });
+    area.querySelectorAll("[data-frst]").forEach(b=>b.onclick=()=>{ const ta=$(`#frb${b.dataset.frst}`); const s0=B[+b.dataset.frst].s; ta.value=(s0.includes(" / ")?s0.split(" strength")[0]:s0.replace(/…$/,""))+" "; ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); ta.oninput(); });
+    upd();
+    $("#frRev").onclick=()=>{ const a=B.map((_,i)=>$(`#frb${i}`).value); if(a.some(v=>v.trim())) S.drafts[x.id]=a; save(); fr.rev=true; fr.got={}; renderFrame(); $("#frameArea").scrollIntoView({behavior:reduced()?"auto":"smooth"}); };
+  } else {
+    const prev=S.done[x.id];
+    area.innerHTML=head+`<p class="muted">Your answer is on the left and a model answer on the right. Tick each part where you made the same kind of point. It doesn't need the same words.</p>
+      <div class="fr-cmp">${B.map((b,i)=>`<div class="fr-row"><div class="fr-lab"><b>${esc(b.l)}</b></div>
+        <div class="fr-mine">${dr[i]&&dr[i].trim()?esc(dr[i]).replace(/\n/g,"<br>"):'<span class="muted">Nothing written.</span>'}</div>
+        <div class="fr-model">${esc(x.m[i])}</div>
+        <button class="sk-mb fr-got" aria-pressed="${!!fr.got[i]}" data-frgot="${i}">${fr.got[i]?"✅ Got it":"Got it?"}</button></div>`).join("")}</div>
+      <div class="fr-sum box"><span><b id="frGot">${Object.values(fr.got).filter(Boolean).length}/${B.length}</b> parts${prev?` · best before ${prev.m}/${prev.of}`:""}</span><span class="spacer"></span>
+        <button class="btn ghost" id="frEdit">✏️ Keep editing</button><button class="btn ghost" id="frPrint">🖨️ Print</button><button class="btn" id="frSave">✅ Save my mark</button></div>`;
+    area.querySelectorAll("[data-frgot]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.frgot; fr.got[i]=!fr.got[i]; b.setAttribute("aria-pressed",fr.got[i]); b.textContent=fr.got[i]?"✅ Got it":"Got it?"; $("#frGot").textContent=`${Object.values(fr.got).filter(Boolean).length}/${B.length}`; sfx("tick"); });
+    $("#frEdit").onclick=()=>{ fr.rev=false; renderFrame(); };
+    $("#frPrint").onclick=()=>frPrint(x);
+    $("#frSave").onclick=e=>frClaim(x, e.currentTarget);
+  }
+  $("#frBack").onclick=()=>{ fr.cur=null; fr.rev=false; renderFrame(); };
+}
+function frClaim(x, btn){
+  const S=frState(), B=frBoxes(x), dr=S.drafts[x.id]||[], got=B.filter((_,i)=>fr.got[i]).length, prev=S.done[x.id];
+  const wrote=B.every((b,i)=>frWords(dr[i])>=Math.min(3,b.min));
+  const xp=!wrote?0:!prev?4+2*got:prev.d===today()?0:3;
+  if(!prev || got>=prev.m) S.done[x.id]={m:got, of:B.length, d:today()};
+  delete S.drafts[x.id]; G.st.frames=(G.st.frames||0)+1; G.hist[today()]=(G.hist[today()]||0)+1;
+  if(xp) addXP(xp, btn, `+${xp} XP`);
+  save(); sfx(got===B.length?"lvl":"ok"); track("frame_done", x.ty, got);
+  toast(T_ICON(x), got===B.length?"Spot on structure!":"Saved", !wrote?"Fill in every box next time to earn XP.":`${got}/${B.length} parts. ${got<B.length?"Try another question of the same type.":"Try a different type next."}`);
+  fr.cur=null; fr.rev=false; renderFrame();
+}
+function T_ICON(x){ return FR_TYPES[x.ty].icon; }
+function frPrint(x){
+  const S=frState(), B=frBoxes(x), dr=S.drafts[x.id]||[], T=FR_TYPES[x.ty];
+  const el=document.createElement("div"); el.className="fr-print";
+  el.innerHTML=`<h2>${T.icon} ${esc(T.name)} <small>${esc((TMAP[x.t]||{name:x.t}).name)}</small></h2>${x.sc?`<p class="fr-psc">${esc(x.sc)}</p>`:""}<p><b>${esc(x.q)}</b> [${T.marks} marks]</p>
+    <table><thead><tr><th>Part</th><th>My answer</th><th>Model answer</th><th>✓</th></tr></thead><tbody>${B.map((b,i)=>`<tr><td><b>${esc(b.l)}</b></td><td>${dr[i]&&dr[i].trim()?esc(dr[i]).replace(/\n/g,"<br>"):"&nbsp;<br>&nbsp;<br>&nbsp;"}</td><td>${esc(x.m[i])}</td><td>${fr.got[i]?"✅":"☐"}</td></tr>`).join("")}</tbody></table>`;
+  document.body.appendChild(el); document.body.classList.add("printing-fr"); track("frame_print", x.id);
+  window.print(); setTimeout(()=>{ document.body.classList.remove("printing-fr"); el.remove(); },500);
+}
