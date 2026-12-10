@@ -14,9 +14,11 @@
 <meta name="apple-mobile-web-app-title" content="Fount GCSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script>/* Older Windows computers lack newer emoji and show squares: only there, load a colour emoji font as a fallback. Other systems use their own emoji. */
+if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link"); l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap"; document.head.appendChild(l); }</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Noto+Color+Emoji&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Noto+Color+Emoji&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap"></noscript>
 <style>
 :root{
   --paper:#EEF1F7; --card:#FFFFFF; --ink:#18203A; --muted:#566082; --line:#D3D9E6; --soft:#E3E8F2;
@@ -1144,6 +1146,60 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
 .fr-model{background:var(--soft);border-radius:8px;padding:6px 9px}.fr-mine{padding:6px 0}.fr-got{white-space:nowrap}
 @media (max-width:700px){.fr-boxes.pairs{grid-template-columns:1fr}.fr-row{grid-template-columns:1fr}.fr-mine:before{content:"You: ";font-weight:700}.fr-model:before{content:"Model: ";font-weight:700}.fr-st{position:static;margin-top:4px;max-width:100%}}
 .fr-print{display:none}
+
+/* ---- new themes ---- */
+:root[data-skin="stroop"]{--paper:#FFFFFF;--card:#FFFFFF;--ink:#1B1B2F;--muted:#55566B;--line:#DCDCE6;--soft:#F1F1F6}
+:root[data-skin="stroop"] .h1t{background:linear-gradient(90deg,#E63946 0 25%,#1D4ED8 25% 50%,#15803D 50% 75%,#B8860B 75%);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-skin="stroop"] .h1t::after{content:" BLUE";-webkit-text-fill-color:#E63946;color:#E63946}
+.stroop-w{position:fixed;font-family:var(--display);font-weight:800;letter-spacing:.04em;opacity:0;animation:stroopFade 6s ease-in-out forwards;pointer-events:none}
+@keyframes stroopFade{0%,100%{opacity:0;transform:translateY(8px)}20%,75%{opacity:.28;transform:none}}
+:root[data-skin="kanizsa"]{--paper:#F6F7FB;--card:#FFFFFF;--ink:#1E2235;--muted:#555B72;--line:#DADCE5;--soft:#ECEEF4}
+:root[data-skin="kanizsa"] body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='%23DADCE5'%3E%3Ccircle cx='80' cy='28' r='16'/%3E%3Ccircle cx='32' cy='112' r='16'/%3E%3Ccircle cx='128' cy='112' r='16'/%3E%3C/g%3E%3Cg fill='%23F6F7FB'%3E%3Cpolygon points='80,28 65.1,54.1 94.9,54.1'/%3E%3Cpolygon points='32,112 46.9,85.9 62,112'/%3E%3Cpolygon points='128,112 113.1,85.9 98,112'/%3E%3C/g%3E%3C/svg%3E");background-size:160px 160px}
+:root[data-skin="kanizsa"] .h1t::after{content:" ▲";color:#B9BCCB}
+:root[data-skin="necker"]{--paper:#0C1B2E;--card:#13263F;--ink:#DDEBFF;--muted:#9FB6D3;--line:#24405F;--soft:#1A3150;--good:#5AB0FF;--good-bg:#12314E;--warn:#FF8A80;--warn-bg:#3A1B22;color-scheme:dark}
+:root[data-skin="necker"] body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg fill='none' stroke='%235AB0FF' stroke-opacity='.16' stroke-width='1.5'%3E%3Crect x='30' y='55' width='45' height='45'/%3E%3Crect x='55' y='30' width='45' height='45'/%3E%3Cpath d='M30 55 L55 30 M75 55 L100 30 M30 100 L55 75 M75 100 L100 75'/%3E%3C/g%3E%3C/svg%3E");background-size:140px 140px}
+:root[data-skin="necker"] .h1t{color:#8CC8FF}:root[data-skin="necker"] .btn.good{color:#0C1B2E}
+.necker-c{position:fixed;width:70px;height:70px;opacity:.5}.necker-c .nk-f,.necker-c .nk-b{animation:neckerFlip 6s steps(1) infinite;animation-delay:var(--dl)}.necker-c .nk-b{animation-name:neckerFlip2}
+@keyframes neckerFlip{0%{fill:rgba(90,176,255,.28)}50%{fill:none}}@keyframes neckerFlip2{0%{fill:none}50%{fill:rgba(90,176,255,.28)}}
+:root[data-skin="pareidolia"]{--paper:#FFF8EE;--card:#FFFFFF;--ink:#3A2A1A;--muted:#6E5A46;--line:#F0DCC2;--soft:#FBEBD6}
+:root[data-skin="pareidolia"] body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg fill='none' stroke='%23E07A2E' stroke-opacity='.22' stroke-width='2' stroke-linecap='round'%3E%3Crect x='20' y='20' width='40' height='40' rx='9'/%3E%3Crect x='30' y='30' width='4' height='11' rx='2'/%3E%3Crect x='46' y='30' width='4' height='11' rx='2'/%3E%3Ccircle cx='40' cy='50' r='3'/%3E%3Cpath d='M104 140 a10 10 0 0 1 0-20 a14 14 0 0 1 26-5 a11 11 0 0 1 3 25 Z'/%3E%3Ccircle cx='113' cy='127' r='1.5'/%3E%3Ccircle cx='125' cy='127' r='1.5'/%3E%3Cpath d='M113 133 q6 4 12 0'/%3E%3C/g%3E%3C/svg%3E");background-size:180px 180px}
+:root[data-skin="pareidolia"] .h1t::after{content:" 🔌🙂"}
+:root[data-skin="placebo"] .h1t::after{content:" 💊";font-size:.5em;vertical-align:middle;opacity:.6}
+:root[data-skin="brainweek"]{--paper:#16102E;--card:#211845;--ink:#F1ECFF;--muted:#C4B8E6;--line:#362A66;--soft:#2A1F55;--good:#B388FF;--good-bg:#2E2160;--warn:#FF8A80;--warn-bg:#3D1B2A;color-scheme:dark}
+:root[data-skin="brainweek"] body{background-image:radial-gradient(circle at 20% 15%,rgba(179,136,255,.25),transparent 40%),radial-gradient(circle at 85% 70%,rgba(90,176,255,.2),transparent 40%);background-attachment:fixed}
+:root[data-skin="brainweek"] .h1t::after{content:" 🧠⚡"}:root[data-skin="brainweek"] .btn.good{color:#16102E}
+:root[data-skin="bookday"]{--paper:#FBF6EA;--card:#FFFDF6;--ink:#2E2416;--muted:#6B5A44;--line:#E8DCC0;--soft:#F4EBD6;--display:Georgia,"Times New Roman",serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"}
+:root[data-skin="bookday"] body{background-image:repeating-linear-gradient(180deg,transparent 0 31px,rgba(140,59,46,.10) 31px 32px);background-attachment:fixed}
+:root[data-skin="bookday"] .h1t{color:#8C3B2E;font-style:italic}:root[data-skin="bookday"] .h1t::after{content:" 📚"}
+:root[data-skin="rednose"]{--paper:#FFF5F5;--card:#FFFFFF;--ink:#2A1414;--muted:#6B4A4A;--line:#F5D0D0;--soft:#FDE6E6}
+:root[data-skin="rednose"] body{background-image:radial-gradient(circle,rgba(225,6,0,.14) 0 9px,transparent 10px);background-size:70px 70px}
+:root[data-skin="rednose"] .h1t{color:#B80500}:root[data-skin="rednose"] .h1t::after{content:" 🔴"}
+:root[data-skin="mhweek"]{--paper:#EEF7F0;--card:#FFFFFF;--ink:#173326;--muted:#4D6B5A;--line:#CFE6D6;--soft:#E1F1E6}
+:root[data-skin="mhweek"] body{background-image:linear-gradient(180deg,#EEF7F0,#E3F2EA);background-attachment:fixed}
+:root[data-skin="mhweek"] .h1t{color:#2E7D52}:root[data-skin="mhweek"] .h1t::after{content:" 💚"}
+.mh-breathe{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:41;border:2px solid #3FA66B;background:#FFFFFF;color:#173326;font-weight:700;border-radius:99px;padding:8px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(23,51,38,.15)}
+:root[data-skin="valentine"]{--paper:#FFF0F5;--card:#FFFFFF;--ink:#3A1426;--muted:#7A4A60;--line:#F6CFDD;--soft:#FCE3EC}
+:root[data-skin="valentine"] body{background-image:radial-gradient(circle at 30% 20%,rgba(224,69,123,.12),transparent 35%),radial-gradient(circle at 75% 80%,rgba(224,69,123,.10),transparent 35%);background-attachment:fixed}
+:root[data-skin="valentine"] .h1t{color:#C2185B}:root[data-skin="valentine"] .h1t::after{content:" 💘"}
+:root[data-skin="countdown"]{--paper:#F4F4F0;--card:#FFFFFF;--ink:#1F2328;--muted:#5A6068;--line:#DEDED6;--soft:#ECECE5}
+:root[data-skin="countdown"] .h1t{color:#2F6F5E}:root[data-skin="countdown"] .h1t::after{content:" ⏳"}
+.cd-strip{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;background:#FFFFFF;border:2px solid #2F6F5E;border-radius:14px;padding:10px 14px;margin:0 0 12px;color:#1F2328}.cd-strip b{font-family:var(--display);font-size:18px;color:#2F6F5E}.cd-strip span{color:#5A6068}
+:root[data-skin="results"]{--paper:#0F1A3A;--card:#17244D;--ink:#FFF6DA;--muted:#CFC6A8;--line:#2A3A6A;--soft:#1E2D5C;--good:#F2C14E;--good-bg:#3A3214;--warn:#FF8A80;--warn-bg:#3D1B22;color-scheme:dark}
+:root[data-skin="results"] body{background-image:radial-gradient(ellipse 100% 50% at 50% 0%,rgba(242,193,78,.25),transparent 60%);background-attachment:fixed}
+:root[data-skin="results"] .h1t{color:#F2C14E}:root[data-skin="results"] .h1t::after{content:" 🎓"}:root[data-skin="results"] .btn.good{color:#0F1A3A}
+:root[data-skin="bday"]{--paper:#FFF4FB;--card:#FFFFFF;--ink:#3A1A33;--muted:#7A5070;--line:#F5D2E8;--soft:#FCE6F3}
+:root[data-skin="bday"] body{background-image:radial-gradient(circle,#FFC94D 0 3px,transparent 4px),radial-gradient(circle,#7FD1FF 0 3px,transparent 4px),radial-gradient(circle,#FF8AC2 0 3px,transparent 4px);background-size:90px 90px,130px 130px,70px 70px;background-position:0 0,40px 60px,20px 30px}
+:root[data-skin="bday"] .h1t{color:#D6267A}:root[data-skin="bday"] .h1t::after{content:" 🎂🎈"}
+:root[data-skin="retromrw"]{--paper:#008080;--card:#C0C0C0;--ink:#000000;--muted:#2B2B2B;--line:#808080;--soft:#D4D0C8;--good:#006400;--good-bg:#C8F0C8;--warn:#8B0000;--warn-bg:#F5C8C8;--body:Tahoma,Verdana,"MS Sans Serif",sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";--display:"Comic Sans MS","Chalkboard SE","Comic Neue",Verdana,sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"}
+:root[data-skin="retromrw"] .h1t{color:#FFFF00;text-shadow:2px 2px 0 #000}:root[data-skin="retromrw"] .h1t::after{content:" 📼"}
+:root[data-skin="retromrw"] .box,:root[data-skin="retromrw"] .card,:root[data-skin="retromrw"] .quiz-q{border-radius:0!important;border:1px solid #000;box-shadow:inset -2px -2px #808080,inset 2px 2px #FFFFFF}
+:root[data-skin="retromrw"] .btn{border-radius:0;background:#C0C0C0;color:#000;border:1px solid #000;box-shadow:inset -2px -2px #808080,inset 2px 2px #FFFFFF}
+:root[data-skin="retromrw"] .btn:active{box-shadow:inset 2px 2px #808080,inset -2px -2px #FFFFFF}
+.retro-marq{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#000080;color:#FFFF00;font:700 14px/1.9 "Comic Sans MS","Chalkboard SE",Verdana,sans-serif;overflow:hidden;white-space:nowrap;padding-bottom:env(safe-area-inset-bottom,0px)}.retro-marq span{display:inline-block;padding-left:100%;animation:retroMarq 26s linear infinite}
+@keyframes retroMarq{to{transform:translateX(-100%)}}
+.stroop-btns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:440px;margin:0 auto}.stroop-btns small{opacity:.5;margin-right:4px}.stroop-q{letter-spacing:.04em}
+.pf-face{background:none;border:0;padding:0 2px;margin:0 2px;line-height:0;vertical-align:middle;color:currentColor;opacity:.32;cursor:pointer}.pf-face.got{opacity:.85;color:#E07A2E}.pf-face:hover{opacity:.7}
+@media (prefers-reduced-motion:reduce){.retro-marq span,.necker-c .nk-f,.necker-c .nk-b{animation:none}}
 @media print{
   body.printing-fr > *:not(.fr-print){display:none!important}
   body.printing-fr .fr-print{display:block;color:#1F2430;font-family:var(--body);page:msp}
@@ -1992,7 +2048,7 @@ body.fx-tickpad{padding-bottom:32px}
 
   <section class="topics" aria-labelledby="topicsTitle">
     <div class="topics-head">
-      <h2 id="topicsTitle">Topics to revise</h2><span class="topics-sum" id="topicsSum"></span>
+      <h2 id="topicsTitle">Topics to revise</h2><span class="topics-sum" id="topicsSum"></span><span class="pf-spot" data-face-spot="5"></span>
       <div class="topics-acts"><button class="linkbtn" id="rfTopics">📖 Read first</button><button class="linkbtn" id="mockTopics">🎯 Mock topics</button><button class="linkbtn" id="allTopics">Select all</button><button class="linkbtn" id="noTopics">Clear</button></div><button class="btn ghost topics-tog" id="topicsTog" aria-expanded="true" aria-controls="chips">Hide topics ▴</button>
     </div>
     <div class="stagebar" id="stagebar" hidden></div>
@@ -2054,6 +2110,7 @@ body.fx-tickpad{padding-bottom:32px}
     <span>Your progress is saved in this browser only. <button class="linkbtn" id="backupLink" style="padding:0">Back it up</button> · <button class="linkbtn" id="yearLink" style="padding:0">🎓 <span id="yearName">Year</span> · change</button> · <button class="linkbtn" id="tourLink" style="padding:0">📖 How it works</button> · <a class="linkbtn" href="guide.html" style="padding:0">🖨️ Guide for parents</a> · <button class="linkbtn" id="parentLink" style="padding:0">👪 Parent mode</button></span>
     <button class="btn ghost install-btn" id="installBtn" hidden>📲 Install as an app</button>
     <button class="linkbtn" id="resetBtn">Reset my progress</button>
+    <span class="pf-spot" data-face-spot="1"></span>
   </footer>
 </div>
 <div id="teacherApp" hidden></div>
@@ -3278,6 +3335,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified,
   if(!ok && combo===7) G.flags.miller=1;
   if(t==="2026-12-03"||t==="2026-12-10") G.flags.nightbefore=1;
   if(t.slice(5)==="12-25") G.flags.festive=1;
+  if(topic==="Perception" && !TEACHER){ G.st.percRun = ok && !unverified ? (G.st.percRun||0)+1 : 0; if(G.st.percRun>=10) themeEarn("kanizsa"); }
   if(ok && !unverified){ combo++; try{ fxRight(); }catch(e){} if([50,100,250,500,1000].includes(combo)) track("streak", combo); if(combo>G.st.combo){ G.st.combo=combo; const th=THEMES.find(x=>x.streak===combo); if(th) setTimeout(()=>{ toast("🔥",`${combo.toLocaleString()} right in a row!`,`New theme unlocked: ${th.name}. Switch it on in 🎨 Themes.`,true); confetti(250); sfx("badge"); },400); } } else if(!ok) combo=0;
   const base = unverified ? 4 : (mode==="quiz" ? (ok?15:4) : mode==="arcade" ? (ok?6:1) : (ok?10:3)) * (typed && ok ? 2 : 1);   // unverified: self-marked right but the written answer didn't match   // typed answers earn double
   let mult = (ok && !unverified ? comboMult() : 1) * ((x2 || topic==="Exam skills") ? 2 : 1) * eventMult(topic, boss);   // exam skills always earn double XP
@@ -3496,6 +3554,20 @@ const THEMES = [
   {k:"nap", name:"😴 Nap Time", lvl:1, secret:true, scroll:"ring", sw:["#1A1830","#E9E6FA","#A99BFF"]},
   {k:"pavlov", name:"🔔 Pavlov's Bell", lvl:1, secret:true, scroll:"pavlov", sw:["#FBF3E4","#3A2A14","#C8902A"]},
   {k:"romeo", name:"🐾 Romeo", lvl:1, secret:true, romeo:true, sw:["#FFF4E8","#4A2410","#E07B2E"]},   // very very secret: not in the scroll count, no hints anywhere
+  {k:"stroop", name:"🎨 Stroop Effect", note:"Psych Lab: finish the Stroop test. Reading the word gets in the way of naming the colour", flag:"stroop", lvl:0, sw:["#FFFFFF","#1B1B2F","#E63946"]},
+  {k:"kanizsa", name:"🔺 Kanizsa's Triangle", note:"Perception: get 10 Perception questions right in a row. Your brain fills in a triangle that isn't there", flag:"kanizsa", lvl:0, sw:["#F6F7FB","#1E2235","#2B2D42"]},
+  {k:"pareidolia", name:"🙂 Pareidolia", note:"Spot the 5 little faces hidden around the site. Seeing faces in everyday things is pareidolia", flag:"pareidolia", lvl:0, sw:["#FFF8EE","#3A2A1A","#E07A2E"]},
+  {k:"placebo", name:"💊 Placebo", note:"Research methods: a fake treatment that works because you expect it to. It looks exactly like Classic…", lvl:22, sw:["#EEF1F7","#18203A","#3B7DD8"]},
+  {k:"brainweek", name:"🧠 Brain Awareness Week", note:"Seasonal: answer 10 questions in Brain Awareness Week (March)", hol:"brainweek", lvl:0, sw:["#16102E","#F1ECFF","#B388FF"]},
+  {k:"bookday", name:"📚 World Book Day", note:"Seasonal: answer 10 questions in World Book Day week (early March)", hol:"bookday", lvl:0, sw:["#FBF6EA","#2E2416","#8C3B2E"]},
+  {k:"rednose", name:"🔴 Red Nose Day", note:"Seasonal: answer 10 questions in Red Nose Day week (March)", hol:"rednose", lvl:0, sw:["#FFF5F5","#2A1414","#E10600"]},
+  {k:"mhweek", name:"💚 Mental Health Awareness Week", note:"Seasonal: answer 10 questions in Mental Health Awareness Week (May). Be kind to your brain", hol:"mhweek", lvl:0, sw:["#EEF7F0","#173326","#3FA66B"]},
+  {k:"valentine", name:"💘 Imprinted on You", note:"Seasonal: answer 10 questions between 10 and 14 February. Lorenz's goslings would approve", hol:"valentine", lvl:0, sw:["#FFF0F5","#3A1426","#E0457B"]},
+  {k:"countdown", name:"⏳ Final Countdown", note:"Year 11: opens two weeks before Paper 1. Calm, no distractions, just the countdown", count:true, year:"y11", lvl:0, sw:["#F4F4F0","#1F2328","#2F6F5E"]},
+  {k:"results", name:"🎓 Results Day", note:"Year 11: visit the site on GCSE results day", results:true, year:"y11", lvl:0, sw:["#0F1A3A","#FFF6DA","#F2C14E"]},
+  {k:"necker", name:"🎲 Necker Cube", lvl:1, secret:true, hush:true, flag:"necker", sw:["#0C1B2E","#DDEBFF","#5AB0FF"]},
+  {k:"bday", name:"🎂 Birthday Party", lvl:1, secret:true, hush:true, bday:true, sw:["#FFF4FB","#3A1A33","#FF5FA2"]},
+  {k:"retromrw", name:"📼 Retro Mr W", lvl:1, secret:true, hush:true, flag:"retromrw", sw:["#008080","#000000","#C0C0C0"]},
   {k:"fool", name:"🃏 Deception", note:"Research methods: an ethical issue (fine for an April Fool)", lvl:1, secret:true, scroll:"april", sw:["#FFF6FB","#2B1A3A","#FF4FA3"]},
 ];
 // scroll themes are found by the scroll, then "sealed" until a piece of revision breaks the seal
@@ -3521,7 +3593,7 @@ function santaCount(){ const y=santaKey(), s=y+"-12-11", e=(y+1)+"-01-05"; retur
 function santaCheck(){ if(!inSeason() || G.santaY===santaKey() || santaCount()<SANTA_GOAL) return; G.santaY=santaKey();
   G.acc=G.acc||{own:[], on:""}; const hat=!G.acc.own.includes("santahat"); if(hat){ G.acc.own.push("santahat"); G.acc.on="santahat"; } save();
   setTimeout(()=>{ toast("🎅","Santa's challenge complete!",`${SANTA_GOAL} questions over the holidays! Santa's Slopes is unlocked until 5 January${hat?`, and ${G.pet.name} gets a Santa hat to keep`:""}.`); confetti(240); petHud(); },1200); }
-const themeOpen = th => DEMO ? true : trialOn(th) ? true : !themeMine(th) ? false : th.romeo ? !!(G.flags&&G.flags.romeo) : th.eot ? !!G.eot : th.season ? inSeason() && (G.santaY===santaKey() || DEMO) : th.hol ? holEarned(HOLS.find(x=>x.id===th.hol)) : th.days ? (G.best||0) >= th.days : th.streak ? (G.st.combo||0) >= th.streak : th.pet ? (()=>{ try{ return petUnlocked(th.pet); }catch(e){ return true; } })() : th.scroll ? !!G.scrolls[th.scroll] && sealDone(th.k) : th.secret ? !!G.flags.keeper : lvlFor(G.xp)>=th.lvl;
+const themeOpen = th => DEMO ? true : trialOn(th) ? true : !themeMine(th) ? false : th.romeo ? !!(G.flags&&G.flags.romeo) : th.bday ? petBday()>0 : th.flag ? !!(G.flags&&G.flags[th.flag]) : th.count ? cdOpen() : th.results ? !!(G.flags&&G.flags.results) || resultsNow() : th.eot ? !!G.eot : th.season ? inSeason() && (G.santaY===santaKey() || DEMO) : th.hol ? holEarned(HOLS.find(x=>x.id===th.hol)) : th.days ? (G.best||0) >= th.days : th.streak ? (G.st.combo||0) >= th.streak : th.pet ? (()=>{ try{ return petUnlocked(th.pet); }catch(e){ return true; } })() : th.scroll ? !!G.scrolls[th.scroll] && sealDone(th.k) : th.secret ? !!G.flags.keeper : lvlFor(G.xp)>=th.lvl;
 function checkSeals(){
   if(typeof TEACHER!=="undefined" && TEACHER) return; G.seals=G.seals||{};
   THEMES.filter(t=>t.scroll && G.scrolls[t.scroll] && !G.seals[t.k] && sealDone(t.k)).forEach((t,i)=>{
@@ -3787,6 +3859,25 @@ THEME_FX.santa={ start(el){   // falling snow, a snowy hill and Santa skiing aro
   fxExtra('<div class="santa-ski" aria-hidden="true"><span class="sk-s"></span><span class="sk-p"></span><span class="sk-b">🎅</span></div>'); } };
 Object.assign(THEME_FX, {habit:THEME_FX.neon, myelin:THEME_FX.spark, plasticity:THEME_FX.midnight, sage:THEME_FX.gold, fountyear:{start(el){ fxFront(el); fireworksFX(el); }},
   consolidated:{start(el){ el.classList.add("fx-aurora"); THEME_FX.aurora.start(el); }}});
+
+/* ---- new themes' moving bits ---- */
+const STROOP_W=[["RED","#E63946"],["BLUE","#1D4ED8"],["GREEN","#15803D"],["YELLOW","#D4A000"],["PURPLE","#7B2FF7"]];
+const RN_JOKES=["Why did the neuron go to the party? It heard there'd be good connections.","I had a great joke about memory, but it's on the tip of my tongue.","Short-term memory said it would get back to me in about 18 seconds. Still waiting.","How many psychologists does it take to change a light bulb? One, but the bulb has to want to change.","Why don't eyewitnesses tell jokes? They keep reconstructing the punchline.","Why did the baby hide the biscuit? Object permanence was still loading.","What do you call a rat that revises every day? Professor Squeaks, obviously.","Why was the schema so calm? It knew what to expect.","Why did the confederate get the giggles? He couldn't keep a straight line in Asch's study."];
+Object.assign(THEME_FX, {
+  stroop:{start(el){ fxEvery(1500, ()=>{ const [w,c0]=pick(STROOP_W), c=pick(STROOP_W.filter(x=>x[1]!==c0))[1], d=document.createElement("span"); d.className="stroop-w"; d.textContent=w;
+      d.style.cssText=`left:${rnd(2,88).toFixed(0)}vw;top:${rnd(10,85).toFixed(0)}vh;color:${c};font-size:${rnd(18,34).toFixed(0)}px`; el.appendChild(d); setTimeout(()=>d.remove(),6200); }); }},
+  necker:{start(el){ for(let i=0;i<5;i++){ el.insertAdjacentHTML("beforeend", `<svg class="necker-c" viewBox="0 0 80 80" style="left:${[3,86,6,88,46][i]}vw;top:${[14,22,62,70,86][i]}vh;--dl:-${i*1.7}s"><g fill="none" stroke="#5AB0FF" stroke-width="2"><rect class="nk-f" x="8" y="26" width="40" height="40"/><rect class="nk-b" x="30" y="8" width="40" height="40"/><path d="M8 26 L30 8 M48 26 L70 8 M8 66 L30 48 M48 66 L70 48"/></g></svg>`); } }},
+  brainweek:THEME_FX.neon,
+  bookday:{start(el){ festiveFX(el,{rise:["📖","📚","✒️","🔖"], riseMs:2600}); }},
+  rednose:{start(el){ festiveFX(el,{rise:["🔴","😂","🔴","🤡"], riseMs:2600}); },
+    right(){ if(Math.random()>.12 || Date.now()-(FX.joke||0)<60000) return; FX.joke=Date.now(); toast("🔴","Red Nose Day joke",pick(RN_JOKES)); }},
+  mhweek:{start(el){ festiveFX(el,{rise:["💚","🌿","🍃"], riseMs:3400}); const b=fxExtra('<button class="mh-breathe">🌬️ Take a breath</button>'); b.removeAttribute("aria-hidden"); b.onclick=()=>{ try{ breatheOpen(); }catch(e){} }; }},
+  valentine:{start(el){ festiveFX(el,{rise:["💗","💌","💘","🦆","💗"], riseMs:2000}); }},
+  results:{start(el){ fireworksFX(el); festiveFX(el,{rise:["🎓","🎉","⭐","🏆"], riseMs:2200}); }},
+  bday:{start(el){ festiveFX(el,{hang:"🎈", rise:["🎈","🎂","🎉","🎁","🧁"], riseMs:1700}); }},
+  retromrw:{start(el){ const n=String(1000+(G.st.cards||0)).padStart(7,"0");
+    fxExtra(`<div class="retro-marq"><span>★ Welcome to Mr W's Home Page! ★ You are visitor no. ${n} ★ Best viewed at 800 × 600 in Netscape Navigator ★ 🚧 This page is under construction 🚧 ★ Sign my guestbook! ★</span></div>`); }},
+});
 const FX={kind:null, el:null, timer:null, timers:[], extra:[], cleanup:[]};
 function fxStop(){ cancelAnimationFrame(FX.raf); const S=THEME_FX[FX.kind]; if(S && S.stop) S.stop(); FX.timers.forEach(t=>{ clearInterval(t); clearTimeout(t); }); FX.timers=[]; FX.extra.forEach(e=>e.remove()); FX.extra=[]; FX.cleanup.forEach(f=>f()); FX.cleanup=[]; clearInterval(FX.timer); FX.timer=null; clearInterval(FX.stamp); FX.stamp=null; document.querySelectorAll('.wm-stamp').forEach(e=>e.remove()); if(FX.el) FX.el.remove(); FX.el=null; FX.kind=null; fountStop(); }
 function fxStart(kind){
@@ -3859,7 +3950,8 @@ function fxSync(){ const k=document.documentElement.dataset.skin||"", want=(["fo
 new MutationObserver(fxSync).observe(document.documentElement,{attributes:true, attributeFilter:["data-skin"]});
 setTimeout(fxSync,0);
 function applySkin(){ if(G.trial && Date.now()>=G.trial.until){ if(G.skin===G.trial.k){ G.skin=G.trial.prev||""; setTimeout(()=>toast("🎨","Your 24-hour theme has ended","Open tomorrow's mystery box for another prize!",true),1500); } delete G.trial; save(); }
-  const k=G.skin||""; const th=THEMES.find(t=>t.k===k); if(k && th && themeOpen(th)) document.documentElement.dataset.skin=k; else delete document.documentElement.dataset.skin; }
+  const k=G.skin||""; const th=THEMES.find(t=>t.k===k); if(k && th && themeOpen(th)) document.documentElement.dataset.skin=k; else delete document.documentElement.dataset.skin;
+  try{ cdStrip(); }catch(e){} }
 applySkin();
 
 /* ---- HUD ---- */
@@ -4569,7 +4661,7 @@ function denPlace(el, a){
 }
 setInterval(()=>{ try{ denPetApply(false); }catch(e){} }, 3000);
 /** The accessory buttons (used on the pet box and in the den). */
-const accButtons = () => ["",...G.acc.own].map(a=>`<button class="acc-b ${(G.acc.on||"")===a?"on":""}" data-acc="${a}" aria-pressed="${(G.acc.on||"")===a}" title="${a?esc((ACCS.find(x=>x[0]===a)||["",""])[1]):"None"}">${a==="antlers"?"🦌":a==="jumper"?"🧶":a==="santahat"?`<svg viewBox="-30 -26 70 42" width="30" height="18" aria-hidden="true">${santaHatSVG(0,0)}</svg>`:/^ny/.test(a)?`<span class="acc-ny">${a.slice(2)}</span>`:a||"✖️"}</button>`).join("");
+const accButtons = () => ["",...G.acc.own].map(a=>`<button class="acc-b ${(G.acc.on||"")===a?"on":""}" data-acc="${a}" aria-pressed="${(G.acc.on||"")===a}" title="${a?esc((ACCS.find(x=>x[0]===a)||["",""])[1]):"None"}">${a==="antlers"?"🦌":a==="rednose"?"🔴":a==="jumper"?"🧶":a==="santahat"?`<svg viewBox="-30 -26 70 42" width="30" height="18" aria-hidden="true">${santaHatSVG(0,0)}</svg>`:/^ny/.test(a)?`<span class="acc-ny">${a.slice(2)}</span>`:a||"✖️"}</button>`).join("");
 /* ---- Feeding: Squeaks gets peckish if you haven't revised, and you feed him the cheese you earn (one per 10 answers, up to 3) ---- */
 const petTreatsToday = () => Math.min(3, Math.floor(((G.hist||{})[today()]||0)/10));
 const cheeseLeft = () => Math.max(0, petTreatsToday() - (G.feed && G.feed.d===today() ? G.feed.n : 0));
@@ -4740,7 +4832,7 @@ function denHTML(){
   const dark=w.tm==="night"||w.tm==="evening", webs=!denDusty() ? 0 : missedYesterday() ? 2 : 1;
   const slot=s=>{ const it=item(s); return `<button class="den-slot ds-${s} ${it?"has":""} ${it&&dark&&DEN_GLOW.includes(it.id)?"lit":""}" data-den="${s}" ${it?`data-item="${it.id}"`:""} aria-label="${DEN_SLOTS[s]}: ${it?esc(it.name)+". Tap for a fact, or to change it":"empty, tap to decorate"}">${it?denItemHTML(it):'<span class="den-plus">＋</span>'}</button>`; };
   const nSets=DEN_SETS.filter(denSetDone).length, nGuests=(den.guests||[]).length;
-  return `<div class="box den-box"><h3 style="margin:0 0 8px">🏠 ${esc(G.pet.name)}'${/s$/i.test(G.pet.name)?"":"s"} den <small><span class="den-coin">💰 <b id="denCoins">${G.coins}</b> coins</span> · tap ＋ to decorate, or tap anything for a fact</small><button class="btn ghost den-close" id="denClose">✕ Leave the den</button></h3>
+  return `<div class="box den-box"><h3 style="margin:0 0 8px">🏠 ${esc(G.pet.name)}'${/s$/i.test(G.pet.name)?"":"s"} den <small><span class="den-coin">💰 <b id="denCoins">${G.coins}</b> coins</span>${faceBtn(3)} · tap ＋ to decorate, or tap anything for a fact</small><button class="btn ghost den-close" id="denClose">✕ Leave the den</button></h3>
     <div class="den-room rt-${rt||"classic"} tm-${w.tm} ${denDusty()?"dusty":"happy"} ${denWater()?"den-water":""} ${petKind()==="sheep"?"den-farm":""}">
       <div class="den-wall"></div><div class="den-floor"></div>${denWater()?`<span class="den-weed" style="left:3%" aria-hidden="true">🌿</span><span class="den-weed" style="left:27%;animation-delay:-1.3s" aria-hidden="true">🌿</span><span class="den-weed" style="right:30%;animation-delay:-.6s" aria-hidden="true">🌿</span><span class="den-shell" data-fact="shell">🐚</span><i class="den-bubbles" aria-hidden="true"></i>`:""}${petKind()==="sheep"?`<span class="den-hay hb1" data-fact="hay">${HAY_BALE}</span><span class="den-hay hb2" data-fact="hay">${HAY_BALE}</span><i class="den-straw" aria-hidden="true"></i>`:""}
       <div class="den-window" style="--sky:${w.sky}"><span>${w.out}</span>${w.snow?'<i class="den-snow"></i>':""}${w.stars?'<i class="den-wstars"></i>':""}${denWeatherHTML(w)}</div>
@@ -5860,7 +5952,9 @@ function renderTrophies(){
   document.querySelectorAll("[data-wrev]").forEach(b=>b.onclick=()=>{ selectTopics([b.dataset.wrev]); goTab("cards"); });
   document.querySelectorAll("[data-wboss]").forEach(b=>b.onclick=()=>{ goTab("arcade"); startBoss(b.dataset.wboss); });
   document.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{ G.bfilter=b.dataset.bf; save(); renderTrophies(); });
-  document.querySelectorAll(".theme").forEach(b=>b.onclick=()=>{ G.skin=b.dataset.skin; track("theme_change", G.skin||"classic"); G.skinsTried[G.skin||"classic"]=1; save(); applySkin(); checkBadges(); renderTrophies(); });
+  document.querySelectorAll(".theme").forEach(b=>b.onclick=()=>{ G.skin=b.dataset.skin; track("theme_change", G.skin||"classic"); G.skinsTried[G.skin||"classic"]=1; save(); applySkin(); checkBadges(); renderTrophies();
+    if(G.skin==="placebo") setTimeout(()=>toast("💊","Placebo is on","You feel faster already, don't you? (Nothing changed. That's the point.)",true),300);
+    if(G.skin==="retromrw") dialUp(); });
   if(tp==="save"){ wireSave(); wireReport(); }
   if(tp==="progress") pgWire();
   if(tp==="pet"){ wirePet(); pgWire(); }
@@ -6232,8 +6326,8 @@ function weakestTopic(){
 function selectTopics(keys){ store.sel=[...keys]; save(); renderChips(); topicsChanged(); }
 const ACC_POS={"🎩":["head",0,-12,30,0],"👑":["head",0,-9,24,0],"🕶️":["eyes",0,1,30,0],"🎀":["head",17,2,18,20],"🧣":["neck",0,2,28,0],"🎓":["head",0,-8,28,-8],"🌸":["head",-18,3,16,-15],"⭐":["chest",0,0,16,0],
   "🥽":["eyes",0,0,32,0],"🥼":["body",0,0,38,0],"🧪":["paw",0,-4,22,-25],"🔬":["front",0,0,34,0],"🧬":["float",0,0,22,15],"🧠":["chest",0,0,16,0],"⚗️":["side",0,0,26,0],"🎧":["neck",0,3,24,0],"🧲":["paw",0,-2,22,-35],"📋":["paw",-2,0,24,-10],
-  "🌙":["float",0,0,24,-15],"🏮":["paw",0,0,24,0],"🕯️":["front",0,0,30,0],"🧧":["paw",0,-2,22,-10],"🕎":["front",0,-4,32,0],"🐣":["front",0,0,28,0],"🌈":["float",0,2,26,0],"🌾":["paw",0,-6,26,-15],"🎃":["head",0,0,0,0],"🎄":["head",0,0,0,0],"🎇":["paw",0,0,0,0],"🍳":["paw",0,0,0,0]};
-const accPos = acc => acc ? (ACC_POS[acc] || (acc==="santahat"||acc==="antlers" ? ["head",0,0,0,0] : acc==="jumper" ? ["body",0,0,0,0] : /^ny\d{4}$/.test(acc) ? ["eyes",0,0,0,0] : null)) : null;
+  "🌙":["float",0,0,24,-15],"💡":["float",0,0,24,0],"📖":["paw",0,-2,24,-10],"💚":["chest",0,0,16,0],"💌":["paw",0,-2,22,-10],"🏮":["paw",0,0,24,0],"🕯️":["front",0,0,30,0],"🧧":["paw",0,-2,22,-10],"🕎":["front",0,-4,32,0],"🐣":["front",0,0,28,0],"🌈":["float",0,2,26,0],"🌾":["paw",0,-6,26,-15],"🎃":["head",0,0,0,0],"🎄":["head",0,0,0,0],"🎇":["paw",0,0,0,0],"🍳":["paw",0,0,0,0]};
+const accPos = acc => acc ? (ACC_POS[acc] || (acc==="santahat"||acc==="antlers" ? ["head",0,0,0,0] : acc==="rednose" ? ["eyes",0,0,0,0] : acc==="jumper" ? ["body",0,0,0,0] : /^ny\d{4}$/.test(acc) ? ["eyes",0,0,0,0] : null)) : null;
 /** A drawn Santa hat (no emoji exists), centred at x,y on the pet's head. */
 const santaHatSVG = (x,y,s=1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 4 C-18 -18 4 -30 20 -20 C26 -16 30 -8 32 2 C24 -6 14 -10 8 -6 C14 -2 18 2 20 6 Z" fill="#D62828"/><path d="M-22 4 C-18 -18 4 -30 20 -20" fill="none" stroke="#A61B1B" stroke-width="2" opacity=".5"/><rect x="-26" y="1" width="50" height="11" rx="5.5" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1"/><circle cx="33" cy="4" r="6.5" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1"/></g>`;
 /** A carved pumpkin worn as a hat, and a little Christmas tree hat with baubles. */
@@ -6260,6 +6354,7 @@ function accSVG(a){
   if(acc==="🎇") return `<g class="pet-acc pet-sparkler" transform="translate(${x} ${y}) scale(1.4)"><path d="M0 0 L-12 -30" stroke="#8A8F98" stroke-width="2.4" stroke-linecap="round"/><path d="M-1 1 L3 9" stroke="#6B4A2A" stroke-width="3" stroke-linecap="round"/>
     <g transform="translate(-13 -32)"><g class="spk" stroke="#FFD23F" stroke-width="1.6" stroke-linecap="round">${Array.from({length:12},(_,i)=>{ const a=i*Math.PI/6, r=i%2?7:11; return `<path d="M${(Math.cos(a)*3).toFixed(1)} ${(Math.sin(a)*3).toFixed(1)} L${(Math.cos(a)*r).toFixed(1)} ${(Math.sin(a)*r).toFixed(1)}"/>`; }).join("")}</g>
     <circle r="3.4" fill="#FFF6C8"/><circle r="5.5" fill="#FFB627" opacity=".35"/>${[[-9,-8],[10,-5],[6,9],[-8,7]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="1" fill="#FFE27A"/>`).join("")}</g></g>`;
+  if(acc==="rednose"){ const m=a.m||[(ex1+ex2)/2,ey+16], nx2=m[0], ny2=ey+(m[1]-ey)*.55; return `<g class="pet-acc"><circle cx="${nx2}" cy="${ny2}" r="6.5" fill="#E10600"/><circle cx="${nx2-2}" cy="${ny2-2.2}" r="1.8" fill="#FF8A80"/></g>`; }
   if(acc==="antlers") return `<g class="pet-acc" transform="translate(${hx} ${hy+4})" fill="none" stroke="#8B5A2B" stroke-width="4" stroke-linecap="round"><path d="M-10 0 C-14 -14 -22 -22 -30 -30 M-19 -15 L-30 -12 M-24 -23 L-22 -34"/><path d="M10 0 C14 -14 22 -22 30 -30 M19 -15 L30 -12 M24 -23 L22 -34"/><circle cx="0" cy="-2" r="0" /></g>`;
   if(acc==="jumper") return `<g class="pet-acc" transform="translate(${x} ${y})"><path d="M-14 -13 L-6 -16 Q0 -12 6 -16 L14 -13 L22 -2 L16 3 L12 -2 L12 16 L-12 16 L-12 -2 L-16 3 L-22 -2 Z" fill="#C8302F" stroke="#8E1F1E" stroke-width="1.2"/><path d="M-12 4 l4 -4 l4 4 l4 -4 l4 4 l4 -4 l4 4" fill="none" stroke="#FFFFFF" stroke-width="2"/><path d="M0 7 l-4 7 h8 z" fill="#2E8B57"/><circle cx="0" cy="6" r="1.4" fill="#F2C14E"/></g>`;
   if(/^ny\d{4}$/.test(acc)){ const yr=acc.slice(2), d=(ex2-ex1)/2, r=Math.max(8,Math.min(11,d*.9));   // New Year glasses, drawn to fit this pet's eyes
@@ -6286,6 +6381,22 @@ const HOLS = [
   {id:"bonfire", name:"Bonfire Night", greet:"Remember, remember the 5th of November 🎆", acc:["🎇","Sparkler"], theme:"bonfire", yearly:["11-01","11-07"]},
   {id:"christmas", name:"Christmas", greet:"Merry Christmas 🎄", acc:["🎄","Christmas tree"], theme:"xmas", yearly:["12-11","12-26"]},
 ];
+/* Awareness days that move each year. Best guesses from the usual pattern: check them and edit calWeeks if a date is different. */
+function calWeeks(kind){ const out=[], f=d=>ymd(d);
+  for(let y=2026; y<=2032; y++){
+    const nth=(m,dow,n)=>{ const d=new Date(y,m-1,1,12); let c=0; while(true){ if(d.getDay()===dow && ++c===n) return d; d.setDate(d.getDate()+1); } };
+    const plus=(d,n)=>{ const x=new Date(d); x.setDate(x.getDate()+n); return x; };
+    if(kind==="brain"){ const m=nth(3,1,3); out.push([f(m),f(plus(m,6))]); }          // Brain Awareness Week: the week from the 3rd Monday in March
+    if(kind==="rednose"){ const fr=nth(3,5,3); out.push([f(plus(fr,-4)),f(fr)]); }     // Red Nose Day: the 3rd Friday in March, and the school week before it
+    if(kind==="book"){ const th=nth(3,4,1); out.push([f(plus(th,-3)),f(plus(th,1))]); } // World Book Day: the 1st Thursday in March, Monday to Friday
+    if(kind==="mh"){ const m=nth(5,1,2); out.push([f(m),f(plus(m,6))]); }             // Mental Health Awareness Week: the week from the 2nd Monday in May
+  } return out; }
+HOLS.push(
+  {id:"brainweek", name:"Brain Awareness Week", greet:"Happy Brain Awareness Week 🧠", acc:["💡","Bright idea bulb"], theme:"brainweek", win:calWeeks("brain")},
+  {id:"bookday", name:"World Book Day", greet:"Happy World Book Day 📚", acc:["📖","Storybook"], theme:"bookday", win:calWeeks("book")},
+  {id:"rednose", name:"Red Nose Day", greet:"Happy Red Nose Day 🔴", acc:["rednose","Red nose"], theme:"rednose", win:calWeeks("rednose")},
+  {id:"mhweek", name:"Mental Health Awareness Week", greet:"Be kind to your mind 💚", acc:["💚","Green heart badge"], theme:"mhweek", win:calWeeks("mh")},
+  {id:"valentine", name:"Valentine's Day", greet:"Happy Valentine's Day 💘", acc:["💌","Love letter"], theme:"valentine", yearly:["02-10","02-14"]});
 /** The window a holiday is in today (its start date, used as a key), or null. */
 function holWin(hl){ const t=today();
   if(hl.yearly){ const y=t.slice(0,4), s=y+"-"+hl.yearly[0], e=y+"-"+hl.yearly[1]; return t>=s && t<=e ? s : null; }
@@ -6782,6 +6893,7 @@ const EVENTS = [
   {id:"newyear",   from:"01-01", to:"01-07", mult:1.5, banner:"🎆 New Year resolution week: 1.5× XP on everything"},
   {id:"final",     from:"2027-04-10", to:"2027-05-09", mult:1.5, banner:"🏁 Final countdown to Paper 1: 1.5× XP on everything"},
 ];
+{ const bw=calWeeks("brain").find(w=>w[1]>=today()); if(bw) EVENTS.push({id:"brainweek", from:bw[0], to:bw[1], mult:2, topics:["Brain & neuropsychology"], banner:"🧠 Brain Awareness Week: 2× XP on Brain & neuropsychology"}); }
 function eventActive(e, d=new Date()){
   if(e.rule==="firstWeekend"){ const day=d.getDay(), dt=d.getDate(); return (day===6 && dt<=7) || (day===0 && dt>=2 && dt<=8); }
   const s=ymd(d), md=s.slice(5);
@@ -6837,7 +6949,7 @@ function showScroll(s, first){
   const blues=s.id==="blues", big=s.id==="konami";
   const o=document.createElement("div"); o.className="overlay scroll-overlay";
   o.innerHTML=`<div class="scroll ${blues?"blues":""}" role="dialog" aria-modal="true" aria-label="Secret scroll"><div class="scroll-rod"></div><div class="scroll-body">
-    <div class="scroll-kick">${s.id==="romeo"?"🤫 Very, very secret":first?"📜 Secret scroll found!":"📜 Secret scroll"}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
+    <div class="scroll-kick">${s.id==="romeo"||s.hush?"🤫 Very, very secret":first?"📜 Secret scroll found!":"📜 Secret scroll"}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
     <button class="btn" id="scrollOk">Roll it up</button></div><div class="scroll-rod"></div></div>`;
   document.body.appendChild(o);
   const close=()=>{ o.remove(); document.removeEventListener("keydown",k,true); };
@@ -6869,14 +6981,16 @@ function themesNext(){
   const days=locked.filter(th=>th.days).sort((a,b)=>a.days-b.days).slice(0,1);
   const combo=locked.filter(th=>th.streak).sort((a,b)=>a.streak-b.streak).slice(0,1);
   const seasonal=locked.filter(th=>th.eot ? !!(eotWin() || eotSoon()) : th.hol ? (()=>{ const hl=HOLS.find(x=>x.id===th.hol); return holWin(hl) || holSoon(hl); })() : th.season ? (inSeason() || today().slice(5)>="11-27") : false);
-  return [...seasonal, ...lvl, ...days, ...combo];
+  const flagT=locked.filter(th=>th.flag), exam=locked.filter(th=>th.count ? cdSoon() : th.results ? resultsSoon() : false);
+  return [...exam, ...seasonal, ...flagT, ...lvl, ...days, ...combo];
 }
 function themesHTML(){
   const mine=THEMES.filter(th=>themeOpen(th)), sealed=THEMES.filter(th=>th.scroll && G.scrolls[th.scroll] && !themeOpen(th)), next=themesNext();
-  const hiddenSecrets=THEMES.filter(th=>th.secret && !th.romeo && !themeOpen(th) && !(th.scroll && G.scrolls[th.scroll])).length;
+  const hiddenSecrets=THEMES.filter(th=>th.secret && !th.romeo && !th.hush && !themeOpen(th) && !(th.scroll && G.scrolls[th.scroll])).length;
   return `<div class="box"><h3>🎨 Your themes <small>${mine.length} unlocked · tap one to use it</small></h3><div class="themes">${mine.map(themeCard).join("")}</div></div>
     ${sealed.length?`<div class="box"><h3>🔒 Sealed secret themes <small>You found these in secret scrolls. Break the seal to unlock them</small></h3><div class="themes">${sealed.map(themeCard).join("")}</div></div>`:""}
     ${next.length?`<div class="box"><h3>⬆️ Coming up next <small>Level up, keep a daily streak going, or look out for festivals</small></h3><div class="themes">${next.map(themeCard).join("")}</div></div>`:""}
+    <p style="text-align:right;margin:0">${faceBtn(2)}</p>
     ${hiddenSecrets?`<p class="muted" style="text-align:center;font-size:15px">✨ ${hiddenSecrets} more secret theme${hiddenSecrets===1?" is":"s are"} hidden in the 📜 Secret scrolls…</p>`:""}`;
 }
 function sealHTML(t){
@@ -6885,6 +6999,62 @@ function sealHTML(t){
   const [a,b]=SEALS[t.k].prog();
   return `<span class="seal"><span>🔒 ${esc(t.name)}: ${esc(SEALS[t.k].text)}</span>${b>1?`<span class="seal-bar"><i style="width:${a/b*100}%"></i></span><span class="seal-n">${a}/${b}</span>`:""}</span>`;
 }
+
+/* ================= NEW THEME UNLOCKS ================= */
+function themeEarn(k){ if(TEACHER) return; G.flags=G.flags||{}; if(G.flags[k]) return; G.flags[k]=today(); save();
+  const th=THEMES.find(t=>t.k===k); if(!th || th.hush) return;
+  setTimeout(()=>{ toast("🎨",`${th.name} unlocked!`,"Switch it on in Progress → Themes.",true); confetti(140,th.sw); sfx("badge"); },500); }
+function foundHush(k, title, text){ if(TEACHER || document.querySelector(".scroll-overlay")) return; G.flags=G.flags||{}; const first=!G.flags[k]; if(first){ G.flags[k]=today(); save(); }
+  showScroll({id:k, hush:true, title, text}, first); if(k==="retromrw") dialUp(); }
+/* 🙂 Pareidolia: five little faces hidden around the site */
+const FACE_SVG={
+  1:'<rect x="2" y="2" width="20" height="20" rx="5"/><rect x="7" y="7" width="2.4" height="6" rx="1" class="f"/><rect x="14.6" y="7" width="2.4" height="6" rx="1" class="f"/><circle cx="12" cy="17" r="1.8" class="f"/>',
+  2:'<path d="M6 18 a4 4 0 0 1 0-8 a6 6 0 0 1 11-2 a4.5 4.5 0 0 1 1 10 Z"/><circle cx="10" cy="12.5" r="1" class="f"/><circle cx="15" cy="12.5" r="1" class="f"/><path d="M10 15 q2.5 2 5 0"/>',
+  3:'<path d="M3 11 L12 3 L21 11 V21 H3 Z"/><rect x="6" y="11" width="4" height="3.5" class="f"/><rect x="14" y="11" width="4" height="3.5" class="f"/><path d="M10 21 v-3 a2 2 0 0 1 4 0 v3"/>',
+  4:'<path d="M3 15 L5 9 H19 L21 15 V19 H3 Z"/><circle cx="7" cy="14.5" r="1.6" class="f"/><circle cx="17" cy="14.5" r="1.6" class="f"/><path d="M9.5 17 q2.5 1.5 5 0"/>',
+  5:'<rect x="4" y="5" width="16" height="16" rx="4"/><circle cx="9" cy="11" r="1.4" class="f"/><circle cx="15" cy="11" r="1.4" class="f"/><path d="M8 16 h8"/><path d="M9 5 v-2 h6 v2"/>'};
+function faceBtn(n){ if(TEACHER) return ""; const got=(G.faces||{})[n]; return `<button class="pf-face${got?" got":""}" data-face="${n}" aria-label="${got?"A face you spotted":"A little face?"}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${FACE_SVG[n]}</g></svg></button>`; }
+function faceSpots(){ document.querySelectorAll("[data-face-spot]").forEach(sp=>{ sp.innerHTML=faceBtn(+sp.dataset.faceSpot); }); }
+document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("[data-face]"); if(!b || TEACHER) return; e.preventDefault(); e.stopPropagation();
+  G.faces=G.faces||{}; const n=b.dataset.face; if(G.faces[n]){ toast("🙂","You've already spotted this one",`${Object.keys(G.faces).length}/5 found.`); return; }
+  G.faces[n]=today(); save(); document.querySelectorAll(`[data-face="${n}"]`).forEach(x=>x.classList.add("got")); sfx("tick"); const c=Object.keys(G.faces).length;
+  if(c>=5) themeEarn("pareidolia"); else toast("👀",`You spotted a face! (${c}/5)`,"Seeing faces in everyday things is called pareidolia. Keep looking…"); }, true);
+faceSpots();
+/* ⏳ Final Countdown: Year 11, from two weeks before Paper 1 to the last paper */
+const CD_LINES=["Little and often beats cramming. One topic today is enough.","Sleep is revision: your brain stores today's learning tonight.","Plan one 9-mark answer today. Just the plan.","Test yourself instead of rereading. Getting it out of your head is what makes it stick.","Drink some water. Thirsty brains don't recall as well.","Fix three old mistakes today.","You know more than you think. Prove it with a Daily 10.","Practise one study: aim, method, results, conclusion.","Phone in another room for 25 minutes. Go.","Breathe in for four, hold for four, out for four.","Revisit something from last week. Spacing works.","Read the question twice. Circle the command word.","Eat breakfast on exam day. Brains need fuel.","Last push, then rest. You've got this."];
+const cdPapers = () => EXAMS.filter(e=>e.year==="y11" && !e.mock).map(e=>e.d).sort();
+function cdOpen(){ const P=cdPapers(); if(!P.length || (YR!=="y11" && !DEMO)) return false; const s=new Date(P[0]+"T12:00:00"); s.setDate(s.getDate()-14); const t=today(); return t>=ymd(s) && t<=P[P.length-1]; }
+function cdSoon(){ const P=cdPapers(); if(!P.length) return false; return !cdOpen() && today()<P[0] && dayNum(P[0])-dayNum(today())<=44; }
+function cdStrip(){ let el=$("#cdStrip"); const on=document.documentElement.dataset.skin==="countdown";
+  if(!on){ if(el) el.remove(); return; }
+  const t=today(), ex=EXAMS.filter(e=>e.year==="y11" && !e.mock && e.d>=t).sort((a,b)=>a.d<b.d?-1:1)[0]; if(!ex){ if(el) el.remove(); return; }
+  const n=dayNum(ex.d)-dayNum(t), line=CD_LINES[((dayNum(t)%CD_LINES.length)+CD_LINES.length)%CD_LINES.length];
+  if(!el){ el=document.createElement("div"); el.id="cdStrip"; el.className="cd-strip"; const tl=document.querySelector('[role="tablist"]'); if(!tl) return; tl.parentNode.insertBefore(el, tl); }
+  el.innerHTML=`<b>⏳ ${n===0?`${esc(ex.name)} is today. Good luck! 🍀`:`${n} day${n===1?"":"s"} to ${esc(ex.name)}`}</b><span>${esc(line)}</span>`; }
+function cdAuto(){ if(TEACHER) return; G.flags=G.flags||{};
+  if(cdOpen() && !G.flags.cdAuto){ G.flags.cdAuto=today(); G.cdPrev=G.skin||""; G.skin="countdown"; save(); applySkin();
+    setTimeout(()=>toast("⏳","Final Countdown is on","Calm colours and a daily countdown until your exams. Change it any time in Progress → Themes.",true),1600); }
+  else if(!cdOpen() && G.flags.cdAuto && G.skin==="countdown" && today()>(cdPapers().slice(-1)[0]||"")){ G.skin=G.cdPrev||""; save(); applySkin(); } }
+/* 🎓 Results Day (Year 11). Best guesses: edit if the date is different. */
+const RESULTS_DAYS=[["2027-08-19","2027-08-22"],["2028-08-17","2028-08-20"],["2029-08-16","2029-08-19"]];
+const resultsNow = () => { const t=today(); return RESULTS_DAYS.some(([a,b])=>t>=a && t<=b); };
+const resultsSoon = () => { const t=today(); return RESULTS_DAYS.some(([a])=>t<a && dayNum(a)-dayNum(t)<=14); };
+function resultsCheck(){ if(TEACHER || YR!=="y11" || !resultsNow()) return; G.flags=G.flags||{}; if(G.flags.results) return; G.flags.results=today(); save();
+  setTimeout(()=>{ toast("🎓","Happy results day!","Whatever's in the envelope, you put the work in, and Mr W is proud of you. The Results Day theme is yours to keep.",true); confetti(320,["#F2C14E","#FFFFFF","#5AB0FF","#FF5FA2"]); sfx("lvl"); },1200); }
+/* 🎂 Birthday Party: the pet's birthday switches the party theme on for the day, then puts yours back */
+function bdaySkin(){ if(TEACHER) return; if(petBday()>0){ if(G.bdaySkin===today()) return; G.bdaySkin=today(); G.bdayPrev=G.skin==="bday"?(G.bdayPrev||""):(G.skin||""); G.skin="bday"; save(); applySkin(); }
+  else if(G.skin==="bday"){ G.skin=G.bdayPrev||""; save(); applySkin(); } }
+/* 📼 Retro Mr W: a dial-up modem, made with the sound engine */
+function dialUp(){ if(!G.sound) return; try{
+  [[697,1209],[770,1336],[852,1477],[941,1336],[697,1336],[770,1209],[852,1209]].forEach(([a,b],i)=>{ tone(a,.09,"sine",i*.12,.05); tone(b,.09,"sine",i*.12,.05); });
+  const t0=1.0; tone(2100,.5,"sine",t0,.04); tone(1650,.25,"square",t0+.55,.02); tone(1850,.25,"square",t0+.8,.02); tone(980,.3,"sawtooth",t0+1.05,.02); tone(1180,.3,"sawtooth",t0+1.3,.02);
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const len=Math.floor(actx.sampleRate*.9), buf=actx.createBuffer(1,len,actx.sampleRate), d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=actx.createBufferSource(), g=actx.createGain(); g.gain.value=.035; src.buffer=buf; src.connect(g); g.connect(actx.destination); src.start(actx.currentTime+t0+1.6); }catch(e){} }
+/* 🎲 Necker Cube: tap the site title exactly 3 times (5 taps is a different secret) */
+{ let n=0, tm=0; const h=document.querySelector(".top h1"); if(h) h.addEventListener("click",()=>{ n++; clearTimeout(tm); tm=setTimeout(()=>{ if(n===3) foundHush("necker","🎲 You flipped the cube!","Three taps and the Necker Cube theme is yours. Stare at a Necker cube and it flips between two shapes, because your brain can't decide which face is at the front. Same picture, two perceptions. Switch it on in Progress → Themes."); n=0; },900); }); }
+{ let ts=[]; const b=$("#soundBtn"); if(b) b.addEventListener("click",()=>{ const now=Date.now(); ts=ts.filter(x=>now-x<3500); ts.push(now); if(ts.length>=6){ ts=[]; foundRetro(); } }); }
+function foundRetro(){ foundHush("retromrw","📼 Welcome to 1999","Connecting… kssshhhh… You've found Retro Mr W: a home page straight from the days of dial-up internet, floppy disks and waiting ten minutes for one picture to load. Switch it on in Progress → Themes. Best viewed at 800 × 600."); }
+setTimeout(()=>{ try{ cdAuto(); resultsCheck(); bdaySkin(); cdStrip(); }catch(e){} }, 1300);
 // easter-egg triggers
 let keyBuf=[];
 const KONAMI=["arrowup","arrowup","arrowdown","arrowdown","arrowleft","arrowright","arrowleft","arrowright","b","a"];
@@ -6899,6 +7069,7 @@ document.addEventListener("keydown",e=>{
   else if(ends([..."blues"])||ends([..."kro"])) foundScroll("blues");
   else if(ends([..."stan"])) foundScroll("stan");
   else if(ends([..."romeo"]) && DEN_OPEN) foundRomeo();
+  else if(ends([..."dialup"])) foundRetro();
 });
 const tapper=(el, n, ms, fn)=>{ if(!el) return; let ts=[]; el.addEventListener("click",()=>{ const now=Date.now(); ts=ts.filter(x=>now-x<ms); ts.push(now); if(ts.length>=n){ ts=[]; fn(); } }); };
 tapper(document.querySelector(".top h1"), 5, 2500, ()=>{ flag("stan"); foundScroll("title"); });

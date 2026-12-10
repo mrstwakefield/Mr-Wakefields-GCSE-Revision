@@ -877,13 +877,14 @@ const LAB = {
   digits:{icon:"🔢", name:"Digit span and chunking", topic:"Memory", desc:"Remember long numbers, with and without chunking. Does grouping help you beat Miller's 7 ± 2?"},
   muller:{icon:"↔️", name:"The Müller-Lyer illusion", topic:"Perception", desc:"Stretch a line until it looks the same length as another. How far does the illusion fool you?"},
   bruner:{icon:"🅱️", name:"B or 13?", topic:"Perception", desc:"A quick-fire perceptual set experiment, like Bruner and Minturn's. What will you see?"},
+  stroop:{icon:"🎨", name:"The Stroop test", topic:"Perception", desc:"Name the ink colour, not the word. What happens when the word and the colour don't match?"},
 };
 const LAB_WORDS = ["apple","bridge","candle","dolphin","engine","forest","guitar","hammer","island","jacket","kettle","ladder","marble","needle","orange","pencil","rabbit","saddle","tunnel","umbrella","violin","wallet","yacht","zebra","anchor","basket","castle","desert","feather","garden","helmet","iceberg","jungle","lemon","mirror","napkin","oyster","parrot","rocket","spider","tiger","velvet","window","button","cactus","drum","eagle","fridge","glove","honey","kite","lantern","magnet","nest","pillow","quilt","river","shovel","teapot","wheel"];
 const lab = {exp:null, step:0, data:{}, timer:null};
 function labMenu(){
   clearInterval(arc.timer); clearTimeout(lab.timer); arc.phase="lab"; arc.mode="lab";
   $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🧪 Psych Lab</span><span class="spacer"></span><button class="btn ghost" id="arcMenu" style="padding:7px 14px">Back</button></div>
-    <p class="muted">Be the participant! Take part in mini versions of classic studies, then see your own results and what they show.</p>
+    <p class="muted">Be the participant! Take part in mini versions of classic studies, then see your own results and what they show. ${typeof faceBtn==="function"?faceBtn(4):""}</p>
     <div class="modes">${Object.entries(LAB).map(([k,x])=>{ const off=!taught(x.topic); return `<button class="mode" style="--c:${TMAP[x.topic].c}" data-lab="${k}" ${off?"disabled":""}>${(G.st.lab||{})[k]?'<span class="new" style="background:var(--good)">✓ Done</span>':""}<span class="mi">${x.icon}</span><h3>${esc(x.name)}</h3><p>${off?`🔒 Joins your games with ${esc(TMAP[x.topic].name)} on ${esc(niceDate(unlockDate(YR,x.topic)))}.`:esc(x.desc)}</p><span class="best">${esc(TMAP[x.topic].name)}</span></button>`; }).join("")}</div>`;
   $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); };
   document.querySelectorAll("[data-lab]").forEach(b=>b.onclick=()=>labStart(b.dataset.lab));
@@ -902,7 +903,7 @@ function labDone(xp, html){ track("game_finish", "lab: "+lab.exp);
 }
 function labStart(k){ anPlay("lab:"+k);
   clearTimeout(lab.timer); lab.exp=k; lab.step=0; lab.data={}; arc.phase="lab";
-  ({murdock:labMurdock, digits:labDigits, muller:labMuller, bruner:labBruner})[k]();
+  ({murdock:labMurdock, digits:labDigits, muller:labMuller, bruner:labBruner, stroop:labStroop})[k]();
 }
 // --- Murdock ---
 function labMurdock(){
@@ -973,6 +974,30 @@ function labBruner(){
       labDone(20, `<div class="q">You saw <b>${saw}</b>. You were in the <b>${group}</b> group.</div><div style="text-align:center;margin:6px 0">${fig}</div>
         <p>${saw===expect?`🎯 <b>Perceptual set in action!</b> After seeing ${group}, your brain expected ${group==="letters"?"a letter":"a number"}.`:`You went against your set this time. Most people in the ${group} group see ${expect}.`}</p>
         <p class="muted">The figure is ambiguous: it can be read as a B or a 13. Bruner and Minturn found that 92% of people shown letters first saw a B, and 83% shown numbers first saw 13. <b>Expectation</b> creates a perceptual set.</p>`); }); };
+}
+
+// --- Stroop ---
+function labStroop(){
+  const C=[["RED","#D62828"],["BLUE","#1D4ED8"],["GREEN","#15803D"],["YELLOW","#C99700"]];
+  const mk=same=>Array.from({length:10},()=>{ const w=Math.floor(Math.random()*4); let ink=w; if(!same) while(ink===w) ink=Math.floor(Math.random()*4); return {w,ink}; });
+  const blocks=[["Matching",mk(true)],["Clashing",mk(false)]], res=[[],[]]; let b=0, i=0, t0=0;
+  $("#arcArea").innerHTML=labShell(`<div class="q">A colour word will appear. Tap the colour of the <b>ink</b>, not the word.</div><p class="muted">Two rounds of 10: first the word and ink match, then they don't. Go as fast as you can. (On a keyboard, press 1 to 4.) If you're colour-blind this one may be tricky, so feel free to skip it.</p><div class="card-actions"><button class="btn" id="labGo">Start</button></div>`); labWire();
+  const show=()=>{ if(i>=10){ b++; i=0; if(b>=2) return done(); $("#arcArea").innerHTML=labShell(`<div class="q">Round 2: now the words and colours <b>don't</b> match.</div><p class="muted">Still tap the <b>ink</b> colour.</p><div class="card-actions"><button class="btn" id="labGo">Go</button></div>`); labWire(); $("#labGo").onclick=show; return; }
+    const tr=blocks[b][1][i];
+    $("#arcArea").innerHTML=labShell(`<p class="muted" style="text-align:center">${blocks[b][0]} round · ${i+1} of 10</p><div class="lab-word stroop-q" style="color:${C[tr.ink][1]}">${C[tr.w][0]}</div>
+      <div class="stroop-btns">${C.map(([n],k)=>`<button class="btn ghost" data-st="${k}"><small>${k+1}</small> ${n.charAt(0)+n.slice(1).toLowerCase()}</button>`).join("")}</div>`); labWire();
+    t0=performance.now();
+    document.querySelectorAll("[data-st]").forEach(x=>x.onclick=()=>{ res[b].push({ms:performance.now()-t0, ok:+x.dataset.st===tr.ink}); i++; show(); }); };
+  const key=e=>{ if(lab.exp!=="stroop" || !/^[1-4]$/.test(e.key) || e.target.matches("input,textarea")) return; const x=document.querySelector(`[data-st="${+e.key-1}"]`); if(x){ e.preventDefault(); x.click(); } };
+  document.addEventListener("keydown",key); lab.stroopKey && document.removeEventListener("keydown",lab.stroopKey); lab.stroopKey=key;
+  $("#labGo").onclick=show;
+  const done=()=>{ document.removeEventListener("keydown",key); const avg=a=>{ const ok=a.filter(r=>r.ok).map(r=>r.ms).sort((x,y)=>x-y); return ok.length ? ok[Math.floor(ok.length/2)] : 0; };
+    const m=Math.round(avg(res[0])), c=Math.round(avg(res[1])), e0=res[0].filter(r=>!r.ok).length, e1=res[1].filter(r=>!r.ok).length, diff=c-m;
+    if(typeof themeEarn==="function") themeEarn("stroop");
+    labDone(25, `<div class="q">Your typical time per word</div>
+      <div class="lab-vs"><div><b>${(m/1000).toFixed(2)}s</b><span>Matching · ${e0} mistake${e0===1?"":"s"}</span></div><div><b>${(c/1000).toFixed(2)}s</b><span>Clashing · ${e1} mistake${e1===1?"":"s"}</span></div></div>
+      <p>${diff>60?`🎯 <b>The Stroop effect!</b> You were about ${(diff/1000).toFixed(2)}s slower when the word and ink clashed.`:diff>0?"You were a little slower when they clashed: a small Stroop effect.":"No slow-down this time. Impressive! Most people are slower on the clashing round."}${e1>e0?" You also made more mistakes when they clashed.":""}</p>
+      <p class="muted">Reading is so practised that it happens automatically. When the word says one colour and the ink shows another, your brain has to block the word before it can name the ink, and that takes time. It's a good example of <b>top-down processing</b> getting in the way: what you know (how to read) affects what you perceive.</p>`); };
 }
 
 /* ================= PSYCHLE (daily key term) ================= */
