@@ -2035,31 +2035,32 @@ body.fx-tickpad{padding-bottom:32px}
 :root[data-skin="pavlov"]{--good:#845B0E;--warn:#A24B18;--muted:#776241}
 :root[data-skin="fool"]{--good:#187651;--muted:#74607E}
 
-/* term wrapped */
-.wr-overlay{display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,6,20,.78)}
-.wr-box{position:relative;width:min(420px,100%);height:min(720px,calc(100vh - 32px));border-radius:22px;color:#fff;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);transition:background .4s}
-.wr-bars{position:absolute;top:12px;left:14px;right:52px;display:flex;gap:4px;z-index:3}
-.wr-bars i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.wr-bars i b{display:block;height:100%;width:0;background:#fff;transition:width .3s}.wr-bars i.on b{width:100%}
-.wr-x{position:absolute;top:4px;right:8px;z-index:4;background:none;border:0;color:#fff;font-size:22px;width:40px;height:40px;cursor:pointer}
-.wr-nav{position:absolute;top:50px;bottom:0;z-index:1;background:none;border:0;cursor:pointer}.wr-prev{left:0;width:30%}.wr-next{right:0;width:70%}
-.wr-slide{position:absolute;inset:44px 22px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;pointer-events:none}
-.wr-slide button,.wr-slide .wr-sum{pointer-events:auto;position:relative;z-index:2}
-.wr-slide.in{animation:wrIn .45s ease-out}@keyframes wrIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
-.wr-slide h2{font:800 40px/1.1 var(--display);margin:4px 0}.wr-slide p{margin:0;font-size:19px;opacity:.92}.wr-slide small{font-size:15px;opacity:.88;max-width:32ch;line-height:1.45;margin-top:6px}
-.wr-kick{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;font-weight:700}
-.wr-big{font:800 clamp(64px,20vw,96px)/1 var(--display);letter-spacing:-.02em}.wr-mid{font:800 30px/1.15 var(--display)}
-.wr-emo{font-size:84px;line-height:1}.wr-q{background:rgba(255,255,255,.14);border-radius:14px;padding:14px 16px;font-size:18px;font-weight:600;max-width:32ch}
-.wr-pair{display:flex;gap:30px}.wr-pair div{display:flex;flex-direction:column}.wr-pair span{font-size:16px;opacity:.9}
-.wr-stk{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:30px;font-style:normal}.wr-stk i{font-style:normal}
-.wr-tap{position:absolute;bottom:0;font-size:13px;opacity:.6}
-.wr-link{background:#fff;color:#4A1030;border:0;border-radius:99px;padding:5px 12px;font-weight:700;cursor:pointer;margin-left:4px}
-.wr-sum{width:100%;background:linear-gradient(160deg,#3B2414,#8A5A24);border:2px solid rgba(255,220,150,.5);border-radius:18px;padding:18px;color:#fff}
-.wr-sum h3{margin:4px 0 12px;font:800 22px/1.2 var(--display)}
-.wr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wr-grid div{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 6px;display:flex;flex-direction:column}
-.wr-grid b{font-size:19px;line-height:1.2}.wr-grid span{font-size:12px;opacity:.85;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
-.wr-sign{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-style:italic}
-.wr-acts{display:flex;gap:8px;margin-top:14px}.wr-acts .btn{white-space:nowrap}.wr-acts .btn{pointer-events:auto;position:relative;z-index:2}.wr-acts .btn.ghost{color:#fff;border-color:rgba(255,255,255,.6)}
-@media (prefers-reduced-motion:reduce){.wr-slide.in{animation:none}}
+/* 🎁 Fount Wrapped */
+.wr-ov{position:fixed;inset:0;z-index:120;background:rgba(8,8,20,.85);display:grid;place-items:center;padding:12px}
+.wr-story{position:relative;width:min(420px,100%);height:min(760px,calc(100dvh - 24px));border-radius:22px;overflow:hidden;color:#fff;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.wr-a{background:linear-gradient(160deg,#7C3AED,#EC4899)}.wr-b{background:linear-gradient(160deg,#0EA5E9,#2563EB)}.wr-c{background:linear-gradient(160deg,#F59E0B,#EF4444)}.wr-d{background:linear-gradient(160deg,#10B981,#0F766E)}
+.wr-e{background:linear-gradient(160deg,#EC4899,#8B5CF6)}.wr-f{background:linear-gradient(160deg,#1E1B4B,#4338CA)}.wr-g{background:linear-gradient(160deg,#F97316,#DB2777)}.wr-h{background:linear-gradient(160deg,#111827,#4C1D95)}
+.wr-bars{display:flex;gap:4px;padding:12px 14px 0}.wr-bars i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}.wr-bars i.done,.wr-bars i.on{background:#fff}
+.wr-x{position:absolute;top:22px;right:12px;z-index:3;background:rgba(0,0,0,.25);color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
+.wr-slide{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px 26px 30px;gap:6px;animation:wrIn .45s ease-out;overflow:auto}
+.wr-slide h2{font:800 clamp(24px,7vw,32px)/1.1 var(--display);margin:0;color:#fff}
+.wr-slide p{font-size:17px;line-height:1.45;margin:10px 0 0;opacity:.95}
+.wr-kick{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px;opacity:.85}
+.wr-num{font:800 clamp(64px,22vw,104px)/1 var(--display);letter-spacing:-.03em;margin:6px 0}
+.wr-huge{font-size:84px;line-height:1.1;margin:6px 0;animation:wrPop .6s ease-out}
+.wr-pet{margin-top:10px}.wr-tap{font-weight:700;opacity:.8;font-size:15px!important}
+.wr-nav{position:absolute;top:60px;bottom:0;z-index:2;background:none;border:0;cursor:pointer}.wr-nav.prev{left:0;width:30%}.wr-nav.next{right:0;width:70%}
+.wr-tops{list-style:none;padding:0;margin:14px 0 0;width:100%;display:grid;gap:10px;text-align:left}
+.wr-tops li{position:relative;display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.12)}
+.wr-tops li i{position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--c);opacity:.55;z-index:0;animation:wrBar .9s ease-out}
+.wr-tops li b,.wr-tops li span,.wr-tops li em{position:relative;z-index:1}.wr-tops li b{font:800 20px var(--display)}.wr-tops li span{font-weight:700}.wr-tops li em{font-style:normal;font-weight:700;opacity:.9}
+.wr-card{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:10px}
+.wr-card div{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 8px;display:flex;flex-direction:column}.wr-card .wide{grid-column:1/-1}
+.wr-card b{font:800 22px/1.15 var(--display)}.wr-card span{font-size:12px;opacity:.8;text-transform:uppercase;letter-spacing:.05em}
+.wr-sign{font-family:"Brush Script MT","Segoe Script",cursive;font-size:22px!important}
+.wr-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}.wr-acts .btn{background:#fff;color:#4C1D95;border-color:#fff}.wr-acts .btn.ghost{background:transparent;color:#fff}
+@keyframes wrIn{from{opacity:0;transform:translateY(16px)}}@keyframes wrPop{0%{transform:scale(.3)}70%{transform:scale(1.15)}}@keyframes wrBar{from{width:0}}
+@media (prefers-reduced-motion:reduce){.wr-slide,.wr-huge,.wr-tops li i{animation:none}}
 </style>
 </head>
 <body>
@@ -3413,7 +3414,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified,
   holCheck(); santaCheck(); try{ eotCheck(); }catch(e){}
   if(NY_YEAR()){ const ny="ny"+NY_YEAR(); G.acc=G.acc||{own:[], on:""}; if(!G.acc.own.includes(ny)){ G.acc.own.push(ny); G.acc.on=ny; setTimeout(()=>{ toast("🥳","Happy New Year!",`You've unlocked the ${NY_YEAR()} glasses for ${G.pet.name}. They're on now. Change accessories on the Squeaks tab.`); confetti(220); petHud(); },700); } }
   if(td0+1===10 && missedYesterday()) setTimeout(()=>{ toast("😊", `${G.pet.name} is happy again!`, "Thanks for coming back. See you tomorrow?"); petHud(); }, 600);
-  if(topic && TMAP[topic]){ G.tacc=G.tacc||{}; const ta=G.tacc[topic]=G.tacc[topic]||[0,0]; ta[1]++; if(ok) ta[0]++; try{ msNote(topic, ok); }catch(e){} }   // per-topic accuracy for Weak spots
+  if(topic && TMAP[topic]){ G.tacc=G.tacc||{}; const ta=G.tacc[topic]=G.tacc[topic]||[0,0]; ta[1]++; if(ok) ta[0]++; try{ wrNote(topic, ok); }catch(e){} try{ msNote(topic, ok); }catch(e){} }   // per-topic accuracy for Weak spots
   if(topic){ if(!G.tday || G.tday.d!==t) G.tday={d:t, c:{}}; G.tday.c[topic]=(G.tday.c[topic]||0)+1; }
   if(gold && ok){ sfx("gold"); confetti(70); } else sfx(ok?"ok":"no");
   addXP(xp, el, "+"+xp+" XP"+(mult>1?"  ×"+mult:"")+(tired<1?" 😴":""));
@@ -5979,7 +5980,7 @@ function renderTrophies(){
       <div class="act-goal"><h3>Daily goal <small>Questions a day to keep your streak</small></h3>
       <div class="seg" role="group" aria-label="Daily goal">${[[15,"Chill"],[30,"Steady"],[50,"Serious"],[100,"Beast mode"]].map(([v,l])=>`<button aria-pressed="${G.goal===v}" data-goal="${v}">${l} · ${v}</button>`).join("")}</div></div></div>
     <button class="nudge-card rc-btn" data-rc><span class="nc-ic">📜</span><span><b>${termReady()?"Your end-of-term report is ready!":"Your term report so far"}</b><small>${esc(termNow().name)} · Squeaks has written your comments. Save or print it.</small></span></button>
-    <button class="nudge-card rc-btn" data-wrap><span class="nc-ic">🎁</span><span><b>${termReady()?"Your term, wrapped":"Your term so far, wrapped"}</b><small>${esc(termNow().name)} · tap through your term in numbers, then save a picture.</small></span></button>
+    <button class="nudge-card rc-btn" data-wrap><span class="nc-ic">🎁</span><span><b>${termReady()?"Fount Wrapped":"Fount Wrapped so far"}</b><small>${esc(termNow().name)} · tap through your term in numbers, then save a picture.</small></span></button>
     ${certBoxHTML()}
     <details class="box pg-more" data-pgo="stats" ${pgOpen("stats")}><summary>📊 More stats and personal bests</summary>
       <div class="tiles"><div class="tile"><b>❄️ ${G.freeze}</b><span>Streak freezes (earn one every 7 days)</span></div>
@@ -6731,7 +6732,7 @@ function renderPlan(){
       if(inSeason()){ const sc=santaCount(), done=G.santaY===santaKey();
         out.push(`<div class="nudge-card nc-hol"><span class="nc-ic">🎅</span><span><b>Santa's challenge${done?" complete! ✓":""}</b><small>${done?"Santa's Slopes is yours until 5 January, and the Santa hat is yours to keep.":`${Math.min(sc,SANTA_GOAL)}/${SANTA_GOAL} questions between 11 Dec and 5 Jan to unlock Santa's Slopes and a Santa hat for your pet`}</small>${done?"":`<i class="cc-bar"><u style="width:${Math.min(100,sc/SANTA_GOAL*100)}%"></u></i>`}</span></div>`); }
       if(fd) out.push(`<button class="nudge-card nc-fade" id="planFade" data-t="${esc(fd.k)}"><span class="nc-ic">📉</span><span><b>${esc(TMAP[fd.k].name)} is fading</b><small>${fd.n} cards due a review before you forget them</small></span></button>`);
-      if(termReady()){ const seen=(G.rcSeen||{})[termNow().id]; out[seen?"push":"unshift"](`<button class="nudge-card nc-rc" id="planReport"><span class="nc-ic">📜</span><span><b>${seen?"Your term report":"Your end-of-term report is ready!"}</b><small>${seen?"Look at it again, save it or print it":"Squeaks has written your comments. Go on, have a look"}</small></span></button>`);  const ws=(G.wrSeen||{})[termNow().id]; out[ws?"push":"unshift"](`<button class="nudge-card nc-rc" data-wrap><span class="nc-ic">🎁</span><span><b>${ws?"Your term, wrapped":"Your term, wrapped is here!"}</b><small>${ws?"Watch it again or save the picture":"Tap through your term in numbers, with Squeaks"}</small></span></button>`); }
+      if(termReady()){ const seen=(G.rcSeen||{})[termNow().id]; out[seen?"push":"unshift"](`<button class="nudge-card nc-rc" id="planReport"><span class="nc-ic">📜</span><span><b>${seen?"Your term report":"Your end-of-term report is ready!"}</b><small>${seen?"Look at it again, save it or print it":"Squeaks has written your comments. Go on, have a look"}</small></span></button>`);  if(wrOK()){ const ws=(G.wrSeen||{})[termNow().id]; out[ws?"push":"unshift"](`<button class="nudge-card nc-rc" data-wrap><span class="nc-ic">🎁</span><span><b>${ws?"Fount Wrapped":"Your Fount Wrapped is here!"}</b><small>${ws?"Watch it again or save the picture":"Tap through your term in numbers, with Squeaks"}</small></span></button>`); } }
       out.push(classHTML());
       out.push(`<button class="nudge-card" id="planRemind"><span class="nc-ic">⏰</span><span><b>${G.remind?"Reminder set for "+esc(G.remind):"Remind me daily"}</b><small>${G.remind?"Tap to change the time":"Add a 10-minute reminder to your calendar"}</small></span></button>`);
       // keep the page calm: show at most two cards that need doing now; everything else folds into "More for today"
@@ -6952,64 +6953,66 @@ function openTermReport(){
   sfx("badge"); if(termReady() && !reduced()) confetti(90);
 }
 
-/* ================= 🎁 TERM WRAPPED: a tap-through story of the term, from the same numbers as the report ================= */
-function wrData(){ const R=rcData(), H=G.hist||{}, tm=R.tm, end=R.end;
-  const days=Object.keys(H).filter(d=>d>=tm.from && d<=end && H[d]>0);
-  const wd=[0,0,0,0,0,0,0]; days.forEach(d=>{ wd[new Date(d+"T12:00:00").getDay()]+=H[d]; });
-  const fav=R.qs ? wd.indexOf(Math.max(...wd)) : -1, wkend=R.qs ? (wd[0]+wd[6])/R.qs : 0;
-  const L=G.mlog||{}, nem=Object.keys(L).filter(id=>BY_ID[id] && L[id].d && L[id].d>=tm.from && L[id].d<=end).sort((a,b)=>L[b].n-L[a].n)[0];
-  const stk=Object.keys(G.stk||{}).filter(k=>G.stk[k]>=tm.from && G.stk[k]<=end && STICKERS.some(x=>x[0]===k));
-  const avg=days.length ? R.qs/days.length : 0, big=R.top?H[R.top]:0;
-  const P = R.streak>=10 ? ["⏱️","The Metronome","You turned up day after day. That's exactly how memories stick."]
-    : wkend>=.5 && R.qs>=50 ? ["🛡️","The Weekend Warrior","Saturdays and Sundays were your power days."]
-    : days.length>=30 ? ["🗓️","The Regular","Little and often, all term long. Textbook revision."]
-    : big>=3*avg && days.length>=3 ? ["🏃","The Sprinter","You do big bursts. Try spreading them out next term: it sticks better."]
-    : ["🧭","The Explorer","You've been finding your way around. Next term, let's build a habit."];
-  return {...R, fav, wkend, nem: nem?{d:BY_ID[nem], n:L[nem].n, known:store.p[nem]==="k"}:null, stk, P, avg}; }
-const WR_DAY=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-function wrSlides(W){ const n=x=>`<b class="wr-big" data-n="${x}">${(+x).toLocaleString()}</b>`, pet=G.pet&&G.pet.name||"Professor Squeaks", S=[];
-  S.push(["#2B1B5C,#7A3FBF",`<div class="wr-kick">${esc(W.tm.name)}</div><h2>Your term,<br>wrapped 🎁</h2><div class="wr-sq">${petSVG(petStage("rat"),"happy",110,"rat")}</div><p>${esc(pet)} has been counting. Tap to see.</p>`]);
-  S.push(["#0E4D64,#1A9C8C",`<p>This term you answered</p>${n(W.qs)}<p>questions.</p><small>${W.qs>=1000?"That's more than a thousand times your brain went looking for a memory. Every one made it stronger.":W.qs>=200?"Every answer is retrieval practice: it makes the memory easier to find next time.":W.qs?"A start is a start. Every answer makes the memory a bit stronger.":"Nothing yet. Next term is a fresh page."}</small>`]);
-  S.push(["#7A2E12,#E0701E",`<p>You revised on</p>${n(W.days)}<p>different days</p><small>Your longest streak was <b>🔥 ${W.streak} day${W.streak===1?"":"s"}</b>.${W.fav>=0?` Your favourite day was <b>${WR_DAY[W.fav]}</b>.`:""}</small>`]);
-  if(W.top) S.push(["#13315C,#3C6FD8",`<p>Your biggest day was</p><b class="wr-mid">${esc(niceDate(W.top))}</b>${n(G.hist[W.top])}<p>questions in one day ⚡</p><small>${G.hist[W.top]>=3*W.avg?"That's at least three times your usual. What happened?!":"Nice and consistent with your usual days."}</small>`]);
-  if(W.mostT && W.mostT.n) S.push(["#174A2E,#2FA36B",`<p>Your most practised topic</p><b class="wr-mid">${esc(W.mostT.name)}</b><p>${W.mostT.n.toLocaleString()} answers</p>${W.bestT && W.bestT.acc!==null?`<small>Your strongest was <b>${esc(W.bestT.name)}</b> at ${Math.round(W.bestT.acc*100)}% right.</small>`:""}${W.upT?`<small>Most improved: <b>${esc(W.upT.name)}</b> 📈</small>`:""}`]);
-  if(W.nem) S.push(["#4A1030,#B8336A",`<p>Your nemesis card 😤</p><div class="wr-q">${esc(W.nem.d.q)}</div><p>wrong <b>${W.nem.n}</b> time${W.nem.n===1?"":"s"}</p><small>${W.nem.known?"…but you've got it now. Revenge is sweet. 🧀":`The answer: <b>${esc(msAns(W.nem.d))}</b>. <button class="wr-link" data-wrfix="${W.nem.d.id}">Beat it now</button>`}</small>`]);
-  S.push(["#3D2A0A,#C9962B",`<p>Collected this term</p><div class="wr-pair"><div>${n(W.badges.length)}<span>badge${W.badges.length===1?"":"s"}</span></div><div>${n(W.stk.length)}<span>sticker${W.stk.length===1?"":"s"}</span></div></div>${W.stk.length?`<div class="wr-stk">${W.stk.slice(0,10).map(k=>`<i>${STICKERS.find(x=>x[0]===k)[3]}</i>`).join("")}</div>`:`<small>Stickers are for the named studies on the spec. Get a study's cards right 3 times to earn one.</small>`}`]);
-  S.push(["#1F1147,#5B2BD6",`<p>Your revision personality is…</p><div class="wr-emo">${W.P[0]}</div><b class="wr-mid">${W.P[1]}</b><small>${W.P[2]}</small>`]);
-  S.push(["#20140A,#5C3A1A",`<div class="wr-sum" id="wrSum"><div class="wr-kick">${esc(W.tm.name)} · wrapped</div><h3>${esc((G.name&&cleanName(G.name))||"My")}${G.name&&cleanName(G.name)?"'s":""} term in psychology</h3>
-     <div class="wr-grid"><div><b>${W.qs.toLocaleString()}</b><span>questions</span></div><div><b>${W.days}</b><span>days revised</span></div><div><b>🔥 ${W.streak}</b><span>best streak</span></div><div><b>${W.lvl}</b><span>level</span></div>
-     <div><b>${W.mostT&&W.mostT.n?esc(W.mostT.name):W.bestT?esc(W.bestT.name):"–"}</b><span>top topic</span></div><div><b>${W.P[0]} ${esc(W.P[1].replace(/^The /,""))}</b><span>personality</span></div></div>
-     <div class="wr-sign">${petSVG(petStage("rat"),"happy",44,"rat")}<span>From ${esc(pet)} 🧀</span></div></div>
-     <div class="wr-acts"><button class="btn" id="wrPic">📸 Save picture</button><button class="btn ghost" id="wrRep">📜 Full report</button></div>`]);
-  return S; }
-function openWrapped(){ if(document.querySelector(".wr-overlay")) return; const W=wrData(), S=wrSlides(W); let i=0;
-  const o=document.createElement("div"); o.className="overlay wr-overlay"; o.setAttribute("role","dialog"); o.setAttribute("aria-label","Your term, wrapped");
-  o.innerHTML=`<div class="wr-box"><div class="wr-bars">${S.map(()=>"<i><b></b></i>").join("")}</div><button class="wr-x" aria-label="Close">✕</button><div class="wr-slide" aria-live="polite"></div>
-    <button class="wr-nav wr-prev" aria-label="Back"></button><button class="wr-nav wr-next" aria-label="Next"></button></div>`;
-  document.body.appendChild(o);
-  const show=()=>{ const [bg,html]=S[i], sl=o.querySelector(".wr-slide"); o.querySelector(".wr-box").style.background=`linear-gradient(160deg,${bg})`;
-    sl.innerHTML=html+(i<S.length-1?`<div class="wr-tap">Tap to continue ›</div>`:""); sl.classList.remove("in"); void sl.offsetWidth; sl.classList.add("in");
-    o.querySelectorAll(".wr-bars i").forEach((b,j)=>b.classList.toggle("on", j<=i)); o.querySelector(".wr-next").hidden = i===S.length-1;
-    if(!reduced()) sl.querySelectorAll("[data-n]").forEach(e=>{ const to=+e.dataset.n; if(to<5) return; const t0=performance.now(); const step=t=>{ const k=Math.min(1,(t-t0)/900); e.textContent=Math.round(to*(1-Math.pow(1-k,3))).toLocaleString(); if(k<1 && e.isConnected) requestAnimationFrame(step); }; requestAnimationFrame(step); });
-    if(i===S.length-1){ $("#wrPic").onclick=e=>wrPicture(e.currentTarget); $("#wrRep").onclick=()=>{ close(); openTermReport(); }; if(!reduced()) confetti(80); sfx("badge"); }
-    const fx=sl.querySelector("[data-wrfix]"); if(fx) fx.onclick=e=>{ e.stopPropagation(); const d=BY_ID[fx.dataset.wrfix]; close(); selectTopics([d.t]); goTab("cards"); try{ setFilter("all"); }catch(_){}; deck=[d.id]; pos=0; flipped=false; sessionRes={}; MC_DONE={}; renderCard(); }; };
-  const go=d=>{ const j=i+d; if(j<0 || j>=S.length) return; i=j; show(); sfx("tick"); };
-  const close=()=>{ o.remove(); document.removeEventListener("keydown",k,true); };
-  const k=e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } else if(e.key==="ArrowRight"||e.key===" "){ e.preventDefault(); e.stopPropagation(); go(1); } else if(e.key==="ArrowLeft"){ e.stopPropagation(); go(-1); } };
-  document.addEventListener("keydown",k,true);
-  o.querySelector(".wr-x").onclick=close; o.querySelector(".wr-prev").onclick=()=>go(-1); o.querySelector(".wr-next").onclick=()=>go(1);
+/* ===== 🎁 Fount Wrapped: a story-style recap at the end of every term (same as the A level site) ===== */
+// monthly tallies, kept for about 10 months: answers per topic, right/total, and the hour of day
+function wrNote(topic, ok){ if(TEACHER) return; G.wrm=G.wrm||{}; const mo=today().slice(0,7), m=G.wrm[mo]=G.wrm[mo]||{t:{},r:0,n:0,h:{}}, h=new Date().getHours();
+  m.t[topic]=(m.t[topic]||0)+1; m.n++; if(ok) m.r++; m.h[h]=(m.h[h]||0)+1;
+  const cut=plusDays(today(),-300).slice(0,7); Object.keys(G.wrm).forEach(x=>{ if(x<cut) delete G.wrm[x]; }); }
+const wrOK=()=>termReady() && rcData().qs>=20;
+function wrStats(){ const R=rcData(), T=R.tm, H=G.hist||{}, inT=k=>k>=T.from&&k<=R.end, months=Object.keys(G.wrm||{}).filter(mo=>mo>=T.from.slice(0,7)&&mo<=R.end.slice(0,7)).map(mo=>G.wrm[mo]);
+  const tc={}; months.forEach(m=>{ for(const [tp,n] of Object.entries(m.t)) if(tp!=="Exam skills") tc[tp]=(tc[tp]||0)+n; });
+  if(!Object.keys(tc).length) Object.entries(G.tacc||{}).forEach(([tp,[a,n]])=>{ if(tp!=="Exam skills" && n) tc[tp]=n; });   // before monthly tallies existed
+  const tops=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const mr=months.reduce((a,m)=>a+m.r,0), mn=months.reduce((a,m)=>a+m.n,0), pct=mn>=20?Math.round(mr/mn*100):Math.round((G.st.right||0)/Math.max(1,G.st.cards||0)*100);
+  const wd=[0,0,0,0,0,0,0]; Object.keys(H).filter(inT).forEach(k=>{ wd[new Date(k+"T12:00").getDay()]+=H[k]; });
+  const wdBest=wd.indexOf(Math.max(...wd)), wdName=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][wdBest];
+  const hr=Array(24).fill(0); months.forEach(m=>{ for(const h in m.h) hr[h]+=m.h[h]; }); const hn=hr.reduce((a,b)=>a+b,0), hBest=hn>=20?hr.indexOf(Math.max(...hr)):null;
+  const days=Object.keys(H).filter(k=>inT(k)&&H[k]>0), bestDay=days.sort((a,b)=>H[b]-H[a])[0];
+  const per=R.days?R.qs/R.days:0, nTop=Object.keys(tc).length, best=R.streak;
+  const stk=Object.keys(G.stk||{}).filter(k=>G.stk[k]>=T.from && G.stk[k]<=R.end && STICKERS.some(x=>x[0]===k)).length;
+  const P = R.days>=20 && per<=40 ? ["The Spacer","🗓️","Little and often, every week. Spacing is exactly how memories stick, and you've nailed it."]
+    : best>=10 ? ["The Conditioned One","🔔",`A ${best}-day streak. Your revision habit is so well conditioned that Pavlov would be taking notes.`]
+    : pct>=80 ? ["The Reliable Witness","👁️","Your accuracy is so high that not even Loftus and Palmer could lead you astray."]
+    : nTop>=6 ? ["The All-Rounder","🧭",`You revised ${nTop} different topics. Like a top-band answer, you looked at every side.`]
+    : per>60 ? ["The Marathon Runner","🏃","Big sessions! Next term, try splitting them across more days: spacing beats cramming."]
+    : ["The Rising Star","🌱","Every question builds a memory. You've laid the foundations, and next term is yours."];
+  return {T, qs:R.qs, days:R.days, best, pct, badges:R.badges.length, stk, tops, wdName, wdQs:wd[wdBest], hBest, bestDay, bestDayN:bestDay?H[bestDay]:0, P, hours:Math.max(1,Math.round(R.qs*20/360)/10), nTop, imp:R.upT, strong:R.bestT}; }
+const wrHour=h=>{ const ap=h<12?"am":"pm", hh=h%12||12; return `${hh}${ap}`; };
+function wrShare(w){ return `🎁 My Fount Wrapped · ${w.T.name}\n📚 ${w.qs.toLocaleString()} questions · 📅 ${w.days} days · 🔥 best streak ${w.best}\n${w.tops[0]?`⭐ Top topic: ${(TMAP[w.tops[0][0]]||{}).name||w.tops[0][0]}\n`:""}${w.P[1]} I'm ${w.P[0]}\n${location.origin+location.pathname}`; }
+function openWrapped(){ if(document.querySelector(".wr-ov")) return;
+  if(!rcData().qs){ toast("🎁","Nothing to wrap yet","Answer some questions this term and your Fount Wrapped will fill up.",true); return; }
+  const w=wrStats(), T=w.T, nm=G.pet.name||"Professor Squeaks", TN=k=>(TMAP[k]||{}).name||k, TC=k=>(TMAP[k]||{}).c||"#888";
+  G.wrSeen=G.wrSeen||{}; if(!G.wrSeen[T.id]){ G.wrSeen[T.id]=today(); save(); track("wrapped", T.id); try{ renderPlan(); }catch(e){} }
+  const S=[
+    ["wr-a",`<div class="wr-kick">${esc(T.name)}</div><div class="wr-huge">🎁</div><h2>Your Fount Wrapped</h2><p>${esc(nm)} has been taking notes all term. Ready?</p><div class="wr-pet">${petSVG(petStage("rat"),"happy",90,"rat")}</div><p class="wr-tap">Tap to start →</p>`],
+    ["wr-b",`<div class="wr-kick">This term you answered</div><div class="wr-num" data-n="${w.qs}">0</div><h2>questions</h2><p>That's about <b>${w.hours} hours</b> of retrieval practice, the most powerful way to revise there is.</p>`],
+    ["wr-c",`<div class="wr-kick">You showed up on</div><div class="wr-num" data-n="${w.days}">0</div><h2>different days</h2><p>Your best streak was <b>${w.best} day${w.best===1?"":"s"}</b> in a row.${w.bestDay?` Your biggest day was <b>${new Date(w.bestDay+"T12:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}</b>, with ${w.bestDayN} questions.`:""}</p>`],
+    ...(w.tops.length?[["wr-d",`<div class="wr-kick">Your top topics</div><ol class="wr-tops">${w.tops.map(([k,n],i)=>`<li style="--c:${TC(k)};--w:${Math.max(18,Math.round(n/w.tops[0][1]*100))}%"><b>${i+1}</b><span>${esc(TN(k))}</span><i></i><em>${n}</em></li>`).join("")}</ol><p>Number one: <b>${esc(TN(w.tops[0][0]))}</b>. ${w.tops.length>=3?"Great spread across the course.":"Next term, try mixing in a few more topics: interleaving helps."}</p>`]]:[]),
+    ["wr-e",`<div class="wr-kick">You got</div><div class="wr-num" data-n="${w.pct}" data-suf="%">0</div><h2>of answers right</h2><p>${w.imp?`Most improved: <b>${esc(w.imp.name)}</b>, up ${Math.round(w.imp.up*100)}% recently. 📈`:w.strong?`Your strongest topic: <b>${esc(w.strong.name)}</b>. ⭐`:"Every wrong answer was a memory getting stronger."}</p>`],
+    ["wr-f",`<div class="wr-kick">Your revision rhythm</div><div class="wr-huge">${w.hBest==null?"📅":w.hBest>=21||w.hBest<5?"🦉":w.hBest<9?"🐦":w.hBest<17?"☀️":"🌙"}</div><h2>${w.hBest==null?`${w.wdName}s were your day`:w.hBest>=21||w.hBest<5?"Night owl":w.hBest<9?"Early bird":w.hBest<17?"Daytime reviser":"Evening reviser"}</h2><p>${w.hBest!=null?`Your favourite time to revise was around <b>${wrHour(w.hBest)}</b>, and your busiest day of the week was <b>${w.wdName}</b>.`:`You did the most revision on <b>${w.wdName}s</b> (${w.wdQs} questions).`}</p>`],
+    ["wr-g",`<div class="wr-kick">Your revision personality</div><div class="wr-huge">${w.P[1]}</div><h2>${esc(w.P[0])}</h2><p>${esc(w.P[2])}</p>`],
+    ["wr-h",`<div class="wr-kick">${esc(T.name)} · Wrapped</div><div class="wr-card"><div><b>${w.qs.toLocaleString()}</b><span>questions</span></div><div><b>${w.days}</b><span>days</span></div><div><b>${w.best}</b><span>best streak</span></div><div><b>${w.pct}%</b><span>right</span></div>${w.tops[0]?`<div class="wide"><b>${esc(TN(w.tops[0][0]))}</b><span>top topic</span></div>`:""}<div class="wide"><b>${w.P[1]} ${esc(w.P[0])}</b><span>revision personality</span></div><div><b>${w.badges}</b><span>badges</span></div><div><b>${w.stk}</b><span>study stickers</span></div></div>
+      <p class="wr-sign">See you next term! — Mr W and ${esc(nm)}</p><div class="wr-acts"><button class="btn" id="wrCopy" type="button">📋 Copy my Wrapped</button><button class="btn ghost" id="wrRep" type="button">📜 Full report</button></div>`]];
+  let i=0; const o=document.createElement("div"); o.className="wr-ov"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.setAttribute("aria-label","Fount Wrapped");
+  const close=()=>{ o.remove(); document.removeEventListener("keydown",kd,true); };
+  const count=el=>{ const n=+el.dataset.n, suf=el.dataset.suf||"", t0=performance.now(), dur=1100; if(reduced()){ el.textContent=n.toLocaleString()+suf; return; }
+    const step=t=>{ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); el.textContent=Math.round(n*e).toLocaleString()+suf; if(k<1 && el.isConnected) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  const last=()=>{ if(!reduced()) confetti(180); sfx("lvl"); };
+  const render=()=>{ const [cls,html]=S[i];
+    o.innerHTML=`<div class="wr-story ${cls}"><div class="wr-bars">${S.map((x,j)=>`<i class="${j<i?"done":j===i?"on":""}"></i>`).join("")}</div><button class="wr-x" type="button" aria-label="Close">✕</button>
+      <div class="wr-slide" aria-live="polite">${html}</div>${i<S.length-1?`<button class="wr-nav prev" type="button" aria-label="Back" ${i?"":"disabled"}></button><button class="wr-nav next" type="button" aria-label="Next"></button>`:""}</div>`;
+    o.querySelectorAll(".wr-num").forEach(count);
+    o.querySelector(".wr-x").onclick=close;
+    const pv=o.querySelector(".wr-nav.prev"), nx=o.querySelector(".wr-nav.next"); if(pv) pv.onclick=()=>{ if(i>0){ i--; render(); } }; if(nx) nx.onclick=()=>{ i++; sfx("tick"); render(); if(i===S.length-1) last(); };
+    const cp=o.querySelector("#wrCopy"); if(cp) cp.onclick=()=>{ try{ navigator.clipboard.writeText(wrShare(w)); toast("📋","Copied","Paste it to your friends."); }catch(e){} };
+    const rp=o.querySelector("#wrRep"); if(rp) rp.onclick=()=>{ close(); openTermReport(); }; };
+  const kd=e=>{ if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); close(); } else if(e.key==="ArrowRight"||e.key===" "){ e.preventDefault(); e.stopPropagation(); if(i<S.length-1){ i++; render(); if(i===S.length-1) last(); } } else if(e.key==="ArrowLeft"){ e.preventDefault(); e.stopPropagation(); if(i>0){ i--; render(); } } };
   o.onclick=e=>{ if(e.target===o) close(); };
-  G.wrSeen=G.wrSeen||{}; if(!G.wrSeen[W.tm.id]){ G.wrSeen[W.tm.id]=today(); save(); track("wrapped", W.tm.id); try{ renderPlan(); }catch(e){} }
-  show(); }
-async function wrPicture(btn){ const card=$("#wrSum"); if(!card) return; btn.disabled=true; const was=btn.textContent; btn.textContent="📸 Making picture…";
-  try{ if(!window.html2canvas) await new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); });
-    const cv=await window.html2canvas(card,{scale:2, backgroundColor:"#2B1B10", logging:false}), blob=await new Promise(r=>cv.toBlob(r,"image/png")), file=new File([blob],"my-term-wrapped.png",{type:"image/png"});
-    if(navigator.canShare && matchMedia("(pointer:coarse)").matches && navigator.canShare({files:[file]})) await navigator.share({files:[file], title:"My term, wrapped"}).catch(()=>{});
-    else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="my-term-wrapped.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); }
-    toast("📸","Picture saved!","It's on your device. Nothing is uploaded."); }
-  catch(e){ toast("📸","Couldn't make the picture","Check you're online and try again."); }
-  finally{ btn.disabled=false; btn.textContent=was; } }
+  document.addEventListener("keydown",kd,true); document.body.appendChild(o); render(); }
 document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("[data-wrap]"); if(b) openWrapped(); });
+function wrArrive(){ if(TEACHER || !wrOK()) return; const id=termNow().id; G.wrToast=G.wrToast||{}; if(G.wrToast[id]) return; G.wrToast[id]=1; save();
+  setTimeout(()=>toast("🎁",`Your ${termNow().name} Wrapped is ready!`,"See your term in stats. It's on your home page and in Progress."),4200); }
+setTimeout(()=>{ try{ wrArrive(); }catch(e){} },0);
 
 /* ================= DOUBLE XP EVENTS — edit dates here =================
    from/to: "MM-DD" repeats every year, "YYYY-MM-DD" is a one-off.
