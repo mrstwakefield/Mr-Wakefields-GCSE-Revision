@@ -2162,6 +2162,7 @@ body.fx-tickpad{padding-bottom:32px}
   <footer class="foot">
     <span>Your progress is saved in this browser only. <button class="linkbtn" id="backupLink" style="padding:0">Back it up</button> · <button class="linkbtn" id="yearLink" style="padding:0">🎓 <span id="yearName">Year</span> · change</button> · <button class="linkbtn" id="tourLink" style="padding:0">📖 How it works</button> · <a class="linkbtn" href="guide.html" style="padding:0">🖨️ Guide for parents</a> · <button class="linkbtn" id="parentLink" style="padding:0">👪 Parent mode</button></span>
     <button class="btn ghost install-btn" id="installBtn" hidden>📲 Install as an app</button>
+    <a class="linkbtn" href="?projector" id="projLink">📽️ Projector mode (class quiz)</a>
     <button class="linkbtn" id="resetBtn">Reset my progress</button>
     <span class="pf-spot" data-face-spot="1"></span>
   </footer>
@@ -2446,7 +2447,9 @@ const TMAP = Object.fromEntries(TOPICS.map(t=>[t.key,t]));
 const BY_ID = Object.fromEntries(DATA.map(d=>[d.id,d]));
 
 /* ---------- storage ---------- */
-const TEACHER = /(^|[?&#])teacher\b/i.test(location.search+location.hash);
+// ?projector opens projector mode straight away, with no passcode (nothing is saved there)
+const PROJ = /(^|[?&#])projector\b/i.test(location.search+location.hash);
+const TEACHER = PROJ || /(^|[?&#])teacher\b/i.test(location.search+location.hash);
 // Demo mode (index.html?demo): everything unlocked, nothing saved. Needs the teacher passcode first.
 const DEMO_ASK = !TEACHER && /(^|[?&#])demo\b/i.test(location.search+location.hash);
 const DEMO = DEMO_ASK && (()=>{ try{ return sessionStorage.getItem("fount-teacher")==="1"; }catch(e){ return false; } })();
@@ -6126,6 +6129,7 @@ function startTeacher(){
   document.body.classList.add("teacher-mode"); $("#teacherApp").hidden=false;
   document.title="Teacher tools · Mr Wakefield's Fount";
   delete document.documentElement.dataset.skin;
+  if(PROJ){ document.title="Projector mode · Mr Wakefield's Fount"; projSetup(); return; }
   let ok=false; try{ ok=sessionStorage.getItem("fount-teacher")==="1"; }catch(e){}
   ok ? tMain() : tLock();
 }
@@ -6233,7 +6237,8 @@ function tReportsHTML(rs){
     </tbody></table></div></div>`;
 }
 
-/* ================= PROJECTOR MODE (teacher page) ================= */
+/* ================= PROJECTOR MODE (teacher page, or ?projector with no passcode) ================= */
+function projBack(){ if(PROJ) location.href=location.pathname; else tMain(); }
 const RACE_LEN=15, RACE_SQ={3:2,6:-2,9:2,12:-2};   // ⏫ +2, 🐍 −2
 const P = {mode:"points", pos:[], prev:[], sel:[...MOCK_TOPICS], teams:["Team 1","Team 2","Team 3","Team 4"], n:10, secs:30, items:[], i:0, scores:[], revealed:false, awarded:new Set(), timer:null, end:0, opts:null};
 function projSetup(){
@@ -6264,7 +6269,7 @@ function projSetup(){
   tp.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ P.n=+b.dataset.n; projSetup(); });
   tp.querySelectorAll("[data-pmode]").forEach(b=>b.onclick=()=>{ P.mode=b.dataset.pmode; if(P.mode==="race" && P.n<20) P.n=20; projSetup(); });
   tp.querySelectorAll("[data-secs]").forEach(b=>b.onclick=()=>{ P.secs=+b.dataset.secs; projSetup(); });
-  $("#pFull").onclick=projFull; $("#pExit").onclick=()=>{ clearInterval(P.timer); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); tMain(); };
+  $("#pFull").onclick=projFull; $("#pExit").onclick=()=>{ clearInterval(P.timer); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); projBack(); };
   $("#pGo").onclick=()=>{ const s=new Set(P.sel); P.items=shuffle(DATA.filter(d=>s.has(d.t))).slice(0,P.n); P.i=0; P.scores=P.teams.map(()=>0); P.pos=P.teams.map(()=>0); projQ(); };
 }
 function projFull(){ const el=document.documentElement; if(!document.fullscreenElement) el.requestFullscreen && el.requestFullscreen().catch(()=>{}); else document.exitFullscreen().catch(()=>{}); }
@@ -6330,12 +6335,12 @@ function projEnd(){
     <h2 class="proj-win">${winners.length>1?"It's a draw! 🤝":"🏆 "+esc(winners[0].t)+" wins!"}</h2>
     <div class="podium">${pod.map((o,j)=>o?`<div class="pod p${[2,1,3][j]}"><b>${esc(o.t)}</b><span>${P.mode==="race"?(o.s>=RACE_LEN?"🏁 Finished":"Square "+o.s):`${o.s} pt${o.s===1?"":"s"}`}</span><div class="block">${[2,1,3][j]}</div></div>`:"<div></div>").join("")}</div>
     ${order.length>3?`<p class="muted" style="text-align:center">${order.slice(3).map((o,j)=>`${j+4}. ${esc(o.t)} (${o.s})`).join(" · ")}</p>`:""}
-    <div class="proj-actions"><button class="btn proj-go" id="pAgain">Play again</button><button class="btn ghost" id="pSetup">Change settings</button><button class="btn ghost" id="pExit">Back to teacher tools</button></div></div>`;
+    <div class="proj-actions"><button class="btn proj-go" id="pAgain">Play again</button><button class="btn ghost" id="pSetup">Change settings</button><button class="btn ghost" id="pExit">${PROJ?"Exit":"Back to teacher tools"}</button></div></div>`;
   sfx("lvl"); confetti(260);
   $("#pFull").onclick=projFull;
   $("#pAgain").onclick=()=>{ const s=new Set(P.sel); P.items=shuffle(DATA.filter(d=>s.has(d.t))).slice(0,P.n); P.i=0; P.scores=P.teams.map(()=>0); P.pos=P.teams.map(()=>0); projQ(); };
   $("#pSetup").onclick=projSetup;
-  $("#pExit").onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); tMain(); };
+  $("#pExit").onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); projBack(); };
 }
 document.addEventListener("keydown",e=>{
   if(!TEACHER || !document.querySelector(".proj.play") || e.target.matches("input,textarea")) return;
