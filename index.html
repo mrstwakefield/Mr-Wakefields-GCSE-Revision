@@ -1191,6 +1191,11 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
 :root[data-skin="bday"] body{background-image:radial-gradient(circle,#FFC94D 0 3px,transparent 4px),radial-gradient(circle,#7FD1FF 0 3px,transparent 4px),radial-gradient(circle,#FF8AC2 0 3px,transparent 4px);background-size:90px 90px,130px 130px,70px 70px;background-position:0 0,40px 60px,20px 30px}
 :root[data-skin="bday"] .h1t{color:#D6267A}:root[data-skin="bday"] .h1t::after{content:" 🎂🎈"}
 :root[data-skin="retromrw"]{--paper:#008080;--card:#C0C0C0;--ink:#000000;--muted:#2B2B2B;--line:#808080;--soft:#D4D0C8;--good:#006400;--good-bg:#C8F0C8;--warn:#8B0000;--warn-bg:#F5C8C8;--body:Tahoma,Verdana,"MS Sans Serif",sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";--display:"Comic Sans MS","Chalkboard SE","Comic Neue",Verdana,sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"}
+:root[data-skin="missjones"]{--paper:#FBF7EC;--card:#FFFEFA;--ink:#1F2A44;--muted:#566079;--line:#D9D2C1;--soft:#F3EEDF;--good:#2F7D4F;--good-bg:#DDF2E3;--warn:#C0392B;--warn-bg:#FBE1DE}
+:root[data-skin="missjones"] body{background-color:#FBF7EC;background-image:linear-gradient(90deg,transparent 46px,#F2A6A6 46px,#F2A6A6 48px,transparent 48px),repeating-linear-gradient(180deg,transparent 0 31px,#CFE0F3 31px 32px)}
+:root[data-skin="missjones"] .h1t::after{content:" ✏️"}
+.mj-t{text-decoration:underline wavy #E0352B;text-decoration-thickness:1.5px;text-decoration-skip-ink:none;text-underline-offset:3px;cursor:pointer}
+.mj-t:hover{background:rgba(224,53,43,.1);border-radius:3px}
 :root[data-skin="retromrw"] .h1t{color:#FFFF00;text-shadow:2px 2px 0 #000}:root[data-skin="retromrw"] .h1t::after{content:" 📼"}
 :root[data-skin="retromrw"] .box,:root[data-skin="retromrw"] .card,:root[data-skin="retromrw"] .quiz-q{border-radius:0!important;border:1px solid #000;box-shadow:inset -2px -2px #808080,inset 2px 2px #FFFFFF}
 :root[data-skin="retromrw"] .btn{border-radius:0;background:#C0C0C0;color:#000;border:1px solid #000;box-shadow:inset -2px -2px #808080,inset 2px 2px #FFFFFF}
@@ -3635,6 +3640,7 @@ const THEMES = [
   {k:"necker", name:"🎲 Necker Cube", lvl:1, secret:true, hush:true, flag:"necker", sw:["#0C1B2E","#DDEBFF","#5AB0FF"]},
   {k:"bday", name:"🎂 Birthday Party", lvl:1, secret:true, hush:true, bday:true, sw:["#FFF4FB","#3A1A33","#FF5FA2"]},
   {k:"retromrw", name:"📼 Retro Mr W", lvl:1, secret:true, hush:true, flag:"retromrw", sw:["#008080","#000000","#C0C0C0"]},
+  {k:"missjones", name:"✏️ Miss Jones", lvl:1, secret:true, hush:true, flag:"missjones", sw:["#FBF7EC","#E0352B","#1F2A44"]},
   {k:"fool", name:"🃏 Deception", note:"Research methods: an ethical issue (fine for an April Fool)", lvl:1, secret:true, scroll:"april", sw:["#FFF6FB","#2B1A3A","#FF4FA3"]},
 ];
 // scroll themes are found by the scroll, then "sealed" until a piece of revision breaks the seal
@@ -4018,7 +4024,7 @@ new MutationObserver(fxSync).observe(document.documentElement,{attributes:true, 
 setTimeout(fxSync,0);
 function applySkin(){ if(G.trial && Date.now()>=G.trial.until){ if(G.skin===G.trial.k){ G.skin=G.trial.prev||""; setTimeout(()=>toast("🎨","Your 24-hour theme has ended","Open tomorrow's mystery box for another prize!",true),1500); } delete G.trial; save(); }
   const k=G.skin||""; const th=THEMES.find(t=>t.k===k); if(k && th && themeOpen(th)) document.documentElement.dataset.skin=k; else delete document.documentElement.dataset.skin;
-  try{ cdStrip(); }catch(e){} }
+  try{ cdStrip(); }catch(e){} try{ mjSync(); }catch(e){} }
 applySkin();
 
 /* ---- HUD ---- */
@@ -7348,6 +7354,44 @@ function dialUp(){ if(!G.sound) return; try{
 { let n=0, tm=0; const h=document.querySelector(".top h1"); if(h) h.addEventListener("click",()=>{ n++; clearTimeout(tm); tm=setTimeout(()=>{ if(n===3) foundHush("necker","🎲 You flipped the cube!","Three taps and the Necker Cube theme is yours. Stare at a Necker cube and it flips between two shapes, because your brain can't decide which face is at the front. Same picture, two perceptions. Switch it on in Progress → Themes."); n=0; },900); }); }
 { let ts=[]; const b=$("#soundBtn"); if(b) b.addEventListener("click",()=>{ const now=Date.now(); ts=ts.filter(x=>now-x<3500); ts.push(now); if(ts.length>=6){ ts=[]; foundRetro(); } }); }
 function foundRetro(){ foundHush("retromrw","📼 Welcome to 1999","Connecting… kssshhhh… You've found Retro Mr W: a home page straight from the days of dial-up internet, floppy disks and waiting ten minutes for one picture to load. Switch it on in Progress → Themes. Best viewed at 800 × 600."); }
+/* ✏️ Miss Jones: make a typo (a misspelt word typed in the search box or a typed flashcard answer) to unlock a theme full of typos.
+   Typos only go in headings, buttons and labels, never in questions, answers or options. Tap a typo to fix it. */
+let MJ_VOCAB=null;
+function mjVocab(){ if(MJ_VOCAB) return MJ_VOCAB; MJ_VOCAB=new Set(); (typeof DATA!=="undefined"?DATA:[]).forEach(d=>{ (String(d.q)+" "+(Array.isArray(d.a)?d.a.join(" "):d.a)+" "+(d.why||"")).toLowerCase().replace(/[^a-z\s]/g," ").split(/\s+/).forEach(w=>{ if(w.length>=3) MJ_VOCAB.add(w); }); }); return MJ_VOCAB; }
+function mjIsTypo(w){ w=w.toLowerCase(); if(w.length<6 || !/^[a-z]+$/.test(w)) return false; const V=mjVocab(); if(V.has(w) || V.has(w.replace(/s$/,"")) || V.has(w+"s")) return false;
+  const AB="abcdefghijklmnopqrstuvwxyz", n=w.length;
+  for(let i=0;i<n-1;i++){ if(V.has(w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2))) return true; }      // swapped letters
+  for(let i=0;i<n;i++){ if(V.has(w.slice(0,i)+w.slice(i+1))) return true; }                    // an extra letter
+  for(let i=0;i<=n;i++) for(const c of AB){ if(V.has(w.slice(0,i)+c+w.slice(i))) return true; }  // a missing letter
+  for(let i=0;i<n;i++) for(const c of AB){ if(c!==w[i] && V.has(w.slice(0,i)+c+w.slice(i+1))) return true; }  // a wrong letter
+  return false; }
+function mjCheck(v, all){ if(TEACHER || DEMO || (G.flags||{}).missjones) return; const words=String(v||"").split(/[^A-Za-z]+/), ends=/[^A-Za-z]$/.test(v||"");
+  const done=all||ends ? words : words.slice(0,-1); if(done.some(mjIsTypo)) foundMissJones(); }
+document.addEventListener("input", e=>{ const t=e.target; if(t && (t.id==="search" || t.id==="flipIn")) mjCheck(t.value, false); }, true);
+document.addEventListener("change", e=>{ const t=e.target; if(t && (t.id==="search" || t.id==="flipIn")) mjCheck(t.value, true); }, true);
+document.addEventListener("keydown", e=>{ const t=e.target; if(e.key==="Enter" && t && (t.id==="search" || t.id==="flipIn")) mjCheck(t.value, true); }, true);
+function foundMissJones(){ foundHush("missjones","✏️ Yuo found Miss Jnoes!","You made a typo, and it unlocked the Miss Jones theme, where the whole site is full of tpyos too. Spot one? Tap it and it gets fixed. Fun fact: you probably read 'tpyo' as 'typo' without noticing. Your brain uses the first and last letters and what it expects to see: that's top-down processing, like perceptual set! Switch it on in Progress → Themes."); }
+const MJ_SEL="h2,h3,h4,summary,[role=tab],.nudge-card b,.nudge-card small,.tile span,.foot span,.btn,.muted,label,.sub";
+const MJ_SKIP=".card,.quiz-q,.learn-card,.opt,.opts,.optlist,.overlay,.wr-ov,.pc-overlay,#p-browse,#p-arcade,#p-quiz,input,textarea,select,script,style,.mj-t,svg";
+function mjBend(w){ const h=rcHash("mj"+w), n=w.length, i=1+h%(n-3), k=(h>>4)%3;
+  if(k===0) return w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2);   // swap two letters
+  if(k===1) return w.slice(0,i)+w[i]+w.slice(i);            // double a letter
+  return w.slice(0,i)+w.slice(i+1); }                        // drop a letter
+function mjApply(){ if(document.documentElement.dataset.skin!=="missjones") return;
+  document.querySelectorAll(MJ_SEL).forEach(el=>{ if(el.dataset.mj || el.closest(MJ_SKIP)) return; el.dataset.mj="1";
+    const tw=document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes=[]; while(tw.nextNode()) nodes.push(tw.currentNode);
+    nodes.forEach(nd=>{ if(!nd.parentElement || nd.parentElement.closest(MJ_SKIP)) return; const t=nd.nodeValue; let last=0, out=null;
+      t.replace(/[A-Za-z]{5,}/g,(w,at)=>{ if(rcHash("pick"+w)%3) return w; const b=mjBend(w); if(b===w) return w; out=out||document.createDocumentFragment();
+        out.appendChild(document.createTextNode(t.slice(last,at))); const sp=document.createElement("span"); sp.className="mj-t"; sp.dataset.ok=w; sp.textContent=b; sp.title="Miss Jones made a typo. Tap to fix it!"; out.appendChild(sp); last=at+w.length; return w; });
+      if(out){ out.appendChild(document.createTextNode(t.slice(last))); nd.parentNode.replaceChild(out, nd); } }); }); }
+function mjClear(){ document.querySelectorAll(".mj-t").forEach(sp=>sp.replaceWith(document.createTextNode(sp.dataset.ok))); document.querySelectorAll("[data-mj]").forEach(el=>delete el.dataset.mj); }
+let mjObs=null, mjT=0;
+function mjSync(){ const on=document.documentElement.dataset.skin==="missjones" && !TEACHER;
+  if(on){ if(!mjObs){ mjObs=new MutationObserver(()=>{ clearTimeout(mjT); mjT=setTimeout(mjApply,200); }); mjObs.observe(document.body,{childList:true,subtree:true}); } mjApply(); }
+  else if(mjObs || document.querySelector(".mj-t")){ if(mjObs){ mjObs.disconnect(); mjObs=null; } mjClear(); } }
+document.addEventListener("click", e=>{ const sp=e.target.closest && e.target.closest(".mj-t"); if(!sp) return; e.preventDefault(); e.stopPropagation();
+  sp.replaceWith(document.createTextNode(sp.dataset.ok)); sfx("tick"); G.st.mjFix=(G.st.mjFix||0)+1; save(); }, true);
+setTimeout(()=>{ try{ mjSync(); }catch(e){} }, 0);
 setTimeout(()=>{ try{ cdAuto(); resultsCheck(); bdaySkin(); cdStrip(); }catch(e){} }, 1300);
 // easter-egg triggers
 let keyBuf=[];
