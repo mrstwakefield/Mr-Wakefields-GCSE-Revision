@@ -2029,6 +2029,32 @@ body.fx-tickpad{padding-bottom:32px}
 :root[data-skin="greens"]{--good:#36760F;--warn:#A24B18;--muted:#566A44}
 :root[data-skin="pavlov"]{--good:#845B0E;--warn:#A24B18;--muted:#776241}
 :root[data-skin="fool"]{--good:#187651;--muted:#74607E}
+
+/* term wrapped */
+.wr-overlay{display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,6,20,.78)}
+.wr-box{position:relative;width:min(420px,100%);height:min(720px,calc(100vh - 32px));border-radius:22px;color:#fff;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);transition:background .4s}
+.wr-bars{position:absolute;top:12px;left:14px;right:52px;display:flex;gap:4px;z-index:3}
+.wr-bars i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.wr-bars i b{display:block;height:100%;width:0;background:#fff;transition:width .3s}.wr-bars i.on b{width:100%}
+.wr-x{position:absolute;top:4px;right:8px;z-index:4;background:none;border:0;color:#fff;font-size:22px;width:40px;height:40px;cursor:pointer}
+.wr-nav{position:absolute;top:50px;bottom:0;z-index:1;background:none;border:0;cursor:pointer}.wr-prev{left:0;width:30%}.wr-next{right:0;width:70%}
+.wr-slide{position:absolute;inset:44px 22px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;pointer-events:none}
+.wr-slide button,.wr-slide .wr-sum{pointer-events:auto;position:relative;z-index:2}
+.wr-slide.in{animation:wrIn .45s ease-out}@keyframes wrIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.wr-slide h2{font:800 40px/1.1 var(--display);margin:4px 0}.wr-slide p{margin:0;font-size:19px;opacity:.92}.wr-slide small{font-size:15px;opacity:.88;max-width:32ch;line-height:1.45;margin-top:6px}
+.wr-kick{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;font-weight:700}
+.wr-big{font:800 clamp(64px,20vw,96px)/1 var(--display);letter-spacing:-.02em}.wr-mid{font:800 30px/1.15 var(--display)}
+.wr-emo{font-size:84px;line-height:1}.wr-q{background:rgba(255,255,255,.14);border-radius:14px;padding:14px 16px;font-size:18px;font-weight:600;max-width:32ch}
+.wr-pair{display:flex;gap:30px}.wr-pair div{display:flex;flex-direction:column}.wr-pair span{font-size:16px;opacity:.9}
+.wr-stk{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:30px;font-style:normal}.wr-stk i{font-style:normal}
+.wr-tap{position:absolute;bottom:0;font-size:13px;opacity:.6}
+.wr-link{background:#fff;color:#4A1030;border:0;border-radius:99px;padding:5px 12px;font-weight:700;cursor:pointer;margin-left:4px}
+.wr-sum{width:100%;background:linear-gradient(160deg,#3B2414,#8A5A24);border:2px solid rgba(255,220,150,.5);border-radius:18px;padding:18px;color:#fff}
+.wr-sum h3{margin:4px 0 12px;font:800 22px/1.2 var(--display)}
+.wr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wr-grid div{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 6px;display:flex;flex-direction:column}
+.wr-grid b{font-size:19px;line-height:1.2}.wr-grid span{font-size:12px;opacity:.85;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.wr-sign{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-style:italic}
+.wr-acts{display:flex;gap:8px;margin-top:14px}.wr-acts .btn{white-space:nowrap}.wr-acts .btn{pointer-events:auto;position:relative;z-index:2}.wr-acts .btn.ghost{color:#fff;border-color:rgba(255,255,255,.6)}
+@media (prefers-reduced-motion:reduce){.wr-slide.in{animation:none}}
 </style>
 </head>
 <body>
@@ -2144,7 +2170,7 @@ body.fx-tickpad{padding-bottom:32px}
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="toasts" aria-live="polite"></div>
 
-<script src="content.js?v=cdeb501963"></script>
+<script src="content.js?v=ae38ed1b69"></script>
 <script>
 const DATA = window.FOUNT_CARDS;   // from content.js
 
@@ -4246,7 +4272,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=66046ce822"); add("extras.js?v=ea591d37b4", true); }
+  add("content-extra.js?v=66046ce822"); add("extras.js?v=220f07443f", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }
@@ -5945,6 +5971,7 @@ function renderTrophies(){
       <div class="act-goal"><h3>Daily goal <small>Questions a day to keep your streak</small></h3>
       <div class="seg" role="group" aria-label="Daily goal">${[[15,"Chill"],[30,"Steady"],[50,"Serious"],[100,"Beast mode"]].map(([v,l])=>`<button aria-pressed="${G.goal===v}" data-goal="${v}">${l} · ${v}</button>`).join("")}</div></div></div>
     <button class="nudge-card rc-btn" data-rc><span class="nc-ic">📜</span><span><b>${termReady()?"Your end-of-term report is ready!":"Your term report so far"}</b><small>${esc(termNow().name)} · Squeaks has written your comments. Save or print it.</small></span></button>
+    <button class="nudge-card rc-btn" data-wrap><span class="nc-ic">🎁</span><span><b>${termReady()?"Your term, wrapped":"Your term so far, wrapped"}</b><small>${esc(termNow().name)} · tap through your term in numbers, then save a picture.</small></span></button>
     ${certBoxHTML()}
     <details class="box pg-more" data-pgo="stats" ${pgOpen("stats")}><summary>📊 More stats and personal bests</summary>
       <div class="tiles"><div class="tile"><b>❄️ ${G.freeze}</b><span>Streak freezes (earn one every 7 days)</span></div>
@@ -6694,7 +6721,7 @@ function renderPlan(){
       if(inSeason()){ const sc=santaCount(), done=G.santaY===santaKey();
         out.push(`<div class="nudge-card nc-hol"><span class="nc-ic">🎅</span><span><b>Santa's challenge${done?" complete! ✓":""}</b><small>${done?"Santa's Slopes is yours until 5 January, and the Santa hat is yours to keep.":`${Math.min(sc,SANTA_GOAL)}/${SANTA_GOAL} questions between 11 Dec and 5 Jan to unlock Santa's Slopes and a Santa hat for your pet`}</small>${done?"":`<i class="cc-bar"><u style="width:${Math.min(100,sc/SANTA_GOAL*100)}%"></u></i>`}</span></div>`); }
       if(fd) out.push(`<button class="nudge-card nc-fade" id="planFade" data-t="${esc(fd.k)}"><span class="nc-ic">📉</span><span><b>${esc(TMAP[fd.k].name)} is fading</b><small>${fd.n} cards due a review before you forget them</small></span></button>`);
-      if(termReady()){ const seen=(G.rcSeen||{})[termNow().id]; out[seen?"push":"unshift"](`<button class="nudge-card nc-rc" id="planReport"><span class="nc-ic">📜</span><span><b>${seen?"Your term report":"Your end-of-term report is ready!"}</b><small>${seen?"Look at it again, save it or print it":"Squeaks has written your comments. Go on, have a look"}</small></span></button>`); }
+      if(termReady()){ const seen=(G.rcSeen||{})[termNow().id]; out[seen?"push":"unshift"](`<button class="nudge-card nc-rc" id="planReport"><span class="nc-ic">📜</span><span><b>${seen?"Your term report":"Your end-of-term report is ready!"}</b><small>${seen?"Look at it again, save it or print it":"Squeaks has written your comments. Go on, have a look"}</small></span></button>`);  const ws=(G.wrSeen||{})[termNow().id]; out[ws?"push":"unshift"](`<button class="nudge-card nc-rc" data-wrap><span class="nc-ic">🎁</span><span><b>${ws?"Your term, wrapped":"Your term, wrapped is here!"}</b><small>${ws?"Watch it again or save the picture":"Tap through your term in numbers, with Squeaks"}</small></span></button>`); }
       out.push(classHTML());
       out.push(`<button class="nudge-card" id="planRemind"><span class="nc-ic">⏰</span><span><b>${G.remind?"Reminder set for "+esc(G.remind):"Remind me daily"}</b><small>${G.remind?"Tap to change the time":"Add a 10-minute reminder to your calendar"}</small></span></button>`);
       // keep the page calm: show at most two cards that need doing now; everything else folds into "More for today"
@@ -6915,6 +6942,65 @@ function openTermReport(){
   sfx("badge"); if(termReady() && !reduced()) confetti(90);
 }
 
+/* ================= 🎁 TERM WRAPPED: a tap-through story of the term, from the same numbers as the report ================= */
+function wrData(){ const R=rcData(), H=G.hist||{}, tm=R.tm, end=R.end;
+  const days=Object.keys(H).filter(d=>d>=tm.from && d<=end && H[d]>0);
+  const wd=[0,0,0,0,0,0,0]; days.forEach(d=>{ wd[new Date(d+"T12:00:00").getDay()]+=H[d]; });
+  const fav=R.qs ? wd.indexOf(Math.max(...wd)) : -1, wkend=R.qs ? (wd[0]+wd[6])/R.qs : 0;
+  const L=G.mlog||{}, nem=Object.keys(L).filter(id=>BY_ID[id] && L[id].d && L[id].d>=tm.from && L[id].d<=end).sort((a,b)=>L[b].n-L[a].n)[0];
+  const stk=Object.keys(G.stk||{}).filter(k=>G.stk[k]>=tm.from && G.stk[k]<=end && STICKERS.some(x=>x[0]===k));
+  const avg=days.length ? R.qs/days.length : 0, big=R.top?H[R.top]:0;
+  const P = R.streak>=10 ? ["⏱️","The Metronome","You turned up day after day. That's exactly how memories stick."]
+    : wkend>=.5 && R.qs>=50 ? ["🛡️","The Weekend Warrior","Saturdays and Sundays were your power days."]
+    : days.length>=30 ? ["🗓️","The Regular","Little and often, all term long. Textbook revision."]
+    : big>=3*avg && days.length>=3 ? ["🏃","The Sprinter","You do big bursts. Try spreading them out next term: it sticks better."]
+    : ["🧭","The Explorer","You've been finding your way around. Next term, let's build a habit."];
+  return {...R, fav, wkend, nem: nem?{d:BY_ID[nem], n:L[nem].n, known:store.p[nem]==="k"}:null, stk, P, avg}; }
+const WR_DAY=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function wrSlides(W){ const n=x=>`<b class="wr-big" data-n="${x}">${(+x).toLocaleString()}</b>`, pet=G.pet&&G.pet.name||"Professor Squeaks", S=[];
+  S.push(["#2B1B5C,#7A3FBF",`<div class="wr-kick">${esc(W.tm.name)}</div><h2>Your term,<br>wrapped 🎁</h2><div class="wr-sq">${petSVG(petStage("rat"),"happy",110,"rat")}</div><p>${esc(pet)} has been counting. Tap to see.</p>`]);
+  S.push(["#0E4D64,#1A9C8C",`<p>This term you answered</p>${n(W.qs)}<p>questions.</p><small>${W.qs>=1000?"That's more than a thousand times your brain went looking for a memory. Every one made it stronger.":W.qs>=200?"Every answer is retrieval practice: it makes the memory easier to find next time.":W.qs?"A start is a start. Every answer makes the memory a bit stronger.":"Nothing yet. Next term is a fresh page."}</small>`]);
+  S.push(["#7A2E12,#E0701E",`<p>You revised on</p>${n(W.days)}<p>different days</p><small>Your longest streak was <b>🔥 ${W.streak} day${W.streak===1?"":"s"}</b>.${W.fav>=0?` Your favourite day was <b>${WR_DAY[W.fav]}</b>.`:""}</small>`]);
+  if(W.top) S.push(["#13315C,#3C6FD8",`<p>Your biggest day was</p><b class="wr-mid">${esc(niceDate(W.top))}</b>${n(G.hist[W.top])}<p>questions in one day ⚡</p><small>${G.hist[W.top]>=3*W.avg?"That's at least three times your usual. What happened?!":"Nice and consistent with your usual days."}</small>`]);
+  if(W.mostT && W.mostT.n) S.push(["#174A2E,#2FA36B",`<p>Your most practised topic</p><b class="wr-mid">${esc(W.mostT.name)}</b><p>${W.mostT.n.toLocaleString()} answers</p>${W.bestT && W.bestT.acc!==null?`<small>Your strongest was <b>${esc(W.bestT.name)}</b> at ${Math.round(W.bestT.acc*100)}% right.</small>`:""}${W.upT?`<small>Most improved: <b>${esc(W.upT.name)}</b> 📈</small>`:""}`]);
+  if(W.nem) S.push(["#4A1030,#B8336A",`<p>Your nemesis card 😤</p><div class="wr-q">${esc(W.nem.d.q)}</div><p>wrong <b>${W.nem.n}</b> time${W.nem.n===1?"":"s"}</p><small>${W.nem.known?"…but you've got it now. Revenge is sweet. 🧀":`The answer: <b>${esc(msAns(W.nem.d))}</b>. <button class="wr-link" data-wrfix="${W.nem.d.id}">Beat it now</button>`}</small>`]);
+  S.push(["#3D2A0A,#C9962B",`<p>Collected this term</p><div class="wr-pair"><div>${n(W.badges.length)}<span>badge${W.badges.length===1?"":"s"}</span></div><div>${n(W.stk.length)}<span>sticker${W.stk.length===1?"":"s"}</span></div></div>${W.stk.length?`<div class="wr-stk">${W.stk.slice(0,10).map(k=>`<i>${STICKERS.find(x=>x[0]===k)[3]}</i>`).join("")}</div>`:`<small>Stickers are for the named studies on the spec. Get a study's cards right 3 times to earn one.</small>`}`]);
+  S.push(["#1F1147,#5B2BD6",`<p>Your revision personality is…</p><div class="wr-emo">${W.P[0]}</div><b class="wr-mid">${W.P[1]}</b><small>${W.P[2]}</small>`]);
+  S.push(["#20140A,#5C3A1A",`<div class="wr-sum" id="wrSum"><div class="wr-kick">${esc(W.tm.name)} · wrapped</div><h3>${esc((G.name&&cleanName(G.name))||"My")}${G.name&&cleanName(G.name)?"'s":""} term in psychology</h3>
+     <div class="wr-grid"><div><b>${W.qs.toLocaleString()}</b><span>questions</span></div><div><b>${W.days}</b><span>days revised</span></div><div><b>🔥 ${W.streak}</b><span>best streak</span></div><div><b>${W.lvl}</b><span>level</span></div>
+     <div><b>${W.mostT&&W.mostT.n?esc(W.mostT.name):W.bestT?esc(W.bestT.name):"–"}</b><span>top topic</span></div><div><b>${W.P[0]} ${esc(W.P[1].replace(/^The /,""))}</b><span>personality</span></div></div>
+     <div class="wr-sign">${petSVG(petStage("rat"),"happy",44,"rat")}<span>From ${esc(pet)} 🧀</span></div></div>
+     <div class="wr-acts"><button class="btn" id="wrPic">📸 Save picture</button><button class="btn ghost" id="wrRep">📜 Full report</button></div>`]);
+  return S; }
+function openWrapped(){ if(document.querySelector(".wr-overlay")) return; const W=wrData(), S=wrSlides(W); let i=0;
+  const o=document.createElement("div"); o.className="overlay wr-overlay"; o.setAttribute("role","dialog"); o.setAttribute("aria-label","Your term, wrapped");
+  o.innerHTML=`<div class="wr-box"><div class="wr-bars">${S.map(()=>"<i><b></b></i>").join("")}</div><button class="wr-x" aria-label="Close">✕</button><div class="wr-slide" aria-live="polite"></div>
+    <button class="wr-nav wr-prev" aria-label="Back"></button><button class="wr-nav wr-next" aria-label="Next"></button></div>`;
+  document.body.appendChild(o);
+  const show=()=>{ const [bg,html]=S[i], sl=o.querySelector(".wr-slide"); o.querySelector(".wr-box").style.background=`linear-gradient(160deg,${bg})`;
+    sl.innerHTML=html+(i<S.length-1?`<div class="wr-tap">Tap to continue ›</div>`:""); sl.classList.remove("in"); void sl.offsetWidth; sl.classList.add("in");
+    o.querySelectorAll(".wr-bars i").forEach((b,j)=>b.classList.toggle("on", j<=i)); o.querySelector(".wr-next").hidden = i===S.length-1;
+    if(!reduced()) sl.querySelectorAll("[data-n]").forEach(e=>{ const to=+e.dataset.n; if(to<5) return; const t0=performance.now(); const step=t=>{ const k=Math.min(1,(t-t0)/900); e.textContent=Math.round(to*(1-Math.pow(1-k,3))).toLocaleString(); if(k<1 && e.isConnected) requestAnimationFrame(step); }; requestAnimationFrame(step); });
+    if(i===S.length-1){ $("#wrPic").onclick=e=>wrPicture(e.currentTarget); $("#wrRep").onclick=()=>{ close(); openTermReport(); }; if(!reduced()) confetti(80); sfx("badge"); }
+    const fx=sl.querySelector("[data-wrfix]"); if(fx) fx.onclick=e=>{ e.stopPropagation(); const d=BY_ID[fx.dataset.wrfix]; close(); selectTopics([d.t]); goTab("cards"); try{ setFilter("all"); }catch(_){}; deck=[d.id]; pos=0; flipped=false; sessionRes={}; MC_DONE={}; renderCard(); }; };
+  const go=d=>{ const j=i+d; if(j<0 || j>=S.length) return; i=j; show(); sfx("tick"); };
+  const close=()=>{ o.remove(); document.removeEventListener("keydown",k,true); };
+  const k=e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } else if(e.key==="ArrowRight"||e.key===" "){ e.preventDefault(); e.stopPropagation(); go(1); } else if(e.key==="ArrowLeft"){ e.stopPropagation(); go(-1); } };
+  document.addEventListener("keydown",k,true);
+  o.querySelector(".wr-x").onclick=close; o.querySelector(".wr-prev").onclick=()=>go(-1); o.querySelector(".wr-next").onclick=()=>go(1);
+  o.onclick=e=>{ if(e.target===o) close(); };
+  G.wrSeen=G.wrSeen||{}; if(!G.wrSeen[W.tm.id]){ G.wrSeen[W.tm.id]=today(); save(); track("wrapped", W.tm.id); try{ renderPlan(); }catch(e){} }
+  show(); }
+async function wrPicture(btn){ const card=$("#wrSum"); if(!card) return; btn.disabled=true; const was=btn.textContent; btn.textContent="📸 Making picture…";
+  try{ if(!window.html2canvas) await new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); });
+    const cv=await window.html2canvas(card,{scale:2, backgroundColor:"#2B1B10", logging:false}), blob=await new Promise(r=>cv.toBlob(r,"image/png")), file=new File([blob],"my-term-wrapped.png",{type:"image/png"});
+    if(navigator.canShare && matchMedia("(pointer:coarse)").matches && navigator.canShare({files:[file]})) await navigator.share({files:[file], title:"My term, wrapped"}).catch(()=>{});
+    else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="my-term-wrapped.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); }
+    toast("📸","Picture saved!","It's on your device. Nothing is uploaded."); }
+  catch(e){ toast("📸","Couldn't make the picture","Check you're online and try again."); }
+  finally{ btn.disabled=false; btn.textContent=was; } }
+document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("[data-wrap]"); if(b) openWrapped(); });
+
 /* ================= DOUBLE XP EVENTS — edit dates here =================
    from/to: "MM-DD" repeats every year, "YYYY-MM-DD" is a one-off.
    mult = XP multiplier · scope:"boss" = boss battles only · topics = only these topics · gold = golden cards × as common.
@@ -7055,7 +7141,7 @@ function diaryEntry(off){
   const miss=Object.entries(G.mlog||{}).filter(([id,v])=>v.d>=a && v.d<=b && BY_ID[id]).sort((x,y)=>y[1].n-x[1].n)[0];
   if(miss){ const q=BY_ID[miss[0]].q.replace(/<[^>]*>/g,""); lines.push(`We got the one about “${esc(q.length>70?q.slice(0,68)+"…":q)}” wrong${miss[1].n>1?" "+miss[1].n+" times":""}, and I think about it a lot. <button class="linkbtn" data-dfix="${miss[0]}">Try it again</button>`); }
   if(off===0 && (G.streak||0)>=3) lines.push(`Our streak is ${G.streak} days. I've drawn it on the wall.`);
-  return {a, any, html:`<p class="dy-head">Week of ${esc(niceDate(a))}</p>${lines.map(l=>`<p>${l}</p>`).join("")}<p class="dy-sign">Love, ${esc(nm)} ${tr[0]}</p>`}; }
+  return {a, any, html:`<p class="dy-head">Week of ${esc(niceDate(a))}</p>${lines.map(l=>`<p>${l}</p>`).join("")}<p class="dy-sign">Signed, ${esc(nm)} ${tr[0]}</p>`}; }
 function diaryHTML(){ if(TEACHER) return ""; const now=diaryEntry(0), past=[1,2,3].map(diaryEntry).filter(x=>x.any);
   return `<div class="box diary"><h3>📔 ${esc(G.pet.name)}'${/s$/i.test(G.pet.name)?"":"s"} diary <small>written from your week</small></h3><div class="dy-page">${now.html}</div>
     ${past.length?`<details class="dy-old"><summary>Older pages (${past.length})</summary>${past.map(x=>`<div class="dy-page">${x.html}</div>`).join("")}</details>`:""}</div>`; }
@@ -7094,7 +7180,7 @@ function openPostcard(k){ const p=PC_BY[k]; if(!p) return; G.pc=G.pc||{got:{},d:
   const P=petOf(), o=document.createElement("div"); o.className="overlay pc-overlay";
   o.innerHTML=`<div class="pc-card" role="dialog" aria-modal="true" aria-label="Postcard from ${esc(p.place)}">
     <div class="pc-front" style="--c:${p.c}"><span class="pc-ic">${p.ic}</span><span class="pc-greet">Greetings from</span><b>${esc(p.place)}</b></div>
-    <div class="pc-back"><span class="pc-stamp">${P.icon}</span><p>Dear ${esc((G.name&&cleanName(G.name))||"you")},</p><p><b>${esc(p.fact)}</b></p><p>Wish you were here! Have a proper rest, and if you're bored, I've left you 3 quick questions.</p><p class="pc-sign">Love, ${esc(G.pet.name)} ${P.treat[0]}</p>
+    <div class="pc-back"><span class="pc-stamp">${P.icon}</span><p>Dear ${esc((G.name&&cleanName(G.name))||"you")},</p><p><b>${esc(p.fact)}</b></p><p>Wish you were here! Have a proper rest, and if you're bored, I've left you 3 quick questions.</p><p class="pc-sign">From ${esc(G.pet.name)} ${P.treat[0]}</p>
       <div id="pcQ"></div><div class="card-actions"><button class="btn ghost" id="pcQs">🧠 3 quick questions</button><button class="btn" id="pcX">Close</button></div></div></div>`;
   document.body.appendChild(o); const close=()=>{ o.remove(); renderPlan(); }; $("#pcX").onclick=close; o.onclick=e=>{ if(e.target===o) close(); }; $("#pcX").focus({preventScroll:true});
   $("#pcQs").onclick=()=>{ $("#pcQs").remove(); const r=rngFrom("pcq"+today()), pool=DATA.filter(d=>taught(d.t) && !d.sc && d.q.length<160), known=pool.filter(d=>store.p[d.id]==="k"), src=known.length>=3?known:pool;
@@ -7133,15 +7219,15 @@ function nbWire(x){ document.querySelectorAll("[data-nbi]").forEach(c=>c.onchang
     const ids=[...known.slice(0,6), ...rest].slice(0,10).map(d=>d.id); if(!ids.length) return; selectTopics(T); goTab("cards"); try{ setFilter("all"); }catch(e){}
     deck=shuffle(ids); pos=0; flipped=false; sessionRes={}; MC_DONE={}; renderCard(); track("night_before", x.name); toast("🌙","Just 10 cards","Mostly ones you already know, to remind you how much you've got. Then stop and rest.",true); }; }
 
-/* ================= 📒 STUDY STICKER ALBUM: a sticker for each key study, earned by getting its cards right 3 times ================= */
+/* ================= 📒 STUDY STICKER ALBUM: a sticker for each named study on the spec, earned by getting its cards right 3 times ================= */
 const STICKERS=[
-  ["murdock","Murdock","Memory","📋",/murdock/i],["bartlett","Bartlett","Memory","👻",/bartlett|war of the ghosts/i],["peterson","Peterson & Peterson","Memory","⏱️",/peterson/i],["miller","Miller","Memory","7️⃣",/miller/i],["baddeley","Baddeley","Memory","🔊",/baddeley/i],
-  ["gibsonwalk","Gibson & Walk","Perception","🍼",/gibson and walk|gibson & walk|visual cliff/i],["bruner","Bruner & Minturn","Perception","🅱️",/bruner|minturn/i],["haber","Haber & Levin","Perception","🏀",/haber/i],["hudson","Hudson","Perception","🐘",/hudson/i],["gilchrist","Gilchrist & Nesberg","Perception","🍔",/gilchrist|nesberg/i],["bugelski","Bugelski & Alampay","Perception","🐀",/bugelski|alampay/i],
-  ["piaget","Piaget","Development","🧸",/piaget/i],["mcgarrigle","McGarrigle & Donaldson","Development","🐻",/mcgarrigle|naughty teddy/i],["hughes","Hughes","Development","👮",/hughes|policeman doll/i],["willingham","Willingham","Development","📚",/willingham/i],["dweck","Dweck","Development","🌱",/dweck|mindset/i],
-  ["asch","Asch","Social influence","📏",/\basch\b/i],["milgram","Milgram","Social influence","⚡",/milgram/i],["piliavin","Piliavin","Social influence","🚇",/piliavin/i],["adorno","Adorno","Social influence","👔",/adorno|authoritarian/i],["bickman","Bickman","Social influence","👷",/bickman/i],["zimbardo","Zimbardo","Social influence","🔒",/zimbardo/i],
-  ["frisch","von Frisch","Language, thought & communication","🐝",/frisch|waggle/i],["yuki","Yuki","Language, thought & communication","🙂",/yuki|emoticon/i],["whorf","Sapir & Whorf","Language, thought & communication","🌈",/sapir|whorf/i],
-  ["tulving","Tulving","Brain & neuropsychology","✨",/tulving/i],["penfield","Penfield","Brain & neuropsychology","🔌",/penfield/i],["hebb","Hebb","Brain & neuropsychology","🔗",/hebb/i],["broca","Broca","Brain & neuropsychology","🗣️",/broca/i],["wernicke","Wernicke","Brain & neuropsychology","👂",/wernicke/i],
-  ["kendler","Kendler","Psychological problems","👯",/kendler/i],["caspi","Caspi","Psychological problems","🧬",/caspi/i],["wiles","Wiles","Psychological problems","💬",/wiles/i],["kaij","Kaij","Psychological problems","🍺",/kaij/i]];
+  ["murdock","Murdock","Memory","📋",/murdock/i],["bartlett","Bartlett","Memory","👻",/bartlett|war of the ghosts/i],
+  ["bruner","Bruner & Minturn","Perception","🅱️",/bruner|minturn/i],["gilchrist","Gilchrist & Nesberg","Perception","🍔",/gilchrist|nesberg/i],
+  ["mcgarrigle","McGarrigle & Donaldson","Development","🐻",/mcgarrigle|naughty teddy/i],["hughes","Hughes","Development","👮",/hughes|policeman doll/i],
+  ["asch","Asch","Social influence","📏",/\basch\b/i],["piliavin","Piliavin","Social influence","🚇",/piliavin/i],
+  ["frisch","von Frisch","Language, thought & communication","🐝",/frisch|waggle/i],["yuki","Yuki","Language, thought & communication","🙂",/yuki|emoticon/i],
+  ["penfield","Penfield","Brain & neuropsychology","🔌",/penfield/i],["tulving","Tulving","Brain & neuropsychology","✨",/tulving/i],
+  ["wiles","Wiles","Psychological problems","💬",/wiles/i],["kaij","Kaij","Psychological problems","🍺",/kaij/i]];
 let STK=null;
 function stkInit(){ if(STK) return STK; STK={list:[], byId:{}}; STICKERS.forEach(([k,n,t,ic,re])=>{ const ids=DATA.filter(d=>d.t===t && re.test(d.q+" "+d.a)).map(d=>d.id); if(!ids.length) return; STK.list.push({k,n,t,ic,ids}); ids.forEach(id=>(STK.byId[id]=STK.byId[id]||[]).push(k)); }); return STK; }
 const stkRight = id => Math.max((G.rc||{})[id]||0, store.p[id]==="k" ? 1+(((G.srs||{})[id]||{}).b||0) : 0);
@@ -7150,7 +7236,7 @@ function stkCheck(id){ const S=stkInit(); (S.byId[id]||[]).forEach(k=>{ const s=
   setTimeout(()=>{ toast(s.ic,`New sticker: ${s.n}!`,`Stuck in your study album (${Object.keys(G.stk).length} of ${S.list.length}). Progress → Sticker album.`); sfx("badge"); },700); }); }
 function albumHTML(){ if(TEACHER) return ""; const S=stkInit(); G.stk=G.stk||{}; S.list.forEach(s=>{ if(!G.stk[s.k] && stkScore(s)>=3) G.stk[s.k]=today(); });
   const got=S.list.filter(s=>G.stk[s.k]).length;
-  return `<div class="box album"><h3>📒 Study sticker album <small>${got} of ${S.list.length} stickers · get a study's cards right 3 times to earn its sticker</small></h3>
+  return `<div class="box album"><h3>📒 Study sticker album <small>${got} of ${S.list.length} stickers · one for each named study on the spec · get its cards right 3 times to earn the sticker</small></h3>
     <details class="album-d" data-pgo="album" ${pgOpen("album")}><summary>${got?`Open your album (${got} stuck in)`:"Open your album"}</summary>
     ${TOPICS.filter(t=>S.list.some(s=>s.t===t.key)).map(t=>{ const L=S.list.filter(s=>s.t===t.key), open=taught(t.key);
       return `<div class="album-page" style="--c:${t.c}"><h4>${esc(t.name)} <small>${L.filter(s=>G.stk[s.k]).length}/${L.length}</small></h4><div class="stk-grid">${L.map(s=>{ const g=!!G.stk[s.k], sc=stkScore(s);
