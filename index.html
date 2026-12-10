@@ -2070,6 +2070,11 @@ body.fx-tickpad{padding-bottom:32px}
 .wr-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}.wr-acts .btn{background:#fff;color:#4C1D95;border-color:#fff}.wr-acts .btn.ghost{background:transparent;color:#fff}
 @keyframes wrIn{from{opacity:0;transform:translateY(16px)}}@keyframes wrPop{0%{transform:scale(.3)}70%{transform:scale(1.15)}}@keyframes wrBar{from{width:0}}
 @media (prefers-reduced-motion:reduce){.wr-slide,.wr-huge,.wr-tops li i{animation:none}}
+
+/* 🌿 calm mode */
+html[data-calm] *,html[data-calm] *::before,html[data-calm] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html[data-calm] #fx,html[data-calm] #evbar,html[data-calm] .combo,html[data-calm] #cdStrip,html[data-calm] .floater,html[data-calm] #wheelPill,html[data-calm] .fx-layer{display:none!important}
+html[data-calm] #calmBtn{background:var(--good-bg);box-shadow:inset 0 0 0 2px var(--good)}
 </style>
 </head>
 <body>
@@ -2093,6 +2098,7 @@ body.fx-tickpad{padding-bottom:32px}
     <button class="hud-stat" id="hudGoal" aria-label="Today's goal. Open progress"><svg class="goalring" viewBox="0 0 30 30"><circle class="ring-bg" cx="15" cy="15" r="12" style="stroke-width:4"/><circle class="ring-fg" id="hudGoalRing" cx="15" cy="15" r="12" style="stroke-width:4" stroke-dasharray="75.4" stroke-dashoffset="75.4"/></svg><span><span id="hudGoalN">0/30</span><span class="lab">today</span></span></button>
     <div class="combo" id="combo" aria-live="polite"></div>
     <button class="iconbtn focusbtn" id="focusBtn" aria-label="Start a 25-minute focus session" title="Focus timer: 25 minutes">🎯</button>
+    <button class="iconbtn" id="calmBtn" aria-pressed="false" aria-label="Calm mode: fewer animations, sounds and pop-ups" title="Calm mode">🌿</button>
     <button class="iconbtn" id="soundBtn" aria-label="Mute sounds">🔊</button>
   </div>
 
@@ -3272,12 +3278,13 @@ function lvlFor(xp){ let n=1; while(n<MAX_LVL && xp>=lvlStart(n+1)) n++; return 
 function rankFor(n){ let r=RANKS[0][1]; RANKS.forEach(([l,name])=>{ if(n>=l) r=name; }); return r; }
 const comboMult = () => combo>=20?3 : combo>=10?2 : combo>=5?1.5 : 1;
 const knownTotal = () => Object.values(store.p).filter(v=>v==="k").length;
-const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// 🌿 calm mode (G.calm) counts as reduced motion everywhere: no confetti, floaters or theme effects
+const reduced = () => !!G.calm || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---- sound ---- */
 let actx;
 function tone(f,d,type="sine",t0=0,vol=.07){
-  if(!G.sound) return;
+  if(!G.sound || G.calm) return;
   try{
     actx = actx || new (window.AudioContext||window.webkitAudioContext)();
     const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+t0;
@@ -3327,7 +3334,7 @@ function floater(text, el, cls=""){
   document.body.appendChild(f); setTimeout(()=>f.remove(),1200);
 }
 function toast(icon,title,sub="",force=false){
-  if(!force && typeof focusOn==="function" && focusOn()) return;   // focus mode pauses pop-ups
+  if(!force && (G.calm || (typeof focusOn==="function" && focusOn()))) return;   // focus mode and calm mode pause pop-ups
   const w=$("#toasts"), t=document.createElement("div"); t.className="toast"; t.setAttribute("role","status");
   t.innerHTML=`<span class="ti">${icon}</span><div><b>${esc(title)}</b>${sub?`<span>${esc(sub)}</span>`:""}</div>`;
   w.appendChild(t); while(w.children.length>2) w.firstChild.remove();
@@ -4023,9 +4030,11 @@ function fxSync(){ const k=document.documentElement.dataset.skin||"", want=(["fo
 new MutationObserver(fxSync).observe(document.documentElement,{attributes:true, attributeFilter:["data-skin"]});
 setTimeout(fxSync,0);
 function applySkin(){ if(G.trial && Date.now()>=G.trial.until){ if(G.skin===G.trial.k){ G.skin=G.trial.prev||""; setTimeout(()=>toast("🎨","Your 24-hour theme has ended","Open tomorrow's mystery box for another prize!",true),1500); } delete G.trial; save(); }
-  const k=G.skin||""; const th=THEMES.find(t=>t.k===k); if(k && th && themeOpen(th)) document.documentElement.dataset.skin=k; else delete document.documentElement.dataset.skin;
+  const k=G.skin||""; const th=THEMES.find(t=>t.k===k); if(k && th && themeOpen(th) && !G.calm) document.documentElement.dataset.skin=k; else delete document.documentElement.dataset.skin;
+  if(G.calm) document.documentElement.dataset.calm="1"; else delete document.documentElement.dataset.calm;
   try{ cdStrip(); }catch(e){} try{ mjSync(); }catch(e){} }
-applySkin();
+// some themes are checked by functions defined further down the page, so if that fails here, apply the theme again once everything has loaded
+try{ applySkin(); }catch(e){ setTimeout(()=>{ try{ applySkin(); fxSync(); }catch(_){} },0); }
 
 /* ---- HUD ---- */
 function ring(r,frac){ const c=2*Math.PI*r; return `stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-Math.min(1,frac))).toFixed(1)}"`; }
@@ -4050,6 +4059,10 @@ function renderHud(){
   if(typeof renderPlan==="function") renderPlan();
 }
 $("#soundBtn").onclick=()=>{ G.sound=!G.sound; save(); renderHud(); if(G.sound) sfx("ok"); };
+function calmSync(){ const b=$("#calmBtn"); if(b){ b.setAttribute("aria-pressed", G.calm?"true":"false"); b.title=G.calm?"Calm mode is on. Tap to switch it off":"Calm mode"; } }
+$("#calmBtn").onclick=()=>{ G.calm=!G.calm; save(); track("calm", G.calm?"on":"off"); applySkin(); try{ fxSync(); }catch(e){} calmSync(); renderHud(); try{ renderPlan(); }catch(e){}
+  toast("🌿", G.calm?"Calm mode on":"Calm mode off", G.calm?"No animations, sounds or pop-ups, plain colours and a simpler home page. Tap 🌿 again to switch it off.":"Animations, sounds and themes are back.", true); };
+calmSync();
 $("#hudLvl").onclick=()=>goTab("trophies","progress");
 $("#hudGoal").onclick=()=>goTab("trophies","progress");
 
@@ -6747,8 +6760,9 @@ function renderPlan(){
       out.push(`<button class="nudge-card" id="planRemind"><span class="nc-ic">⏰</span><span><b>${G.remind?"Reminder set for "+esc(G.remind):"Remind me daily"}</b><small>${G.remind?"Tap to change the time":"Add a 10-minute reminder to your calendar"}</small></span></button>`);
       // keep the page calm: show at most two cards that need doing now; everything else folds into "More for today"
       const cards=out.filter(Boolean), QUIET=/nc-tip|id="planTTMake"|wk-dot|id="planBoxLock"|id="planRemind"|nc-hol|nc-light|nc-fs|class-ch|nc-ny"><span class="nc-ic">🎯/;
-      const now=cards.filter(c=>!QUIET.test(c)).slice(0,2), rest=cards.filter(c=>!now.includes(c)), open=G.moreOpen===true;
-      return `${tipLineHTML()}<div class="plan-extra">${now.join("")}</div>${rest.length?`<button class="linkbtn plan-more" id="planMore" aria-expanded="${open}">${open?"Hide extras ▴":`✨ ${rest.length} more for today ▾`}</button><div class="plan-extra plan-rest" id="planRest" ${open?"":"hidden"}>${rest.join("")}</div>`:""}`; })()}`;
+      let now=cards.filter(c=>!QUIET.test(c)).slice(0,2), rest=cards.filter(c=>!now.includes(c)), open=G.moreOpen===true;
+      if(G.calm){ rest.unshift(...now.splice(0)); }
+      return `${G.calm?"":tipLineHTML()}<div class="plan-extra">${now.join("")}</div>${rest.length?`<button class="linkbtn plan-more" id="planMore" aria-expanded="${open}">${open?"Hide extras ▴":`✨ ${rest.length} more for today ▾`}</button><div class="plan-extra plan-rest" id="planRest" ${open?"":"hidden"}>${rest.join("")}</div>`:""}`; })()}`;
   const prc=$("#planReport"); if(prc) prc.onclick=openTermReport;
   const pt=$("#planTest"); if(pt) pt.onclick=()=>{ selectTopics([pt.dataset.t]); goTab("cards"); toast("👁️",`${TMAP[pt.dataset.t].name} selected`,"Flashcards are now on this topic. Good luck in the test!",true); };
   const m=$("#planMock"); if(m) m.onclick=()=>{ selectTopics(MOCK_TOPICS); toast("🎯","Mock topics selected","Everything except Language, thought & communication."); };
