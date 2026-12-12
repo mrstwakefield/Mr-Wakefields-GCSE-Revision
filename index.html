@@ -985,6 +985,7 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
 .save-more summary{cursor:pointer;font-weight:700}
 .save-more dt{font-weight:700;margin-top:10px}
 .save-more dd{margin:2px 0 0;color:var(--muted)}
+.demobar.tplay{background:linear-gradient(90deg,#1F6F5C,#2B8A9E)}.demobar .linkbtn{color:#fff}
 .demobar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;background:linear-gradient(90deg,#7B5BE0,#D6478F,#F39A3C);color:#fff;border-radius:16px;padding:10px 14px;margin:0 0 14px;font-size:15px;line-height:1.35}
 .demobar[hidden]{display:none}
 .demobar b{font-family:var(--display);font-size:17px}
@@ -2502,10 +2503,14 @@ const TEACHER = PROJ || /(^|[?&#])teacher\b/i.test(location.search+location.hash
 const DEMO_ASK = !TEACHER && /(^|[?&#])demo\b/i.test(location.search+location.hash);
 const DEMO = DEMO_ASK && (()=>{ try{ return sessionStorage.getItem("fount-teacher")==="1"; }catch(e){ return false; } })();
 if(DEMO_ASK && !DEMO) location.replace(location.pathname+"?teacher#demo");
-const KEY = DEMO ? "fount-demo-never-saved" : "rr-psych-gcse-v1";
+// Teacher play (index.html?play): a normal game, saved on this device under its own key, never counted in the anonymous stats. Needs the passcode first.
+const TPLAY_ASK = !TEACHER && !DEMO_ASK && /(^|[?&#])play\b/i.test(location.search+location.hash);
+const TPLAY = TPLAY_ASK && (()=>{ try{ return sessionStorage.getItem("fount-teacher")==="1"; }catch(e){ return false; } })();
+if(TPLAY_ASK && !TPLAY) location.replace(location.pathname+"?teacher#play");
+const KEY = DEMO ? "fount-demo-never-saved" : TPLAY ? "rr-psych-gcse-teacherplay" : "rr-psych-gcse-v1";
 let store = {p:{}, sel:TOPICS.map(t=>t.key), all:TOPICS.map(t=>t.key)};
 try{ const s = JSON.parse(localStorage.getItem(KEY)||"null"); if(s && s.p){ store.p = s.p; if(Array.isArray(s.sel)){ const seen=new Set(Array.isArray(s.all)?s.all:s.sel.concat([])); store.sel = [...new Set(s.sel.map(k=>k.startsWith("Issues and Debates")?"Issues and Debates part I":k))].filter(k=>TMAP[k]).concat(TOPICS.map(t=>t.key).filter(k=>!seen.has(k))); } } }catch(e){}
-function save(){ if(TEACHER || DEMO_ASK) return; try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
+function save(){ if(TEACHER || DEMO_ASK || (TPLAY_ASK && !TPLAY)) return; try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
 const status = id => store.p[id] || "";
 function topicPct(id){ const t=BY_ID[id].t, it=DATA.filter(x=>x.t===t); return it.filter(x=>status(x.id)==="k").length/it.length; }
 let lockToast=0;
@@ -3154,7 +3159,7 @@ function flag(k){ if(G.flags[k]) return; G.flags[k]=1; checkBadges(); save(); }
    No names, no logins, no progress codes. Off until ANALYTICS_URL is filled in. */
 const ANALYTICS_URL = "https://script.google.com/macros/s/AKfycbxYOYvCkZ9_7cUvtwZlptNa6HIGceFXp_MtJGnCt0fGi3Fb7YRBad25CysCIpaBI1cJng/exec";   // the Google Apps Script web-app URL (…/exec)
 const AN_KEY = "fount-an-q";
-const anOn = () => !!ANALYTICS_URL && !TEACHER && !DEMO && location.protocol!=="file:";
+const anOn = () => !!ANALYTICS_URL && !TEACHER && !DEMO && !TPLAY_ASK && location.protocol!=="file:";
 let AN = (()=>{ try{ const x=JSON.parse(localStorage.getItem(AN_KEY)||"null"); if(x && x.cards){ x.ev=x.ev||[]; return x; } }catch(e){} return {plays:{}, modes:{}, cards:{}, n:0, ev:[]}; })();
 // a fresh random ID for each visit (kept for reloads in the same tab only), so nothing links one visit to the next
 const AN_SESSION = (()=>{ try{ let s=sessionStorage.getItem("fount-an-s"); if(!s){ s=Math.random().toString(36).slice(2,10); sessionStorage.setItem("fount-an-s",s); } return s; }catch(e){ return Math.random().toString(36).slice(2,10); } })();
@@ -3196,8 +3201,8 @@ const repBtnHTML = (id, m) => canReport(id) ? `<button type="button" class="rep-
 let repOpen=null;
 /* ---- "Learn this one": after a wrong answer, a flashcard with the answer and explanation pops up ---- */
 let learnOpen=null; const LEARN_BACK={};
-/** Put a missed card back into the deck a few cards later (at most twice per card per session). */
-function learnAgain(id){ LEARN_BACK[id]=(LEARN_BACK[id]||0)+1; if(LEARN_BACK[id]>2) return false; deck.splice(Math.min(deck.length, pos+4), 0, id); return true; }
+/** Missed cards used to go back into the deck a few cards later. Now they don't: they come back on later days instead (see srsWrong). */
+function learnAgain(id){ return false; }   // a missed card no longer comes back later in the same deck: the 1/3/7-day comeback cards handle it on later days
 function closeLearn(){ if(!learnOpen) return; learnOpen.el.remove(); document.removeEventListener("keydown", learnOpen.key, true); learnOpen=null; }
 function openLearn(items, onDone, opts){
   opts=opts||{}; items=(items||[]).filter(d=>d && d.q && d.a); if(!items.length){ if(onDone) onDone(); return; }
@@ -6199,7 +6204,7 @@ function tLock(){
   $("#tPass").focus();
   $("#tForm").onsubmit=async e=>{ e.preventDefault();
     try{
-      if(await sha256hex($("#tPass").value)===TEACHER_HASH){ try{ sessionStorage.setItem("fount-teacher","1"); }catch(_){} if(/#demo\b/.test(location.hash)) location.href=location.pathname+"?demo"; else tMain(); }
+      if(await sha256hex($("#tPass").value)===TEACHER_HASH){ try{ sessionStorage.setItem("fount-teacher","1"); }catch(_){} if(/#demo\b/.test(location.hash)) location.href=location.pathname+"?demo"; else if(/#play\b/.test(location.hash)) location.href=location.pathname+"?play"; else tMain(); }
       else { $("#tErr").textContent="That passcode isn't right."; $("#tPass").select(); }
     }catch(err){ $("#tErr").textContent="This browser can't check the passcode here. Open the site over https (the normal web address)."; }
   };
@@ -6208,7 +6213,7 @@ function tMain(){
   let remembered=null; try{ remembered=localStorage.getItem(TKEY); }catch(e){}
   $("#teacherApp").innerHTML=`<div class="t-wrap">
     <div class="t-top"><h1 class="t-h">🎓 Teacher tools</h1><span class="spacer"></span>
-      <button class="btn" id="tProj">📽️ Projector mode</button><button class="btn ghost" id="tDoNow">🎯 Do now</button><a class="btn ghost" href="./?demo" target="_blank" rel="noopener" id="tDemo">🎓 Demo (all unlocked)</a><button class="btn ghost" id="tPrint">🖨️ Print</button><button class="btn ghost" id="tLockBtn">🔒 Lock</button></div>
+      <button class="btn" id="tProj">📽️ Projector mode</button><button class="btn ghost" id="tDoNow">🎯 Do now</button><a class="btn ghost" href="./?demo" target="_blank" rel="noopener" id="tDemo">🎓 Demo (all unlocked)</a><a class="btn ghost" href="./?play" target="_blank" rel="noopener" id="tPlay">🧑‍🏫 Play (not tracked)</a><button class="btn ghost" id="tPrint">🖨️ Print</button><button class="btn ghost" id="tLockBtn">🔒 Lock</button></div>
     <div class="box t-noprint"><h3>Paste progress codes <small>Students copy theirs from the Save tab</small></h3>
       <textarea id="tIn" placeholder="Paste one or many codes here. They can be mixed in with other text, e.g. copied from a Google Classroom thread."></textarea>
       <div class="card-actions"><button class="btn" id="tAdd">Add codes</button><button class="btn ghost" id="tClear">Clear all</button>
@@ -7650,8 +7655,11 @@ function demoFill(){
   const bar=$("#demobar"); bar.hidden=false;
   bar.innerHTML=`<b>🎓 Demo mode</b><span>Everything's unlocked so you can see what's waiting for you. Nothing here is saved.</span><a href="${esc(location.pathname)}">Exit demo</a>`;
 }
+function tplayBar(){ const bar=$("#demobar"); if(!bar) return; bar.hidden=false; bar.classList.add("tplay");
+  bar.innerHTML=`<b>🧑‍🏫 Teacher play</b><span>A normal game, saved on this device only. Nothing you do here counts in the class stats.</span><button class="linkbtn" id="tpReset">Start again</button><a href="${esc(location.pathname)}">Exit</a>`;
+  $("#tpReset").onclick=()=>{ if(!confirm("Wipe your teacher-play progress and start again from level 1?")) return; try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); }; }
 if(TEACHER){ startTeacher(); }
-else { if(DEMO) demoFill(); if(G.cardMode==="gap"||G.cardMode==="flip"){ cardMode=G.cardMode; document.querySelectorAll("[data-cm]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.cm===cardMode)); }
+else { if(DEMO) demoFill(); if(TPLAY) tplayBar(); if(G.cardMode==="gap"||G.cardMode==="flip"){ cardMode=G.cardMode; document.querySelectorAll("[data-cm]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.cm===cardMode)); }
   dateEggs(); checkStreak(); checkBadges(); save(); renderMeter(); renderChips(); newDeck(); renderQuiz(); renderHud(); renderArcade(); renderPlan(); renderEvents(); }
 
 $("#focusBtn").onclick=focusClick; if(G.focus && G.focus.end){ if(Date.now()>=G.focus.end) focusEnd(true); else { focusTimer=setInterval(focusTick,1000); focusBtnRender(); } }
