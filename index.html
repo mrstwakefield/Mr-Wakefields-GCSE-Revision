@@ -1191,11 +1191,22 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
 :root[data-skin="bday"] body{background-image:radial-gradient(circle,#FFC94D 0 3px,transparent 4px),radial-gradient(circle,#7FD1FF 0 3px,transparent 4px),radial-gradient(circle,#FF8AC2 0 3px,transparent 4px);background-size:90px 90px,130px 130px,70px 70px;background-position:0 0,40px 60px,20px 30px}
 :root[data-skin="bday"] .h1t{color:#D6267A}:root[data-skin="bday"] .h1t::after{content:" 🎂🎈"}
 :root[data-skin="retromrw"]{--paper:#008080;--card:#C0C0C0;--ink:#000000;--muted:#2B2B2B;--line:#808080;--soft:#D4D0C8;--good:#006400;--good-bg:#C8F0C8;--warn:#8B0000;--warn-bg:#F5C8C8;--body:Tahoma,Verdana,"MS Sans Serif",sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";--display:"Comic Sans MS","Chalkboard SE","Comic Neue",Verdana,sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"}
-:root[data-skin="missjones"]{--paper:#FBF7EC;--card:#FFFEFA;--ink:#1F2A44;--muted:#566079;--line:#D9D2C1;--soft:#F3EEDF;--good:#2F7D4F;--good-bg:#DDF2E3;--warn:#C0392B;--warn-bg:#FBE1DE}
-:root[data-skin="missjones"] body{background-color:#FBF7EC;background-image:linear-gradient(90deg,transparent 46px,#F2A6A6 46px,#F2A6A6 48px,transparent 48px),repeating-linear-gradient(180deg,transparent 0 31px,#CFE0F3 31px 32px)}
-:root[data-skin="missjones"] .h1t::after{content:" ✏️"}
-.mj-t{text-decoration:underline wavy #E0352B;text-decoration-thickness:1.5px;text-decoration-skip-ink:none;text-underline-offset:3px;cursor:pointer}
-.mj-t:hover{background:rgba(224,53,43,.1);border-radius:3px}
+.mj-layer{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.mj-layer .mjn{position:absolute;transform:rotate(var(--r));background:#FFF59D;color:#3A3A3A;padding:6px 10px 8px;border-radius:2px;box-shadow:2px 3px 6px rgba(0,0,0,.12);font:600 15px "Segoe Print","Bradley Hand","Comic Sans MS",cursive;opacity:.55;display:flex;flex-direction:column;align-items:center;line-height:1.2;animation:mjWob 7s ease-in-out infinite}
+.mj-layer .mjn s{text-decoration-color:#E04848;text-decoration-thickness:2px}.mj-layer .mjn b{color:#2E7D5B;font-weight:700}
+@keyframes mjWob{50%{transform:rotate(calc(var(--r) * -1)) translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.mj-layer .mjn{animation:none}}
+@media (max-width:560px){.mj-layer .mjn{font-size:12px;padding:4px 7px 5px}}
+:root[data-skin="missjones"]{--paper:#FFF8E7;--card:#FFFFFF;--ink:#2A2233;--muted:#6B6076;--line:#F0DFC0;--soft:#FFF0CC;--good:#2E7D5B;--good-bg:#DDF2E8;--warn:#C0392B;--warn-bg:#FBE1DE;color-scheme:light}
+:root[data-skin="missjones"] body{background-color:#FFF8E7;background-image:repeating-linear-gradient(180deg,transparent 0 29px,rgba(100,150,220,.16) 29px 30px)}
+:root[data-skin="missjones"] .top .h1t,:root[data-skin="missjones"] [role="tab"]{text-decoration:underline wavy #E04848;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-skip-ink:none}
+:root[data-skin="missjones"] .btn{background:#E04848;border-color:#E04848;color:#fff}:root[data-skin="missjones"] .btn.ghost{background:transparent;color:#C0392B}
+.top{position:relative}
+.mrw-say{position:absolute;left:min(60%,420px);top:-6px;z-index:20;max-width:260px;padding:10px 14px;border-radius:16px 16px 16px 4px;border:2px solid;font-weight:800;font-size:17px;line-height:1.2;box-shadow:0 8px 22px rgba(0,0,0,.2);pointer-events:none;animation:mrwPop 2.6s ease-out forwards}
+@keyframes mrwPop{0%{opacity:0;transform:translateY(10px) scale(.6)}10%{opacity:1;transform:translateY(0) scale(1.06)}16%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+@media (max-width:560px){.mrw-say{left:auto;right:0;top:-10px;max-width:70%}}
+@media (prefers-reduced-motion:reduce){.mrw-say{animation:none}}
+.mj-say{background:#FFF59D;border-color:#E04848;color:#2A2233;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive}
 :root[data-skin="retromrw"] .h1t{color:#FFFF00;text-shadow:2px 2px 0 #000}:root[data-skin="retromrw"] .h1t::after{content:" 📼"}
 :root[data-skin="retromrw"] .box,:root[data-skin="retromrw"] .card,:root[data-skin="retromrw"] .quiz-q{border-radius:0!important;border:1px solid #000;box-shadow:inset -2px -2px #808080,inset 2px 2px #FFFFFF}
 :root[data-skin="retromrw"] .btn{border-radius:0;background:#C0C0C0;color:#000;border:1px solid #000;box-shadow:inset -2px -2px #808080,inset 2px 2px #FFFFFF}
@@ -7150,6 +7161,7 @@ function themesHTML(){
     ${sealed.length?`<div class="box"><h3>🔒 Sealed secret themes <small>You found these in secret scrolls. Break the seal to unlock them</small></h3><div class="themes">${sealed.map(themeCard).join("")}</div></div>`:""}
     ${next.length?`<div class="box"><h3>⬆️ Coming up next <small>Level up, keep a daily streak going, or look out for festivals</small></h3><div class="themes">${next.map(themeCard).join("")}</div></div>`:""}
     <p style="text-align:right;margin:0">${faceBtn(2)}</p>
+    ${(G.flags||{}).missjones?"":`<p class="muted" style="text-align:center;font-size:15px">🔒 Secret: make a tpyo... I mean typo 😉 Misspell any word when you type.</p>`}
     ${hiddenSecrets?`<p class="muted" style="text-align:center;font-size:15px">✨ ${hiddenSecrets} more secret theme${hiddenSecrets===1?" is":"s are"} hidden in the 📜 Secret scrolls…</p>`:""}`;
 }
 function sealHTML(t){
@@ -7368,43 +7380,54 @@ function dialUp(){ if(!G.sound) return; try{
 { let n=0, tm=0; const h=document.querySelector(".top h1"); if(h) h.addEventListener("click",()=>{ n++; clearTimeout(tm); tm=setTimeout(()=>{ if(n===3) foundHush("necker","🎲 You flipped the cube!","Three taps and the Necker Cube theme is yours. Stare at a Necker cube and it flips between two shapes, because your brain can't decide which face is at the front. Same picture, two perceptions. Switch it on in Progress → Themes."); n=0; },900); }); }
 { let ts=[]; const b=$("#soundBtn"); if(b) b.addEventListener("click",()=>{ const now=Date.now(); ts=ts.filter(x=>now-x<3500); ts.push(now); if(ts.length>=6){ ts=[]; foundRetro(); } }); }
 function foundRetro(){ foundHush("retromrw","📼 Welcome to 1999","Connecting… kssshhhh… You've found Retro Mr W: a home page straight from the days of dial-up internet, floppy disks and waiting ten minutes for one picture to load. Switch it on in Progress → Themes. Best viewed at 800 × 600."); }
-/* ✏️ Miss Jones: make a typo (a misspelt word typed in the search box or a typed flashcard answer) to unlock a theme full of typos.
-   Typos only go in headings, buttons and labels, never in questions, answers or options. Tap a typo to fix it. */
-let MJ_VOCAB=null;
-function mjVocab(){ if(MJ_VOCAB) return MJ_VOCAB; MJ_VOCAB=new Set(); (typeof DATA!=="undefined"?DATA:[]).forEach(d=>{ (String(d.q)+" "+(Array.isArray(d.a)?d.a.join(" "):d.a)+" "+(d.why||"")).toLowerCase().replace(/[^a-z\s]/g," ").split(/\s+/).forEach(w=>{ if(w.length>=3) MJ_VOCAB.add(w); }); }); return MJ_VOCAB; }
-function mjIsTypo(w){ w=w.toLowerCase(); if(w.length<6 || !/^[a-z]+$/.test(w)) return false; const V=mjVocab(); if(V.has(w) || V.has(w.replace(/s$/,"")) || V.has(w+"s")) return false;
-  const AB="abcdefghijklmnopqrstuvwxyz", n=w.length;
-  for(let i=0;i<n-1;i++){ if(V.has(w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2))) return true; }      // swapped letters
-  for(let i=0;i<n;i++){ if(V.has(w.slice(0,i)+w.slice(i+1))) return true; }                    // an extra letter
-  for(let i=0;i<=n;i++) for(const c of AB){ if(V.has(w.slice(0,i)+c+w.slice(i))) return true; }  // a missing letter
-  for(let i=0;i<n;i++) for(const c of AB){ if(c!==w[i] && V.has(w.slice(0,i)+c+w.slice(i+1))) return true; }  // a wrong letter
+/* ✏️ Miss Jones (from the A level site): make a typo anywhere you type to unlock a theme full of them.
+   Typos only go in the site's own labels, never in questions, answers, options or explanations. */
+const MJ_MISS=["teh","pyschology","psycology","phsychology","psychlogy","pschology","psychologey","physcology","recieve","definately","seperate","becuase","beacuse","thier","untill","occured","enviroment","arguement","beleive","freind","alot","mispell","tpyo","miss jnoes"];
+const MJ_MISS_RE=new RegExp("(^|[^a-z])("+MJ_MISS.map(w=>w.replace(/ /g,"\\s+")).join("|")+")(?=[^a-z]|$)","i");
+let mjVoc=null; const mjChecked=new Set();
+function mjVocab(){ if(mjVoc) return mjVoc; mjVoc=new Set(); const add=t=>String(t||"").toLowerCase().replace(/[^a-z' -]+/g," ").split(/[\s-]+/).forEach(w=>{ w=w.replace(/^'+|'+$/g,"").replace(/'s$/,""); if(w.length>=3) mjVoc.add(w); });
+  try{ (typeof DATA!=="undefined"?DATA:[]).forEach(d=>Object.values(d).forEach(v=>{ if(typeof v==="string") add(v); else if(Array.isArray(v)) v.forEach(x=>typeof x==="string"&&add(x)); })); }catch(e){}
+  try{ add(document.body.innerText); }catch(e){}
+  add("about above after again against already although always another answer around because before being believe between both could different does doing during each early enough every example first friend going great having important instead little might never other people perhaps probably really received receive separate should since something still their there these thing think though thought through together tomorrow until very weather which while whole would write writing written wrong years yesterday");
+  return mjVoc; }
+function mjKnown(w){ const V=mjVocab(); if(V.has(w)) return true;
+  for(const [a,b] of [["ies","y"],["ied","y"],["ing",""],["ing","e"],["ed",""],["ed","e"],["es",""],["s",""],["ly",""],["er",""],["ers",""],["est",""],["ness",""],["ment",""]]) if(w.endsWith(a) && w.length-a.length>=3 && V.has(w.slice(0,-a.length)+b)) return true;
   return false; }
-function mjCheck(v, all){ if(TEACHER || DEMO || (G.flags||{}).missjones) return; const words=String(v||"").split(/[^A-Za-z]+/), ends=/[^A-Za-z]$/.test(v||"");
-  const done=all||ends ? words : words.slice(0,-1); if(done.some(mjIsTypo)) foundMissJones(); }
-document.addEventListener("input", e=>{ const t=e.target; if(t && (t.id==="search" || t.id==="flipIn")) mjCheck(t.value, false); }, true);
-document.addEventListener("change", e=>{ const t=e.target; if(t && (t.id==="search" || t.id==="flipIn")) mjCheck(t.value, true); }, true);
-document.addEventListener("keydown", e=>{ const t=e.target; if(e.key==="Enter" && t && (t.id==="search" || t.id==="flipIn")) mjCheck(t.value, true); }, true);
-function foundMissJones(){ foundHush("missjones","✏️ Yuo found Miss Jnoes!","You made a typo, and it unlocked the Miss Jones theme, where the whole site is full of tpyos too. Spot one? Tap it and it gets fixed. Fun fact: you probably read 'tpyo' as 'typo' without noticing. Your brain uses the first and last letters and what it expects to see: that's top-down processing, like perceptual set! Switch it on in Progress → Themes."); }
-const MJ_SEL="h2,h3,h4,summary,[role=tab],.nudge-card b,.nudge-card small,.tile span,.foot span,.btn,.muted,label,.sub";
-const MJ_SKIP=".card,.quiz-q,.learn-card,.opt,.opts,.optlist,.overlay,.wr-ov,.pc-overlay,#p-browse,#p-arcade,#p-quiz,input,textarea,select,script,style,.mj-t,svg";
-function mjBend(w){ const h=rcHash("mj"+w), n=w.length, i=1+h%(n-3), k=(h>>4)%3;
-  if(k===0) return w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2);   // swap two letters
-  if(k===1) return w.slice(0,i)+w[i]+w.slice(i);            // double a letter
-  return w.slice(0,i)+w.slice(i+1); }                        // drop a letter
-function mjApply(){ if(document.documentElement.dataset.skin!=="missjones") return;
-  document.querySelectorAll(MJ_SEL).forEach(el=>{ if(el.dataset.mj || el.closest(MJ_SKIP)) return; el.dataset.mj="1";
-    const tw=document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes=[]; while(tw.nextNode()) nodes.push(tw.currentNode);
-    nodes.forEach(nd=>{ if(!nd.parentElement || nd.parentElement.closest(MJ_SKIP)) return; const t=nd.nodeValue; let last=0, out=null;
-      t.replace(/[A-Za-z]{5,}/g,(w,at)=>{ if(rcHash("pick"+w)%3) return w; const b=mjBend(w); if(b===w) return w; out=out||document.createDocumentFragment();
-        out.appendChild(document.createTextNode(t.slice(last,at))); const sp=document.createElement("span"); sp.className="mj-t"; sp.dataset.ok=w; sp.textContent=b; sp.title="Miss Jones made a typo. Tap to fix it!"; out.appendChild(sp); last=at+w.length; return w; });
-      if(out){ out.appendChild(document.createTextNode(t.slice(last))); nd.parentNode.replaceChild(out, nd); } }); }); }
-function mjClear(){ document.querySelectorAll(".mj-t").forEach(sp=>sp.replaceWith(document.createTextNode(sp.dataset.ok))); document.querySelectorAll("[data-mj]").forEach(el=>delete el.dataset.mj); }
-let mjObs=null, mjT=0;
-function mjSync(){ const on=document.documentElement.dataset.skin==="missjones" && !TEACHER;
-  if(on){ if(!mjObs){ mjObs=new MutationObserver(()=>{ clearTimeout(mjT); mjT=setTimeout(mjApply,200); }); mjObs.observe(document.body,{childList:true,subtree:true}); } mjApply(); }
-  else if(mjObs || document.querySelector(".mj-t")){ if(mjObs){ mjObs.disconnect(); mjObs=null; } mjClear(); } }
-document.addEventListener("click", e=>{ const sp=e.target.closest && e.target.closest(".mj-t"); if(!sp) return; e.preventDefault(); e.stopPropagation();
-  sp.replaceWith(document.createTextNode(sp.dataset.ok)); sfx("tick"); G.st.mjFix=(G.st.mjFix||0)+1; save(); }, true);
+function mjTypo(w){ if(w.length<5 || mjKnown(w)) return false; const V=mjVocab(), L="abcdefghijklmnopqrstuvwxyz", near=c=>c.length>=4 && V.has(c);
+  for(let i=0;i<=w.length;i++){ if(i<w.length && near(w.slice(0,i)+w.slice(i+1))) return true; if(i<w.length-1 && near(w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2))) return true;
+    for(const c of L){ if(i<w.length && c!==w[i] && near(w.slice(0,i)+c+w.slice(i+1))) return true; if(near(w.slice(0,i)+c+w.slice(i))) return true; } }
+  return false; }
+function mjScan(txt){ if(MJ_MISS_RE.test(txt)) return true; const words=(String(txt).match(/[A-Za-z']+(?=[^A-Za-z']|$)/g)||[]).slice(-400);
+  const done=/[^A-Za-z']$/.test(txt)?words:words.slice(0,-1);
+  for(let w of done){ if(/^[A-Z]{2,}$/.test(w)) continue; w=w.toLowerCase().replace(/^'+|'+$/g,"").replace(/'s$/,""); if(mjChecked.has(w)) continue; mjChecked.add(w); if(mjTypo(w)) return true; }
+  return false; }
+function foundMissJones(){ if(TEACHER || DEMO || (G.flags||{}).missjones) return; setTimeout(()=>foundHush("missjones","✏️ Secert thmee unlokced: Miss Jones!","You made a typo, so you've unlocked a theme full of them. Find it in the 🎨 Themes tab."),600); }
+const mjField=t=>t && t.matches && t.matches("input[type=text],input[type=search],input:not([type]),textarea") && !t.matches("[id*=code i],[name*=code i],[placeholder*=code i],[id*=name i],[placeholder*=name i]");
+document.addEventListener("input",e=>{ const t=e.target; if(!mjField(t) || (G.flags||{}).missjones) return; try{ if(mjScan(t.value||"")) foundMissJones(); }catch(_){} }, true);
+document.addEventListener("keydown",e=>{ const t=e.target; if(e.key!=="Enter" || !mjField(t) || (G.flags||{}).missjones) return; try{ if(mjScan((t.value||"")+" ")) foundMissJones(); }catch(_){} }, true);
+const MJ_WORDS=[["Wakefield's","Wakefeild's"],["Fount","Foutn"],["Knowledge","Knowlegde"],["and Wisdom","adn Wisdom"],["Flashcards","Flashcrads"],["flashcards","flashcrads"],["Quiz","Quizz"],["Arcade","Arcdae"],["Browse","Brwose"],["Writing","Wrting"],["Progress","Progrses"],["progress","porgress"],["Squeaks","Sqeuaks"],["Planner","Plannner"],["Weak spots","Waek spots"],["Badges","Badegs"],["Badge","Bagde"],["Secret","Secert"],["Themes","Thmees"],["Theme","Thmee"],["Saves","Svaes"],["psychology","pyschology"],["revision","revison"],["Revision","Revison"],["revising","revisign"],["questions","quetsions"],["Questions","Quetsions"],["question","quesiton"],["Leaderboard","Leaderbaord"],
+ ["Start","Strat"],["Today's plan","Todya's plan"],["today","tdoay"],["Today","Tdoay"],["streak","straek"],["known","konwn"],["Hub","Hbu"],["Topics","Topcis"],["topics","topcis"],["Change","Chnage"],["Mistakes","Mistaeks"],["mistakes","mistaeks"],["All cards","All crads"],["Not known yet","Not konwn yet"],["Still learning","Stll learning"],["Multiple choice","Mutliple choice"],["Gap fill","Gap fll"],["Read first","Raed first"],["Shuffle","Shufle"],["Next","Nxet"],["Check","Chekc"],["Play","Paly"],["Show","Shwo"],["Open","Opne"],["Copy","Cpoy"],["Close","Colse"],["How it works","How it wroks"],["Keyboard shortcuts","Keybaord shortcuts"],["Parent mode","Parnet mode"],["Back up","Bakc up"],["Reset","Rseet"],["Calm mode","Clam mode"],["Level","Levle"],["menu","mneu"],["End game","End gmae"],["Daily","Dialy"],["Weekly","Weelky"],["Challenge","Challegne"],["Exam Skills","Exma Skills"],["Essay","Esasy"],["essay","esasy"],["unlocked","unlokced"],["Certificates","Certifictaes"],["Professor","Porfessor"],["Detective","Detecitve"],["Survival","Survivla"],["Connections","Connetcions"],["Timeline","Timelien"],["Escape","Escpae"],["Tennis","Tenis"],["Skeleton","Skeletno"],["Case File","Csae File"],["Psychle","Pyschle"],["Ready","Raedy"],["score","socre"],["Best","Bset"],["Your","Yuor"],["your","yuor"],["because","becuase"],["definitely","definately"],["receive","recieve"],["separate","seperate"],["which","wich"],["the ","teh "]].map(([a,b])=>[new RegExp("\\b"+a.replace(/[.*+?^${}()|[\]\\']/g,"\\$&").replace(/\\b$/,"")+(a.endsWith(" ")?"":"\\b"),"g"),b]);
+const MJ_SEL='.top .h1t, .top h1 > span:not(.h1t), [role="tab"], .btn, .linkbtn, .iconbtn, h2, h3, summary, .tile span, .foot a, .foot span, .nudge-card b, .startbtn, .seg button';
+const MJ_SKIP='.card, .opt, .opts, .optlist, .quiz-q, .learn-card, .stage, .card-q, .card-a, .overlay, .wr-ov, .pc-overlay, #p-browse, #p-arcade, #p-quiz, .share, input, textarea, select, [contenteditable], script, style, svg';
+function mjText(t){ let o=t; for(const [re,b] of MJ_WORDS) o=o.replace(re,b); return o; }
+function mjApply(on, root){ (root?[root,...root.querySelectorAll(MJ_SEL)].filter(e=>e.matches&&e.matches(MJ_SEL)):document.querySelectorAll(MJ_SEL)).forEach(el=>{
+  if(on){ if(el.closest(MJ_SKIP)) return; const label=el.textContent.replace(/\s+/g," ").trim(); let changed=false;
+    const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(n=>{ if(n.__mj!=null || (n.parentElement && n.parentElement.closest(MJ_SKIP))) return; const t=mjText(n.nodeValue); if(t!==n.nodeValue){ n.__mj=n.nodeValue; n.nodeValue=t; changed=true; } });
+    if(changed && !el.dataset.mj){ el.dataset.mj="1"; if(!el.hasAttribute("aria-label") && el.matches("button,a,[role=tab]")){ el.setAttribute("aria-label",label); el.dataset.mjAria="1"; } } }
+  else if(el.dataset.mj){ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); while(w.nextNode()){ const n=w.currentNode; if(n.__mj!=null){ n.nodeValue=n.__mj; delete n.__mj; } }
+    delete el.dataset.mj; if(el.dataset.mjAria){ el.removeAttribute("aria-label"); delete el.dataset.mjAria; } } }); }
+let mjObs=null, mjBusy=false, mjOn=false;
+function mjWatch(on){ if(mjObs){ mjObs.disconnect(); mjObs=null; } if(!on) return;
+  mjObs=new MutationObserver(ms=>{ if(mjBusy) return; mjBusy=true; try{ ms.forEach(m=>{ m.addedNodes.forEach(n=>{ if(n.nodeType===1) mjApply(true,n); else if(n.nodeType===3 && n.parentElement && n.parentElement.closest(MJ_SEL)) mjApply(true,n.parentElement.closest(MJ_SEL)); });
+    if(m.type==="characterData" && m.target.parentElement && m.target.__mj==null){ const el=m.target.parentElement.closest(MJ_SEL); if(el){ delete el.dataset.mj; mjApply(true,el); } } }); }catch(e){} mjBusy=false; });
+  mjObs.observe(document.body,{childList:true,subtree:true}); }
+function mjSync(){ const on=document.documentElement.dataset.skin==="missjones" && !TEACHER; if(on===mjOn) return; mjOn=on; try{ mjApply(on); mjWatch(on); }catch(e){} }
+const MJ_SAYS=["Oops, tpyo! It happens to the best of us.","Spelling is hard. Psychology is harder. You're doing both!","I meant to do that. 😅","Freudian slip? Or just fast fingers?","Teh. The. Close enough.","Retrieval practice: 10/10. Spelling: we'll work on it."];
+function topSay(txt,cls){ const top=document.querySelector(".top"); if(!top) return; top.querySelectorAll(".mrw-say").forEach(x=>x.remove()); const b=document.createElement("div"); b.className="mrw-say "+(cls||""); b.setAttribute("role","status"); b.textContent=txt; top.appendChild(b); setTimeout(()=>b.remove(),2800); }
+{ const h=document.querySelector(".top h1"); if(h) h.addEventListener("click",()=>{ if(document.documentElement.dataset.skin==="missjones") topSay(MJ_SAYS[Math.floor(Math.random()*MJ_SAYS.length)],"mj-say"); }); }
+THEME_FX.missjones={ start(el){ fxExtra('<div class="mj-layer">'+[["Knowlegde","Knowledge",6,14,-6],["recieve","receive",72,10,5],["pyschology","psychology",8,58,4],["teh","the",80,48,-8],["definately","definitely",60,80,3],["seperate","separate",14,86,-4],["Sorry, typo!","",44,30,6]].map(([a,b,l,t,r],i)=>`<span class="mjn" style="left:${l}%;top:${t}%;--r:${r}deg;animation-delay:${-i*1.7}s"><s>${a}</s>${b?`<b>${b}</b>`:""}</span>`).join("")+'</div>'); },
+  right(){ if(combo>0 && combo%5===0) toast("✏️",`${combo} in a row! Grate work`,"(Sorry. *Great work.)"); } };
 setTimeout(()=>{ try{ mjSync(); }catch(e){} }, 0);
 setTimeout(()=>{ try{ cdAuto(); resultsCheck(); bdaySkin(); cdStrip(); }catch(e){} }, 1300);
 // easter-egg triggers
@@ -7422,6 +7445,7 @@ document.addEventListener("keydown",e=>{
   else if(ends([..."stan"])) foundScroll("stan");
   else if(ends([..."romeo"]) && DEN_OPEN) foundRomeo();
   else if(ends([..."dialup"])) foundRetro();
+  else if(MJ_MISS.some(w=>keyBuf.join("").endsWith(w.replace(/ /g,"")))) foundMissJones();
 });
 const tapper=(el, n, ms, fn)=>{ if(!el) return; let ts=[]; el.addEventListener("click",()=>{ const now=Date.now(); ts=ts.filter(x=>now-x<ms); ts.push(now); if(ts.length>=n){ ts=[]; fn(); } }); };
 tapper(document.querySelector(".top h1"), 5, 2500, ()=>{ flag("stan"); foundScroll("title"); });
