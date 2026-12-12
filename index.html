@@ -3382,6 +3382,7 @@ function levelUp(n){ track("level_up", n);
 }
 
 /* ---- XP + streak core ---- */
+const xpHalfAt = () => Math.max(30, G.goal||30);   // full XP up to the daily goal, then half: daily beats cramming
 function addXP(n, el, label){
   if(n<=0) return;
   G.xp+=n;
@@ -3448,9 +3449,9 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified,
   if(gold && ok){ mult*=5; G.st.gold++; }
   if(mode==="arcade") mult*=gotdMult();   // game of the day: double XP
   if(mode==="cards" && wheelBoostOn()) mult*=2;   // the exercise wheel boost
-  const td0=G.hist[t]||0, tired = td0>=100 ? .25 : td0>=60 ? .5 : 1;   // spacing effect: big one-day sessions earn less
+  const td0=G.hist[t]||0, halfAt=xpHalfAt(), qtrAt=Math.max(100, halfAt+40), tired = td0>=qtrAt ? .25 : td0>=halfAt ? .5 : 1;   // spacing effect: full XP up to the daily goal (at least 30), then less
   const xp=Math.max(1, Math.round(base*mult*tired))+(review?5:0);
-  if(td0===60 || td0===100) setTimeout(()=>toast("😴", td0===60?"Your brain's getting tired":"Time for a rest!", td0===60?"60 answers today, so XP is halved from now. Short daily sessions beat cramming (the spacing effect). Come back tomorrow for full XP!":"100 answers today: XP is now a quarter. Your brain remembers far more from 10 minutes every day than from one huge session.", true), 400);
+  if(td0===halfAt || td0===qtrAt) setTimeout(()=>toast("😴", td0===halfAt?"Daily goal smashed!":"Time for a rest!", td0===halfAt?`${halfAt} answers today, so XP is halved from now. 10 minutes every day beats one big cram (the spacing effect). Come back tomorrow for full XP!`:`${qtrAt} answers today: XP is now a quarter. Your brain remembers far more from a little every day than from one huge session.`, true), 400);
   G.hist[t]=td0+1;
   if(ok && !unverified && td0<60) addCoins(1);   // coins for the den: the same 60-a-day cap as full XP
   if(td0===0) weekCheck();
@@ -7527,6 +7528,20 @@ function sessionSaveCheck(){
     $("#ndGo").onclick=()=>{ goTab("trophies","save"); setTimeout(()=>{ const b=$("#saveCopy"); if(b){ b.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"center"}); b.focus({preventScroll:true}); } },60); };
     $("#ndLater").onclick=()=>{ n.hidden=true; n.innerHTML=""; }; }
 }
+/* 😴 after a long session, Squeaks suggests stopping and coming back tomorrow (once a day, easy to ignore) */
+function restCheck(){
+  if(TEACHER || DEMO || G.restAt===today() || SESSION.base===null) return;
+  const done=(G.hist||{})[today()]||0, answered=done-SESSION.base, mins=(Date.now()-SESSION.start)/60000;
+  if(!(done>=xpHalfAt()+20 || (mins>=25 && answered>=30))) return;
+  const n=$("#nudge"); if(!n || !n.hidden) return;   // the save reminder goes first
+  G.restAt=today(); save(); n.hidden=false;
+  let art=""; try{ art=petSVG(petStage(),"sleepy",64,petKind()); }catch(e){}
+  n.innerHTML=`<span class="nd-ico nd-pet" aria-hidden="true">${art||"😴"}</span><span class="nd-txt"><b>Great session: ${answered} answers! 🧠</b> Your brain remembers more if you stop here and come back tomorrow. ${esc(G.pet.name||"Squeaks")} is having a little nap too.</span>
+    <button class="btn" id="ndRest">See you tomorrow 👋</button><button class="linkbtn" id="ndMore">Keep going</button>`;
+  const shut=()=>{ n.hidden=true; n.innerHTML=""; };
+  $("#ndRest").onclick=()=>{ shut(); toast("👋","See you tomorrow!",`${G.pet.name||"Squeaks"} will be waiting.`,true); };
+  $("#ndMore").onclick=shut; }
+setInterval(()=>{ try{ restCheck(); }catch(e){} }, 60000);
 setInterval(sessionSaveCheck, 60000);
 addEventListener("load",()=>{ SESSION.base=(G.hist||{})[today()]||0; });
 function markBackup(){ G.backupAt=today(); delete G.backupSnooze; save(); nudgeCheck(); }
