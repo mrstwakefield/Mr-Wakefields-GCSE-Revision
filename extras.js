@@ -99,7 +99,7 @@ function renderArcade(){
     head = win ? `<div class="boss-ico big">${B.icon}</div><p class="score" style="font-size:48px">Victory!</p><p class="muted">You defeated ${esc(B.name)}${arc.hard?" on 🔥 hard mode":""}${arc.lives===3?" without losing a life 👑":` with ${arc.lives} li${arc.lives>1?"ves":"fe"} left`}.</p>`
       : `<div class="boss-ico big" style="filter:grayscale(.2)">${B.icon}</div><p class="score" style="font-size:48px">Defeated</p><p class="muted">${esc(B.name)} survived with ${arc.hp}/${bossMax()} HP${arc.hard?" on hard mode":""}. “${esc(bossLine(B))}”</p>`; }
   area.innerHTML=`<div class="empty">${arc.best?`<div class="newbest">${arc.mode==="boss"?(arc.hard?"🔥 HARD MODE CLEARED":"⚔️ BOSS DEFEATED"):"🏆 NEW PERSONAL BEST"}</div>`:""}${arc.mode==="boss"?"":`<h3>${m.icon} ${m.name} over</h3>`}${head}
-    <p style="margin-top:10px">+${arc.xp} XP earned${arc.mode==="daily"?". Next Daily 10 in "+untilMidnight()+".":""}</p>${extra}
+    <p style="margin-top:10px">+${arc.xp} XP earned${arc.mode==="daily"?". Next Daily 10 in "+untilMidnight()+".":""}</p>${extra}${arc.mode==="daily"&&!G.remind&&!TEACHER?`<p><button class="btn ghost" id="arcRemind">⏰ Remind me to do this every day</button></p>`:""}
     ${arc.mode!=="daily"?`<button class="btn" id="arcAgain">${arc.mode==="boss"?(arc.hp<=0?"Fight again":"Rematch"):"Play again"}</button> `:""}${arc.mode==="boss"&&arc.hp<=0&&!arc.hard?`<button class="btn" id="arcHard" style="background:#E0533D;border-color:#E0533D">🔥 Rematch on hard mode</button> `:""}<button class="btn ghost" id="arcMenu">${arc.mode==="boss"?"All bosses":"Arcade menu"}</button>
     ${missed.length?`<ul class="results" style="margin-top:22px"><li style="padding-left:14px;background:none;border:0"><b>Learn from these:</b></li>${missed.slice(0,20).map(x=>{const d=x.item;return `<li class="no">${d.sc?`<div class="ans" style="margin:0 0 4px">${esc(d.sc)}</div>`:""}<b>${esc(d.def?"_____: "+d.def:d.q)}</b><div class="ans">${esc(d.def?d.term:d.a)}</div>${whyHTML(BY_ID[d.id]||d)}</li>`}).join("")}</ul>`:""}</div>`;
   const a=$("#arcAgain"); if(a) a.onclick=()=>arc.mode==="boss"?startBoss(arc.boss, arc.hard):startArc(arc.mode);
@@ -108,6 +108,7 @@ function renderArcade(){
   const c=$("#copyShare"); if(c) c.onclick=()=>{ navigator.clipboard && navigator.clipboard.writeText(shareText()).then(()=>{ c.textContent="Copied ✓"; }).catch(()=>{}); };
   const ns=$("#nativeShare"); if(ns) ns.onclick=()=>{ navigator.share({text:shareText()}).catch(()=>{}); };
   const bg=$("#boxGo"); if(bg) bg.onclick=()=>{ openBox(); bg.remove(); };
+  const rm=$("#arcRemind"); if(rm) rm.onclick=()=>openReminder();
 }
 function fmtTime(ms){ const s=Math.round(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
 function untilMidnight(){ const n=new Date(), m=new Date(n); m.setHours(24,0,0,0); const h=Math.floor((m-n)/36e5), mi=Math.floor((m-n)%36e5/6e4); return h?`${h}h ${mi}m`:`${mi}m`; }

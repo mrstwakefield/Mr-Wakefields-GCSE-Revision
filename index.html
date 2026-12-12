@@ -821,6 +821,7 @@ button.nudge-card{cursor:pointer}button.nudge-card:hover{border-color:var(--ink)
 .pet-acc{pointer-events:none}.ps-art{position:relative}.ps-acc{position:absolute;top:-2px;left:50%;transform:translateX(-50%);font-size:26px;line-height:1;display:block;cursor:pointer;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .box-sheet{text-align:center}.box-ic{font-size:64px;animation:boxPop .6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes boxPop{from{transform:scale(.2) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+.rem-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rem-chip{font:inherit;font-weight:700;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.rem-chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}.rem-btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
 .rem-row{display:flex;align-items:center;gap:10px;font-weight:600;margin:8px 0}.rem-row input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.nc-box,.box-ic{animation:none}}
 .learn-card{background:var(--card);color:var(--ink);border-radius:20px;max-width:520px;width:100%;padding:20px 22px;box-shadow:0 24px 70px rgba(0,0,0,.4);border-top:7px solid var(--c);display:grid;gap:10px;max-height:calc(100vh - 32px);overflow:auto;animation:lcPop .25s ease-out}
@@ -4352,7 +4353,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=66046ce822"); add("extras.js?v=220f07443f", true); }
+  add("content-extra.js?v=66046ce822"); add("extras.js?v=8513958b8c", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }
@@ -6584,19 +6585,30 @@ function openBox(){
 }
 function cycleAcc(){ if(!G.acc||!G.acc.own.length) return; const all=["",...G.acc.own], i=all.indexOf(G.acc.on); G.acc.on=all[(i+1)%all.length]; save(); petHud(); }
 function openReminder(){
-  const el=document.createElement("div"); el.className="rep-ov";
+  const el=document.createElement("div"); el.className="rep-ov"; const cur=G.remind||"19:00";
   el.innerHTML=`<div class="rep-sheet" role="dialog" aria-modal="true" aria-labelledby="remH"><h3 id="remH">⏰ Daily revision reminder</h3>
-    <p class="muted">This adds a 10-minute reminder to your phone or computer calendar, every day at the time you pick. Little and often beats cramming.</p>
-    <label class="rem-row">Remind me at <input type="time" id="remT" value="${esc(G.remind||"17:00")}"></label>
-    <p class="muted" style="font-size:13px">After you tap the button, open the file that downloads and choose “Add” or “Add all”.</p>
-    <div class="rep-foot"><button class="btn ghost" id="remX">Cancel</button><button class="btn" id="remGo">Add to my calendar</button></div></div>`;
+    <p class="muted">Your phone reminds you every day at the time you pick, and the reminder opens straight into the Daily 10. Little and often beats cramming.</p>
+    <div class="rem-chips" role="group" aria-label="Quick times">${[["16:00","4pm"],["17:00","5pm"],["18:00","6pm"],["19:00","7pm"],["20:00","8pm"]].map(([v,l])=>`<button class="rem-chip" data-rt="${v}" aria-pressed="${cur===v}">${l}</button>`).join("")}</div>
+    <label class="rem-row">Remind me at <input type="time" id="remT" value="${esc(cur)}"></label>
+    <div class="rem-btns"><button class="btn" id="remGo">📅 iPhone, Outlook or other calendar</button><button class="btn ghost" id="remG">Google Calendar (Android)</button></div>
+    <p class="muted" style="font-size:13px"><b>iPhone:</b> tap the first button, then “Add All”. <b>Android:</b> tap Google Calendar, then Save. Do this on your own phone at home, so the reminder goes where you'll see it.</p>
+    <div class="rep-foot"><button class="btn ghost" id="remX">Cancel</button></div></div>`;
   document.body.appendChild(el); const close=()=>el.remove(); el.onclick=e=>{ if(e.target===el) close(); }; el.querySelector("#remX").onclick=close;
-  el.querySelector("#remGo").onclick=()=>{ const t=(el.querySelector("#remT").value||"17:00").replace(":",""), d=today().replace(/-/g,""), url=location.origin+location.pathname;
+  const tIn=el.querySelector("#remT");
+  el.querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>{ tIn.value=b.dataset.rt; el.querySelectorAll("[data-rt]").forEach(x=>x.setAttribute("aria-pressed", x===b)); });
+  tIn.oninput=()=>el.querySelectorAll("[data-rt]").forEach(x=>x.setAttribute("aria-pressed", x.dataset.rt===tIn.value));
+  const link=()=>location.origin+location.pathname+"?daily", hm=()=>(tIn.value||"19:00").replace(":",""), d=today().replace(/-/g,"");
+  const done=how=>{ G.remind=tIn.value||"19:00"; save(); track("reminder_set", G.remind+" "+how); close(); renderPlan(); };
+  el.querySelector("#remGo").onclick=()=>{ const t=hm(), url=link();
     const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
     const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Fount//Daily revision//EN","BEGIN:VEVENT",`UID:fount-${Date.now()}-${Math.random().toString(36).slice(2,8)}@fount`,`DTSTAMP:${stamp}`,`DTSTART:${d}T${t}00`,"DURATION:PT10M","RRULE:FREQ=DAILY",
-      "SUMMARY:🧠 10 minutes on the Fount",`DESCRIPTION:Little and often beats cramming. ${url}`,`URL:${url}`,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Time for 10 minutes of psychology revision","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+      "SUMMARY:🧠 Daily 10 on the Fount",`DESCRIPTION:10 minutes of psychology. Little and often beats cramming. ${url}`,`URL:${url}`,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Time for today's Daily 10","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
     const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"})); a.download="fount-daily-reminder.ics"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000);
-    G.remind=el.querySelector("#remT").value; save(); track("reminder_set", G.remind); close(); toast("⏰","Reminder file downloaded","Open it to add the daily reminder to your calendar.",true); renderPlan(); };
+    done("ics"); toast("⏰","Reminder file downloaded","Open it and choose “Add All” to put the daily reminder in your calendar.",true); };
+  el.querySelector("#remG").onclick=()=>{ const t=hm(), m=+t.slice(0,2)*60+ +t.slice(2)+10, end=m>=1440?"2359":String(Math.floor(m/60)).padStart(2,"0")+String(m%60).padStart(2,"0");
+    const q=new URLSearchParams({action:"TEMPLATE", text:"🧠 Daily 10 on the Fount", details:"10 minutes of psychology. Little and often beats cramming.\n"+link(), dates:`${d}T${t}00/${d}T${end}00`, recur:"RRULE:FREQ=DAILY", ctz:"Europe/London"});
+    window.open("https://calendar.google.com/calendar/render?"+q.toString(),"_blank","noopener");
+    done("google"); toast("⏰","Google Calendar opened","Tap Save to add the daily reminder.",true); };
 }
 function fadingTopic(){ let best=null; TOPICS.forEach(t=>{ if(!taught(t.key)) return; const n=DATA.filter(d=>d.t===t.key && isDue(d.id)).length; if(n>=5 && (!best || n>best.n)) best={k:t.key, n}; }); return best; }
 function examNudge(days){
@@ -7676,6 +7688,7 @@ function tplayBar(){ const bar=$("#demobar"); if(!bar) return; bar.hidden=false;
 if(TEACHER){ startTeacher(); }
 else { if(DEMO) demoFill(); if(TPLAY) tplayBar(); if(G.cardMode==="gap"||G.cardMode==="flip"){ cardMode=G.cardMode; document.querySelectorAll("[data-cm]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.cm===cardMode)); }
   dateEggs(); checkStreak(); try{ streakRepair(); }catch(e){} checkBadges(); save(); renderMeter(); renderChips(); newDeck(); renderQuiz(); renderHud(); renderArcade(); renderPlan(); renderEvents(); }
+  if(/(^|[?&#])daily\b/i.test(location.search+location.hash)){ track("reminder_open",""); setTimeout(()=>{ try{ document.querySelectorAll(".overlay").forEach(o=>o.remove()); goTab("arcade"); startArc("daily"); }catch(e){} }, 400); }
 
 $("#focusBtn").onclick=focusClick; if(G.focus && G.focus.end){ if(Date.now()>=G.focus.end) focusEnd(true); else { focusTimer=setInterval(focusTick,1000); focusBtnRender(); } }
 $("#parentLink").onclick=()=>{ goTab("quiz"); setQuizMode("parent"); $("#parentArea").scrollIntoView({behavior:reduced()?"auto":"smooth"}); };
