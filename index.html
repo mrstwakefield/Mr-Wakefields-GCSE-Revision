@@ -3398,6 +3398,21 @@ function addXP(n, el, label){
 // Best guesses: check them against the school calendar and edit here.
 const HOLIDAYS = [["2026-12-18","2027-01-03"],["2027-02-13","2027-02-21"],["2027-03-27","2027-04-11"],["2027-05-29","2027-06-06"]];
 const isHoliday = d => HOLIDAYS.some(([a,b])=>d>=a && d<=b);
+/* One-off fix: from 5 to 10 Dec 2026 a bug broke the site for anyone using a Halloween, Bonfire or Christmas theme, so some streaks broke.
+   Rebuild the streak from the daily answer counts, treating those days (and school holidays) as protected. Runs once per student, until the end of January. */
+const BUG_DAYS=["2026-12-05","2026-12-10"];
+function streakRepair(){
+  if(TEACHER || DEMO || G.fixS1 || today()>"2027-01-31") return;
+  G.fixS1=1; const h=G.hist||{}, need=Math.min(G.goal||30,15), met=d=>(h[d]||0)>=need, safe=d=>(d>=BUG_DAYS[0] && d<=BUG_DAYS[1]) || isHoliday(d);
+  let n=0, latest="", d=new Date(today()+"T12:00:00");
+  if(!met(today())) d.setDate(d.getDate()-1);   // today isn't over yet, so it can't break the streak
+  for(let i=0;i<800;i++){ const k=ymd(d);
+    if(met(k)){ n++; if(!latest) latest=k; } else if(!safe(k)) break;
+    d.setDate(d.getDate()-1); }
+  if(n>G.streak && latest){ const old=G.streak; G.streak=n; G.last=latest; if(n>G.best) G.best=n;
+    try{ const tm=termNow(); G.tbest=G.tbest||{}; if(n>(G.tbest[tm.id]||0)) G.tbest[tm.id]=n; }catch(e){}
+    setTimeout(()=>toast("🔧",`Streak restored: ${n} days!`,`Sorry: a bug last week made the site look like it had wiped your progress. ${old?`Your streak was ${old}, it's`:"It's"} back to ${n} now.`,true),1200); }
+  save(); }
 function checkStreak(){
   if(!G.last) return;
   const gap=dayNum(today())-dayNum(G.last);
@@ -7660,7 +7675,7 @@ function tplayBar(){ const bar=$("#demobar"); if(!bar) return; bar.hidden=false;
   $("#tpReset").onclick=()=>{ if(!confirm("Wipe your teacher-play progress and start again from level 1?")) return; try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); }; }
 if(TEACHER){ startTeacher(); }
 else { if(DEMO) demoFill(); if(TPLAY) tplayBar(); if(G.cardMode==="gap"||G.cardMode==="flip"){ cardMode=G.cardMode; document.querySelectorAll("[data-cm]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.cm===cardMode)); }
-  dateEggs(); checkStreak(); checkBadges(); save(); renderMeter(); renderChips(); newDeck(); renderQuiz(); renderHud(); renderArcade(); renderPlan(); renderEvents(); }
+  dateEggs(); checkStreak(); try{ streakRepair(); }catch(e){} checkBadges(); save(); renderMeter(); renderChips(); newDeck(); renderQuiz(); renderHud(); renderArcade(); renderPlan(); renderEvents(); }
 
 $("#focusBtn").onclick=focusClick; if(G.focus && G.focus.end){ if(Date.now()>=G.focus.end) focusEnd(true); else { focusTimer=setInterval(focusTick,1000); focusBtnRender(); } }
 $("#parentLink").onclick=()=>{ goTab("quiz"); setQuizMode("parent"); $("#parentArea").scrollIntoView({behavior:reduced()?"auto":"smooth"}); };
