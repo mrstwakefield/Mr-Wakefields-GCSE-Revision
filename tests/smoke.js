@@ -79,6 +79,30 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
     const r = noErrors(s.errors) || (done ? "" : "The Daily 10 didn't record any answers"); await s.ctx.close(); return r;
   });
 
+  await check("Higher or Lower, Fill the Gap and Squeaks' Maze can be played to the end", async () => {
+    const s = await open(browser, { store: student() });
+    const click = sel => s.page.evaluate(sel => { document.querySelectorAll(".overlay").forEach(o => o.remove()); const b = document.querySelector(sel); if (b) { b.click(); return true; } return false; }, sel);
+    await s.page.evaluate(() => { goTab("arcade"); startArc("hilo"); });
+    for (let i = 0; i < 40 && await s.page.evaluate(() => arc.phase === "nx"); i++) { (await click("[data-nx]:not(:disabled)")) || (await click("#nxGo")); await s.page.waitForTimeout(80); }
+    const hilo = await s.page.evaluate(() => arc.phase);
+    await s.page.evaluate(() => startArc("gap"));
+    for (let i = 0; i < 40 && await s.page.evaluate(() => arc.phase === "nx"); i++) { (await click("#gapGive:not(:disabled)")) || (await click("#nxGo")); await s.page.waitForTimeout(80); }
+    const gap = await s.page.evaluate(() => arc.phase);
+    await s.page.evaluate(() => startArc("maze"));
+    for (let i = 0; i < 30 && await s.page.evaluate(() => arc.phase === "maze"); i++) { await s.page.evaluate(() => { document.querySelectorAll(".overlay").forEach(o => o.remove()); const b = document.querySelector(`[data-mz="${mz.cur.correct}"]:not(:disabled)`); if (b) b.click(); }); await s.page.waitForTimeout(2500); }
+    const maze = await s.page.evaluate(() => arc.phase);
+    const r = noErrors(s.errors) || [hilo !== "nxdone" && "Higher or Lower didn't finish", gap !== "nxdone" && "Fill the Gap didn't finish", maze !== "mazedone" && "the maze didn't finish"].filter(Boolean).join(", ");
+    await s.ctx.close(); return r;
+  });
+  await check("Team Battle on the projector", async () => {
+    const s = await open(browser, { query: "?projector" });
+    await s.page.click("[data-pmode=battle]"); await s.page.click("#pGo"); await s.page.waitForTimeout(200);
+    await s.page.keyboard.press("y"); await s.page.keyboard.press(" "); await s.page.waitForTimeout(200);
+    await s.page.click("#pWrong"); await s.page.keyboard.press("1"); await s.page.waitForTimeout(200);
+    const sc = await s.page.evaluate(() => P.scores.slice(0, 2).join(","));
+    const r = noErrors(s.errors) || (sc === "3,0" ? "" : "Scores were " + sc + " (expected 3,0)"); await s.ctx.close(); return r;
+  });
+
   console.log("\nSqueaks' den");
   await check("the den opens and every item can be placed and tapped", async () => {
     const s = await open(browser, { store: student() });

@@ -20,6 +20,7 @@ function bestLabel(k){
     : k==="match" ? ((st.mtBest||{}).mixed?`Mixed fastest: ${st.mtBest.mixed}s`:st.matchBest?`Fastest: ${st.matchBest}s`:"No time yet")
     : k==="flaw" ? (st.flawBest?`Best: ${st.flawBest}/16`:"No score yet")
     : k==="order" ? (st.orderBest?`Best: ${st.orderBest}/18`:"No score yet")
+    : k==="maze" ? (st.mazeBest?`Fastest: ${mzClock(st.mazeBest)}`:"No time yet")
     : k==="lab" ? (Object.keys(st.lab||{}).length?`${Object.keys(st.lab).length}/4 experiments tried`:"4 experiments to try")
     : NX_BEST[k] ? (st[NX_BEST[k]]?`Best: ${st[NX_BEST[k]]}/${NX_ROUNDS[k]*NX_PTS[k]}`:"No score yet")
     : k==="fix" ? (mistakeCount()?`${mistakeCount()} mistake${mistakeCount()===1?"":"s"} to fix`:"Nothing to fix right now 🎉")
@@ -142,6 +143,7 @@ function startArc(mode){ anPlay("arcade:"+mode); try{ pmNote({game:mode}); }catc
   if(modeLock(mode)){ toast("🔒",`${MODES[mode].name} isn't in your games yet`, modeLock(mode), true); return; }
   if(mode==="flaw"||mode==="order") return gmStart(mode);
   if(mode==="match") return mtStart();
+  if(mode==="maze") return mzStart();
   if(mode==="swipe") return swStart();
   if(mode==="which") return wsStart();
   if(mode==="psychle") return psyStart();
@@ -815,6 +817,8 @@ function nxRender(){
       <div class="ord-pool">${it.pool.filter(p=>!nx.picked.includes(p.i) && !(it.gone||[]).includes(p.i)).map(p=>`<button class="opt ord-step" data-tdee="${p.i}"><span>${esc(p.s)}</span></button>`).join("")}</div>
       <p class="muted ord-tip">Tap Term, Define, Evidence, Explain in order. Two of the sentences don't belong in an evaluation paragraph.</p><div id="nxFb" class="gapfb" aria-live="polite"></div></div>`+nxQuit;
     a.querySelectorAll("[data-tdee]").forEach(b=>b.onclick=()=>nxTdee(+b.dataset.tdee, b));
+  } else if(k==="hilo"){ a.innerHTML=nxTop()+hiloRender(it)+nxQuit;
+  } else if(k==="gap"){ a.innerHTML=nxTop()+gapRender(it)+nxQuit; gapWire(it);
   } else if(k==="synoptic"){
     const l=it.l;
     a.innerHTML=nxTop()+`<div class="quiz-q" style="--c:${TMAP[l[0]].c}"><div class="tag">🔗 Synoptic links <span class="muted">${esc(TMAP[l[0]].name)}</span></div>
@@ -832,6 +836,9 @@ function nxPick(i, btn){
   else if(k==="odd"||k==="synoptic"){ ok=i===it.correct; pts=ok?NX_PTS[k]:0; why=k==="odd"?it.why:it.l[4]; topic=k==="odd"?it.topic:"Exam skills";
     btns.forEach((b,j)=>{ b.disabled=true; b.classList.add(j===it.correct?"right":j===i?"wrong":"dim"); });
     nx.log.push({t:k==="odd"?it.prompt:it.l[1], ok, ans:k==="odd"?it.why:`${it.l[3]}: ${it.l[4]}`}); }
+  else if(k==="hilo"){ ok=i===it.correct; pts=ok?1:0; topic=it.f[0]; why=it.f[5];
+    btns.forEach((b,j)=>{ b.disabled=true; b.classList.add(j===it.correct?"right":j===i?"wrong":"dim"); });
+    nx.log.push({t:it.f[1], ok, ans:it.f[5]}); }
   else if(k==="examiner"){ const real=it[5], d=Math.abs(i-real); pts=d===0?3:d===1?1:0; ok=d===0;
     btns.forEach((b,m)=>{ b.disabled=true; if(m===real) b.classList.add("good"); else if(m===i) b.classList.add("warn-b"); });
     why=`<b>The examiner gave ${real}/${it[2]}.</b> ${esc(it[6])}`; nx.log.push({t:it[1], ok, ans:`${real}/${it[2]}: ${it[6]}`}); }
@@ -871,6 +878,239 @@ document.addEventListener("keydown",e=>{
   if(nx.kind==="examiner" && /^[0-9]$/.test(e.key)){ const b=document.querySelector(`[data-nx="${e.key}"]:not(:disabled)`); if(b){ e.preventDefault(); b.click(); } return; }
   const oi=optKey(e.key); if(oi<0) return; const b=document.querySelector(`[data-nx="${oi}"]:not(:disabled)`); if(b && nx.kind!=="examiner"){ e.preventDefault(); b.click(); }
 });
+
+/* ================= HIGHER OR LOWER: the key numbers from the studies ================= */
+// [topic, question, lowest true value, highest true value, how to show a number (# = the number), explanation]
+const HILO = [
+  ["Memory","Miller: how many items can short-term memory hold, on average?",7,7,"# items","Miller found STM holds about 7 ± 2 items (5–9)."],
+  ["Memory","Without rehearsal, short-term memory lasts up to about how many seconds?",18,30,"# seconds","STM lasts about 18–30 seconds unless the information is rehearsed."],
+  ["Memory","Bahrick et al. (1975): about how many people took part?",400,400,"# people","About 400 people aged 17–74 were tested on faces and names from their school yearbooks."],
+  ["Memory","Bahrick et al.: how accurate was face recognition within 15 years of leaving school?",90,90,"#%","90% accurate within 15 years, and still 70–80% after 48 years."],
+  ["Memory","How many students were in Bartlett's War of the Ghosts sample?",20,20,"# students","20 Cambridge University students: a small, biased sample."],
+  ["Memory","Godden and Baddeley: how many divers took part?",18,18,"# divers","18 divers learned words on the beach or 10 feet underwater."],
+  ["Memory","Godden and Baddeley: how many words did the divers learn?",36,36,"# words","36 unrelated words, learned and recalled on land or underwater."],
+  ["Memory","Loftus and Pickrell: what % recalled the false 'lost in the mall' story?",25,25,"#%","25% (6 of 24) recalled the false memory fully or partly."],
+  ["Memory","How many participants were in Loftus and Pickrell's study?",24,24,"# participants","24 participants read four childhood stories: three true and one false."],
+  ["Memory","McGeoch and McDonald: how many participants were there?",12,12,"# participants","12 participants learned a list of 10 words to 100% accuracy."],
+  ["Perception","Bruner and Minturn: what % of people who saw letters first then saw a B?",92,92,"#%","92% saw a B after letters, and 83% saw 13 after numbers."],
+  ["Perception","Bruner and Minturn: what % of people who saw numbers first then saw 13?",83,83,"#%","83% saw 13 after numbers: what they expected shaped what they saw."],
+  ["Perception","How many participants were in Bruner and Minturn's study?",24,24,"# participants","24 university student volunteers, split into two groups (independent measures)."],
+  ["Perception","McGinnies' taboo words study: how many students took part?",16,16,"# students","Only 16 students, so the sample may not represent everyone."],
+  ["Perception","Gilchrist and Nesberg: how many seconds was each food slide shown for?",15,15,"# seconds","Each of the four meal slides was shown for 15 seconds."],
+  ["Perception","Gilchrist and Nesberg: how many hours did participants go without food?",20,20,"# hours","Up to 20 hours, which people rarely do in real life (low mundane realism)."],
+  ["Perception","How old were the babies in Gibson and Walk's visual cliff study?",6,6,"# months","About 6 months old, so they may already have learned depth perception."],
+  ["Social influence","Asch: how many confederates were in each group?",7,8,"# confederates","7–8 confederates, with just one real participant."],
+  ["Social influence","Asch: how many of the 18 trials were critical trials?",12,12,"# trials","12 of the 18 trials were critical: the confederates all gave the same wrong answer."],
+  ["Social influence","Asch: what was the average conformity rate on the critical trials?",36.8,36.8,"#%","36.8% on average."],
+  ["Social influence","Asch: what % of participants conformed at least once?",75,75,"#%","75% conformed at least once, and 25% never did."],
+  ["Social influence","Asch: what % of participants never conformed?",25,25,"#%","25% never conformed, and only 5% conformed every time."],
+  ["Social influence","Asch: with only 2 confederates, what was the conformity rate?",13.6,13.6,"#%","13.6% with 2 confederates, rising to 31.8% with 3."],
+  ["Social influence","Milgram: how many participants were there?",40,40,"# men","40 American men aged 20–50, recruited by newspaper adverts."],
+  ["Social influence","Milgram: what % went all the way to 450 volts?",65,65,"#%","65% gave the full 450V shock."],
+  ["Social influence","Milgram: what % went up to at least 300 volts?",100,100,"#%","100%: every participant went to at least 300V."],
+  ["Social influence","Piliavin: how often was the victim with a cane helped?",95,95,"#%","95% of the time, compared with 50% for the 'drunk' victim."],
+  ["Social influence","Piliavin: how often was the 'drunk' victim helped?",50,50,"#%","50% of the time, compared with 95% for the victim with a cane."],
+  ["Social influence","Latané's social loafing study: how many students took part?",84,84,"# students","84 male students shouted alone, in pairs or in groups of six."],
+  ["Development","At what age does Piaget's concrete operational stage begin?",7,7,"age #","Concrete operational: 7–11 years."],
+  ["Development","At what age does Piaget's formal operational stage begin?",11,11,"age #","Formal operational: 11 years and over."],
+  ["Development","From about how many months old does object permanence develop?",8,8,"# months","From about 8 months, in the sensorimotor stage."],
+  ["Development","Hughes' policeman doll study: what % of children could hide the doll?",90,90,"#%","90% of children aged 3½–5, so young children may be less egocentric than Piaget thought."],
+  ["Development","How many children took part in Hughes' study?",30,30,"# children","30 children aged 3½–5 from Edinburgh."],
+  ["Development","McGarrigle and Donaldson: what % conserved when naughty teddy changed the row?",62,62,"#%","62% with naughty teddy, compared with 16% when the adult changed it."],
+  ["Development","McGarrigle and Donaldson: what % conserved when the adult changed the row?",16,16,"#%","Only 16%, compared with 62% with naughty teddy."],
+  ["Development","McGarrigle and Donaldson: how many children took part?",80,80,"# children","80 children aged 4–6 from Edinburgh."],
+  ["Development","How many learning styles did Coffield (2004) find?",71,71,"#","71: a strong criticism of the idea that we each have one learning style."],
+  ["Development","How many students were in Dweck's growth mindset study?",48,48,"# students","48 underachieving 12–13-year-olds."],
+  ["Development","By which week of pregnancy has the cerebellum formed?",15,15,"week #","By the 15th week of pregnancy."],
+  ["Language, thought & communication","Bees do the round dance when food is closer than about how many metres?",100,100,"# m","Under about 100 m: round dance. Further away (about 100–350 m): waggle dance."],
+  ["Language, thought & communication","Over about how many years did von Frisch study bees?",20,20,"# years","About 20 years, with over 1,000 observations."],
+  ["Brain & neuropsychology","How many patients did Penfield study?",1000,1000,"# patients","Over 1,000 patients, all with epilepsy."],
+  ["Brain & neuropsychology","Penfield: in about what % of patients did the interpretive cortex respond?",8,8,"#%","About 8%."],
+  ["Brain & neuropsychology","How many participants were in Tulving's 'gold' memory study?",6,6,"# participants","Just 6, including Tulving himself and his wife."],
+  ["Brain & neuropsychology","How many trials did each participant do in Tulving's study?",8,8,"# trials","8 trials: 4 episodic and 4 semantic."],
+  ["Psychological problems","About 1 in how many adults in England has a common mental health problem?",6,6,"1 in #","About 1 in 6."],
+  ["Psychological problems","For a depression diagnosis (ICD), symptoms must last at least how many weeks?",2,2,"# weeks","At least 2 weeks continuously."],
+  ["Psychological problems","How many participants were in Wiles et al.'s CoBalT trial?",469,469,"# participants","469 participants."],
+  ["Psychological problems","Wiles: what % of those given CBT and drugs had their symptoms more than halved?",46.1,46.1,"#%","46.1%, compared with 21.6% on drugs alone."],
+  ["Psychological problems","Wiles: what % of those given drugs alone had their symptoms more than halved?",21.6,21.6,"#%","21.6%, compared with 46.1% when CBT was added."],
+  ["Psychological problems","How many items are on the Beck Depression Inventory?",21,21,"# items","21 items."],
+  ["Psychological problems","Kaij: what % concordance for alcohol abuse did MZ twins have?",54.2,54.2,"#%","54.2% for MZ twins, compared with 28.3% for DZ twins."],
+  ["Psychological problems","Kaij: what % concordance for alcohol abuse did DZ twins have?",28.3,28.3,"#%","28.3%, compared with 54.2% for MZ twins."],
+  ["Psychological problems","How many pairs of twins did Kaij study?",174,174,"# pairs","174 pairs of male twins."],
+  ["Psychological problems","About how much does the UK spend on mental health each year (McCrone report)?",22,22,"£# billion","About £22 billion a year."],
+  ["Psychological problems","Walsh et al.: how many times more likely to be violent were people with serious mental illness?",4,4,"# times","About 4 times, but other factors such as substance abuse may explain the link."],
+];
+const hiloRound = x => x<10 ? Math.max(1, Math.round(x)) : x<100 ? Math.round(x/5)*5 : x<1000 ? Math.round(x/10)*10 : Math.round(x/100)*100;
+/** A number to compare with, comfortably above or below the real one (so there's only one right answer). */
+function hiloCut(f){ const [ , , lo, hi, fmt]=f, pct=/%/.test(fmt);
+  const tryDir=up=>{ const x=hiloRound(up ? lo*(.35+Math.random()*.25) : hi*(1.7+Math.random()*1.1)); if(up ? !(x<lo) : !(x>hi) || (pct && x>99)) return null; return x; };
+  const first=Math.random()<.5; let up=first, x=tryDir(up); if(x===null){ up=!first; x=tryDir(up); } return x===null ? null : {x, up}; }
+const hiloFmt = (fmt, n) => fmt.replace("#", n>=1000 ? n.toLocaleString("en-GB") : String(n));
+
+/* ================= FILL THE GAP: type the missing words ================= */
+// {answer|other accepted answers} marks each gap
+const CLOZE = [
+  ["Memory","The {multi-store|multistore} model was proposed by Atkinson and {Shiffrin}. Information moves from the sensory register to {short-term|short term|stm} memory, and stays there through {rehearsal|rehearsing}."],
+  ["Memory","Short-term memory holds about {7|seven} items and lasts up to about {30|thirty} seconds without rehearsal. It mainly encodes information {acoustically|acoustic|by sound}."],
+  ["Memory","Long-term memory mainly uses {semantic} encoding: storing information by its {meaning}."],
+  ["Memory","In a free recall task, words at the start of a list are remembered well (the {primacy} effect) and so are the last few words (the {recency} effect). Together this is the {serial position} effect."],
+  ["Memory","Bartlett's War of the {Ghosts} study suggests memory is {reconstructive}: people changed the story to fit their own {schemas|schema}."],
+  ["Memory","When old learning gets in the way of new learning, it is {proactive} interference. When new learning gets in the way of old learning, it is {retroactive} interference."],
+  ["Memory","Godden and Baddeley tested {divers} on land and underwater. Recall was best when the {context} at learning and recall was the same."],
+  ["Perception","Gregory's {constructivist} theory says perception is top-down: we use past {experience} to make a best guess about what we see."],
+  ["Perception","Gibson's direct theory says perception is {bottom-up|bottom up}. {Motion} parallax and optic {flow} give us information about depth and movement."],
+  ["Perception","Monocular depth cues need just one eye, for example height in {plane}, relative {size}, occlusion and linear {perspective}."],
+  ["Perception","Bruner and Minturn's ambiguous figure could be seen as the letter {B} or the number {13}. What people saw depended on what they {expected|expect|expectation}."],
+  ["Perception","Perceptual set is affected by culture, {motivation}, {emotion} and expectation."],
+  ["Development","Piaget's four stages are sensorimotor, {pre-operational|preoperational}, {concrete} operational and {formal} operational."],
+  ["Development","In the sensorimotor stage, babies develop object {permanence}. Pre-operational children are {egocentric}: they struggle to see things from someone else's point of view."],
+  ["Development","Hughes' {policeman} doll study found that 90% of children aged 3½–5 could hide the doll, suggesting Piaget {underestimated} young children."],
+  ["Development","In McGarrigle and Donaldson's 'naughty {teddy}' study, more children could {conserve} when the change looked like an accident."],
+  ["Development","Dweck says people with a {growth} mindset believe ability improves with effort, while people with a {fixed} mindset believe it can't change."],
+  ["Social influence","In Asch's line study, {75}% of participants conformed at least once. Conformity was lower when the task was {easier|easy} or when another person also {disagreed|dissented}."],
+  ["Social influence","In Milgram's study, {65}% of participants gave the full {450} volt shock, and every participant went to at least 300 volts."],
+  ["Social influence","Piliavin found that a victim with a {cane} was helped 95% of the time, but a {drunk} victim was helped only 50% of the time."],
+  ["Social influence","Losing your sense of personal identity in a crowd is called {deindividuation}. Putting in less effort when working in a group is called social {loafing}."],
+  ["Social influence","The more bystanders there are, the less likely anyone is to help, because of {diffusion} of {responsibility}."],
+  ["Social influence","A {uniform} is a visual symbol of authority, so it increases obedience. {Proximity} to the authority figure also affects obedience."],
+  ["Language, thought & communication","Von Frisch found that bees do a {round} dance when food is close to the hive and a {waggle} dance when it is further away."],
+  ["Language, thought & communication","Piaget said that {thought} comes before language. Sapir and Whorf argued that {language} affects the way we think."],
+  ["Brain & neuropsychology","A neuron receives signals through its {dendrites|dendrite} and sends them along its {axon}. Chemical messengers called {neurotransmitters|neurotransmitter} cross the synapse."],
+  ["Brain & neuropsychology","The motor area is in the {frontal} lobe, the visual area is in the {occipital} lobe and the auditory area is in the {temporal} lobe."],
+  ["Brain & neuropsychology","The autonomic nervous system has two divisions: the {sympathetic} division triggers fight or flight, and the {parasympathetic} division calms the body down."],
+  ["Brain & neuropsychology","Penfield stimulated the brains of patients with {epilepsy}. Tulving used {PET} scans to compare episodic and semantic memories."],
+  ["Psychological problems","Kaij found a concordance rate for alcohol abuse of {54|54.2}% in MZ twins, compared with {28|28.3}% in DZ twins."],
+  ["Psychological problems","The biological explanation of depression links it to low levels of {serotonin}. Antidepressants called {SSRIs|ssri} increase it."],
+  ["Psychological problems","Wiles et al.'s CoBalT trial found that CBT plus {antidepressants|drugs|medication|antidepressant} worked better than drugs alone. Depression was measured with the {Beck} Depression Inventory."],
+];
+function clozeParse(c){ const parts=[], blanks=[]; c[1].split(/(\{[^}]+\})/).forEach(x=>{ if(/^\{/.test(x)){ const alts=x.slice(1,-1).split("|"); parts.push({b:blanks.length}); blanks.push(alts); } else if(x) parts.push({txt:x}); }); return {t:c[0], src:c[1], parts, blanks}; }
+/** Close enough? Spelling slips are fine for words (not for numbers). */
+function gapOK(v, alts){ const x=normT(v||""); if(!x) return false;
+  return alts.some(a=>{ const y=normT(a); if(x===y) return true; if(/\d/.test(y)) return false; const tol=y.length>=8?2:y.length>=5?1:0; return lev(x,y)<=tol; }); }
+
+NX_ROUNDS.hilo=8; NX_ROUNDS.gap=6;
+NX_PTS.hilo=1; NX_PTS.gap=3;
+NX_BEST.hilo="hiloBest"; NX_BEST.gap="gapBest";
+NX_BUILD.hilo = () => freshTake("hilo", HILO.filter(f=>taught(f[0]) && !heldItem(f[0], f[1])), NX_ROUNDS.hilo, f=>f[1]).map(f=>{ const c=hiloCut(f); return c && {f, x:c.x, up:c.up, correct:c.up?0:1}; }).filter(Boolean);
+NX_BUILD.gap = () => freshTake("gap", CLOZE.filter(c=>taught(c[0]) && !heldItem(c[0], c[1])), NX_ROUNDS.gap, c=>c[1]).map(c=>Object.assign(clozeParse(c), {pts:3, hints:0}));
+function hiloRender(it){
+  const [t,q, , ,fmt]=it.f;
+  return `<div class="quiz-q" style="--c:${TMAP[t].c}"><div class="tag">📊 Higher or lower <span class="muted">${esc(TMAP[t].name)}</span></div>
+    <div class="q">${esc(q)}</div><p class="hilo-vs">Higher or lower than <b>${esc(hiloFmt(fmt, it.x))}</b>?</p>
+    <div class="opts hilo-opts"><button class="opt" data-nx="0"><span class="k">A</span><span>⬆️ Higher</span></button><button class="opt" data-nx="1"><span class="k">B</span><span>⬇️ Lower</span></button></div><div id="nxFb" class="gapfb" aria-live="polite"></div></div>`; }
+function gapRender(it){
+  return `<div class="quiz-q" style="--c:${TMAP[it.t].c}"><div class="tag">✍️ Fill the gap <span class="muted" id="gapPts">${esc(TMAP[it.t].name)} · ${it.pts} point${it.pts===1?"":"s"} left</span></div>
+    <p class="gap-text">${it.parts.map(p=>p.txt!==undefined ? esc(p.txt) : `<input class="gap-in" data-b="${p.b}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:${Math.max(5, Math.min(18, it.blanks[p.b][0].length+2))}ch" aria-label="Gap ${p.b+1}">`).join("")}</p>
+    <div class="card-actions"><button class="btn" id="gapCheck">Check <kbd>Enter</kbd></button><button class="btn ghost" id="gapHint">💡 Hint (−1)</button><button class="linkbtn" id="gapGive">Show me the answers</button></div>
+    <div id="nxFb" class="gapfb" aria-live="polite"></div></div>`; }
+function gapWire(it){
+  const ins=[...document.querySelectorAll(".gap-in")], fb=$("#nxFb");
+  const pts=()=>{ const e=$("#gapPts"); if(e) e.textContent=`${TMAP[it.t].name} · ${it.pts} point${it.pts===1?"":"s"} left`; };
+  const done=gave=>{ if(nx.locked) return; nx.locked=true;
+    ins.forEach(i=>{ const b=+i.dataset.b; if(!i.classList.contains("ok")){ i.value=it.blanks[b][0]; i.classList.add(gave?"shown":"ok"); } i.disabled=true; });
+    const p=gave?0:it.pts, ok=p>=2; nx.score+=p;
+    nx.xp+=answer({ok, el:$("#gapCheck"), mode:"arcade", topic:it.t});
+    nx.log.push({t:it.src.replace(/\{([^|}]+)[^}]*\}/g,"___"), ok:p===3, ans:it.src.replace(/\{([^|}]+)[^}]*\}/g,"$1")});
+    fb.innerHTML=(p===3?`<b style="color:var(--good)">✓ Perfect! +3</b>`:p?`<b style="color:var(--good)">✓ Done: +${p}</b>`:`<b style="color:var(--warn)">Here are the answers.</b> <span class="muted">Have another go at this one next time.</span>`)+`<div class="card-actions" style="margin-top:8px"><button class="btn" id="nxGo">${nx.i+1>=nx.items.length?"See results":"Next →"}</button></div>`;
+    ["gapCheck","gapHint","gapGive"].forEach(id=>{ const b=$("#"+id); if(b) b.disabled=true; });
+    $("#nxGo").onclick=()=>nxNext(0); $("#nxGo").focus({preventScroll:true}); };
+  const check=()=>{ if(nx.locked) return; let wrong=0, empty=0;
+    ins.forEach(i=>{ if(i.disabled) return; const b=+i.dataset.b; if(!i.value.trim()){ empty++; return; }
+      if(gapOK(i.value, it.blanks[b])){ i.classList.remove("bad"); i.classList.add("ok"); i.value=it.blanks[b][0]; i.disabled=true; }
+      else { wrong++; i.classList.remove("bad"); void i.offsetWidth; i.classList.add("bad"); } });
+    if(!wrong && !empty){ sfx("ok"); done(false); return; }
+    if(wrong){ it.pts=Math.max(0, it.pts-1); sfx("no"); pts(); fb.innerHTML=`<span style="color:var(--warn)">${wrong===1?"One gap isn't right yet":wrong+" gaps aren't right yet"}. Try again${it.pts?"":"… that's all the points used"}.</span>`; if(!it.pts){ setTimeout(()=>done(true), 900); return; } }
+    else fb.innerHTML=`<span class="muted">Fill in every gap, then check.</span>`;
+    const nxt=ins.find(i=>!i.disabled && (i.classList.contains("bad") || !i.value.trim())); if(nxt) nxt.focus(); };
+  ins.forEach((i,j)=>i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); const nxt=ins.slice(j+1).find(x=>!x.disabled && !x.value.trim()); if(nxt && i.value.trim()) nxt.focus(); else check(); } }));
+  $("#gapCheck").onclick=check;
+  $("#gapHint").onclick=()=>{ if(nx.locked) return; const i=ins.find(x=>!x.disabled && !gapOK(x.value, it.blanks[+x.dataset.b])); if(!i) return;
+    const a=it.blanks[+i.dataset.b][0], have=(i.dataset.h|0)+Math.max(1, Math.ceil(a.length/4)); i.dataset.h=have; i.value=a.slice(0, Math.min(a.length-1, have)); i.focus();
+    it.pts=Math.max(0, it.pts-1); it.hints++; pts(); if(!it.pts) setTimeout(()=>done(true), 900); };
+  $("#gapGive").onclick=()=>done(true);
+  setTimeout(()=>{ const f=ins.find(x=>!x.disabled); if(f) f.focus({preventScroll:true}); }, 50); }
+
+/* ================= SQUEAKS' MAZE: right answers open the path to the cheese ================= */
+const MZ_W=7, MZ_H=5, MZ_STEPS=10, MZ_PEN=5;
+const mz = {maze:null, path:[], stops:[], at:0, cell:0, wrong:0, right:0, t0:0, timer:null, cur:null, d:null, pool:[], log:[], xp:0, locked:false, moving:false};
+function mzGen(){ const W=MZ_W, H=MZ_H, key=(x,y)=>x+","+y, ek=(a,b)=>a<b?a+"|"+b:b+"|"+a, D=[[1,0],[-1,0],[0,1],[0,-1]];
+  for(let tries=0; tries<40; tries++){
+    const open=new Set(), seen=new Set([key(0,0)]), st=[[0,0]];
+    while(st.length){ const [x,y]=st[st.length-1], nb=shuffle(D).map(([dx,dy])=>[x+dx,y+dy]).filter(([a,b])=>a>=0&&b>=0&&a<W&&b<H&&!seen.has(key(a,b)));
+      if(!nb.length){ st.pop(); continue; } const [a,b]=nb[0]; seen.add(key(a,b)); open.add(ek(key(x,y),key(a,b))); st.push([a,b]); }
+    const prev={[key(0,0)]:""}, q=[[0,0]];
+    while(q.length){ const [x,y]=q.shift(); for(const [dx,dy] of D){ const a=x+dx, b=y+dy, k=key(a,b); if(a<0||b<0||a>=W||b>=H||k in prev||!open.has(ek(key(x,y),k))) continue; prev[k]=key(x,y); q.push([a,b]); } }
+    const path=[]; for(let k=key(W-1,H-1); k; k=prev[k]) path.unshift(k.split(",").map(Number));
+    if(path.length>=MZ_STEPS+5) return {open, path, ek, key}; }
+  return null; }
+function mzQ(){ if(!mz.pool.length){ const ok=unlockedNow(); mz.pool=shuffle(DATA.filter(d=>d.id<5000 && d.t!=="Exam skills" && taught(d.t) && ok(d) && !heldItem(d.t, d.q+" "+d.a) && d.q.length<=160)); }
+  mz.d=mz.pool.shift(); mz.cur=mcFor(mz.d); }
+function mzStart(){ anPlay("maze"); clearInterval(arc.timer); clearInterval(mz.timer); arc.phase="maze"; arc.mode="maze";
+  const g=mzGen(); if(!g){ arc.phase="menu"; renderArcade(); return; }
+  Object.assign(mz, {maze:g, path:g.path, at:0, cell:0, wrong:0, right:0, t0:Date.now(), log:[], xp:0, locked:false, moving:false, pool:[]});
+  mz.stops=Array.from({length:MZ_STEPS}, (_,j)=>Math.round((j+1)*(g.path.length-1)/MZ_STEPS));
+  resetCombo(); mzQ(); mzRender(); mz.timer=setInterval(mzTick, 250); arcToTop(); }
+const mzPos = (x,y) => [((4+(x+.5)*40)/(MZ_W*40+8)*100).toFixed(2)+"%", ((4+(y+.5)*40)/(MZ_H*40+8)*100).toFixed(2)+"%"];
+const mzSecs = () => Math.floor((Date.now()-mz.t0)/1000) + mz.wrong*MZ_PEN;
+const mzClock = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+function mzTick(){ const e=$("#mzTime"); if(!e || arc.phase!=="maze"){ clearInterval(mz.timer); return; } e.textContent=mzClock(mzSecs()); }
+function mzBoard(){ const {open, ek, key}=mz.maze, W=MZ_W, H=MZ_H, C=40, P=4;
+  let walls=""; for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const k=key(x,y), X=P+x*C, Y=P+y*C;
+    if(x<W-1 && !open.has(ek(k,key(x+1,y)))) walls+=`M${X+C} ${Y}v${C}`; if(y<H-1 && !open.has(ek(k,key(x,y+1)))) walls+=`M${X} ${Y+C}h${C}`; }
+  const trail=mz.path.slice(0, mz.cell+1).map(([x,y])=>`${P+x*C+C/2} ${P+y*C+C/2}`).join(" L");
+  const dots=mz.stops.slice(mz.at).map(i=>{ const [x,y]=mz.path[i]; return `<circle cx="${P+x*C+C/2}" cy="${P+y*C+C/2}" r="4" class="mz-stop"/>`; }).join("");
+  const [cx,cy]=mz.path[mz.cell], [ex,ey]=mz.path[mz.path.length-1];
+  return `<div class="mz-board"><svg viewBox="0 0 ${W*C+P*2} ${H*C+P*2}" aria-hidden="true"><rect x="${P}" y="${P}" width="${W*C}" height="${H*C}" rx="6" class="mz-floor"/>
+      ${trail?`<path d="M${trail}" class="mz-trail"/>`:""}${dots}<path d="${walls}" class="mz-wall"/><rect x="${P}" y="${P}" width="${W*C}" height="${H*C}" rx="6" class="mz-edge"/></svg>
+    <span class="mz-cheese" style="left:${mzPos(ex,ey)[0]};top:${mzPos(ex,ey)[1]}">🧀</span>
+    <span class="mz-rat" id="mzRat" style="left:${mzPos(cx,cy)[0]};top:${mzPos(cx,cy)[1]}">${petSVG(petStage(),"happy",34,petKind())}</span></div>`; }
+function mzRender(){ if(arc.phase!=="maze") return;
+  const d=mz.d, t=TMAP[d.t]||TMAP.Memory;
+  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🧀 Squeaks' Maze</span><span class="spacer"></span><span>⏱️</span><span class="big" id="mzTime">${mzClock(mzSecs())}</span><span class="big">${mz.at}/${MZ_STEPS}</span></div><div class="progressline"><i style="width:${mz.at/MZ_STEPS*100}%"></i></div>
+    ${mzBoard()}
+    <div class="quiz-q" style="--c:${t.c}"><div class="tag">${esc(t.name)} <span class="muted">· a wrong answer is a dead end (+${MZ_PEN}s)</span></div><div class="q">${esc(d.q)}</div>
+      <div class="opts">${mz.cur.opts.map((o,i)=>`<button class="opt" data-mz="${i}"><span class="k">${"ABCDEF"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div><div id="mzFb"></div></div>
+    <p style="text-align:right;margin-top:10px"><button class="linkbtn" id="arcQuit">End game</button></p>`;
+  document.querySelectorAll("[data-mz]").forEach(b=>b.onclick=()=>mzPick(+b.dataset.mz, b));
+  $("#arcQuit").onclick=()=>mzFinish(true); }
+function mzPlace(cell){ const r=$("#mzRat"); if(!r) return; const [l,t]=mzPos(cell[0],cell[1]); r.style.left=l; r.style.top=t; }
+function mzPick(i, btn){ if(mz.locked || arc.phase!=="maze") return; mz.locked=true;
+  const d=mz.d, ok=i===mz.cur.correct, btns=[...document.querySelectorAll("[data-mz]")];
+  btns.forEach((b,j)=>{ b.disabled=true; b.classList.add(j===mz.cur.correct?"right":j===i?"wrong":"dim"); });
+  trackMistake(d.id, ok); mz.xp+=answer({ok, el:btn, mode:"arcade", topic:d.t}); if(!ok && status(d.id)!=="k") mark(d.id,"l");
+  mz.log.push({item:d, ok});
+  const rat=$("#mzRat");
+  if(ok){ mz.right++; const to=mz.stops[mz.at]; mz.at++; sfx("ok");
+    const step=()=>{ if(arc.phase!=="maze") return; if(mz.cell>=to){ if(mz.at>=MZ_STEPS){ mzFinish(false); return; } setTimeout(()=>{ mz.locked=false; mzQ(); mzRender(); }, 250); return; }
+      mz.cell++; mzPlace(mz.path[mz.cell]); setTimeout(step, reduced()?20:170); };
+    setTimeout(step, 300); return; }
+  // a dead end: Squeaks pops into a side passage (if there is one), bumps the wall and comes back
+  mz.wrong++; sfx("no"); const tm=$("#mzTime"); if(tm){ tm.textContent=mzClock(mzSecs()); floater("+"+MZ_PEN+"s", tm, "meh"); }
+  const {open, ek, key}=mz.maze, [x,y]=mz.path[mz.cell], onPath=new Set(mz.path.map(p=>key(...p)));
+  const side=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[x+dx,y+dy]).find(([a,b])=>open.has(ek(key(x,y),key(a,b))) && !onPath.has(key(a,b)));
+  if(rat){ if(side && !reduced()){ mzPlace([x+(side[0]-x)*.6, y+(side[1]-y)*.6]); setTimeout(()=>{ rat.classList.add("bump"); setTimeout(()=>{ rat.classList.remove("bump"); mzPlace([x,y]); }, 450); }, 260); } else { rat.classList.add("bump"); setTimeout(()=>rat.classList.remove("bump"), 450); }
+    rat.insertAdjacentHTML("beforeend", '<i class="mz-say">🚧 Dead end!</i>'); setTimeout(()=>{ const s=rat.querySelector(".mz-say"); if(s) s.remove(); }, 1400); }
+  const full=BY_ID[d.id]; $("#mzFb").innerHTML = full ? mcExplainHTML(full, mz.cur.opts[i]) : `<div class="why"><b>✓ Answer:</b> ${esc(mz.cur.opts[mz.cur.correct])}</div>`;
+  $("#mzFb").insertAdjacentHTML("beforeend", `<div class="card-actions" style="margin-top:8px"><button class="btn" id="mzNext">Try another path →</button></div>`);
+  $("#mzNext").onclick=()=>{ mz.locked=false; mzQ(); mzRender(); }; $("#mzNext").focus({preventScroll:true}); }
+function mzFinish(quit){ if(arc.phase!=="maze") return; clearInterval(mz.timer); arc.phase="mazedone";
+  const secs=mzSecs(), won=!quit && mz.at>=MZ_STEPS, best=won && (!G.st.mazeBest || secs<G.st.mazeBest);
+  track("game_finish", `maze: ${won?mzClock(secs):"ended early at "+mz.at+"/"+MZ_STEPS}, ${mz.wrong} dead ends`);
+  if(best) G.st.mazeBest=secs;
+  const bonus=won ? (20+(mz.wrong?0:10))*gotdMult() : 0; if(bonus){ mz.xp+=bonus; addXP(bonus,false); }
+  if(won){ confetti(best?220:120); sfx(best?"lvl":"badge"); }
+  checkBadges(); save();
+  const missed=mz.log.filter(x=>!x.ok);
+  $("#arcArea").innerHTML=`<div class="empty">${best?'<div class="newbest">🏆 NEW FASTEST TIME</div>':""}
+    ${won?`<div class="mz-win">${petSVG(petStage(),"happy",90,petKind())}<span>🧀</span></div><h3>${esc(petShort())} reached the cheese!</h3>`:`<h3>🧀 Squeaks' Maze</h3>`}
+    <p class="score">${won?mzClock(secs):`${mz.at}/${MZ_STEPS}`}</p><p class="muted">${won?`${mz.wrong} dead end${mz.wrong===1?"":"s"}${mz.wrong?` (+${mz.wrong*MZ_PEN}s)`:" · perfect run!"} · `:""}+${mz.xp} XP${won?` · reward: cheese, of course (operant conditioning! 🧀)`:""}</p>
+    <button class="btn" id="arcAgain">Play again</button> <button class="btn ghost" id="arcMenu">Arcade menu</button>
+    ${missed.length?`<ul class="results" style="margin-top:22px"><li style="padding-left:14px;background:none;border:0"><b>Learn from these:</b></li>${missed.map(x=>`<li class="no"><b>${esc(x.item.q)}</b><div class="ans">${esc(x.item.a)}</div></li>`).join("")}</ul>`:""}</div>`;
+  $("#arcAgain").onclick=()=>startArc("maze"); $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); }; }
+document.addEventListener("keydown",e=>{
+  if(typeof tab==="undefined" || tab!=="arcade" || arc.phase!=="maze" || e.target.matches("input,textarea") || e.metaKey||e.ctrlKey||e.altKey) return;
+  const oi=optKey(e.key); if(oi>=0){ const b=document.querySelector(`[data-mz="${oi}"]:not(:disabled)`); if(b){ e.preventDefault(); b.click(); } }
+  else if(e.key==="Enter"){ const n=$("#mzNext"); if(n){ e.preventDefault(); n.click(); } } });
 
 /* ================= PSYCH LAB: be the participant ================= */
 const LAB = {
@@ -2270,6 +2510,8 @@ function modeLock(k){
   if(k==="order" && ORDERS.length<3) return "Needs a few more topics first."+when;
   if(k==="swipe" && !SWIPE.some(d=>d[3].length>=SWIPE_MIN)) return "Needs a few more topics first."+when;
   if(k==="terms" && TERMS.filter(x=>taught(x.t)).length<10) return "Needs a few more topics first."+when;
+  if(k==="hilo" && HILO.filter(f=>taught(f[0])).length<8) return "Needs a few more topics first."+when;
+  if(k==="gap" && CLOZE.filter(c=>taught(c[0])).length<6) return "Needs a few more topics first."+when;
   if(k==="synoptic" && YR==="y10") return "A Year 11 game: synoptic links come up in the 9-mark questions.";
   if(k==="truths" && STUDY_FACTS.length<4) return "Needs a few more studies first."+when;
   if(k==="examiner" && EXAMINER.filter(e=>taught(e[0])).length<3) return "Needs a few more topics first."+when;

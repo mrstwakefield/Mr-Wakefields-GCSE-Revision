@@ -389,6 +389,23 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .gapch{font-weight:800;font-size:18px;padding:0 2px}
 .gapin{width:100%;font-size:19px}
 .gapfb{min-height:26px;margin-top:8px;font-size:16px}
+/* Higher or Lower, Fill the Gap, Squeaks' Maze */
+.hilo-vs{font-size:clamp(20px,3vw,26px);text-align:center;margin:10px 0 14px}.hilo-vs b{color:var(--c)}
+.hilo-opts{grid-template-columns:1fr 1fr}.hilo-opts .opt{justify-content:center;font-size:20px;font-weight:800;padding:16px}
+.gap-text{font-size:18px;line-height:2.3;margin:6px 0 10px}
+.gap-in{font:inherit;font-weight:700;padding:2px 8px;margin:0 2px;border:0;border-bottom:3px solid var(--c,var(--ink));border-radius:6px 6px 0 0;background:color-mix(in srgb,var(--c,#888) 10%,var(--card));color:var(--ink);text-align:center;max-width:100%}
+.gap-in:focus{outline:2px solid var(--c,var(--ink));outline-offset:2px}
+.gap-in.ok{background:var(--good-bg,#DCF5E6);border-color:var(--good,#1C8A5E);color:var(--good,#1C8A5E)}.gap-in.shown{background:#FFF3C4;border-color:#D98E0F;color:#7A4B00}
+.gap-in.bad{border-color:var(--warn,#C8302F);background:color-mix(in srgb,var(--warn,#C8302F) 12%,var(--card));animation:pkRing .45s linear}
+.mz-board{position:relative;max-width:520px;margin:12px auto 14px}
+.mz-board svg{display:block;width:100%;height:auto}
+.mz-floor{fill:color-mix(in srgb,#D98E0F 10%,var(--card))}.mz-edge{fill:none;stroke:var(--ink);stroke-width:4}.mz-wall{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.mz-trail{fill:none;stroke:#F2C14E;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;opacity:.75}.mz-stop{fill:#D98E0F;opacity:.55}
+.mz-rat,.mz-cheese{position:absolute;transform:translate(-50%,-55%);pointer-events:none;line-height:1}
+.mz-rat{width:12%;max-width:52px;transition:left .17s linear,top .17s linear;z-index:2}.mz-rat svg{width:100%;height:auto;display:block}.mz-cheese{font-size:clamp(22px,4vw,30px)}
+.mz-rat.bump{animation:pkRing .45s linear}.mz-say{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-weight:800;font-size:13px;background:#FFF3C4;color:#5A3A00;border-radius:8px;padding:2px 8px;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.mz-win{display:flex;align-items:flex-end;justify-content:center;gap:4px;font-size:44px}
+@media (prefers-reduced-motion:reduce){.mz-rat{transition:none}.mz-rat.bump,.gap-in.bad{animation:none}}
 .shake{animation:shake .35s}
 .mode.featured{border-color:var(--c);background:color-mix(in srgb,var(--c) 7%,var(--card))}
 @media (max-width:560px){.gapbox{width:20px;height:28px;font-size:15px}}
@@ -470,6 +487,10 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .proj-scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .proj-team{display:flex;align-items:center;gap:10px;border:3px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px;font-size:20px;text-align:left}
 .proj-team b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj-team.turn{border-color:var(--c,#1C8A5E);box-shadow:0 0 0 4px color-mix(in srgb,var(--c,#1C8A5E) 30%,transparent);position:relative}.proj-turn-tag{position:absolute;top:-13px;left:14px;font-size:13px;font-weight:800;background:var(--c,#1C8A5E);color:#fff;border-radius:999px;padding:2px 10px}
+.proj-battle{text-align:center;font-size:clamp(20px,2.6vw,30px);margin:14px 0 4px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--c,#1C8A5E) 12%,transparent)}.proj-battle.steal{background:#FFF3C4;color:#5A3A00;animation:pkRing .6s linear}
+.proj-team.can-steal{border-color:#D98E0F;background:#FFF8E1;cursor:pointer;animation:pkHop .6s ease 2}
+.proj-go.good-b{background:#1C8A5E;border-color:#1C8A5E;color:#fff}.proj-go.warn-b{background:#C8302F;border-color:#C8302F;color:#fff}
 .proj-team .k{font-weight:800;color:var(--muted);font-size:15px}
 .proj-team .pts{font-family:var(--display);font-weight:800;font-size:36px}
 .proj-team.won{border-color:var(--good);background:var(--good-bg);animation:bump .3s}
@@ -4437,6 +4458,9 @@ const MODES = {
   tdee:{icon:"🧱", name:"TDEE Builder", c:"#9A6324", hot:"2× XP", desc:"Build an evaluation paragraph in the right order: Term, Define, Evidence, Explain. Watch out for sentences that don't belong."},
   synoptic:{icon:"🔗", name:"Synoptic Links", c:"#9A6324", hot:"2× XP", desc:"Year 11: link ideas across topics, ready for the synoptic 9-mark questions. 6 rounds."},
   order:{icon:"🔢", name:"Put it in Order", c:"#9A6324", hot:"2× XP", desc:"Tap the steps in the right order: synaptic transmission, MSM, CBT, sampling, AMRC, TDEE and more. 6 rounds."},
+  maze:{icon:"🧀", name:"Squeaks' Maze", c:"#D98E0F", desc:"Every right answer opens a path for Squeaks; a wrong one is a dead end. Get him to the cheese as fast as you can. Mixed topics, about 3 minutes."},
+  hilo:{icon:"📊", name:"Higher or Lower", c:"#2596B0", desc:"Real numbers from the studies you need to know. Is it higher or lower? Knowing the key numbers is an easy way to add detail to exam answers. 8 rounds."},
+  gap:{icon:"✍️", name:"Fill the Gap", c:"#0F766E", desc:"Type the missing words in short summaries of theories and studies. Remembering it yourself is harder than picking from four, so it sticks better. Hints cost a point."},
 };
 const GOTD_POOL=["exam","terms","maths","blitz","surv","flaw","order","match","swipe","which","boss","truths","odd","examiner","tdee"];
 const GOTD_ORDER = shuffleR(GOTD_POOL, rngFrom("gotd-order-v1"));
@@ -4471,7 +4495,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=66046ce822"); add("extras.js?v=8513958b8c", true); }
+  add("content-extra.js?v=66046ce822"); add("extras.js?v=0ef04afd59", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }
@@ -6598,13 +6622,13 @@ function projSetup(){
         <div class="seg" role="group" aria-label="Number of teams">${[2,3,4,5,6].map(n=>`<button aria-pressed="${P.teams.length===n}" data-teams="${n}">${n}</button>`).join("")}</div>
         <div class="proj-names">${P.teams.map((t,i)=>`<label><span>${i+1}</span><input class="search" data-team="${i}" value="${esc(t)}" maxlength="24"></label>`).join("")}</div></div>
       <div class="box"><h3>Game</h3>
-        <div class="seg" role="group" aria-label="Game type">${[["points","🏆 Points quiz"],["race","🏁 Topic Race"]].map(([k,l])=>`<button aria-pressed="${P.mode===k}" data-pmode="${k}">${l}</button>`).join("")}</div>
-        <p class="muted" style="margin:8px 0 0;font-size:15px">${P.mode==="race"?`Each correct answer moves a team one square. Land on ⏫ to climb 2, on 🐍 to slide back 2. First to square ${RACE_LEN} wins (or furthest when the questions run out).`:"Give a point to every team that gets it right. Most points wins."}</p></div>
+        <div class="seg" role="group" aria-label="Game type">${[["points","🏆 Points quiz"],["race","🏁 Topic Race"],["battle","⚔️ Team Battle"]].map(([k,l])=>`<button aria-pressed="${P.mode===k}" data-pmode="${k}">${l}</button>`).join("")}</div>
+        <p class="muted" style="margin:8px 0 0;font-size:15px">${P.mode==="battle"?"Teams take turns. If the team whose turn it is gets it right, they win 2 points. If they get it wrong, any other team can steal it for 1 point. Most points wins.":P.mode==="race"?`Each correct answer moves a team one square. Land on ⏫ to climb 2, on 🐍 to slide back 2. First to square ${RACE_LEN} wins (or furthest when the questions run out).`:"Give a point to every team that gets it right. Most points wins."}</p></div>
       <div class="box"><h3>Questions and timer</h3>
         <div class="seg" role="group" aria-label="Questions">${[5,10,15,20].map(n=>`<button aria-pressed="${P.n===n}" data-n="${n}">${n} questions</button>`).join("")}</div>
         <div class="seg" role="group" aria-label="Timer" style="margin-top:10px">${[0,15,30,45,60].map(n=>`<button aria-pressed="${P.secs===n}" data-secs="${n}">${n?n+"s":"No timer"}</button>`).join("")}</div></div>
       <button class="btn proj-go" id="pGo" ${P.sel.length?"":"disabled"}>Start the game</button>
-      <p class="muted" style="text-align:center">Keys: <b>Space</b> reveal / next · <b>1–6</b> give a team the point · nothing here is saved or affects students' XP.</p>
+      <p class="muted" style="text-align:center">Keys: <b>Space</b> reveal / next · <b>1–6</b> give a team the point${P.mode==="battle"?" (or the steal)":""}${P.mode==="battle"?" · <b>Y</b> right · <b>N</b> wrong":""} · nothing here is saved or affects students' XP.</p>
     </div></div>`;
   tp.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ const k=b.dataset.k; P.sel=P.sel.includes(k)?P.sel.filter(x=>x!==k):[...P.sel,k]; projSetup(); });
   $("#pMock").onclick=()=>{ P.sel=[...MOCK_TOPICS]; projSetup(); };
@@ -6619,17 +6643,20 @@ function projSetup(){
   $("#pGo").onclick=()=>{ const s=new Set(P.sel); P.items=shuffle(DATA.filter(d=>s.has(d.t))).slice(0,P.n); P.i=0; P.scores=P.teams.map(()=>0); P.pos=P.teams.map(()=>0); projQ(); };
 }
 function projFull(){ const el=document.documentElement; if(!document.fullscreenElement) el.requestFullscreen && el.requestFullscreen().catch(()=>{}); else document.exitFullscreen().catch(()=>{}); }
-function projScore(){ if(P.mode==="race") return projTrack(); return `<div class="proj-scores">${P.teams.map((t,i)=>`<button class="proj-team ${P.awarded.has(i)?"won":""}" data-award="${i}" ${P.revealed?"":"disabled"}><span class="k">${i+1}</span><b>${esc(t)}</b><span class="pts">${P.scores[i]}</span></button>`).join("")}</div>`; }
+function projScore(){ if(P.mode==="race") return projTrack();
+  if(P.mode==="battle"){ const turn=P.i%P.teams.length; return `<div class="proj-scores">${P.teams.map((t,i)=>`<button class="proj-team ${i===turn?"turn":""} ${P.steal && !P.revealed && i!==turn?"can-steal":""} ${P.awarded.has(i)?"won":""}" data-award="${i}" ${P.steal && !P.revealed && i!==turn?"":"disabled"}><span class="k">${i+1}</span><b>${esc(t)}</b><span class="pts">${P.scores[i]}</span>${i===turn?'<span class="proj-turn-tag">🎯 Their turn</span>':""}</button>`).join("")}</div>`; }
+  return `<div class="proj-scores">${P.teams.map((t,i)=>`<button class="proj-team ${P.awarded.has(i)?"won":""}" data-award="${i}" ${P.revealed?"":"disabled"}><span class="k">${i+1}</span><b>${esc(t)}</b><span class="pts">${P.scores[i]}</span></button>`).join("")}</div>`; }
 function projQ(){
-  clearInterval(P.timer); P.revealed=false; P.awarded=new Set();
-  const d=P.items[P.i], t=TMAP[d.t];
+  clearInterval(P.timer); P.revealed=false; P.awarded=new Set(); P.steal=false;
+  const d=P.items[P.i], t=TMAP[d.t], turn=P.i%P.teams.length;
   P.opts = d.wrong ? mcFor(d, rngFrom("proj-"+d.id+"-"+P.i)) : null;
   $("#teacherApp").innerHTML=`<div class="proj play" style="--c:${t.c}"><div class="proj-bar"><b>Question ${P.i+1} of ${P.items.length}</b><span class="proj-topic">${esc(t.name)}</span><span class="spacer"></span><span class="proj-time" id="pTime"></span><button class="btn ghost" id="pFull">⛶</button><button class="btn ghost" id="pEnd">End</button></div>
     ${P.secs?`<div class="timebar" id="ptb"><i id="ptbFill"></i></div>`:""}
     <div class="proj-card">${d.sc?`<div class="proj-sc">${esc(d.sc)}</div>`:""}<div class="proj-q">${esc(d.q)}</div>
       ${P.opts?`<ol class="proj-opts">${P.opts.opts.map((o,i)=>`<li data-o="${i}">${esc(o)}</li>`).join("")}</ol>`:""}
       <div class="proj-a" id="pAns" hidden><div class="tag">Answer</div><div class="a">${P.opts?esc(P.opts.opts[P.opts.correct]):fmtAnswer(d.a,d.id)}</div>${whyHTML(d)}</div></div>
-    <div class="proj-actions"><button class="btn proj-go" id="pReveal">Reveal answer <kbd>Space</kbd></button></div>
+    ${P.mode==="battle"?`<div class="proj-battle" id="pBattle">⚔️ <b>${esc(P.teams[turn])}</b>, it's your turn!</div>`:""}
+    <div class="proj-actions">${P.mode==="battle"?`<button class="btn proj-go good-b" id="pRight">✓ Right (+2) <kbd>Y</kbd></button><button class="btn proj-go warn-b" id="pWrong">✗ Wrong: steal! <kbd>N</kbd></button>`:`<button class="btn proj-go" id="pReveal">Reveal answer <kbd>Space</kbd></button>`}</div>
     ${projScore()}</div>`;
   wireProj();
   if(P.secs){ P.end=Date.now()+P.secs*1000; P.timer=setInterval(projTick,100); projTick(); }
@@ -6644,6 +6671,8 @@ function wireProj(){
   $("#pFull").onclick=projFull;
   $("#pEnd").onclick=projEnd;
   const r=$("#pReveal"); if(r) r.onclick=projReveal;
+  const br=$("#pRight"); if(br) br.onclick=()=>projBattle(true);
+  const bw=$("#pWrong"); if(bw) bw.onclick=()=>projBattle(false);
   document.querySelectorAll("[data-award]").forEach(b=>b.onclick=()=>projAward(+b.dataset.award));
   const n=$("#pNext"); if(n) n.onclick=projNext;
   const nb=$("#pNobody"); if(nb) nb.onclick=projNext;
@@ -6652,7 +6681,7 @@ function projReveal(){
   if(P.revealed) return; P.revealed=true; clearInterval(P.timer);
   $("#pAns").hidden=false; sfx("badge");
   if(P.opts){ document.querySelectorAll(".proj-opts li").forEach(li=>li.classList.add(+li.dataset.o===P.opts.correct?"right":"dim")); }
-  document.querySelector(".proj-actions").innerHTML=`<button class="btn ghost" id="pNobody">Nobody got it</button><button class="btn proj-go" id="pNext">${P.i+1>=P.items.length?"See the winners":"Next question"} <kbd>Space</kbd></button>`;
+  document.querySelector(".proj-actions").innerHTML=`${P.mode==="battle"?"":`<button class="btn ghost" id="pNobody">Nobody got it</button>`}<button class="btn proj-go" id="pNext">${P.i+1>=P.items.length?"See the winners":"Next question"} <kbd>Space</kbd></button>`;
   document.querySelector(".proj-scores").outerHTML=projScore();
   wireProj();
 }
@@ -6661,7 +6690,16 @@ function projTrack(){
   return `<div class="proj-scores race">${P.teams.map((t,i)=>`<div class="race-lane"><button class="proj-team ${P.awarded.has(i)?"won":""}" data-award="${i}" ${P.revealed?"":"disabled"}><span class="k">${i+1}</span><b>${esc(t)}</b></button>
     <div class="race-track">${Array.from({length:RACE_LEN+1},(_,n)=>`<span class="race-sq ${n===RACE_LEN?"fin":""} ${RACE_SQ[n]>0?"up":RACE_SQ[n]<0?"down":""}">${P.pos[i]===n?`<i class="race-tok" style="--h:${i*57}">${i+1}</i>`:sq(n)}</span>`).join("")}</div></div>`).join("")}</div>`;
 }
+/** Team Battle: the team whose turn it is answers. Right = 2 points; wrong = the other teams can steal it for 1. */
+function projBattle(right){ if(P.revealed || P.steal) return; const turn=P.i%P.teams.length;
+  if(right){ P.scores[turn]+=2; P.awarded.add(turn); sfx("ok"); confetti(60); projReveal(); $("#pBattle").innerHTML=`🎉 <b>${esc(P.teams[turn])}</b> win 2 points!`; return; }
+  P.steal=true; sfx("no"); clearInterval(P.timer);
+  $("#pBattle").innerHTML=`🔓 <b>Steal!</b> Hands up, other teams: tap the team that answers it right.`; $("#pBattle").classList.add("steal");
+  document.querySelector(".proj-actions").innerHTML=`<button class="btn ghost" id="pNobody">Nobody: show the answer <kbd>Space</kbd></button>`;
+  document.querySelector(".proj-scores").outerHTML=projScore(); wireProj(); const nb=$("#pNobody"); if(nb) nb.onclick=projReveal; }
 function projAward(i){
+  if(P.mode==="battle"){ const turn=P.i%P.teams.length; if(!P.steal || P.revealed || i===turn || i>=P.teams.length) return;
+    P.scores[i]+=1; P.awarded.add(i); sfx("ok"); confetti(40); projReveal(); $("#pBattle").innerHTML=`🕵️ <b>${esc(P.teams[i])}</b> stole it! +1`; return; }
   if(!P.revealed || i>=P.teams.length) return;
   if(P.mode==="race"){
     if(P.awarded.has(i)){ P.awarded.delete(i); P.pos[i]=P.prev[i]; }
@@ -6690,6 +6728,8 @@ function projEnd(){
 }
 document.addEventListener("keydown",e=>{
   if(!TEACHER || !document.querySelector(".proj.play") || e.target.matches("input,textarea")) return;
+  if(P.mode==="battle" && !P.revealed && !P.steal && /^[yn]$/i.test(e.key)){ e.preventDefault(); projBattle(e.key.toLowerCase()==="y"); return; }
+  if(P.mode==="battle" && !P.revealed && !P.steal && e.key===" "){ e.preventDefault(); return; }
   if(e.key===" "){ e.preventDefault(); P.revealed ? projNext() : projReveal(); }
   else if(/^[1-6]$/.test(e.key)){ e.preventDefault(); projAward(+e.key-1); }
 });
