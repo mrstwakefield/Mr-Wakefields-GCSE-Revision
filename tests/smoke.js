@@ -94,6 +94,34 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
     const r = noErrors(s.errors) || [hilo !== "nxdone" && "Higher or Lower didn't finish", gap !== "nxdone" && "Fill the Gap didn't finish", maze !== "mazedone" && "the maze didn't finish"].filter(Boolean).join(", ");
     await s.ctx.close(); return r;
   });
+  await check("every Squeaks Arcade game can be played to the end", async () => {
+    const s = await open(browser, { store: student() });
+    await s.page.evaluate(() => { goTab("arcade"); document.querySelector("[data-sqarc]").click(); });
+    const listed = await s.page.evaluate(() => [...document.querySelectorAll("#arcArea [data-mode]")].map(b => b.dataset.mode).join(","));
+    // one move: press Next if it's there, otherwise pick the right answer (or peek, or move to the right lane)
+    const step = () => s.page.evaluate(() => {
+      document.querySelectorAll(".overlay").forEach(o => o.remove());
+      const n = document.querySelector("#sqNext"); if (n) { n.click(); return; }
+      if (sq.kind === "catch") { catchMove((sq.c.correct + 1) % 3); return; }   // miss on purpose: one life, so the game ends
+      if (sq.kind === "hide" && sq.hd.phase === "peek") { const b = document.querySelector("[data-hd]:not(:disabled)"); if (b) b.click(); return; }
+      const os = [...document.querySelectorAll("#arcArea [data-sq]:not(:disabled)")]; if (!os.length) return;
+      const pick = sq.kind === "cafe" ? os.find(o => o.dataset.j === "0")
+        : sq.kind === "askno" ? (sq.stage === "judge" ? os[sq.truth ? 0 : 1] : os.find(o => +o.dataset.k === sq.cur.correct))
+        : sq.kind === "post" ? os[sq.items[sq.i].correct] : os.find(o => +o.dataset.sq === sq.cur.correct);
+      (pick || os[0]).click(); });
+    const bad = [];
+    for (const k of ["post", "cafe", "askno", "sleep", "hide", "heist", "catch"]) {
+      await s.page.evaluate(k => startArc(k), k);
+      if (k === "heist") await s.page.evaluate(() => { sq.h.end = Date.now() + 6000; });
+      if (k === "catch") await s.page.evaluate(() => { document.querySelector("#sqNext").click(); sq.c.lives = 1; });
+      for (let i = 0; i < 300 && await s.page.evaluate(() => arc.phase === "sq"); i++) {
+        await step(); await s.page.waitForTimeout(k === "catch" ? 100 : 60);
+      }
+      if (await s.page.evaluate(() => arc.phase) !== "sqdone") bad.push(k + " didn't finish");
+    }
+    const r = noErrors(s.errors) || (listed === "maze,post,cafe,askno,catch,heist,sleep,hide" ? "" : "Squeaks Arcade lists " + listed) || bad.join(", ");
+    await s.ctx.close(); return r;
+  });
   await check("Team Battle on the projector", async () => {
     const s = await open(browser, { query: "?projector" });
     await s.page.click("[data-pmode=battle]"); await s.page.click("#pGo"); await s.page.waitForTimeout(200);

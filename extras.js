@@ -21,26 +21,46 @@ function bestLabel(k){
     : k==="flaw" ? (st.flawBest?`Best: ${st.flawBest}/16`:"No score yet")
     : k==="order" ? (st.orderBest?`Best: ${st.orderBest}/18`:"No score yet")
     : k==="maze" ? (st.mazeBest?`Fastest: ${mzClock(st.mazeBest)}`:"No time yet")
+    : k==="sleep" ? (st.sleepDone?`Tucked in ${st.sleepDone} time${st.sleepDone===1?"":"s"}`:"No timer, no rush")
+    : k==="catch" ? (st.catchBest?`Best: ${st.catchBest} cheeses`:"No score yet")
+    : k==="heist" ? (st.heistBest?`Best: ${st.heistBest} vault${st.heistBest===1?"":"s"}`:"No score yet")
+    : k==="post" ? (st.postBest?`Best: ${st.postBest}/6`:"No score yet")
+    : k==="cafe" ? (st.cafeBest?`Best: ${st.cafeBest}/12`:"No score yet")
+    : k==="askno" ? (st.askBest?`Best: ${st.askBest}/16`:"No score yet")
+    : k==="hide" ? (st.hideBest?`Best: ${st.hideBest}/15`:"No score yet")
     : k==="lab" ? (Object.keys(st.lab||{}).length?`${Object.keys(st.lab).length}/4 experiments tried`:"4 experiments to try")
     : NX_BEST[k] ? (st[NX_BEST[k]]?`Best: ${st[NX_BEST[k]]}/${NX_ROUNDS[k]*NX_PTS[k]}`:"No score yet")
     : k==="fix" ? (mistakeCount()?`${mistakeCount()} mistake${mistakeCount()===1?"":"s"} to fix`:"Nothing to fix right now 🎉")
     : dd&&dd.done ? `Done today: ${dd.score}/10 ✓` : "Ready to play";
 }
+function modeCard(k, m, dd, n){
+  const lockMsg=modeLock(k), dis = !!lockMsg || ((k==="blitz"||k==="surv") && !n) || (k==="fix" && !mistakeCount());
+  const g=k===gotd();
+  const tag = g ? `<span class="new gotd-tag">🌟 Game of the day · ${m.hot?"4× XP":"2× XP"}</span>` : k==="daily"&&!(dd&&dd.done) ? '<span class="new">NEW</span>' : m.hot ? `<span class="new" style="background:#9A6324">${m.hot}</span>` : "";
+  return `<button class="mode ${k==="exam"?"featured":""} ${g?"gotd":""}" style="--c:${m.c}" data-mode="${k}" ${dis?"disabled":""}>${tag}<span class="mi${m.art?" sq-mi":""}">${m.art?m.art(124):m.icon}</span><h3>${m.name}</h3><p>${lockMsg?"🔒 "+esc(lockMsg):m.desc}</p><span class="best">${lockMsg?"":bestLabel(k)}</span></button>`; }
+const sqCard = () => `<button class="mode sq-card" style="--c:#D98E0F" data-sqarc><span class="new" style="background:#D98E0F">${SQ_GAMES.length} games</span><span class="mi sq-mi">${sqArt("arcade",124)}</span><h3>Squeaks Arcade</h3><p>Squeaks' own games: the maze, a cheese heist, his café, letters from his friends, hide and squeak and more.</p><span class="best">Play with Squeaks</span></button>`;
 function renderArcade(){
   const area=$("#arcArea");
+  if(["sq","sqdone","maze","mazedone"].includes(arc.phase)) return;   // these games keep their own screen when you switch tabs
   if(arc.phase==="menu"){
     const dd=G.daily[today()], n=pool().length;
     const gm0=MODES[gotd()];
     area.innerHTML=`<div class="gotd-bar"><span class="gotd-ico">🌟</span><div><b>Game of the day: ${gm0.icon} ${esc(gm0.name)}</b><span>Double XP on every answer and the end-of-game bonus, today only. A new game tomorrow!</span></div><button class="btn" id="gotdGo">Play</button></div>
       ${(()=>{ const nx=nextUnlocks(); const off=TOPICS.filter(t=>NOT_YET.has(t.key)); return off.length?`<p class="arc-note year-note">🎮 <b>${YEAR_NAME(YR)} games</b> only use topics you've been taught. ${nx.length?`Coming up: ${nx.map(([k,d])=>`${esc(TMAP[k].name)} (${niceDate(d)})`).join(", ")}.`:""} Flashcards have every topic.</p>`:""; })()}
-      <div class="modes">${Object.entries(MODES).filter(([k,m])=>!m.dec || isDecember()).map(([k,m])=>{
-      const lockMsg=modeLock(k), dis = !!lockMsg || ((k==="blitz"||k==="surv") && !n) || (k==="fix" && !mistakeCount());
-      const g=k===gotd();
-      const tag = g ? `<span class="new gotd-tag">🌟 Game of the day · ${m.hot?"4× XP":"2× XP"}</span>` : k==="daily"&&!(dd&&dd.done) ? '<span class="new">NEW</span>' : m.hot ? `<span class="new" style="background:#9A6324">${m.hot}</span>` : "";
-      return `<button class="mode ${k==="exam"?"featured":""} ${g?"gotd":""}" style="--c:${m.c}" data-mode="${k}" ${dis?"disabled":""}>${tag}<span class="mi">${m.icon}</span><h3>${m.name}</h3><p>${lockMsg?"🔒 "+esc(lockMsg):m.desc}</p><span class="best">${lockMsg?"":bestLabel(k)}</span></button>`; }).join("")}</div>
+      <div class="modes">${Object.entries(MODES).filter(([k,m])=>(!m.dec || isDecember()) && !m.sq).map(([k,m])=>modeCard(k,m,dd,n)+(k==="daily"?sqCard():"")).join("")}</div>
       <p class="arc-note">Blitz, Survival and Key Terms use the topics you've selected above${n?` (${n} questions)`:". Pick at least one"}. Wrong answers go into your still-learning pile. Press A, B, C or D (or 1–4) to answer quickly.</p>`;
     area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>startArc(b.dataset.mode));
     $("#gotdGo").onclick=()=>startArc(gotd());
+    const sc=area.querySelector("[data-sqarc]"); if(sc) sc.onclick=sqMenu;
+    return;
+  }
+  if(arc.phase==="sqmenu"){
+    const dd=G.daily[today()], n=pool().length;
+    area.innerHTML=`<div class="arc-top"><span class="big">🐀 Squeaks Arcade</span><span class="spacer"></span><button class="btn ghost" id="arcMenu" style="padding:7px 14px">Back</button></div>
+      <div class="sq-hello">${sqPet("happy",64)}<p><b>Welcome to my arcade!</b> Mazes, cheese heists, letters from my friends, my café… Every game uses the topics you've been taught.</p></div>
+      <div class="modes">${SQ_GAMES.map(k=>modeCard(k,MODES[k],dd,n)).join("")}</div>`;
+    $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); };
+    area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>startArc(b.dataset.mode));
     return;
   }
   if(arc.phase==="bossmenu"){
@@ -144,6 +164,7 @@ function startArc(mode){ anPlay("arcade:"+mode); try{ pmNote({game:mode}); }catc
   if(mode==="flaw"||mode==="order") return gmStart(mode);
   if(mode==="match") return mtStart();
   if(mode==="maze") return mzStart();
+  if(SQ_START[mode]) return SQ_START[mode]();
   if(mode==="swipe") return swStart();
   if(mode==="which") return wsStart();
   if(mode==="psychle") return psyStart();
@@ -1066,7 +1087,7 @@ function mzBoard(){ const {open, ek, key}=mz.maze, W=MZ_W, H=MZ_H, C=40, P=4;
     <span class="mz-rat" id="mzRat" style="left:${mzPos(cx,cy)[0]};top:${mzPos(cx,cy)[1]}">${petSVG(petStage(),"happy",34,petKind())}</span></div>`; }
 function mzRender(){ if(arc.phase!=="maze") return;
   const d=mz.d, t=TMAP[d.t]||TMAP.Memory;
-  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🧀 Squeaks' Maze</span><span class="spacer"></span><span>⏱️</span><span class="big" id="mzTime">${mzClock(mzSecs())}</span><span class="big">${mz.at}/${MZ_STEPS}</span></div><div class="progressline"><i style="width:${mz.at/MZ_STEPS*100}%"></i></div>
+  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">${sqArt("maze",30)} Squeaks' Maze</span><span class="spacer"></span><span>⏱️</span><span class="big" id="mzTime">${mzClock(mzSecs())}</span><span class="big">${mz.at}/${MZ_STEPS}</span></div><div class="progressline"><i style="width:${mz.at/MZ_STEPS*100}%"></i></div>
     ${mzBoard()}
     <div class="quiz-q" style="--c:${t.c}"><div class="tag">${esc(t.name)} <span class="muted">· a wrong answer is a dead end (+${MZ_PEN}s)</span></div><div class="q">${esc(d.q)}</div>
       <div class="opts">${mz.cur.opts.map((o,i)=>`<button class="opt" data-mz="${i}"><span class="k">${"ABCDEF"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div><div id="mzFb"></div></div>
@@ -1104,13 +1125,360 @@ function mzFinish(quit){ if(arc.phase!=="maze") return; clearInterval(mz.timer);
   $("#arcArea").innerHTML=`<div class="empty">${best?'<div class="newbest">🏆 NEW FASTEST TIME</div>':""}
     ${won?`<div class="mz-win">${petSVG(petStage(),"happy",90,petKind())}<span>🧀</span></div><h3>${esc(petShort())} reached the cheese!</h3>`:`<h3>🧀 Squeaks' Maze</h3>`}
     <p class="score">${won?mzClock(secs):`${mz.at}/${MZ_STEPS}`}</p><p class="muted">${won?`${mz.wrong} dead end${mz.wrong===1?"":"s"}${mz.wrong?` (+${mz.wrong*MZ_PEN}s)`:" · perfect run!"} · `:""}+${mz.xp} XP${won?` · reward: cheese, of course (operant conditioning! 🧀)`:""}</p>
-    <button class="btn" id="arcAgain">Play again</button> <button class="btn ghost" id="arcMenu">Arcade menu</button>
+    <button class="btn" id="arcAgain">Play again</button> <button class="btn ghost" id="arcMenu">🐀 Squeaks Arcade</button>
     ${missed.length?`<ul class="results" style="margin-top:22px"><li style="padding-left:14px;background:none;border:0"><b>Learn from these:</b></li>${missed.map(x=>`<li class="no"><b>${esc(x.item.q)}</b><div class="ans">${esc(x.item.a)}</div></li>`).join("")}</ul>`:""}</div>`;
-  $("#arcAgain").onclick=()=>startArc("maze"); $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); }; }
+  $("#arcAgain").onclick=()=>startArc("maze"); $("#arcMenu").onclick=sqMenu; }
 document.addEventListener("keydown",e=>{
   if(typeof tab==="undefined" || tab!=="arcade" || arc.phase!=="maze" || e.target.matches("input,textarea") || e.metaKey||e.ctrlKey||e.altKey) return;
   const oi=optKey(e.key); if(oi>=0){ const b=document.querySelector(`[data-mz="${oi}"]:not(:disabled)`); if(b){ e.preventDefault(); b.click(); } }
   else if(e.key==="Enter"){ const n=$("#mzNext"); if(n){ e.preventDefault(); n.click(); } } });
+
+/* ================= SQUEAKS ARCADE: eight games starring Squeaks, behind one button ================= */
+const SQ_GAMES = ["maze","post","cafe","askno","catch","heist","sleep","hide"];
+const SQ_BEST = {post:"postBest", cafe:"cafeBest", askno:"askBest", catch:"catchBest", heist:"heistBest", hide:"hideBest"};
+const sq = {kind:null, pool:[], d:null, cur:null, log:[], xp:0, score:0, locked:false, timer:null, raf:0};
+// the arcade Squeaks is always drawn grown-up enough to see clearly, even for a brand-new pet
+const sqPet = (mood, px) => petSVG(Math.min(petStagesFor().length-1, Math.max(petStage(), 4)), mood, px, petKind());
+// drawn pictures of Squeaks doing each game (the same artwork as the A-level site). Each scene is 100 x 75 units
+function sqCheese(x,y,sc,rot){ return `<g transform="translate(${x} ${y}) rotate(${rot||0}) scale(${sc||1})"><path d="M0 12L20 2L23 12Z" fill="#FFD54F" stroke="#E0A100" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 12H23V17H0Z" fill="#FFC107" stroke="#E0A100" stroke-width="1.2" stroke-linejoin="round"/><circle cx="9" cy="14.5" r="1.4" fill="#E0A100"/><circle cx="16" cy="9" r="1.6" fill="#F2B705"/><circle cx="18" cy="14.5" r="1.1" fill="#E0A100"/></g>`; }
+const SQ_ART={
+  maze:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#F3E5C8"/><g stroke="#8D6E63" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M5 5H95V70H5Z"/><path d="M30 5V36"/><path d="M52 70V32H72"/><path d="M72 5V18"/><path d="M95 48H80"/></g>`, pet:[50,0,-6], front:sqCheese(74,24,.8,0)},
+  catch:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#DDEFF8"/>`, pet:[66,17,-6], front:`<g class="sq-fall">${sqCheese(36,4,.85,-16)}<path d="M40 0v-6M47 -1v-5M54 -2v-5" stroke="#90A4AE" stroke-width="1.6" stroke-linecap="round" transform="translate(0 5)"/></g>${sqCheese(70,14,.6,14)}`},
+  heist:{back:`<circle cx="25" cy="38" r="22" fill="#90A4AE" stroke="#546E7A" stroke-width="4"/><circle cx="25" cy="38" r="11" fill="#CFD8DC" stroke="#607D8B" stroke-width="2"/><g stroke="#455A64" stroke-width="2.4" stroke-linecap="round"><path d="M25 27V20M25 49V56M14 38H7M36 38H43"/></g><circle cx="25" cy="38" r="3" fill="#455A64"/>`, pet:[60,42,-6], front:sqCheese(40,53,.7,-6)},
+  post:{back:`<rect x="72" y="16" width="22" height="56" rx="9" fill="#E53935"/><rect x="70" y="12" width="26" height="9" rx="4" fill="#C62828"/><rect x="76" y="30" width="14" height="3" rx="1.5" fill="#4E1414"/><rect x="77" y="40" width="12" height="7" rx="1" fill="#FFCDD2"/>`, pet:[62,-2,-6], front:`<g transform="translate(46 46) rotate(-10)"><rect width="30" height="20" rx="2" fill="#FFFFFF" stroke="#90A4AE" stroke-width="1.4"/><path d="M1 1L15 12L29 1" fill="none" stroke="#90A4AE" stroke-width="1.4"/><circle cx="15" cy="12" r="3" fill="#E53935"/></g>`},
+  cafe:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#FBE9E7"/><path d="M3 12H97" stroke="#FFCCBC" stroke-width="5"/>`, pet:[64,14,14], front:`<rect x="0" y="52" width="100" height="23" rx="3" fill="#8D6E63"/><rect x="0" y="50" width="100" height="5" rx="2" fill="#A1887F"/><ellipse cx="78" cy="50" rx="11" ry="2.4" fill="#ECEFF1" stroke="#B0BEC5"/><path d="M70 38H86L84 49H72Z" fill="#FFFFFF" stroke="#B0BEC5" stroke-width="1.2"/><path d="M86 41a4 4 0 0 1 0 6" fill="none" stroke="#B0BEC5" stroke-width="1.6"/><path d="M75 34c-2-3 2-4 0-7M81 34c-2-3 2-4 0-7" fill="none" stroke="#BCAAA4" stroke-width="1.4" stroke-linecap="round"/>`},
+  askno:{back:`<rect x="3" y="5" width="52" height="40" rx="3" fill="#2E5E4E" stroke="#8D6E63" stroke-width="3"/><g stroke="#E8F5E9" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".9"><path d="M10 14H34M10 21H28M10 28H38"/><path d="M38 38l4 4 8-10"/></g><path d="M8 45H50" stroke="#8D6E63" stroke-width="3"/>`, pet:[58,44,-6], front:`<path d="M58 46L42 26" stroke="#795548" stroke-width="2.2" stroke-linecap="round"/>`},
+  sleep:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#283593"/><rect x="72" y="8" width="20" height="16" rx="2" fill="#1A237E" stroke="#FFE082" stroke-width="1.5"/><path d="M84 11a4.5 4.5 0 1 0 3 7.5a3.5 3.5 0 1 1-3-7.5Z" fill="#FFF59D"/><circle cx="76" cy="12" r=".8" fill="#fff"/><rect x="6" y="20" width="62" height="44" rx="7" fill="#8D6E63"/><rect x="10" y="24" width="54" height="6" rx="3" fill="#A1887F"/><ellipse cx="36" cy="36" rx="20" ry="7" fill="#ECEFF1"/><rect x="74" y="50" width="20" height="22" rx="1" fill="#6D4C41"/><rect x="72" y="47" width="24" height="4" rx="1.5" fill="#8D6E63"/><rect x="78" y="37" width="11" height="10" rx="2" fill="#EF5350"/><path d="M89 39.5a3 3 0 0 1 0 5" fill="none" stroke="#EF5350" stroke-width="1.6"/><ellipse cx="83.5" cy="37.6" rx="5" ry="1.3" fill="#5D4037"/><circle cx="81.5" cy="37.2" r=".9" fill="#FFFFFF"/><circle cx="85" cy="37.4" r=".8" fill="#FFFFFF"/><path d="M81 34c-1.5-2.5 1.5-3.5 0-6M86 34c-1.5-2.5 1.5-3.5 0-6" fill="none" stroke="#C5CAE9" stroke-width="1.2" stroke-linecap="round" class="sq-steam"/>`, pet:[56,14,22], front:`<path d="M4 52Q36 45 70 52V69H4Z" fill="#7E57C2"/><path d="M4 52Q36 45 70 52" fill="none" stroke="#B39DDB" stroke-width="2.4"/><path d="M12 60Q36 56 62 60" fill="none" stroke="#9575CD" stroke-width="1.4"/><rect x="3" y="67" width="69" height="5" rx="2" fill="#5D4037"/><g transform="translate(22 40)"><path d="M-1 4L13 0L27 4L27 15L13 12L-1 15Z" fill="#C62828"/><path d="M0 4L13 1V12L0 14.5Z" fill="#FFFDF5" stroke="#CFD8DC" stroke-width=".6"/><path d="M26 4L13 1V12L26 14.5Z" fill="#FFFDF5" stroke="#CFD8DC" stroke-width=".6"/><path d="M3 6.5L10 4.8M3 9L10 7.3M16 4.8L23 6.5M16 7.3L23 9" stroke="#90A4AE" stroke-width=".7"/></g>`},
+};
+function hsPeek(px){ return `<span class="hs-peek" style="--s:${px}px" aria-hidden="true">${sqPet("happy",px)}<svg class="hs-box" viewBox="0 0 100 52"><path d="M4 10h92v40H4z" fill="#C8955B"/><path d="M4 10l-4-9h44l6 9z" fill="#B07C43"/><path d="M96 10l4-9H56l-6 9z" fill="#B07C43"/><path d="M4 10h92v6H4z" fill="#A06E38" opacity=".55"/><path d="M38 26h24v10H38z" fill="#E8C690" opacity=".8"/></svg></span>`; }
+function sqArt(k, px){ if(k==="hide") return hsPeek(px); const a=SQ_ART[k==="arcade"?"maze":k]; if(!a) return esc((MODES[k]||{}).icon||"");
+  const [w0,l0,b,mood]=a.pet, st=petStage(), k2=1/(.62+st*.076), w=w0*k2, l=l0+w0/2-w/2; /* same size whatever the growth stage */
+  return `<span class="sq-art" style="--s:${px}px" aria-hidden="true"><svg viewBox="0 0 100 75">${a.back}</svg><span class="sq-artpet" style="width:${w.toFixed(1)}%;left:${l.toFixed(1)}%;bottom:${b}%">${petSVG(st,mood||"happy",px,petKind())}</span><svg viewBox="0 0 100 75" class="sq-artfront">${a.front}</svg></span>`; }
+const sqHideArt = px => hsPeek(px);
+SQ_GAMES.forEach(k=>{ MODES[k].art = px=>sqArt(k, px); });
+function sqMenu(){ sqStop(); clearInterval(mz.timer); arc.phase="sqmenu"; renderArcade(); arcToTop(); }
+function sqStop(){ clearInterval(sq.timer); cancelAnimationFrame(sq.raf); sq.timer=null; sq.raf=0; }
+function sqBegin(kind){ anPlay(kind); clearInterval(arc.timer); sqStop(); arc.phase="sq"; arc.mode=kind;
+  Object.assign(sq, {kind, pool:[], d:null, cur:null, log:[], xp:0, score:0, locked:false}); resetCombo(); }
+function sqCards(){ const ok=unlockedNow(); return DATA.filter(d=>d.id<5000 && d.t!=="Exam skills" && taught(d.t) && ok(d) && !heldItem(d.t, d.q+" "+d.a) && d.q.length<=160); }
+// calm games put the cards you're still learning first
+function sqNextQ(calm, fit){ for(let n=0; n<30; n++){
+    if(!sq.pool.length){ const c=shuffle(sqCards()); if(calm){ const o=d=>status(d.id)==="l"?0:status(d.id)===""?1:2; c.sort((a,b)=>o(a)-o(b)); } sq.pool=c; if(!c.length) break; }
+    sq.d=sq.pool.shift(); sq.cur=mcFor(sq.d); if(!fit || fit(sq.d, sq.cur)) return sq.d; }
+  return sq.d; }
+function sqMark(d, ok, el){ trackMistake(d.id, ok); sq.xp+=answer({ok, el, mode:"arcade", topic:d.t}); if(!ok && status(d.id)!=="k") mark(d.id,"l"); sq.log.push({item:d, ok}); }
+const sqOptsHTML = opts => `<div class="opts">${opts.map((o,i)=>`<button class="opt" data-sq="${i}"><span class="k">${"ABCDEF"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
+function sqQHTML(tag){ const d=sq.d, t=TMAP[d.t]||TMAP.Memory; return `<div class="quiz-q" style="--c:${t.c}"><div class="tag">${esc(t.name)}${tag?` <span class="muted">${tag}</span>`:""}</div>${scHTML(d)}<div class="q ${d.sc?"has-sc":""}">${esc(d.q)}</div>${sqOptsHTML(sq.cur.opts)}<div id="sqFb" aria-live="polite"></div></div>`; }
+function sqPaint(i){ document.querySelectorAll("[data-sq]").forEach((b,j)=>{ b.disabled=true; b.classList.add(j===sq.cur.correct?"right":j===i?"wrong":"dim"); }); }
+function sqWire(fn){ document.querySelectorAll("[data-sq]").forEach(b=>b.onclick=()=>fn(+b.dataset.sq, b)); const q=$("#arcQuit"); if(q) q.onclick=()=>sqFinish(true); }
+function sqNextBtn(label, go, html){ const fb=$("#sqFb"); if(!fb) return; fb.innerHTML=(html||"")+`<div class="card-actions" style="margin-top:8px"><button class="btn" id="sqNext">${label}</button></div>`; $("#sqNext").onclick=go; $("#sqNext").focus({preventScroll:true}); }
+const sqWhy = i => { const full=BY_ID[sq.d.id]; return full ? mcExplainHTML(full, sq.cur.opts[i]) : ""; };
+const sqQuit = `<p style="text-align:right;margin-top:10px"><button class="linkbtn" id="arcQuit">End game</button></p>`;
+function sqTop(right, prog){ const m=MODES[sq.kind]; return `<div class="arc-top"><span class="big">${m.art?m.art(30):m.icon} ${m.name}</span><span class="spacer"></span>${right}</div>${prog==null?"":`<div class="progressline"><i style="width:${prog*100}%"></i></div>`}`; }
+function sqFinish(quit, o={}){ if(arc.phase!=="sq") return; sqStop(); arc.phase="sqdone";
+  const k=sq.kind, m=MODES[k], key=SQ_BEST[k], val=o.best!=null ? o.best : sq.score;
+  const best = !!key && val>0 && val>(G.st[key]||0); if(best) G.st[key]=val;
+  if(k==="sleep" && !quit) G.st.sleepDone=(G.st.sleepDone||0)+1;
+  track("game_finish", `${k}: ${o.score!=null?o.score:sq.score}${quit?" (ended early)":""}`);
+  const bonus = !quit && sq.score>0 ? 10*gotdMult() : 0; if(bonus){ sq.xp+=bonus; addXP(bonus,false); }
+  if(best){ confetti(150); sfx("lvl"); } else if(!quit && o.win){ confetti(90); sfx("badge"); }
+  checkBadges(); save();
+  const missed=sq.log.filter(x=>!x.ok && x.item);
+  $("#arcArea").innerHTML=`<div class="empty">${best?'<div class="newbest">🏆 NEW PERSONAL BEST</div>':""}${o.art||""}<h3>${o.title||`${m.art?m.art(34):m.icon} ${m.name} over`}</h3>
+    <p class="score">${o.score!=null?o.score:sq.score}</p><p class="muted">${o.sub?o.sub+" · ":""}+${sq.xp} XP</p>${o.extra||""}
+    <button class="btn" id="arcAgain">Play again</button> <button class="btn ghost" id="arcMenu">🐀 Squeaks Arcade</button>
+    ${missed.length?`<ul class="results" style="margin-top:22px"><li style="padding-left:14px;background:none;border:0"><b>Learn from these:</b></li>${missed.slice(0,20).map(x=>`<li class="no"><b>${esc(x.item.q)}</b><div class="ans">${esc(x.item.a)}</div></li>`).join("")}</ul>`:""}</div>`;
+  $("#arcAgain").onclick=()=>startArc(k); $("#arcMenu").onclick=sqMenu; }
+
+/* ---------- 📮 Squeaks' Postbag: which idea explains each letter? ---------- */
+// [topic, sender, name, letter, the idea that explains it, three wrong ideas, Squeaks' reply]
+const POST = [
+  ["Memory","🦉","Olive the Owl","I read a list of 15 worms to collect. I remembered the first few and the last few, but the ones in the middle vanished! Why?","The serial position effect (primacy and recency)",["Retroactive interference","Context-dependent forgetting","Reconstructive memory"],"The first worms were rehearsed into long-term memory (primacy) and the last ones were still in short-term memory (recency). The middle ones got neither, just like in Murdock's study."],
+  ["Memory","🐿️","Hazel the Squirrel","I learned where I'd buried my nuts in the woods, but in the park I couldn't remember a thing. Back in the woods it all came flooding back!","Context-dependent forgetting",["Proactive interference","The primacy effect","Retroactive interference"],"The woods were where you learned it, so they acted as a cue for recall. Godden and Baddeley found the same thing with divers on land and underwater."],
+  ["Memory","🦊","Fennel the Fox","I learned a new route to the farm last week. Now when I try to take my old route to the river, the new one keeps getting in the way!","Retroactive interference",["Proactive interference","Context-dependent forgetting","The recency effect"],"New learning is disrupting an older memory. That's retroactive interference: it works backwards in time."],
+  ["Memory","🐢","Tilly the Tortoise","I moved to a new burrow this year, but I keep walking to my old one! The old way home pops into my head instead of the new one.","Proactive interference",["Retroactive interference","The recency effect","Context-dependent forgetting"],"Old learning is getting in the way of new learning. That's proactive interference: it works forwards in time."],
+  ["Memory","🦡","Barney the Badger","My cousin told me a strange story about a canoe trip and some ghosts. When I retold it, the canoes had turned into boats and I'd left out the odd bits!","Reconstructive memory (schemas)",["The multi-store model","Proactive interference","The primacy effect"],"You rebuilt the story to fit your own schemas, just like Bartlett's students did with The War of the Ghosts."],
+  ["Memory","🐝","Bea the Bee","I can remember about 7 flowers in a row, but if you show me 12 I get them all muddled. Help!","The limited capacity of short-term memory",["Context-dependent forgetting","The unlimited capacity of long-term memory","Reconstructive memory"],"Short-term memory holds about 7 ± 2 items (Miller). Try chunking the flowers into groups of three!"],
+  ["Memory","🐇","Rosie the Rabbit","I remember my fifth birthday party: the carrot cake, the rain, and how happy I felt. What kind of memory is that?","Episodic memory",["Semantic memory","Procedural memory","Sensory memory"],"It's a personal event with a time, a place and feelings, so it's an episodic memory."],
+  ["Memory","🦆","Duncan the Duck","I can swim without thinking about it, but I can't explain to anyone how I do it!","Procedural memory",["Episodic memory","Semantic memory","Short-term memory"],"Skills you do automatically, without putting them into words, are procedural memories."],
+  ["Perception","🐘","Ellie the Elephant","My friend walked far across the plain and looked tiny, but I knew he hadn't shrunk. How did I know?","Size constancy",["Height in the visual field","Perceptual set","Occlusion"],"Your brain keeps his size the same even though his image on your eye got smaller. That's size constancy."],
+  ["Perception","🦒","Gerry the Giraffe","A tree was blocking part of a zebra, so I knew the zebra was further away than the tree. Which cue did I use?","Occlusion",["Texture gradient","Linear perspective","Retinal disparity"],"When one object covers part of another, the covered one is further away. Occlusion is a monocular depth cue."],
+  ["Perception","🐌","Sid the Snail","The edges of the garden path seem to meet in the distance, even though the path is the same width all the way. Why?","Linear perspective",["Occlusion","Convergence","Size constancy"],"Parallel lines seem to meet as they get further away. Linear perspective is a monocular depth cue."],
+  ["Perception","🐻","Bruno the Bear","I was so hungry that a round brown rock looked just like a pot of honey! Why did I see food?","Perceptual set (motivation)",["Size constancy","Retinal disparity","Linear perspective"],"Hunger made you more ready to see food. Gilchrist and Nesberg found hungry people rated pictures of food as brighter."],
+  ["Perception","🐸","Freddie the Frog","When a fly buzzes right up to my nose, my eyes turn inwards and I go cross-eyed! What's that called?","Convergence",["Linear perspective","Texture gradient","Occlusion"],"Your eyes turn in to look at something close, and your brain uses how far they turn to judge distance. Convergence is a binocular cue."],
+  ["Perception","🦘","Kip the Kangaroo","A baby joey I know wouldn't hop onto a glass floor over a big drop, even though it had never fallen. What does this suggest?","Depth perception may be innate",["All perception is learned","Perceptual set","Size constancy"],"Like the babies on Gibson and Walk's visual cliff, it seems to perceive depth without having to learn it. That supports Gibson's direct theory."],
+  ["Development","🐹","Hattie the Hamster","My little brother thinks he gets more water when I pour it into his tall, thin bottle. It's the same amount!","He can't conserve yet",["He hasn't got object permanence","He has a growth mindset","He is in the formal operational stage"],"In Piaget's preoperational stage, children focus on how things look (taller) rather than how much there is."],
+  ["Development","🐶","Pip the Puppy","When I hide my ball under a blanket, my baby sister stops looking for it, as if it's gone forever!","She hasn't developed object permanence yet",["She can't conserve yet","She is egocentric","She has a fixed mindset"],"In Piaget's sensorimotor stage, babies don't yet understand that things still exist when they can't see them."],
+  ["Development","🐱","Coco the Cat","My kitten nephew holds up his drawing facing himself and asks if I like it. I can only see the back!","Egocentrism",["Object permanence","Conservation","Self-efficacy"],"Young children in the preoperational stage find it hard to see things from someone else's point of view."],
+  ["Development","🐼","Pan the Panda","I failed my bamboo-climbing test, so I said 'I'm just not a climber' and gave up. My friend says I should think about it differently.","A fixed mindset",["A growth mindset","Object permanence","Egocentrism"],"Dweck would call that a fixed mindset. Try 'I can't climb it… yet!' Effort and practice help you improve."],
+  ["Development","🦔","Spike the Hedgehog","I read my notes five times, but in the test I couldn't remember any of it. What should I do instead?","Retrieval practice: test yourself",["Read the notes a sixth time","Find your learning style","Highlight more of the notes"],"Willingham says recalling from memory beats re-reading. Close your notes and see what you can write down, then check!"],
+  ["Language, thought & communication","🐧","Percy the Penguin","In penguin language we have different words for light blue and dark blue sea, and I spot the difference faster than my seagull friend, who only has one word.","The Sapir-Whorf hypothesis (weak version)",["Piaget's theory: thought comes first","The waggle dance","Personal space"],"The words your language has may make you quicker to notice differences. That fits the weak version of Sapir-Whorf."],
+  ["Language, thought & communication","🐒","Milo the Monkey","My baby cousin could sort bananas into big and small before she knew the words 'big' and 'small'.","Piaget's theory: thought comes before language",["The Sapir-Whorf hypothesis","A social releaser","Agency theory"],"She had the idea before she had the words, which is what Piaget said: language follows thought."],
+  ["Language, thought & communication","🐝","Buzz the Bee","I found loads of flowers a long way from the hive. How do I tell my sisters where they are?","The waggle dance",["The round dance","Eye contact","Personal space"],"For food further away, bees do the waggle dance: the central run shows the direction and the speed shows the distance (von Frisch)."],
+  ["Language, thought & communication","🐄","Daisy the Cow","A cow I'd only just met came and stood right next to me in the field and I felt really uncomfortable. Why?","Personal space",["Eye contact","Conservation","Social loafing"],"We keep a bigger personal space with strangers than with friends, so a stranger standing close feels uncomfortable."],
+  ["Social influence","🐑","Wooly the Sheep","Everyone in my flock said the gate was open. I could see it was shut, but I said 'open' too. Why?","Conformity",["Obedience","Social loafing","Deindividuation"],"Like Asch's participants, you went along with the group even though you could see they were wrong."],
+  ["Social influence","🐜","Annie the Ant","When 20 of us pull a leaf together, I don't pull as hard as when I'm on my own. Nobody would notice, would they?","Social loafing",["Conformity","Obedience","Deindividuation"],"Latané found people shouted less loudly per person in bigger groups. When your effort can't be seen, you put in less."],
+  ["Social influence","🐦","Robin","A hedgehog fell over in the busy market and nobody helped, because everyone thought someone else would.","Diffusion of responsibility",["Social loafing","Conformity","Agency theory"],"The more people there are, the less responsible each one feels. That's why bystanders often don't help."],
+  ["Social influence","🦝","Rocky the Raccoon","When I wear a mask and go out with my gang, I do naughty things I'd never do on my own!","Deindividuation",["Conformity","Social loafing","The autonomous state"],"Being anonymous in a group makes people lose their sense of who they are, so they do things they normally wouldn't."],
+  ["Social influence","🐕","Rex the Dog","When the farmer tells me to round up the sheep, I do it, and if one gets scared I don't feel it's my fault. It was his decision!","The agentic state",["The autonomous state","Conformity","Social loafing"],"In Milgram's agency theory, you act for an authority figure, so you feel less responsible for what happens."],
+  ["Brain & neuropsychology","🐭","Mabel the Mouse","When the cat appeared, my heart raced, I breathed faster and I ran like lightning! What happened?","The fight or flight response",["The James-Lange theory","Hebb's theory of learning","Localisation of function"],"Your sympathetic nervous system kicked in and adrenaline got your body ready to escape."],
+  ["Brain & neuropsychology","🐬","Dot the Dolphin","The more I practise my flips, the easier they get. What's happening in my brain?","Hebb's theory: practice strengthens connections",["The fight or flight response","The James-Lange theory","Localisation of function"],"Practice strengthens the connections between neurons that fire together (an engram), so the skill gets easier."],
+  ["Brain & neuropsychology","🦌","Dora the Deer","I noticed my legs were shaking, and that's when I realised I was scared. Which theory says the body reacts first?","The James-Lange theory of emotion",["The fight or flight response","Hebb's theory of learning","Agency theory"],"James-Lange says we feel the emotion after we notice the body's response: 'I'm shaking, so I must be afraid.'"],
+  ["Brain & neuropsychology","🦜","Polly the Parrot","After bumping my head, I understand everything you say, but getting words out is slow and hard. Which area might be damaged?","Broca's area",["Wernicke's area","The visual area","The auditory area"],"Broca's area, in the left frontal lobe, is for producing speech. Understanding is fine, like Broca's patient Tan."],
+  ["Psychological problems","🐨","Kiki the Koala","I keep thinking 'everything always goes wrong for me'. My therapist helps me challenge these thoughts and test them out. What therapy is it?","CBT",["SSRIs","Aversion therapy","A self-management programme"],"CBT helps you challenge and change negative thoughts, and then behave differently too."],
+  ["Psychological problems","🐺","Wolfie","Everyone in my pack started nibbling sugar cubes, so I did too, and now I can't stop!","Peer influence",["Genetics","Low serotonin","Negative schemas"],"Seeing your friends do it, and wanting to fit in, made you start. That's peer influence."],
+  ["Psychological problems","🐔","Henrietta the Hen","To stop my sugar habit, the vet gave me something that makes me feel sick when I eat sugar. Now I link sugar with feeling ill.","Aversion therapy",["CBT","SSRIs","A self-management programme"],"Pairing the habit with something unpleasant is aversion therapy, based on classical conditioning."],
+  ["RM","🦉","Otto the Owl","For my study, I asked whichever animals walked past my tree that morning. What kind of sample is that?","An opportunity sample",["A random sample","A stratified sample","A systematic sample"],"You used whoever was there at the time. Quick and easy, but probably not representative!"],
+  ["RM","🐞","Lottie the Ladybird","I tested the same 10 beetles with music and then without it. By the second test they were better, just from practice!","Order effects (repeated measures)",["Participant variables (independent groups)","Social desirability bias","Observer bias"],"Using the same participants in both conditions can cause order effects. Counterbalancing helps!"],
+];
+function postStart(){ sqBegin("post");
+  const ok=POST.filter(p=>taught(p[0]) && !heldItem(p[0], p[3]+" "+p[4]));
+  sq.items=freshTake("post", ok, 6, p=>p[2]).map(p=>{ const opts=shuffle([p[4], ...p[5]]); return {p, opts, correct:opts.indexOf(p[4])}; }); sq.i=0;
+  if(!sq.items.length){ sqMenu(); return; } postRender(); arcToTop(); }
+function postRender(){ const n=sq.items.length; if(sq.i>=n){ sqFinish(false, {score:`${sq.score}/${n}`, best:sq.score, sub:"letters answered"}); return; }
+  const it=sq.items[sq.i], p=it.p, t=TMAP[p[0]]; sq.cur=it; sq.locked=false;
+  $("#arcArea").innerHTML=sqTop(`<span>Points</span><span class="big">${sq.score}</span><span class="big">${sq.i+1}/${n}</span>`, sq.i/n)+
+    `<div class="pb-letter" style="--c:${t.c}"><span class="pb-stamp" aria-hidden="true">${p[1]}</span><div class="pb-to">Dear Professor Squeaks,</div><p>${esc(p[3])}</p><div class="pb-from">From ${esc(p[2])}</div></div>
+    <div class="quiz-q" style="--c:${t.c}"><div class="tag">${esc(t.name)} <span class="muted">· which idea explains the letter?</span></div>${sqOptsHTML(it.opts)}<div id="sqFb" aria-live="polite"></div></div>`+sqQuit;
+  sqWire(postPick); }
+function postPick(i, btn){ if(sq.locked) return; sq.locked=true; const it=sq.items[sq.i], p=it.p, ok=i===it.correct;
+  sqPaint(i); if(ok) sq.score++; sq.xp+=answer({ok, el:btn, mode:"arcade", topic:p[0]}); sq.log.push({item:{q:p[3], a:p[4]}, ok});
+  sqNextBtn(sq.i+1>=sq.items.length?"See results":"Next letter 📮", ()=>{ sq.i++; postRender(); },
+    `<div class="pb-reply"><span class="pb-rat">${sqPet("happy",46)}</span><div><b>${ok?"✓ Squeaks writes back:":`Not quite. It's <i>${esc(p[4])}</i>. Squeaks writes back:`}</b> ${esc(p[6])}</div></div>`); }
+
+/* ---------- ☕ Squeaks' Café: plate up an evaluation ---------- */
+// [topic, dish, what it evaluates, [strength, a limitation, a description], [limitation, a strength, a point about something else], [study, [wrong study, why], [wrong study, why]]]
+const CAFE = [
+  ["Memory","Multi-Store Melt","the multi-store model",
+    ["Research support: Murdock's serial position study suggests STM and LTM are separate stores.","It's too simple: Clive Wearing shows there is more than one type of long-term memory.","Information moves from sensory memory to STM if we pay attention to it."],
+    ["It's too simple: it has one LTM store, but Clive Wearing shows there are different types of LTM.","Murdock's study suggests STM and LTM are separate stores.","It can be applied to eyewitness testimony, showing memories may not be accurate."],
+    ["Murdock: the serial position curve",["Bartlett: The War of the Ghosts","That supports reconstructive memory instead."],["Hughes: the policeman doll study","That's a Development study."]]],
+  ["Memory","Reconstructive Ragù","reconstructive memory",
+    ["It can be applied to eyewitness testimony, showing memories may not be accurate.","Bartlett used only 20 students from one university, so it may not generalise.","We fill the gaps in our memories using our schemas."],
+    ["Bartlett's sample was only 20 Cambridge students, so the findings may not generalise.","It can be applied to eyewitness testimony, showing memories may not be accurate.","It's too simple: it says there is only one long-term memory store."],
+    ["Bartlett: The War of the Ghosts",["Murdock: the serial position curve","That supports the multi-store model instead."],["Gibson and Walk: the visual cliff","That's a Perception study."]]],
+  ["Perception","Constructivist Crumble","Gregory's constructivist theory",
+    ["It explains visual illusions and cultural differences in perception.","It's based on artificial 2D illusions, so it may not explain everyday perception.","We use past experience to make hypotheses about what we see."],
+    ["It's based on artificial 2D illusions, so it may not explain everyday perception.","It explains visual illusions and cultural differences in perception.","It can't explain visual illusions, so it is incomplete."],
+    ["Hudson: seeing depth in pictures across cultures",["Gibson and Walk: the visual cliff","That suggests depth perception is innate, which supports Gibson instead."],["Murdock: the serial position curve","That's a Memory study."]]],
+  ["Perception","Direct Dumplings","Gibson's direct theory",
+    ["It explains how we perceive so quickly in real life.","It can't explain visual illusions or why culture affects perception.","We get the information we need directly from the light reaching our eyes."],
+    ["It can't explain visual illusions or why culture affects perception.","It explains how we perceive so quickly in real life.","It's based on artificial 2D illusions, so it may not explain everyday perception."],
+    ["Gibson and Walk: the visual cliff",["Hudson: seeing depth in pictures across cultures","That suggests perception is learned, which supports Gregory instead."],["Asch: the line study","That's a Social influence study."]]],
+  ["Development","Piaget Pie","Piaget's stage theory",
+    ["It has been applied to education, for example discovery learning.","Hughes and McGarrigle and Donaldson show children can do things earlier than he said.","Children in the preoperational stage are egocentric and can't conserve."],
+    ["Hughes and McGarrigle and Donaldson show children can do things earlier than he said.","It has been applied to education, for example discovery learning.","Mindsets are measured by questionnaires, which may be affected by social desirability bias."],
+    ["Piaget: the three mountains task",["Hughes: the policeman doll study","That challenges Piaget: the children were less egocentric than he said."],["Milgram: the electric shock study","That's a Social influence study."]]],
+  ["Development","Mindset Muffins","Dweck's mindset theory",
+    ["It can easily be applied in schools to improve motivation and grades.","Mindsets are measured by questionnaires, which may be affected by social desirability bias.","People with a growth mindset believe ability can improve with effort."],
+    ["Mindsets are measured by questionnaires, which may be affected by social desirability bias.","It can easily be applied in schools to improve motivation and grades.","Research shows children can do things earlier than the stages suggest."],
+    ["Dweck: the study of 48 students and growth mindset lessons",["Kaij: the twin study of alcohol abuse","That's a Psychological problems study."],["Bruner and Minturn: B or 13?","That's a Perception study."]]],
+  ["Language, thought & communication","Sapir-Whorf Soufflé","the Sapir-Whorf hypothesis",
+    ["Research on the Zuni and the Berinmo supports it.","The strong version isn't supported: people can think about things they have no words for.","The language we speak affects the way we think."],
+    ["The strong version isn't supported: people can think about things they have no words for.","Research on the Zuni and the Berinmo supports it.","It is hard to test because schemas can't be directly measured."],
+    ["Brown and Lenneberg: the Zuni colour study",["Heider and Oliver: the Dani colour study","That supports Piaget instead: thought wasn't limited by language."],["Von Frisch: the bee dances","That's about animal communication."]]],
+  ["Social influence","Agentic Apple Pie","agency theory",
+    ["It helps explain real events such as the Holocaust.","It can't explain why some people disobey, like the 35% who stopped in Milgram's study.","In the agentic state, people act for an authority figure and feel less responsible."],
+    ["It can't explain why some people disobey, like the 35% who stopped in Milgram's study.","It helps explain real events such as the Holocaust.","People may be internal in some situations and external in others."],
+    ["Milgram: 65% went to the full 450 volts",["Asch: the line study","That's about conformity, not obedience."],["Bartlett: The War of the Ghosts","That's a Memory study."]]],
+  ["Social influence","Locus of Control Lasagne","locus of control as an explanation of conformity",
+    ["It is supported by Burger and Cooper's (1979) study.","People may be internal in some situations and external in others.","People with an external locus of control are more likely to conform."],
+    ["People may be internal in some situations and external in others, so it isn't consistent.","It is supported by Burger and Cooper's (1979) study.","It can't explain why some people disobey orders."],
+    ["Burger and Cooper: rating cartoons",["Milgram: the electric shock study","That's about obedience, not conformity."],["Tulving: PET scans of memory","That's a Brain and neuropsychology study."]]],
+  ["Brain & neuropsychology","Localisation Linguine","localisation of function",
+    ["It is supported by case studies such as Tan (Broca) and by brain scans.","Some functions involve many areas, and the brain can reorganise after damage.","Different areas of the brain do different jobs."],
+    ["Some functions involve many areas working together, and the brain can reorganise after damage.","It is supported by case studies such as Tan (Broca) and by brain scans.","Low serotonin could be a result of depression rather than the cause."],
+    ["Broca: the case of Tan",["Kaij: the twin study of alcohol abuse","That's a Psychological problems study."],["Piliavin: the subway study","That's a Social influence study."]]],
+  ["Psychological problems","Cognitive Cobbler","Beck's cognitive explanation of depression",
+    ["It led to an effective treatment: CBT.","Negative thinking may be a result of depression rather than the cause.","Negative schemas and the cognitive triad lead to depression."],
+    ["Negative thinking may be a result of depression rather than the cause, and it may blame the person.","It led to an effective treatment: CBT.","Only male Swedish twins were studied."],
+    ["Wiles: adding CBT to antidepressants helped more",["Kaij: the twin study of alcohol abuse","That's about addiction, not depression."],["Latané: the social loafing study","That's a Social influence study."]]],
+];
+const CAFE_STEP = [["🥖","a strength"],["🌶️","a limitation"],["🧀","a study to back it up"]];
+const CAFE_WHY = [["That's a limitation, not a strength.","That just describes it (AO1). It doesn't evaluate."],["That's a strength, not a limitation.","That point is about something else."]];
+const CAFE_GUESTS = ["🦊","🐻","🐼","🦉","🐸","🐨","🦔","🐰","🦝","🐷"];
+const CAFE_TIPS = ["In the exam, link each ingredient: make the point, explain why it matters, then use the study as evidence.","Balance the plate: a top evaluation has strengths and limitations, not just one side.","Name the study and say what it found. 'Murdock found…' earns more than 'research shows…'.","Start a limitation with 'However…' so the examiner can see you're evaluating."];
+function cafeStart(){ sqBegin("cafe");
+  const ok=CAFE.filter(c=>taught(c[0]) && !heldItem(c[0], JSON.stringify(c)));
+  sq.items=freshTake("cafe", ok, 4, c=>c[1]).map(c=>({c, guest:nxPick1(CAFE_GUESTS), step:0, got:[], tries:0, opts:[0,1,2].map(s=>shuffle([0,1,2]))})); sq.i=0;
+  if(!sq.items.length){ sqMenu(); return; } cafeRender(); arcToTop(); }
+function cafeOpt(c, s, j){ return s<2 ? c[3+s][j] : j===0 ? c[5][0] : c[5][j][0]; }
+function cafeRender(){ const n=sq.items.length; if(sq.i>=n){ sqFinish(false, {score:`${sq.score}/${n*3}`, best:sq.score, sub:`${n} dishes served`}); return; }
+  const it=sq.items[sq.i], c=it.c, t=TMAP[c[0]], s=it.step, done=s>=3; sq.locked=false;
+  const plate=CAFE_STEP.map(([ic,l],k)=>`<li class="${k<s?"on":""}"><span class="cf-ic">${ic}</span>${k<s?esc(cafeOpt(c,k,0)):`<span class="muted">${l}</span>`}</li>`).join("");
+  $("#arcArea").innerHTML=sqTop(`<span>Points</span><span class="big">${sq.score}</span><span class="big">${sq.i+1}/${n}</span>`, (sq.i+s/3)/n)+
+    `<div class="cf-order" style="--c:${t.c}"><span class="cf-guest" aria-hidden="true">${it.guest}</span><div><b>“One ${esc(c[1])}, please!”</b><span class="muted">An evaluation of ${esc(c[2])}</span></div></div>
+    <ul class="cf-plate">${plate}</ul>
+    <div class="quiz-q" style="--c:${t.c}">${done?`<div class="tag">🍽️ Order up!</div><div id="sqFb"></div>`:
+      `<div class="tag">${esc(t.name)} <span class="muted">· ${it.tries?"0 points for this one":"1 point"}</span></div><div class="q">${CAFE_STEP[s][0]} Add ${CAFE_STEP[s][1]} of ${esc(c[2])}</div>
+      <div class="opts">${it.opts[s].map((j,m)=>`<button class="opt" data-sq="${m}" data-j="${j}" ${it.gone&&it.gone.includes(j)?"disabled":""}><span class="k">${"ABC"[m]}</span><span>${esc(cafeOpt(c,s,j))}</span></button>`).join("")}</div><div id="sqFb" aria-live="polite"></div>`}</div>`+sqQuit;
+  if(done){ const pts=it.got.filter(Boolean).length;
+    sqNextBtn(sq.i+1>=n?"See results":"Next customer ☕", ()=>{ sq.i++; cafeRender(); }, `<p><b style="color:var(--good)">${pts===3?"⭐ Chef's kiss! 3/3":`Served: ${pts}/3`}</b> <span class="muted">${it.guest} tucks in happily.</span></p><div class="why"><b>Squeaks' tip:</b> ${esc(nxPick1(CAFE_TIPS))}</div>`); }
+  document.querySelectorAll("#arcArea [data-sq]").forEach(b=>b.onclick=()=>cafePick(+b.dataset.j, b)); const q=$("#arcQuit"); if(q) q.onclick=()=>sqFinish(true); }
+function cafePick(j, btn){ if(sq.locked) return; const it=sq.items[sq.i], c=it.c, s=it.step;
+  if(j===0){ sq.locked=true; const ok=!it.tries; if(ok) sq.score++; it.got[s]=ok; sq.xp+=answer({ok, el:btn, mode:"arcade", topic:"Exam skills"});
+    if(!ok) sq.log.push({item:{q:`${CAFE_STEP[s][1][0].toUpperCase()+CAFE_STEP[s][1].slice(1)} of ${c[2]}`, a:cafeOpt(c,s,0)}, ok:false});
+    btn.classList.add("right"); setTimeout(()=>{ it.step++; it.tries=0; it.gone=[]; cafeRender(); }, 550); return; }
+  it.tries++; it.gone=(it.gone||[]).concat(j); sfx("no"); btn.disabled=true; btn.classList.add("wrong","shake");
+  const why = s<2 ? CAFE_WHY[s][j-1] : c[5][j][1];
+  $("#sqFb").innerHTML=`<span style="color:var(--warn)">❌ ${esc(why)} Try another.</span>`;
+  const tg=document.querySelector("#arcArea .quiz-q .tag .muted"); if(tg) tg.textContent="· 0 points for this one"; }
+
+/* ---------- 🙅 Ask Professor Squeaks: is he right? ---------- */
+function askStart(){ sqBegin("askno"); sq.n=8; sq.i=0; askNew(); if(!sq.d){ sqMenu(); return; } askRender(); arcToTop(); }
+function askNew(){ sqNextQ(false, (d,c)=>c.opts.length>=3 && c.opts.every(o=>o.length<=120)); if(!sq.d) return;
+  sq.truth=Math.random()<.5; const w=sq.cur.opts.map((_,k)=>k).filter(k=>k!==sq.cur.correct);
+  sq.said = sq.truth ? sq.cur.correct : nxPick1(w); sq.stage="judge"; sq.locked=false; }
+function askRender(){ if(sq.i>=sq.n){ sqFinish(false, {score:`${sq.score}/${sq.n*2}`, best:sq.score, sub:"claims checked"}); return; }
+  const d=sq.d, t=TMAP[d.t]||TMAP.Memory, fix=sq.stage==="fix";
+  const opts = fix ? sq.cur.opts.map((o,k)=>[o,k]).filter(([o,k])=>k!==sq.said) : null;
+  $("#arcArea").innerHTML=sqTop(`<span>Points</span><span class="big">${sq.score}</span><span class="big">${sq.i+1}/${sq.n}</span>`, sq.i/sq.n)+
+    `<div class="ask-row"><span class="ask-prof" aria-hidden="true">${sqPet("happy",70)}<i>🎓</i></span><div class="ask-say" style="--c:${t.c}"><span class="muted">${esc(t.name)}</span><b>${esc(d.q)}</b><span>Easy! ${fix?"I said":"It's"}: <i class="ask-claim ${fix?"nope":""}">${esc(sq.cur.opts[sq.said])}</i></span></div></div>
+    <div class="quiz-q" style="--c:${t.c}">${fix?`<div class="q">You caught him out! 🎉 So what's the right answer?</div><div class="opts">${opts.map(([o,k],m)=>`<button class="opt" data-sq="${m}" data-k="${k}"><span class="k">${"ABC"[m]}</span><span>${esc(o)}</span></button>`).join("")}</div>`:
+      `<div class="q">Is Professor Squeaks right?</div><div class="ask-btns"><button class="btn" data-sq="0">✅ Correct<kbd>Y</kbd></button><button class="btn warn-b" data-sq="1">❌ Squeaks, no!<kbd>N</kbd></button></div>`}<div id="sqFb" aria-live="polite"></div></div>`+sqQuit;
+  sqWire(askPick); }
+function askPick(i, btn){ if(sq.locked) return; sq.locked=true; const d=sq.d, next=()=>{ sq.i++; if(sq.i<sq.n) askNew(); askRender(); };
+  const btns=[...document.querySelectorAll("[data-sq]")]; btns.forEach(b=>b.disabled=true);
+  const done=(ok, msg, pick)=>{ sqMark(d, ok, btn); sqNextBtn(sq.i+1>=sq.n?"See results":"Next claim →", next, `<p>${msg}</p>`+(ok?"":sqWhy(pick))); };
+  if(sq.stage==="judge"){ const said=i===0?"yes":"no";
+    if(sq.truth && said==="yes"){ sq.score+=2; btn.classList.add("right"); done(true, `<b style="color:var(--good)">✓ +2 Right, I was right this time! 😎</b>`); return; }
+    if(sq.truth){ btn.classList.add("wrong"); done(false, `<b style="color:var(--warn)">Actually, I was right this time!</b>`, sq.cur.correct); return; }
+    if(said==="yes"){ btn.classList.add("wrong"); done(false, `<b style="color:var(--warn)">Oops, you trusted me! I was wrong.</b>`, sq.said); return; }
+    sq.score++; sfx("ok"); floater("+1", btn); sq.stage="fix"; setTimeout(()=>{ sq.locked=false; askRender(); }, 450); return; }
+  const k=+btn.dataset.k, ok=k===sq.cur.correct; if(ok) sq.score++;
+  btns.forEach(b=>b.classList.add(+b.dataset.k===sq.cur.correct?"right":b===btn?"wrong":"dim"));
+  done(ok, ok?`<b style="color:var(--good)">✓ +1 Squeak! Thanks for putting me right.</b>`:`<b style="color:var(--warn)">Not that one either!</b>`, k); }
+
+/* ---------- 🧀 Cheese Catch: move Squeaks under the right cheese ---------- */
+function catchTerms(){ const ok=unlockedNow(); return TERMS.filter(x=>x.t!=="Exam skills" && taught(x.t) && ok(x) && !heldItem(x.t, x.term+" "+x.def) && x.term.length<=24 && x.def.length<=170); }
+function catchStart(){ sqBegin("catch"); sq.terms=shuffle(catchTerms()); sq.c={lane:1, wave:0, lives:3, busy:true};
+  if(sq.terms.length<6){ sqMenu(); return; }
+  $("#arcArea").innerHTML=sqTop(`<span class="hearts">❤️❤️❤️</span>`)+`<div class="cc-intro">${sqPet("happy",80)}<p><b>Cheese is falling!</b> Read the definition, then move Squeaks under the cheese with the right key term. Wrong cheese? 💥 It's a trap, and you lose a life.</p>
+    <p class="muted">Click or tap a lane, use the arrow buttons, or press ← → (or A, B, C). It speeds up as you go!</p><button class="btn" id="sqNext">Start 🧀</button></div>`+sqQuit;
+  $("#sqNext").onclick=catchWave; $("#sqNext").focus({preventScroll:true}); $("#arcQuit").onclick=()=>sqFinish(true); arcToTop(); }
+function catchWave(){ if(arc.phase!=="sq") return; const c=sq.c;
+  if(!sq.terms.length) sq.terms=shuffle(catchTerms());
+  const x=sq.terms.shift(), lc=s=>s.toLowerCase(), all=catchTerms().filter(y=>lc(y.term)!==lc(x.term));
+  const same=shuffle(all.filter(y=>y.t===x.t)), others=shuffle(all.filter(y=>y.t!==x.t)), wrong=same.concat(others).slice(0,2);
+  const opts=shuffle([x, ...wrong]); Object.assign(c, {x, opts, correct:opts.indexOf(x), wave:c.wave+1, dur:Math.max(2600, 7400-c.wave*300), busy:false});
+  const t=TMAP[x.t]||TMAP.Memory;
+  $("#arcArea").innerHTML=sqTop(`<span class="hearts" aria-label="${c.lives} lives left">${"❤️".repeat(c.lives)}${"🖤".repeat(3-c.lives)}</span><span>🧀</span><span class="big">${sq.score}</span>`)+
+    `<div class="quiz-q cc-q" style="--c:${t.c}"><div class="tag">${esc(t.name)} <span class="muted">· catch the key term</span></div><div class="q">${esc(x.def)}</div></div>
+    <div class="cc-board" id="ccBoard"><div class="cc-row" id="ccRow">${opts.map((o,k)=>`<span class="cc-drop" data-lane="${k}"><b>🧀</b><i>${esc(o.term)}</i></span>`).join("")}</div>
+      <span class="cc-rat" id="ccRat" style="left:${c.lane*33.33+16.67}%">${sqPet("happy",66)}</span></div>
+    <div class="cc-lanes">${[0,1,2].map(k=>`<button class="btn ghost ${k===c.lane?"on":""}" data-lane="${k}" aria-label="Move Squeaks to the ${["left","middle","right"][k]} lane">${["⬅️","⬆️","➡️"][k]}<kbd>${"ABC"[k]}</kbd></button>`).join("")}</div>`+sqQuit;
+  $("#ccBoard").onpointerdown=e=>{ e.preventDefault(); const r=e.currentTarget.getBoundingClientRect(); catchMove(Math.floor((e.clientX-r.left)/r.width*3)); };
+  document.querySelectorAll(".cc-lanes [data-lane]").forEach(b=>b.onclick=()=>catchMove(+b.dataset.lane));
+  $("#arcQuit").onclick=()=>sqFinish(true);
+  if(c.wave===1){ // fit the question, the board and the lane buttons on screen (small phones scroll down to the buttons)
+    const a=$("#arcArea").getBoundingClientRect().top, hud=$("#hud").getBoundingClientRect().bottom, l=document.querySelector(".cc-lanes").getBoundingClientRect().bottom;
+    scrollTo({top:Math.max(scrollY+a-hud-12, scrollY+l+8-innerHeight), behavior:"auto"}); }
+  const b=$("#ccBoard"); c.h=Math.max(60, b.clientHeight-112); c.t0=performance.now(); sq.raf=requestAnimationFrame(catchLoop); }
+function catchMove(l){ const c=sq.c; if(!c || c.busy) return; c.lane=Math.max(0, Math.min(2, l)); const r=$("#ccRat"); if(r) r.style.left=(c.lane*33.33+16.67)+"%";
+  document.querySelectorAll(".cc-lanes [data-lane]").forEach(b=>b.classList.toggle("on", +b.dataset.lane===c.lane)); }
+function catchLoop(now){ if(arc.phase!=="sq" || sq.kind!=="catch") return;
+  if(typeof tab!=="undefined" && tab!=="arcade"){ sqFinish(true); return; }
+  const c=sq.c, p=Math.min(1, (now-c.t0)/c.dur), row=$("#ccRow"); if(!row) return;
+  row.style.transform=`translateY(${(p*c.h).toFixed(1)}px)`;
+  if(p>=1){ catchLand(); return; } sq.raf=requestAnimationFrame(catchLoop); }
+function catchLand(){ const c=sq.c, ok=c.lane===c.correct, x=c.x; c.busy=true;
+  const drops=[...document.querySelectorAll(".cc-drop")], rat=$("#ccRat");
+  drops.forEach((d,k)=>d.classList.add(k===c.correct?"good":k===c.lane?"trap":"gone"));
+  if(x.id!=null){ trackMistake(x.id, ok); if(!ok && status(x.id)!=="k") mark(x.id,"l"); }
+  sq.xp+=answer({ok, el:rat||document.body, mode:"arcade", topic:x.t}); sq.log.push({item:{q:x.def, a:x.term}, ok});
+  if(ok){ sq.score++; const g=drops[c.correct]; if(g) g.querySelector("b").textContent="😋"; }
+  else { c.lives--; const tr=drops[c.lane]; if(tr) tr.querySelector("b").textContent="💥"; if(rat) rat.classList.add("bump"); }
+  setTimeout(()=>{ if(arc.phase!=="sq" || sq.kind!=="catch") return;
+    if(c.lives<=0) sqFinish(false, {score:sq.score, sub:`cheese${sq.score===1?"":"s"} caught`, title:"🧀 Cheese Catch over"}); else catchWave(); }, ok?500:1600); }
+
+/* ---------- 🔦 Cheese Heist: crack the vault codes before time runs out ---------- */
+const HEIST_SECS = 120;
+function heistStart(){ sqBegin("heist"); sqNextQ(false); if(!sq.d){ sqMenu(); return; }
+  sq.h={vaults:0, digits:0, torches:0, code:heistCode(), end:Date.now()+HEIST_SECS*1000};
+  sq.timer=setInterval(heistTick, 250); heistRender(); arcToTop(); }
+const heistCode = () => Array.from({length:4}, ()=>Math.floor(Math.random()*10)).join("");
+function heistLeft(){ return Math.max(0, Math.ceil((sq.h.end-Date.now())/1000)); }
+function heistTick(){ if(arc.phase!=="sq" || sq.kind!=="heist"){ clearInterval(sq.timer); return; }
+  if(typeof tab!=="undefined" && tab!=="arcade"){ sqFinish(true); return; }
+  const l=heistLeft(), e=$("#hsTime"); if(e){ e.textContent=mmss(l); e.classList.toggle("low", l<=15); } if(l<=0) heistEnd(); }
+function heistEnd(){ const h=sq.h; sqFinish(false, {score:`${h.vaults} vault${h.vaults===1?"":"s"}`, best:h.vaults, win:h.vaults>0, sub:h.digits?`and ${h.digits}/4 digits of the next one`:"cracked", title:h.vaults?"🧀 The heist is done!":"🔦 Time's up!"}); }
+function heistRender(){ const h=sq.h;
+  $("#arcArea").innerHTML=sqTop(`<span>🧀×${h.vaults}</span><span class="big" id="hsTime">${mmss(heistLeft())}</span>`)+
+    `<div class="hs-vault" id="hsVault"><span class="hs-door">🏦</span><div class="hs-code">${[...h.code].map((n,k)=>`<b class="${k<h.digits?"on":""}">${k<h.digits?n:"?"}</b>`).join("")}</div>
+      <div class="hs-torch" aria-label="${h.torches} of 3 torches on you">${[0,1,2].map(k=>`<span class="${k<h.torches?"lit":""}">🔦</span>`).join("")}</div></div>
+    ${sqQHTML("· a right answer cracks a digit")}`+sqQuit;
+  sq.locked=false; sqWire(heistPick); }
+function heistPick(i, btn){ if(sq.locked || arc.phase!=="sq") return; sq.locked=true; const h=sq.h, ok=i===sq.cur.correct;
+  sqPaint(i); sqMark(sq.d, ok, btn); let wait=650;
+  const v=$("#hsVault"), say=m=>{ const fb=$("#sqFb"); if(fb) fb.innerHTML=m; };
+  if(ok){ h.digits++; sq.score++; const b=document.querySelectorAll(".hs-code b")[h.digits-1]; if(b){ b.textContent=h.code[h.digits-1]; b.classList.add("on"); }
+    if(h.digits>=4){ h.vaults++; h.digits=0; h.torches=0; h.code=heistCode(); wait=1300; sfx("badge"); if(v) v.classList.add("open"); say(`<b style="color:var(--good)">🔓 Vault cracked! 🧀 That's ${h.vaults}.</b>`); } }
+  else { h.torches++; wait=1500; if(v){ v.classList.remove("flash"); void v.offsetWidth; v.classList.add("flash"); }
+    if(h.torches>=3){ h.digits=0; h.torches=0; h.code=heistCode(); wait=1900; say(`<b style="color:var(--warn)">🚨 Caught in the torchlight! The guards changed the code.</b>`); }
+    else say(`<span style="color:var(--warn)">🔦 A guard's torch swings your way… (${h.torches}/3)</span>`); }
+  setTimeout(()=>{ if(arc.phase!=="sq" || sq.kind!=="heist") return; if(heistLeft()<=0){ heistEnd(); return; } sqNextQ(false); heistRender(); }, wait); }
+
+/* ---------- 💤 Squeaks' Sleepover: no timer, just tuck him in ---------- */
+const SLEEP_JOBS = [["💡","Big light off"],["📺","TV off"],["🧸","Teddy tucked in"],["📚","Books put away"],["🎵","Music off"],["⏰","Alarm set"],["🌙","Curtains closed"],["🛌","Under the duvet"]];
+const SLEEP_TIPS = [
+  "Sleep helps memory. While you sleep, your brain replays and strengthens what you learned that day (consolidation). So revise, then sleep on it!",
+  "Teenagers need about 8–10 hours of sleep a night. Staying up late to cram usually means you remember less, not more.",
+  "A quick quiz before bed and another in the morning is a great combo. The sleep in between helps it stick.",
+  "Tired brains find it harder to pay attention, and if you don't pay attention, information never makes it into memory in the first place.",
+];
+function sleepStart(){ sqBegin("sleep"); sq.done=0; sq.wrong=0; sqNextQ(true); if(!sq.d){ sqMenu(); return; } sleepRender(); arcToTop(); }
+function sleepRender(){ const n=SLEEP_JOBS.length, dk=sq.done/n;
+  $("#arcArea").innerHTML=sqTop(`<span>💤</span><span class="big">${sq.done}/${n}</span>`, dk)+
+    `<div class="sl-room" style="--dk:${dk.toFixed(2)}"><div class="sl-jobs">${SLEEP_JOBS.map(([ic,l],k)=>`<span class="${k<sq.done?"done":""}"><b>${ic}</b>${esc(l)}</span>`).join("")}</div>
+      <div class="sl-bed"><span class="sl-pet">${sqPet(sq.done>=n-2?"sleepy":"happy",64)}</span><i>${sq.done?["Mmm…","*yawn*","Getting sleepy…","Zz…"][Math.min(3,Math.floor(sq.done/2))]:"I can't sleep! Help me get ready for bed?"}</i></div></div>
+    ${sqQHTML("· every right answer gets Squeaks closer to sleep")}`+sqQuit;
+  sq.locked=false; sqWire(sleepPick); }
+function sleepPick(i, btn){ if(sq.locked) return; sq.locked=true; const ok=i===sq.cur.correct; sqPaint(i); sqMark(sq.d, ok, btn);
+  if(ok){ sq.done++; sq.score++; const j=document.querySelectorAll(".sl-jobs span")[sq.done-1]; if(j) j.classList.add("done");
+    const r=document.querySelector(".sl-room"); if(r) r.style.setProperty("--dk", (sq.done/SLEEP_JOBS.length).toFixed(2));
+    if(sq.done>=SLEEP_JOBS.length){ setTimeout(()=>sleepEnd(), 900); return; }
+    setTimeout(()=>{ if(arc.phase!=="sq" || sq.kind!=="sleep") return; sqNextQ(true); sleepRender(); }, 800); return; }
+  sq.wrong++;
+  sqNextBtn("Keep going →", ()=>{ sqNextQ(true); sleepRender(); }, `<p class="muted">🐀 “Ooh, a tricky one. That'll keep me thinking… no rush!”</p>`+sqWhy(i)); }
+function sleepEnd(){ sqFinish(false, {title:`💤 ${esc(petShort())} is fast asleep`, score:"Zzz…", win:true, sub:`${sq.done} right${sq.wrong?`, ${sq.wrong} to look at again`:""}`,
+  art:`<div class="sl-end">${sqPet("asleep",96)}<span>💤</span></div>`, extra:`<div class="why" style="text-align:left;max-width:520px;margin:12px auto"><b>🌙 Sleep and memory:</b> ${esc(nxPick1(SLEEP_TIPS))}</div>`}); }
+
+/* ---------- 🙈 Hide and Squeak: right answers earn a peek ---------- */
+const HIDE_SPOTS = [["🛋️","the sofa"],["📦","the box"],["🧺","the basket"],["🎁","the present"],["🛏️","the bed"],["📚","the books"],["🎩","the top hat"],["🥾","the boot"],["🧦","the sock pile"],["🗑️","the bin"],["🎒","the backpack"],["🧳","the suitcase"]];
+const HIDE_COLS = 4, HIDE_ROUNDS = 3;
+function hideStart(){ sqBegin("hide"); sq.round=0; sqNextQ(false); if(!sq.d){ sqMenu(); return; } hideRound(); arcToTop(); }
+function hideRound(){ sq.round++; sq.hd={at:Math.floor(Math.random()*HIDE_SPOTS.length), peeks:0, looked:{}, phase:"q"}; hideRender(); }
+function hideClue(k){ const a=sq.hd.at, d=Math.max(Math.abs(k%HIDE_COLS-a%HIDE_COLS), Math.abs(Math.floor(k/HIDE_COLS)-Math.floor(a/HIDE_COLS)));
+  return d===0 ? ["found","Found him!"] : d===1 ? ["hot","🔥 Hot! He's right next to here."] : d===2 ? ["warm","🌤️ Warm…"] : ["cold","❄️ Cold!"]; }
+function hideRender(){ const h=sq.hd, peek=h.phase==="peek", found=h.phase==="found";
+  $("#arcArea").innerHTML=sqTop(`<span>Points</span><span class="big">${sq.score}</span><span class="big">${sq.round}/${HIDE_ROUNDS}</span>`, (sq.round-1)/HIDE_ROUNDS)+
+    `<p class="hd-msg" aria-live="polite">${found?`🎉 Found ${esc(petShort())} in ${esc(HIDE_SPOTS[h.at][1])}!`:peek?"✨ You earned a peek! Tap where you think he's hiding.":`${sqHideArt(30)} ${esc(petShort())} is hiding somewhere. Answer right to earn a peek.`}</p>
+    <div class="hd-grid ${peek?"peek":""}">${HIDE_SPOTS.map(([ic,l],k)=>{ const c=h.looked[k];
+      return `<button class="hd-spot ${c?c[0]:""}" data-hd="${k}" ${peek&&!c?"":"disabled"} aria-label="${esc(l)}${c&&c[0]!=="found"?": "+c[0]:""}"><b>${ic}</b>${c&&c[0]==="found"?`<span class="hd-pet">${sqPet("happy",46)}</span>`:c?`<i>${c[1].split(" ")[0]}</i>`:""}</button>`; }).join("")}</div>
+    ${found||peek?`<div id="sqFb"></div>`:sqQHTML("· a right answer earns a peek")}`+sqQuit;
+  document.querySelectorAll("[data-hd]").forEach(b=>b.onclick=()=>hidePeek(+b.dataset.hd));
+  if(!found && !peek){ sq.locked=false; sqWire(hidePick); }
+  else { const q=$("#arcQuit"); if(q) q.onclick=()=>sqFinish(true); }
+  if(found){ const pts=Math.max(1, 6-h.peeks); sqNextBtn(sq.round>=HIDE_ROUNDS?"See results":"Hide again 📦", ()=>{ if(sq.round>=HIDE_ROUNDS) sqFinish(false, {score:`${sq.score}/${HIDE_ROUNDS*5}`, best:sq.score, win:true, sub:"hide and squeak"}); else { sqNextQ(false); hideRound(); } },
+    `<p><b style="color:var(--good)">+${pts} point${pts===1?"":"s"}</b> <span class="muted">(${h.peeks} peek${h.peeks===1?"":"s"})</span></p>`); }
+  if(peek && h.last!=null){ const fb=$("#sqFb"); if(fb) fb.innerHTML=`<p class="hd-clue">${esc(h.looked[h.last][1])} <span class="muted">Not in ${esc(HIDE_SPOTS[h.last][1])}.</span></p>`; } }
+function hidePick(i, btn){ if(sq.locked) return; sq.locked=true; const ok=i===sq.cur.correct; sqPaint(i); sqMark(sq.d, ok, btn);
+  if(ok){ sq.hd.phase="peek"; sfx("tick"); setTimeout(()=>{ if(arc.phase==="sq" && sq.kind==="hide") hideRender(); }, 500); return; }
+  sqNextBtn("Next question →", ()=>{ sqNextQ(false); hideRender(); }, `<p class="muted">🐀 “Hee hee… *squeak*!” No peek this time.</p>`+sqWhy(i)); }
+function hidePeek(k){ const h=sq.hd; if(h.phase!=="peek" || h.looked[k]) return; h.peeks++; const c=hideClue(k); h.looked[k]=c; h.last=k;
+  if(c[0]==="found"){ h.phase="found"; sq.score+=Math.max(1, 6-h.peeks); sfx("badge"); confetti(60); hideRender(); return; }
+  sfx("no"); h.phase="q"; sqNextQ(false); hideRender();
+  const m=document.querySelector(".hd-msg"); if(m) m.innerHTML=`${esc(c[1])} <span class="muted">Not in ${esc(HIDE_SPOTS[k][1])}. Answer again for another peek.</span>`; }
+
+const SQ_START = {post:postStart, cafe:cafeStart, askno:askStart, catch:catchStart, heist:heistStart, sleep:sleepStart, hide:hideStart};
+document.addEventListener("keydown",e=>{
+  if(typeof tab==="undefined" || tab!=="arcade" || arc.phase!=="sq" || e.target.matches("input,textarea") || e.metaKey||e.ctrlKey||e.altKey) return;
+  if(sq.kind==="catch"){ if(e.key==="Enter"){ const n=$("#sqNext"); if(n){ e.preventDefault(); n.click(); } return; }
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){ e.preventDefault(); catchMove(sq.c.lane+(e.key==="ArrowLeft"?-1:1)); return; }
+    const oi=optKey(e.key); if(oi>=0 && oi<3){ e.preventDefault(); catchMove(oi); } return; }
+  if(sq.kind==="askno" && sq.stage==="judge" && /^[yn]$/i.test(e.key)){ const b=document.querySelector(`[data-sq="${e.key.toLowerCase()==="y"?0:1}"]:not(:disabled)`); if(b){ e.preventDefault(); b.click(); } return; }
+  const oi=optKey(e.key); if(oi>=0){ const b=document.querySelector(`#arcArea [data-sq="${oi}"]:not(:disabled)`); if(b){ e.preventDefault(); b.click(); } return; }
+  if(e.key==="Enter"){ const n=$("#sqNext"); if(n){ e.preventDefault(); n.click(); } } });
 
 /* ================= PSYCH LAB: be the participant ================= */
 const LAB = {
@@ -2512,6 +2880,9 @@ function modeLock(k){
   if(k==="terms" && TERMS.filter(x=>taught(x.t)).length<10) return "Needs a few more topics first."+when;
   if(k==="hilo" && HILO.filter(f=>taught(f[0])).length<8) return "Needs a few more topics first."+when;
   if(k==="gap" && CLOZE.filter(c=>taught(c[0])).length<6) return "Needs a few more topics first."+when;
+  if(k==="post" && POST.filter(p=>taught(p[0])).length<4) return "Needs a few more topics first."+when;
+  if(k==="cafe" && CAFE.filter(c=>taught(c[0])).length<3) return "Needs a few more topics first."+when;
+  if(k==="catch" && catchTerms().length<10) return "Needs a few more topics first."+when;
   if(k==="synoptic" && YR==="y10") return "A Year 11 game: synoptic links come up in the 9-mark questions.";
   if(k==="truths" && STUDY_FACTS.length<4) return "Needs a few more studies first."+when;
   if(k==="examiner" && EXAMINER.filter(e=>taught(e[0])).length<3) return "Needs a few more topics first."+when;
