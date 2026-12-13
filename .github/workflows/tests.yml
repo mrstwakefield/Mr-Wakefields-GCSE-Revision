@@ -1,0 +1,30 @@
+# Checks every update to the site: opens it in a real browser, clicks through it (every tab, game, theme and the den)
+# and fails if anything crashes. GitHub emails the repo owner if a check fails.
+name: Site checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Emoji work on older Windows computers
+        run: |
+          pip install emoji==2.16.0
+          python tests/check_emoji.py
+      - name: Install the test browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Click through the site
+        run: node tests/smoke.js

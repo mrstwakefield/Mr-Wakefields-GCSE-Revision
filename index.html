@@ -16,6 +16,33 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script>/* Older Windows computers lack newer emoji and show squares: only there, load a colour emoji font as a fallback. Other systems use their own emoji. */
 if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link"); l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap"; document.head.appendChild(l); }</script>
+<script>/* Crash safety net. If something breaks: a friendly "reload" bar (progress is never at risk: see save()), and an anonymous error
+   report (just the error message and where in the code it happened, plus the theme in use) sent with the usual anonymous usage counts. */
+(function(){
+  var shown=0, seen={}, n=0;
+  window.FOUNT_BOOTED=false;
+  function queue(r){ try{ var a=JSON.parse(localStorage.getItem("fount-err-q")||"[]"); if(a.length<5){ a.push(r); localStorage.setItem("fount-err-q", JSON.stringify(a)); } }catch(e){} }
+  window.fountReport=function(msg, file, line, col){
+    msg=String(msg||"").replace(/\s+/g," ").slice(0,90);
+    if(!msg || msg==="Script error." || /ResizeObserver loop/.test(msg)) return false;            // browser extensions and harmless browser noise
+    file=String(file||""); if(file && location.protocol!=="file:" && file.indexOf(location.origin)!==0) return false;   // not our code
+    var sk=""; try{ sk=document.documentElement.dataset.skin||""; }catch(e){}
+    var r=msg+" @"+(file.split("/").pop().split("?")[0]||"page")+":"+(line||0)+":"+(col||0)+(sk?" theme:"+sk:"")+(window.FOUNT_BOOTED?"":" (while loading)");
+    if(seen[r] || n>=5) return true; seen[r]=1; n++;
+    try{ if(window.FOUNT_BOOTED && typeof track==="function"){ track("error", r); try{ anFlush(true); }catch(e){} } else queue(r); }catch(e){ queue(r); }
+    return true; };
+  window.fountOops=function(){ if(shown) return; shown=1;
+    var go=function(){ if(!document.body){ document.addEventListener("DOMContentLoaded", go); return; }
+      var d=document.createElement("div"); d.id="crashBar"; d.setAttribute("role","alert");
+      d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;margin:0 auto;background:#1A2233;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:600 15px/1.35 system-ui,sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap";
+      var b="border:0;border-radius:10px;padding:8px 14px;font:700 15px system-ui,sans-serif;cursor:pointer";
+      d.innerHTML='<span style="flex:1 1 220px">\uD83D\uDC00 Oops, something glitched. <b>Your progress is safe.</b> Reloading usually fixes it.</span><button type="button" id="crashReload" style="'+b+';background:#F2C14E;color:#1A2233">\u21BB Reload</button><button type="button" id="crashX" aria-label="Hide this message" style="'+b+';background:transparent;color:#fff">\u2715</button>';
+      document.body.appendChild(d); d.querySelector("#crashReload").onclick=function(){ location.reload(); }; d.querySelector("#crashX").onclick=function(){ d.remove(); }; };
+    go(); };
+  window.addEventListener("error", function(e){ if(window.fountReport(e.message, e.filename, e.lineno, e.colno)) window.fountOops(); });
+  window.addEventListener("unhandledrejection", function(e){ var x=e && e.reason; window.fountReport("Promise: "+((x && x.message) || x), "", 0, 0); });   // no bar: these are usually just a dropped connection
+})();
+</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap"></noscript>
@@ -2591,7 +2618,14 @@ if(TPLAY_ASK && !TPLAY) location.replace(location.pathname+"?teacher#play");
 const KEY = DEMO ? "fount-demo-never-saved" : TPLAY ? "rr-psych-gcse-teacherplay" : "rr-psych-gcse-v1";
 let store = {p:{}, sel:TOPICS.map(t=>t.key), all:TOPICS.map(t=>t.key)};
 try{ const s = JSON.parse(localStorage.getItem(KEY)||"null"); if(s && s.p){ store.p = s.p; if(Array.isArray(s.sel)){ const seen=new Set(Array.isArray(s.all)?s.all:s.sel.concat([])); store.sel = [...new Set(s.sel.map(k=>k.startsWith("Issues and Debates")?"Issues and Debates part I":k))].filter(k=>TMAP[k]).concat(TOPICS.map(t=>t.key).filter(k=>!seen.has(k))); } } }catch(e){}
-function save(){ if(TEACHER || DEMO_ASK || (TPLAY_ASK && !TPLAY)) return; try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
+// The XP already saved on this device. XP only ever goes up, so if the page is about to save LESS than this, something went wrong
+// while loading (e.g. a crash left the default, empty progress in place) and saving would wipe real progress: so it doesn't.
+let SAVED_XP = (()=>{ try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); return (s && s.g && +s.g.xp) || 0; }catch(e){ return 0; } })();
+let SAVE_BLOCKED = false;
+function save(){ if(TEACHER || DEMO_ASK || (TPLAY_ASK && !TPLAY) || window.FOUNT_NOSAVE) return;
+  const xp=(store.g && +store.g.xp) || 0;
+  if(xp < SAVED_XP){ if(!SAVE_BLOCKED){ SAVE_BLOCKED=true; try{ fountReport("Save blocked: "+xp+" < "+SAVED_XP+" XP", "index.html", 0, 0); fountOops(); }catch(e){} } return; }
+  try{ localStorage.setItem(KEY, JSON.stringify(store)); SAVED_XP=xp; }catch(e){} }
 const status = id => store.p[id] || "";
 function topicPct(id){ const t=BY_ID[id].t, it=DATA.filter(x=>x.t===t); return it.filter(x=>status(x.id)==="k").length/it.length; }
 let lockToast=0;
@@ -6204,7 +6238,7 @@ async function loadSave(code){ track("save_load","");
   try{
     const s=await readSave(code), lv=lvlFor(s.g.xp||0), kn=Object.values(s.p).filter(v=>v==="k").length;
     if(!confirm(`Load this save? Level ${lv}, ${(s.g.xp||0).toLocaleString()} XP, ${kn} cards known.\n\nThis replaces the progress on this device (currently level ${lvlFor(G.xp)}).`)) return;
-    localStorage.setItem(KEY, JSON.stringify({p:s.p, sel:s.sel||store.sel, all:s.all||store.all, g:s.g}));
+    window.FOUNT_NOSAVE=1; localStorage.setItem(KEY, JSON.stringify({p:s.p, sel:s.sel||store.sel, all:s.all||store.all, g:s.g}));
     location.reload();
   }catch(e){ msg.innerHTML='<span style="color:var(--warn)">That doesn\'t look like a save code. It should start with <b>FOUNT-</b>. Make sure you copied all of it, right to the end.</span>'; }
 }
@@ -6463,7 +6497,7 @@ function tMain(){
   let remembered=null; try{ remembered=localStorage.getItem(TKEY); }catch(e){}
   $("#teacherApp").innerHTML=`<div class="t-wrap">
     <div class="t-top"><h1 class="t-h">🎓 Teacher tools</h1><span class="spacer"></span>
-      <button class="btn" id="tProj">📽️ Projector mode</button><button class="btn ghost" id="tDoNow">🎯 Do now</button><a class="btn ghost" href="./?demo" target="_blank" rel="noopener" id="tDemo">🎓 Demo (all unlocked)</a><a class="btn ghost" href="./?play" target="_blank" rel="noopener" id="tPlay">🧑‍🏫 Play (not tracked)</a><button class="btn ghost" id="tPrint">🖨️ Print</button><button class="btn ghost" id="tLockBtn">🔒 Lock</button></div>
+      <button class="btn" id="tProj">📽️ Projector mode</button><button class="btn ghost" id="tDoNow">🎯 Do now</button><a class="btn ghost" href="./?demo" target="_blank" rel="noopener" id="tDemo">🎓 Demo (all unlocked)</a><a class="btn ghost" href="./?play" target="_blank" rel="noopener" id="tPlay">🍎 Play (not tracked)</a><button class="btn ghost" id="tPrint">🖨️ Print</button><button class="btn ghost" id="tLockBtn">🔒 Lock</button></div>
     <div class="box t-noprint"><h3>Paste progress codes <small>Students copy theirs from the Save tab</small></h3>
       <textarea id="tIn" placeholder="Paste one or many codes here. They can be mixed in with other text, e.g. copied from a Google Classroom thread."></textarea>
       <div class="card-actions"><button class="btn" id="tAdd">Add codes</button><button class="btn ghost" id="tClear">Clear all</button>
@@ -7917,8 +7951,8 @@ function demoFill(){
   bar.innerHTML=`<b>🎓 Demo mode</b><span>Everything's unlocked so you can see what's waiting for you. Nothing here is saved.</span><a href="${esc(location.pathname)}">Exit demo</a>`;
 }
 function tplayBar(){ const bar=$("#demobar"); if(!bar) return; bar.hidden=false; bar.classList.add("tplay");
-  bar.innerHTML=`<b>🧑‍🏫 Teacher play</b><span>A normal game, saved on this device only. Nothing you do here counts in the class stats.</span><button class="linkbtn" id="tpReset">Start again</button><a href="${esc(location.pathname)}">Exit</a>`;
-  $("#tpReset").onclick=()=>{ if(!confirm("Wipe your teacher-play progress and start again from level 1?")) return; try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); }; }
+  bar.innerHTML=`<b>🍎 Teacher play</b><span>A normal game, saved on this device only. Nothing you do here counts in the class stats.</span><button class="linkbtn" id="tpReset">Start again</button><a href="${esc(location.pathname)}">Exit</a>`;
+  $("#tpReset").onclick=()=>{ if(!confirm("Wipe your teacher-play progress and start again from level 1?")) return; window.FOUNT_NOSAVE=1; try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); }; }
 if(TEACHER){ startTeacher(); }
 else { if(DEMO) demoFill(); if(TPLAY) tplayBar(); if(G.cardMode==="gap"||G.cardMode==="flip"){ cardMode=G.cardMode; document.querySelectorAll("[data-cm]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.cm===cardMode)); }
   dateEggs(); checkStreak(); try{ streakRepair(); }catch(e){} checkBadges(); save(); renderMeter(); renderChips(); newDeck(); renderQuiz(); renderHud(); renderArcade(); renderPlan(); renderEvents(); }
@@ -7932,6 +7966,8 @@ if(!TEACHER && !DEMO_ASK){ G.topicsBack=G.topicsBack||{}; Object.entries(SCHEDUL
   if(G.xp>0) setTimeout(()=>toast("🔓",`${TMAP[k].name} is in your games now!`,`From ${niceDate(stageFromDate(YR,k))} it counts towards your topic stages, so get revising!`,true),2500+i*1500); }); }
 if(!TEACHER){ petCheck(); nudgeCheck(); welcomeCheck(); }
 requestAnimationFrame(()=>setTimeout(loadExtras, 30));
+window.FOUNT_BOOTED=true;
+try{ const q=JSON.parse(localStorage.getItem("fount-err-q")||"[]"); if(q.length){ localStorage.removeItem("fount-err-q"); q.forEach(r=>track("error", r)); } }catch(e){}
 </script>
 </body>
 </html>
