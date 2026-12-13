@@ -712,12 +712,14 @@ body[data-starter="2"] #tab-pet{animation:stPulse 1.4s ease-in-out infinite;bord
 .cz-lights i{position:absolute;top:4px;width:6px;height:8px;border-radius:50%;background:#FFE9A8;box-shadow:0 0 6px 2px rgba(255,220,130,.75);animation:czTw 2s ease-in-out infinite;animation-delay:var(--d)}@keyframes czTw{50%{opacity:.45}}
 .cz-mat{position:absolute;left:21%;bottom:1.5%;width:15%;max-width:110px;height:9%;border-radius:50%;z-index:1;cursor:pointer;background:repeating-radial-gradient(ellipse at center,#E8A0B4 0 5px,#F7D6DF 5px 10px);box-shadow:0 2px 3px rgba(0,0,0,.15)}
 .cz-teddy{position:absolute;left:calc(24% - 18px);bottom:4%;font-size:22px;z-index:2;cursor:pointer;line-height:1}
-.cz-photo{position:absolute;top:10%;left:calc(38% + min(22%,140px) + 20px);width:46px;height:46px;z-index:2;cursor:pointer;display:grid;place-items:center;background:#FFF8E6;border:4px solid #C9A227;border-radius:4px;box-shadow:0 2px 4px rgba(0,0,0,.25);transform:rotate(3deg);overflow:hidden}
-.cz-photo svg{width:40px;height:40px}
+.den-cork{position:absolute;top:10%;left:calc(38% + min(22%,140px) + 20px);width:86px;height:62px;padding:0;z-index:2;cursor:pointer;border:4px solid #8B5A2B;border-radius:4px;background:#C69C6D radial-gradient(rgba(0,0,0,.1) 1px,transparent 1.5px) 0 0/6px 6px;box-shadow:0 2px 4px rgba(0,0,0,.25);transform-origin:50% 0}
+.den-cork>i{position:absolute;width:24%;aspect-ratio:1;background:var(--bg);transform:rotate(var(--r));box-shadow:0 1px 2px rgba(0,0,0,.25)}.den-cork>i::before{content:"";position:absolute;top:-2px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#D62828}
+.cz-photo{position:absolute;right:6%;top:8%;width:46%;height:76%;display:grid;place-items:center;background:#FFF8E6;border:3px solid #C9A227;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.3);transform:rotate(4deg);overflow:hidden}
+.cz-photo svg{width:90%;height:90%}
 .den-recent{position:absolute;left:22%;top:9%;width:13%;max-width:92px;padding:4px 3px 5px;z-index:2;cursor:pointer;background:#FFFDF6;border:2px solid var(--c);border-top-width:6px;border-radius:4px;text-align:center;line-height:1.1;box-shadow:0 2px 4px rgba(0,0,0,.18);transform:rotate(-2deg)}
 .den-recent .dr-s{display:none}.den-recent small{display:block;font-size:9px;color:#6B7385;text-transform:uppercase;letter-spacing:.03em}.den-recent b{display:block;font-size:11px;color:#1A2233}
-@media (max-width:560px){.den-recent{left:22.5%;width:calc(15.5% - 15px);padding:3px 1px 4px;hyphens:manual}.den-recent .dr-l{display:none}.den-recent .dr-s{display:block;font-size:9px}.den-recent small{font-size:6.5px}.cz-curt{width:11px}.cz-curt.l{left:calc(38% - 9px)}.cz-photo{width:30px;height:30px;top:29%;border-width:3px;left:calc(60% + 30px)}.cz-photo svg{width:26px;height:26px}.cz-teddy{font-size:18px}}
-@media (max-width:380px){.den-recent{left:25%;width:calc(13% - 12px)}.den-recent small{display:none}}
+@media (max-width:560px){.den-recent{left:22.5%;width:calc(15.5% - 15px);padding:3px 1px 4px;hyphens:manual}.den-recent .dr-l{display:none}.den-recent .dr-s{display:block;font-size:9px}.den-recent small{font-size:6.5px}.cz-curt{width:11px}.cz-curt.l{left:calc(38% - 9px)}.den-cork{width:44px;height:36px;top:27%;border-width:3px;left:calc(60% + 14px)}.cz-photo{border-width:2px}.cz-teddy{font-size:18px}}
+@media (max-width:380px){.den-recent{left:25%;width:calc(13% - 12px)}.den-recent small{display:none}.den-cork{width:38px;height:32px;left:calc(60% + 6px)}}
 @media (prefers-reduced-motion:reduce){.den-dl i,.den-pet.dancing .den-pose,.den-sprout.perky b,.cz-lights i,.den-tv .tv-scr.chg{animation:none!important}.den-drop{animation-duration:.01s}}
 /* wishlist, item of the week, visitor questions, noticeboard */
 .den-wish{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,#FFD6E0 30%,var(--card,#fff))}
@@ -5070,7 +5072,7 @@ function denHTML(){
       <div class="den-wall"></div><div class="den-floor"></div>${denWater()?`<span class="den-weed" style="left:3%" aria-hidden="true">🌿</span><span class="den-weed" style="left:27%;animation-delay:-1.3s" aria-hidden="true">🌿</span><span class="den-weed" style="right:30%;animation-delay:-.6s" aria-hidden="true">🌿</span><span class="den-shell" data-fact="shell">🐚</span><i class="den-bubbles" aria-hidden="true"></i>`:""}${petKind()==="sheep"?`<span class="den-hay hb1" data-fact="hay">${HAY_BALE}</span><span class="den-hay hb2" data-fact="hay">${HAY_BALE}</span><i class="den-straw" aria-hidden="true"></i>`:""}
       <div class="den-window" style="--sky:${w.sky}"><span>${w.out}</span>${w.snow?'<i class="den-snow"></i>':""}${w.stars?'<i class="den-wstars"></i>':""}${denWeatherHTML(w)}</div>
       ${denDecorHTML()}
-      ${denShelfHTML()}${denDecalHTML(rt)}${denGardenHTML()}${denCosyHTML()}${denSproutHTML()}${denRecentHTML()}
+      ${denShelfHTML()}${denDecalHTML(rt)}${denGardenHTML()}${denCosyHTML()}${denCorkHTML()}${denSproutHTML()}${denRecentHTML()}
       ${slot("wall")}${slot("wall2")}${slot("ceil")}${slot("corner")}${slot("rug")}${slot("floorL")}${slot("floorR")}
       <span class="den-bed" data-fact="bed">${denWater()?"🐚":petKind()==="sheep"?"🌾":"🛏️"}</span><span class="den-bowl" data-feed="1" title="Tap to feed ${esc(petShort())}">🥣${cheeseLeft()?`<i class="den-cheese">${petOf().treat[0]}</i>`:""}</span>
       ${petBday()?'<span class="den-cake" data-fact="bday">🎂</span><span class="den-balloons" aria-hidden="true">🎈🎈</span>':""}
@@ -5079,7 +5081,7 @@ function denHTML(){
       <div class="den-shade" aria-hidden="true"></div>
     </div>
     ${denWishHTML()}
-    <div class="den-tools">${(()=>{ const sp=denSpecial(); return sp && !TEACHER ? `<button class="btn ghost den-spec" id="denSpec">🏷️ Half price this week: ${esc(sp.name.replace(/^Poster: /,""))} <s>${sp.price}</s> <b>${denPrice(sp)}</b></button>` : ""; })()}<button class="btn ghost" id="denStyle">🎨 Room style</button><button class="btn ghost" id="denBoard">📌 Noticeboard</button><button class="btn ghost" id="denSetsB">📦 Sets ${nSets}/${DEN_SETS.length}</button><button class="btn ghost" id="denSnap">📸 Photo</button>${tricksKnown().length?`<button class="btn ghost" id="denTricksB" aria-expanded="false">🎓 Tricks ${tricksKnown().length}</button>`:""}<span class="den-tummy" id="denTummy"></span></div>
+    <div class="den-tools">${(()=>{ const sp=denSpecial(); return sp && !TEACHER ? `<button class="btn ghost den-spec" id="denSpec">🏷️ Half price this week: ${esc(sp.name.replace(/^Poster: /,""))} <s>${sp.price}</s> <b>${denPrice(sp)}</b></button>` : ""; })()}<button class="btn ghost" id="denStyle">🎨 Room style</button><button class="btn ghost" id="denSetsB">📦 Sets ${nSets}/${DEN_SETS.length}</button><button class="btn ghost" id="denSnap">📸 Photo</button>${tricksKnown().length?`<button class="btn ghost" id="denTricksB" aria-expanded="false">🎓 Tricks ${tricksKnown().length}</button>`:""}<span class="den-tummy" id="denTummy"></span></div>
     <div class="trick-row den-tricks" id="denTricks" hidden>${tricksKnown().map(t=>`<button class="trick-b" data-dtrick="${t[1]}">${t[3]} ${esc(t[2])}</button>`).join("")}</div>
     ${G.acc&&G.acc.own.length?`<div class="acc-pick den-acc"><b>👕 Dress ${esc(G.pet.name)}</b> ${accButtons()}</div>`:""}
     <p class="muted" style="font-size:13px;margin:8px 0 0">💰 Earn coins: 1 for each right answer (up to 60 a day), 10 for hitting your daily goal, 25 for beating a boss, 30 for escaping the weekly escape room, ${DEN_SET_COINS} for completing a room set, and some mystery boxes.${wheelPlaced()?` 🎡 The wheel turns while you answer questions: 20 minutes in a row earns 5 minutes of double XP on flashcards (${Math.floor(((G.wheel||{}).run||0)/60)}/20 min so far).`:` Tip: buy the 🎡 exercise wheel for the corner. 20 minutes of revision in a row earns double XP!`}${nGuests?` 👋 Visitors so far: ${nGuests}.`:""}</p></div>`;
@@ -5353,8 +5355,10 @@ function denCosyHTML(){ const n=Math.min(DEN_COSY.length, spacedWeeks()), has=k=
   if(has("lights") && !fest) s+=`<span class="cz-lights" data-fact="cosy">${Array.from({length:16},(_,i)=>`<i style="left:${(i+.5)/16*100}%;--d:${(i%4)*.5}s"></i>`).join("")}</span>`;
   if(has("mat")) s+='<span class="cz-mat" data-fact="cosy"></span>';
   if(has("teddy")) s+='<span class="cz-teddy" data-fact="cosy">🧸</span>';
-  if(has("photo")) s+=`<span class="cz-photo" data-fact="cosy">${petSVG(petStage(),"happy",40,petKind())}</span>`;
   return s; }
+/** The noticeboard on the wall (the framed photo, once earned, gets pinned to it). */
+function denCorkHTML(){ const photo=spacedWeeks()>=DEN_COSY.findIndex(x=>x[0]==="photo")+1;
+  return `<button class="den-cork" data-board="1" aria-label="Noticeboard: tap to see your best bits"><i style="--bg:#FFF3A6;--r:-6deg;left:8%;top:12%"></i><i style="--bg:#C9F2D9;--r:5deg;left:${photo?"10%":"40%"};top:${photo?"54%":"30%"}"></i><i style="--bg:#FFD6E0;--r:-3deg;left:${photo?"36%":"68%"};top:${photo?"58%":"10%"}"></i>${photo?`<span class="cz-photo">${petSVG(petStage(),"happy",40,petKind())}</span>`:""}</button>`; }
 function denSproutHTML(){ const n=spacedWeeks(), ok=((G.hist||{})[today()]||0)>0, e=n>=10?"🌻":n>=6?"🌷":n>=3?"🌿":"🌱";
   return `<span class="den-sprout ${ok?"perky":"droop"}" data-fact="sprout" style="--s:${n>=1?1:.75}" title="${ok?"Happy plant":"Thirsty plant"}"><b>${e}</b><i></i></span>`; }
 /* ---- A little poster of the topic you revised last ---- */
@@ -5388,11 +5392,11 @@ function denWire(){
     if(t.closest("[data-feed]")){ petFeed(room); return; }
     const win=t.closest(".den-window"); if(win){ const L=DEN_WIN[denTime()]||DEN_WIN.day; denWiggle(room, win, "light"); denFact(room, win, L[Math.floor(Math.random()*L.length)]); return; }
     const bal=t.closest(".den-balloons"); if(bal){ denWiggle(room, bal, "hop", "🎈"); return; }
+    const cork=t.closest("[data-board]"); if(cork){ denWiggle(room, cork, "swing"); setTimeout(denBoardOpen, reduced()?0:350); return; }
     const fa=t.closest("[data-fact]"); if(fa){ const x=DEN_XPOKE[fa.dataset.fact]; if(x) denWiggle(room, fa, x[0], x[1]); denFact(room, fa, denFactFor(fa.dataset.fact)); } }; }
   denTummy();
   const st=$("#denStyle"); if(st) st.onclick=denStyleOpen;
   const sb=$("#denSetsB"); if(sb) sb.onclick=denSetsOpen;
-  const bo=$("#denBoard"); if(bo) bo.onclick=denBoardOpen;
   const sp=$("#denSpec"); if(sp) sp.onclick=()=>{ const it=denSpecial(); if(it) denOpen(denSlotFor(it)); };
   const wg=$("#denWishGo"); if(wg) wg.onclick=()=>{ const w=denInit().wish, it=w && DEN_ITEMS.find(x=>x.id===w.id); if(it) denOpen(denSlotFor(it)); };
   const sn=$("#denSnap"); if(sn) sn.onclick=denSnap;
