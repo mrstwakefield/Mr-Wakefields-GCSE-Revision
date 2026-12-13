@@ -461,6 +461,10 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 }
 
 /* today's plan */
+.tabs:not(.all) .tab-x:not([aria-selected="true"]){display:none}
+@media (max-width:700px){body .tabs[role=tablist]{flex-wrap:wrap;overflow:visible;justify-content:center;width:100%;gap:2px}body .tabs[role=tablist] button{flex:1 1 auto;padding:8px 8px}}
+.tabs .tab-more{border:0;background:transparent;padding:9px 14px;border-radius:10px;font-weight:700;color:var(--muted);white-space:nowrap;cursor:pointer}.tabs .tab-more:hover{color:var(--ink)}
+body:is([data-starter="0"],[data-starter="1"]) #tabMore{display:none}
 body[data-starter="0"] :is(#tab-arcade,#tab-trophies,#tab-pet,#tab-weak,#tab-badges,#tab-scrolls,#tab-looks),body[data-starter="1"] :is(#tab-arcade,#tab-trophies,#tab-pet,#tab-weak,#tab-badges,#tab-scrolls,#tab-looks),body[data-starter="2"] :is(#tab-arcade,#tab-weak,#tab-badges,#tab-scrolls,#tab-looks),body:is([data-starter="0"],[data-starter="1"],[data-starter="2"]) :is(#evbar,#nudge,.topics-acts #mockTopics){display:none!important}
 body[data-starter="2"] #tab-pet{animation:stPulse 1.4s ease-in-out infinite;border-radius:10px}
 @keyframes stPulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 45%,transparent)}}
@@ -2160,14 +2164,15 @@ html[data-calm] #calmBtn{background:var(--good-bg);box-shadow:inset 0 0 0 2px va
     <button role="tab" aria-selected="true" data-tab="cards" id="tab-cards" aria-controls="p-cards">Flashcards</button>
     <button role="tab" aria-selected="false" data-tab="quiz" id="tab-quiz" aria-controls="p-quiz">Quiz</button>
     <button role="tab" aria-selected="false" data-tab="arcade" id="tab-arcade" aria-controls="p-arcade">🕹️ Arcade</button>
-    <button role="tab" aria-selected="false" data-tab="browse" id="tab-browse" aria-controls="p-browse">Browse</button>
+    <button role="tab" aria-selected="false" data-tab="browse" id="tab-browse" class="tab-x" aria-controls="p-browse">Browse</button>
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="progress" id="tab-trophies" aria-controls="p-trophies">📈 Progress</button>
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="pet" id="tab-pet" aria-controls="p-trophies">🐀 Squeaks</button>
-    <button role="tab" aria-selected="false" data-tab="trophies" data-tp="weak" id="tab-weak" aria-controls="p-trophies">🎯 Weak spots</button>
-    <button role="tab" aria-selected="false" data-tab="trophies" data-tp="badges" id="tab-badges" aria-controls="p-trophies">🏅 Badges</button>
-    <button role="tab" aria-selected="false" data-tab="trophies" data-tp="scrolls" id="tab-scrolls" aria-controls="p-trophies">📜 Secret scrolls</button>
-    <button role="tab" aria-selected="false" data-tab="trophies" data-tp="looks" id="tab-looks" aria-controls="p-trophies">🎨 Themes</button>
+    <button role="tab" aria-selected="false" data-tab="trophies" data-tp="weak" id="tab-weak" class="tab-x" aria-controls="p-trophies">🎯 Weak spots</button>
+    <button role="tab" aria-selected="false" data-tab="trophies" data-tp="badges" id="tab-badges" class="tab-x" aria-controls="p-trophies">🏅 Badges</button>
+    <button role="tab" aria-selected="false" data-tab="trophies" data-tp="scrolls" id="tab-scrolls" class="tab-x" aria-controls="p-trophies">📜 Secret scrolls</button>
+    <button role="tab" aria-selected="false" data-tab="trophies" data-tp="looks" id="tab-looks" class="tab-x" aria-controls="p-trophies">🎨 Themes</button>
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="save" id="tab-save" aria-controls="p-trophies">💾 Save</button>
+    <button class="tab-more" id="tabMore" type="button" aria-expanded="false" aria-label="Show more tabs">More ▾</button>
   </div>
 
   <section class="topics" aria-labelledby="topicsTitle">
@@ -2755,6 +2760,10 @@ function goTab(name, tp){ if((name==="cards"||name==="quiz") && typeof rfNudge==
   try{ petHud(); }catch(e){}
 }
 document.querySelectorAll(".tabs [role=tab]").forEach(b=>b.addEventListener("click",()=>{ track("tab", b.dataset.tp||b.dataset.tab); goTab(b.dataset.tab, b.dataset.tp); }));
+/* tidy tab bar: the main tabs show, the rest sit behind "More" (remembered per student) */
+function tabsAllSync(){ const t=document.querySelector(".tabs"), m=$("#tabMore"); if(!t || !m) return; t.classList.toggle("all", !!G.tabsAll); m.setAttribute("aria-expanded", G.tabsAll?"true":"false"); m.textContent=G.tabsAll?"Less ▴":"More ▾"; m.setAttribute("aria-label", G.tabsAll?"Show fewer tabs":"Show more tabs"); }
+$("#tabMore").onclick=()=>{ G.tabsAll=!G.tabsAll; save(); track("tabs_more", G.tabsAll?"open":"close"); tabsAllSync(); };
+setTimeout(()=>{ try{ tabsAllSync(); }catch(e){} }, 0);
 
 /* ---------- flashcards ---------- */
 let filter="all", deck=[], pos=0, flipped=false, sessionRes={}, golds=new Set(), deckXP=0, deckBest=0, deckCombo=0;
@@ -6847,9 +6856,9 @@ function renderPlan(){
   // one big button: always does the most useful next thing
   const mist=mistakeCount(), dailyDone=!!(dd&&dd.done);
   const go = dueAll ? {ic:"▶️", h:"Start revising", s:`${dueAll} card${dueAll===1?"":"s"} due for review`, f:()=>$("#planDue").onclick()}
+    : !dailyDone ? {ic:"▶️", h:"Start revising", s:"Play today's Daily 10", f:()=>$("#planDaily").onclick()}
     : ttT && !ttP.done ? {ic:"📅", h:"Start today's session", s:ttNames(ttT), f:()=>ttGo(ttT)}
     : weakN<10 ? {ic:"▶️", h:"Start revising", s:`${10-weakN} card${10-weakN===1?"":"s"} on ${esc(TMAP[weak].name)}, your weakest topic`, f:()=>$("#planWeak").onclick()}
-    : !dailyDone ? {ic:"▶️", h:"Keep revising", s:"Play today's Daily 10", f:()=>$("#planDaily").onclick()}
     : mist ? {ic:"🔧", h:"Keep revising", s:`Fix ${Math.min(mist,10)} of your ${mist} mistake${mist===1?"":"s"}`, f:()=>{ goTab("arcade"); startArc("fix"); }}
     : {ic:"🔀", h:"Keep revising", s:"A mixed deck of cards you don't know yet", f:()=>{ selectTopics(TOPICS.map(x=>x.key).filter(taught)); goTab("cards"); setFilter("notknown"); $("#cardArea").scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); }};
   if(all && !G.plan.done){ G.plan.done=true; G.st.plans=(G.st.plans||0)+1; save(); track("plan_complete","");
@@ -6877,8 +6886,8 @@ function renderPlan(){
       // keep the page calm: show at most two cards that need doing now; everything else folds into "More for today"
       const cards=out.filter(Boolean), QUIET=/nc-tip|id="planTTMake"|wk-dot|id="planBoxLock"|id="planRemind"|nc-hol|nc-light|nc-fs|class-ch|nc-ny"><span class="nc-ic">🎯/;
       let now=cards.filter(c=>!QUIET.test(c)).slice(0,2), rest=cards.filter(c=>!now.includes(c)), open=G.moreOpen===true;
-      if(G.calm){ rest.unshift(...now.splice(0)); }
-      return `${G.calm?"":tipLineHTML()}<div class="plan-extra">${now.join("")}</div>${rest.length?`<button class="linkbtn plan-more" id="planMore" aria-expanded="${open}">${open?"Hide extras ▴":`✨ ${rest.length} more for today ▾`}</button><div class="plan-extra plan-rest" id="planRest" ${open?"":"hidden"}>${rest.join("")}</div>`:""}`; })()}`;
+      { const keep=now.filter(c=>/id="planReport"/.test(c) && /is ready!/.test(c)); rest.unshift(...now.filter(c=>!keep.includes(c))); now=keep; const tip=G.calm?"":tipLineHTML(); if(tip) rest.unshift(tip); }   // tidy home page for everyone: extras fold away (an unread term report stays out)
+      return `<div class="plan-extra">${now.join("")}</div>${rest.length?`<button class="linkbtn plan-more" id="planMore" aria-expanded="${open}">${open?"Hide extras ▴":`✨ ${rest.length} more for today ▾`}</button><div class="plan-extra plan-rest" id="planRest" ${open?"":"hidden"}>${rest.join("")}</div>`:""}`; })()}`;
   const prc=$("#planReport"); if(prc) prc.onclick=openTermReport;
   const pt=$("#planTest"); if(pt) pt.onclick=()=>{ selectTopics([pt.dataset.t]); goTab("cards"); toast("👁️",`${TMAP[pt.dataset.t].name} selected`,"Flashcards are now on this topic. Good luck in the test!",true); };
   const m=$("#planMock"); if(m) m.onclick=()=>{ selectTopics(MOCK_TOPICS); toast("🎯","Mock topics selected","Everything except Language, thought & communication."); };
