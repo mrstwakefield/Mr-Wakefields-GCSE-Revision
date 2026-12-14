@@ -2098,6 +2098,22 @@ body.fx-tickpad{padding-bottom:32px}
 :root[data-skin="petsheep"] .h1t{color:#3E6E1C}
 :root[data-skin="petsheep"] h1::before{content:"🐑 "}
 :root[data-skin="petsheep"] .h1t::after{content:" 🐑🐑🐑";font-size:.6em;opacity:.6}
+:root[data-skin="petnim"]{--paper:#FFF6E0;--card:#FFFFFF;--ink:#2E2014;--muted:#5E4C38;--line:#EBD9B4;--soft:#FBEFD2;--good:#3E6E1C;--good-bg:#E0EFCF;--warn:#9A3A12;--warn-bg:#FCE2D2;color-scheme:light}
+:root[data-skin="petnim"] .h1t{color:#8A5A1E}
+:root[data-skin="petnim"] h1::before{content:"🐒 "}
+:root[data-skin="petnim"] .h1t::after{content:" ✋🤟👋";font-size:.6em;opacity:.7}
+:root[data-skin="petkanzi"]{--paper:#14202E;--card:#1C2B3D;--ink:#F2F6FA;--muted:#B4C2D2;--line:#2C4058;--soft:#22344A;--good:#F6D04D;--good-bg:#3A3414;--warn:#FFA27A;--warn-bg:#40261E;color-scheme:dark}
+:root[data-skin="petkanzi"] body{background-image:linear-gradient(rgba(246,208,77,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(246,208,77,.07) 1px,transparent 1px);background-size:44px 44px}
+:root[data-skin="petkanzi"] .h1t{color:#F6D04D}
+:root[data-skin="petkanzi"] h1::before{content:"🔣 "}
+:root[data-skin="petkanzi"] .btn.good{color:#14202E}
+:root[data-skin="pethans"]{--paper:#F4EDE0;--card:#FFFDF8;--ink:#2E1F12;--muted:#5E4A36;--line:#E2D3BC;--soft:#F1E6D2;--good:#3E6E1C;--good-bg:#E0EFCF;--warn:#9A3A12;--warn-bg:#FCE2D2;color-scheme:light}
+:root[data-skin="pethans"] .h1t{color:#A0673A}
+:root[data-skin="pethans"] h1::before{content:"🐴 "}
+:root[data-skin="pethans"] .h1t::after{content:" 1 + 2 = 👣👣👣";font-size:.5em;opacity:.65}
+.pet-svg.happy .hans-tap,.pet-svg.new .hans-tap,.pet-svg.ecstatic .hans-tap{animation:hanstap .5s ease-in-out infinite alternate;transform-origin:73px 88px;transform-box:view-box}
+@keyframes hanstap{from{transform:rotate(0)}to{transform:rotate(-22deg)}}
+@media (prefers-reduced-motion:reduce){.hans-tap{animation:none!important}}
 :root[data-skin="petsnake"]{--paper:#0E2416;--card:#163222;--ink:#ECF8E8;--muted:#AFCBB2;--line:#28503A;--soft:#1C3D2A;--good:#F5D547;--good-bg:#3A3414;--warn:#FFA27A;--warn-bg:#40261E;color-scheme:dark}
 :root[data-skin="petsnake"] body{background-image:radial-gradient(ellipse 18px 12px at 50% 100%,rgba(79,175,94,.22) 0 60%,transparent 62%),radial-gradient(ellipse 18px 12px at 50% 100%,rgba(79,175,94,.22) 0 60%,transparent 62%);background-size:36px 22px;background-position:0 0,18px 11px}
 :root[data-skin="petsnake"] .h1t{background:repeating-linear-gradient(90deg,#F5D547 0 .7em,#7BE08A .7em 1.4em);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -3874,6 +3890,9 @@ const THEMES = [
   {k:"petsnake", name:"🐍 Serial Position", lvl:0, pet:"snake", sw:["#0E2416","#ECF8E8","#F5D547"]},
   {k:"petfish", name:"🐠 Chunk's Fishbowl", lvl:0, pet:"goldfish", sw:["#0B3A5C","#EAF7FF","#FF9F2E"]},
   {k:"petsheep", name:"🐑 Follow the Flock", lvl:0, pet:"sheep", sw:["#EEF6E4","#2A2A22","#7BAA3E"]},
+  {k:"petnim", name:"🐒 Project Nim", lvl:0, pet:"nim", sw:["#FFF6E0","#2E2014","#C98A2E"]},
+  {k:"petkanzi", name:"🔣 Lexigram Keyboard", lvl:0, pet:"kanzi", sw:["#14202E","#F2F6FA","#F6D04D"]},
+  {k:"pethans", name:"🐴 Clever Hans", lvl:0, pet:"hans", sw:["#F4EDE0","#2E1F12","#A0673A"]},
   {k:"wakefield", name:"✦ Wakefield Mode", lvl:1, secret:true, sw:["#0D2A1E","#F6F0DC","#E6C35C"]},
   {k:"retro", name:"👾 Electrical Impulse", note:"Brain & neuro: messages zap along the axon to the synapse", lvl:1, secret:true, scroll:"konami", sw:["#0A0A12","#39FF14","#FF2BD6"]},
   {k:"snowdome", name:"❄️ Snowdome", lvl:1, secret:true, scroll:"tamworth", sw:["#EFEBDD","#4E9C8E","#2B54C8"]},
@@ -6038,6 +6057,9 @@ const PETS = {
   goldfish:{title:"Chunk the Goldfish", noun:"goldfish", icon:"🐠", def:"Chunk", at:null, daily:7, treat:["🦐","Shrimp"], pr:["her","she","her"], topic:"Memory", fact:"Goldfish don't have a 3-second memory: they can remember things for months! Chunk is named after chunking, which lets short-term memory hold more than its usual 7 or so items."},
   sheep: {title:"Asch's Sheep", noun:"sheep", icon:"🐑", def:"Solomon", at:null, streak:25, treat:["🌾","Hay"], pr:["her","she","her"], topic:"Social influence", fact:"Named after Solomon Asch. In his line study, 75% of people went along with a clearly wrong group answer at least once. Solomon follows the flock… and her lambs follow her."},
   snake: {title:"Serial Position Snake", noun:"snake", icon:"🐍", def:"Murdock", at:null, streak:100, treat:["🥚","Eggs"], pr:["him","he","his"], topic:"Memory", fact:"Murdock found we remember the start and end of a list best: the serial position effect. 100 in a row is one very long list!"},
+  nim:   {title:"Nim Chimpsky", noun:"chimpanzee", icon:"🐒", def:"Nim", at:null, y11:1, done:"Language, thought & communication", treat:["🍌","Bananas"], pr:["him","he","his"], topic:"Language, thought & communication", fact:"Nim Chimpsky (a joke on the name of the linguist Noam Chomsky) was a chimpanzee taught sign language in the 1970s by Herbert Terrace. He learned over 100 signs, but Terrace concluded he mostly copied his teachers and didn't put signs together using grammar. Animal communication isn't the same as human language!"},
+  kanzi: {title:"Kanzi the Bonobo", noun:"bonobo", icon:"🐒", def:"Kanzi", at:null, y11:1, psy:10, treat:["🍇","Grapes"], pr:["him","he","his"], topic:"Language, thought & communication", fact:"Kanzi is a bonobo (a close cousin of the chimpanzee) who learned to communicate by pressing symbols called lexigrams on a keyboard. He picked them up by watching his mother's lessons, and he could understand many spoken English sentences. Researchers still argue about whether that counts as language."},
+  hans:  {title:"Clever Hans", noun:"horse", icon:"🐴", def:"Hans", at:null, y11:1, maths:10, treat:["🍎","Apples"], pr:["him","he","his"], topic:"RM", fact:"Clever Hans was a horse in Germany in the early 1900s who seemed to do sums by tapping his hoof. Oskar Pfungst showed he was really reading tiny body-language cues: the questioner relaxed when Hans reached the right number. It's non-verbal communication, and a famous warning about researchers accidentally giving away the answer."},
 };
 const PET_STAGES = [[0,"Baby"],[100,"Little"],[400,"Teen"],[1000,"Grown-up"],[2500,"Wise"],[6000,"Legendary"]];
 function petInit(){ G.pet=G.pet||{name:"Professor Squeaks", born:today(), stage:0, mood:""}; const p=G.pet; p.kind=PETS[p.kind]?p.kind:"rat"; p.names=p.names||{}; p.names.rat = "Professor Squeaks"; if(p.kind==="rat") p.name = "Professor Squeaks";   // the mascot: his name can't be changed
@@ -6051,11 +6073,15 @@ const pancakeNow = () => { try{ return holsNow().some(h=>h.id==="pancake"); }cat
 const petOf = () => pancakeNow() ? {...PETS[petKind()], treat:["🥞","Pancakes"]} : PETS[petKind()];
 const knownPct = () => DATA.length ? knownTotal()/DATA.length*100 : 0;
 const dailyDoneN = () => Object.values(G.daily||{}).filter(v=>v&&v.done).length;
-const petUnlocked = k => DEMO || k==="rat" || (PETS[k].lvl ? (lvlFor(G.xp)>=PETS[k].lvl || !!(G.pet&&G.pet.got&&G.pet.got[k])) : PETS[k].daily ? dailyDoneN() >= PETS[k].daily || !!(G.pet&&G.pet.got&&G.pet.got[k]) : PETS[k].streak ? (G.st.combo||0) >= PETS[k].streak : PETS[k].done ? topicFrac(PETS[k].done) >= 1-1e-9 : knownPct() >= PETS[k].at - 1e-9);
-const petNeed = k => PETS[k].lvl ? `Reach level ${PETS[k].lvl}` : PETS[k].daily ? `Finish ${PETS[k].daily} Daily 10s (${Math.min(dailyDoneN(),PETS[k].daily)}/${PETS[k].daily})` : PETS[k].streak ? `${PETS[k].streak} correct in a row` : PETS[k].done ? `Know all of ${TMAP[PETS[k].done].name}` : `${PETS[k].at}% of cards known`;
+const petGot = k => !!(G.pet&&G.pet.got&&G.pet.got[k]);
+const psyWins = () => Object.values(G.psychle||{}).filter(v=>v&&v.won).length;
+// Year 11 pets (Nim, Kanzi and Clever Hans) can only be won by Year 11s; once won they're kept
+const petUnlocked = k => DEMO || k==="rat" || (PETS[k].y11 && YR!=="y11" ? petGot(k) : PETS[k].lvl ? (lvlFor(G.xp)>=PETS[k].lvl || petGot(k)) : PETS[k].daily ? dailyDoneN() >= PETS[k].daily || petGot(k) : PETS[k].psy ? psyWins() >= PETS[k].psy || petGot(k) : PETS[k].maths ? (G.st.mathsBest||0) >= PETS[k].maths || petGot(k) : PETS[k].streak ? (G.st.combo||0) >= PETS[k].streak : PETS[k].done ? topicFrac(PETS[k].done) >= 1-1e-9 : knownPct() >= PETS[k].at - 1e-9);
+const petNeed = k => (PETS[k].y11?"Year 11: ":"")+petNeed1(k);
+const petNeed1 = k => PETS[k].psy ? `Solve ${PETS[k].psy} Psychles (${Math.min(psyWins(),PETS[k].psy)}/${PETS[k].psy})` : PETS[k].maths ? `Get ${PETS[k].maths}/10 in RM Maths` : PETS[k].lvl ? `Reach level ${PETS[k].lvl}` : PETS[k].daily ? `Finish ${PETS[k].daily} Daily 10s (${Math.min(dailyDoneN(),PETS[k].daily)}/${PETS[k].daily})` : PETS[k].streak ? `${PETS[k].streak} correct in a row` : PETS[k].done ? `Know all of ${TMAP[PETS[k].done].name}` : `${PETS[k].at}% of cards known`;
 const petStageName = (st,k) => `${PET_STAGES[st][1]} ${PETS[k||petKind()].noun}`;
 // later pets grow faster so they can still reach Legendary
-const PET_SCALE = {rat:1, bee:.8, teddy:.65, goat:.5, finch:.4, owl:.3, alien:.5, rabbit:.6, snake:.45, goldfish:.7, sheep:.6};
+const PET_SCALE = {rat:1, bee:.8, teddy:.65, goat:.5, finch:.4, owl:.3, alien:.5, rabbit:.6, snake:.45, goldfish:.7, sheep:.6, nim:.55, kanzi:.55, hans:.55};
 const petStagesFor = k => PET_STAGES.map(([v,n])=>[Math.round(v*(PET_SCALE[k]||1)), n]);
 const petAnswers = k => Math.max(0, (G.st.cards||0) - ((((G.pet||{}).start)||{})[k]||0));
 function petStage(k){ k=k||petKind(); const n=petAnswers(k); let s=0; petStagesFor(k).forEach(([v],i)=>{ if(n>=v) s=i; }); return s; }
@@ -6180,6 +6206,46 @@ const PET_ART = {
       <ellipse cx="59" cy="64" rx="18" ry="21" fill="#F3E6D8"/>
       <g fill="#FFFFFF" stroke="#E4E0EA" stroke-width="2"><circle cx="50" cy="45" r="8"/><circle cx="60" cy="41" r="9"/><circle cx="69" cy="46" r="7.5"/></g>`,
     face:()=>`<ellipse cx="46" cy="70" rx="4" ry="2.6" fill="#F4A7B4" opacity=".8"/><ellipse cx="72" cy="70" rx="4" ry="2.6" fill="#F4A7B4" opacity=".8"/><path d="M56 68 q3 2 6 0" stroke="#B88A78" stroke-width="2" fill="none" stroke-linecap="round"/>`},
+  nim:{ a:{e:[51,69,50], m:[60,67], hd:[60,26], nk:[60,84], ch:[100,96]},
+    body:()=>{ const F="#4A3426", S="#E8C9A6", D="#C79E78";
+      return `<ellipse cx="86" cy="90" rx="34" ry="26" fill="${F}"/><ellipse cx="86" cy="96" rx="18" ry="14" fill="${S}" opacity=".45"/>
+      <path d="M56 84 q-12 14 -4 28" stroke="${F}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M116 84 q12 14 4 28" stroke="${F}" stroke-width="11" fill="none" stroke-linecap="round"/>
+      <ellipse cx="68" cy="113" rx="10" ry="5" fill="${D}"/><ellipse cx="104" cy="113" rx="10" ry="5" fill="${D}"/>
+      <circle cx="29" cy="55" r="12" fill="${S}"/><circle cx="29" cy="55" r="6" fill="${D}"/><circle cx="91" cy="55" r="12" fill="${S}"/><circle cx="91" cy="55" r="6" fill="${D}"/>
+      <circle cx="60" cy="52" r="29" fill="${F}"/>
+      <path d="M38 50 q0 -14 22 -12 q22 -2 22 12 q2 16 -6 24 q-16 12 -32 0 q-8 -8 -6 -24z" fill="${S}"/>
+      <path d="M42 44 q9 -6 18 0 q9 -6 18 0" stroke="${D}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <circle cx="57" cy="61" r="1.6" fill="#6B4226"/><circle cx="63" cy="61" r="1.6" fill="#6B4226"/>`; },
+    face:()=>`<ellipse cx="44" cy="62" rx="4" ry="2.4" fill="#F2A3A0" opacity=".6"/><ellipse cx="76" cy="62" rx="4" ry="2.4" fill="#F2A3A0" opacity=".6"/>`},
+  kanzi:{ a:{e:[51,69,50], m:[60,68], hd:[60,26], nk:[60,84], ch:[104,98]}, noMouth:true,
+    body:()=>{ const F="#241B1A", S="#4E3A34", L="#6B524A";
+      return `<ellipse cx="86" cy="90" rx="34" ry="26" fill="${F}"/>
+      <path d="M56 84 q-12 14 -4 28" stroke="${F}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M116 84 q12 14 4 28" stroke="${F}" stroke-width="11" fill="none" stroke-linecap="round"/>
+      <ellipse cx="68" cy="113" rx="10" ry="5" fill="${S}"/><ellipse cx="104" cy="113" rx="10" ry="5" fill="${S}"/>
+      <circle cx="31" cy="55" r="9" fill="${F}"/><circle cx="31" cy="55" r="4.5" fill="${S}"/><circle cx="89" cy="55" r="9" fill="${F}"/><circle cx="89" cy="55" r="4.5" fill="${S}"/>
+      <circle cx="60" cy="52" r="29" fill="${F}"/>
+      <path d="M33 38 q10 -18 26 -14 q-8 4 -10 12z" fill="${F}"/><path d="M87 38 q-10 -18 -26 -14 q8 4 10 12z" fill="${F}"/>
+      <path d="M40 52 q0 -12 20 -10 q20 -2 20 10 q2 14 -6 21 q-14 10 -28 0 q-8 -7 -6 -21z" fill="${S}"/>
+      <ellipse cx="60" cy="66" rx="13" ry="8" fill="${L}"/>
+      <g transform="translate(74 82) rotate(-6)"><rect width="22" height="22" rx="3" fill="#F6D04D" stroke="#B8941F" stroke-width="1.5"/><path d="M5 16 L11 5 L17 16 M8 11 h6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`; },
+    face:(mood)=>{ const happy=mood==="ecstatic"||mood==="happy"||mood==="new";
+      return `<circle cx="51" cy="50" r="6.5" fill="#EFE2D8"/><circle cx="69" cy="50" r="6.5" fill="#EFE2D8"/><circle cx="57" cy="64" r="1.6" fill="#1A1212"/><circle cx="63" cy="64" r="1.6" fill="#1A1212"/>
+      ${happy?`<path d="M53 70 q7 6 14 0" stroke="#E58FA0" stroke-width="3" fill="none" stroke-linecap="round"/>`:`<path d="M54 71 h12" stroke="#E58FA0" stroke-width="3" stroke-linecap="round"/>`}`; }},
+  hans:{ a:{e:[45,45,37], m:[30,55], hd:[45,26], nk:[66,64], ch:[104,74]}, noMouth:true, one:true,
+    body:()=>{ const B="#A0673A", D="#4A2E1A", M="#C98E5A", H="#2E1F12";
+      return `<path class="pet-tail" d="M130 70 q16 6 12 30" stroke="${D}" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <g fill="${B}"><rect x="106" y="84" width="8" height="24" rx="3"/><rect x="119" y="82" width="8" height="26" rx="3"/><rect x="82" y="86" width="8" height="22" rx="3"/></g>
+      <g class="hans-tap"><rect x="69" y="86" width="8" height="22" rx="3" fill="${B}"/><rect x="68" y="105" width="10" height="6" rx="2" fill="${H}"/></g>
+      <g fill="${H}"><rect x="81" y="105" width="10" height="6" rx="2"/><rect x="105" y="105" width="10" height="6" rx="2"/><rect x="118" y="105" width="10" height="6" rx="2"/></g>
+      <ellipse cx="98" cy="76" rx="36" ry="19" fill="${B}"/>
+      <path d="M72 70 Q60 56 50 40" stroke="${B}" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <path d="M54 28 Q64 44 74 62" stroke="${D}" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M47 30 l4 -12 l6 11z" fill="${B}"/>
+      <ellipse cx="45" cy="40" rx="13" ry="12" fill="${B}"/>
+      <ellipse cx="31" cy="50" rx="11" ry="8.5" fill="${M}" transform="rotate(-20 31 50)"/>
+      <circle cx="26" cy="50" r="1.6" fill="${H}"/>`; },
+    face:(mood)=>{ const happy=mood==="ecstatic"||mood==="happy"||mood==="new";
+      return `<ellipse cx="50" cy="46" rx="4" ry="2.4" fill="#F2B8C6" opacity=".7"/>${happy?`<path d="M25 55 q5 4 10 0" stroke="#2E1F12" stroke-width="2" fill="none" stroke-linecap="round"/>`:`<path d="M26 56 h8" stroke="#2E1F12" stroke-width="2" stroke-linecap="round"/>`}`; }},
   snake:{ a:{e:[116,130,54], m:[123,65], hd:[123,38], nk:[112,74], ch:[58,100]},
     body:()=>`<path d="M18 104 C 36 84, 64 120, 90 102 S 132 92, 118 72" stroke="#4FAF5E" stroke-width="20" stroke-linecap="round" fill="none"/>
       <path d="M18 104 C 36 84, 64 120, 90 102 S 132 92, 118 72" stroke="#F5D547" stroke-width="20" stroke-dasharray="5 15" fill="none"/>
@@ -6194,11 +6260,12 @@ function petSVG(stage, mood, px, kind){
   const sc=.62+stage*.076, sleepy=mood==="sleepy"||mood==="asleep", happy=mood==="ecstatic"||mood==="happy"||mood==="new";
   const [ex1,ex2,ey]=a.e, [mx,my]=a.m, [hx,hy]=a.hd, [nx,ny]=a.nk;
   const custom = A.eyes && !sleepy ? A.eyes(mood) : null;
-  const eyes = custom || (petEye(ex1,ey,sleepy,mood==="asleep")+petEye(ex2,ey,sleepy,mood==="asleep"));
+  const eyes = custom || (petEye(ex1,ey,sleepy,mood==="asleep")+(A.one?"":petEye(ex2,ey,sleepy,mood==="asleep")));
   const bow = stage===2 ? `<path d="M${nx-8} ${ny} l8 -5 l8 5 l-8 5z" fill="#E11D74"/>` : "";
   const badge = stage>=3 && a.ch ? `<g transform="translate(${a.ch[0]} ${a.ch[1]})"><circle r="7" fill="#E2B53E"/><path d="M0 -4 l1.2 2.6 2.8 .3 -2.1 1.9 .6 2.8 -2.5 -1.4 -2.5 1.4 .6 -2.8 -2.1 -1.9 2.8 -.3z" fill="#fff"/></g>` : "";
   const mainPet = !kind || kind===petKind(), accOn = mainPet && G.acc && accPos(G.acc.on), party = mainPet && !TEACHER && petBday();
-  const glasses = stage>=4 && !(accOn && accOn[0]==="eyes") ? `<g stroke="#2A2230" stroke-width="2.2" fill="none"><circle cx="${ex1}" cy="${ey}" r="8"/><circle cx="${ex2}" cy="${ey}" r="8"/><path d="M${ex1+8} ${ey} H${ex2-8}"/></g>` : "";
+  let glasses = stage>=4 && !(accOn && accOn[0]==="eyes") ? `<g stroke="#2A2230" stroke-width="2.2" fill="none"><circle cx="${ex1}" cy="${ey}" r="8"/><circle cx="${ex2}" cy="${ey}" r="8"/><path d="M${ex1+8} ${ey} H${ex2-8}"/></g>` : "";
+  if(glasses && A.one) glasses = `<g stroke="#2A2230" stroke-width="2.2" fill="none"><circle cx="${ex1}" cy="${ey}" r="8"/><path d="M${ex1+8} ${ey} l10 -2"/></g>`;
   const cap = !party && stage>=5 && !(accOn && accOn[0]==="head" && !["🎀","🌸"].includes(G.acc.on)) ? `<g><path d="M${hx-24} ${hy} l24 -10 l24 10 l-24 10z" fill="#1E2233"/><rect x="${hx-12}" y="${hy}" width="24" height="9" fill="#1E2233"/><path d="M${hx+24} ${hy} v12" stroke="#E2B53E" stroke-width="2"/><circle cx="${hx+24}" cy="${hy+13}" r="2.5" fill="#E2B53E"/></g>` : "";
   return `<svg class="pet-svg ${mood} pet-${kind}" viewBox="0 0 160 120" width="${px}" height="${px*.75}" role="img" aria-label="Your ${esc(PETS[kind].noun)}, ${esc(petStageName(stage,kind))}, ${mood}">
     <g class="pet-body"><g transform="translate(80 118) scale(${sc}) translate(-80 -118)">
@@ -6245,7 +6312,7 @@ function cleanName(raw){
   if(words.some(w=>NAME_BLOCK[1].some(b=>squash(b)===w)) || NAME_BLOCK[1].some(b=>squash(b)===flat)) return null;
   return n;
 }
-const PET_SAYS = {goldfish:"Blub blub! 3-second memory? I remember you from last week! 🐠", sheep:"Baa… everyone else said line A, so… line A? 🐑", rat:"Squeak squeak! 🧀", bee:"Waggle waggle! 🌼", teddy:"Hehe, I messed up your counters!", goat:"Baa! Mind the cliff!", finch:"Tweet tweet! 🌾", owl:"Hoot! Know thyself. 🦉", alien:"Ooh, a chair! It affords sitting! 💺", rabbit:"Same result again! So reliable! 🥕", snake:"Ssstart and end of the list are my favourite! 🐍"};
+const PET_SAYS = {goldfish:"Blub blub! 3-second memory? I remember you from last week! 🐠", sheep:"Baa… everyone else said line A, so… line A? 🐑", rat:"Squeak squeak! 🧀", bee:"Waggle waggle! 🌼", teddy:"Hehe, I messed up your counters!", goat:"Baa! Mind the cliff!", finch:"Tweet tweet! 🌾", owl:"Hoot! Know thyself. 🦉", alien:"Ooh, a chair! It affords sitting! 💺", rabbit:"Same result again! So reliable! 🥕", snake:"Ssstart and end of the list are my favourite! 🐍", nim:"Me… banana… give! (Grammar? Never heard of it.) 🍌", kanzi:"*taps the lexigram for grapes* 🍇", hans:"Tap, tap, tap… is it 3? Your face says it's 3! 🐴"};
 function petTapDance(){
   const art=$("#petArt"); if(!art) return; const svg=art.querySelector(".pet-svg"), m=petMood(), asleep=m==="sleepy"||m==="asleep";
   if(svg){ svg.classList.remove("tapdance","tapsnooze"); void svg.getBoundingClientRect(); svg.classList.add(asleep?"tapsnooze":"tapdance"); setTimeout(()=>svg.classList.remove("tapdance","tapsnooze"),1300); }

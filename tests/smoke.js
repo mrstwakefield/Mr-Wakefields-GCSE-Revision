@@ -131,6 +131,17 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
     const r = noErrors(s.errors) || (sc === "3,0" ? "" : "Scores were " + sc + " (expected 3,0)"); await s.ctx.close(); return r;
   });
 
+  await check("Year 11 pets (Nim, Kanzi, Clever Hans) can be won by Year 11 only", async () => {
+    const res = [];
+    for (const yr of ["y11", "y10"]) {
+      const s = await open(browser, { store: student(), query: "?" + yr });
+      res.push(await s.page.evaluate(() => { G.psychle = {}; for (let i = 0; i < 10; i++) G.psychle["2026-11-" + (10 + i)] = { won: true, done: true, g: [] }; G.st.mathsBest = 10;
+        const out = ["kanzi", "hans"].map(petUnlocked).join(","); ["nim", "kanzi", "hans"].forEach(k => petSVG(3, "happy", 80, k)); return out; }));
+      const e = noErrors(s.errors); if (e) res.push(e); await s.ctx.close();
+    }
+    return res.join(" ") === "true,true false,false" ? "" : "Got " + res.join(" ") + " (expected Year 11 true,true and Year 10 false,false)";
+  });
+
   console.log("\nSqueaks' den");
   await check("the den opens and every item can be placed and tapped", async () => {
     const s = await open(browser, { store: student() });
