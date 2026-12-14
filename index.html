@@ -692,6 +692,20 @@ body[data-starter="2"] #tab-pet{animation:stPulse 1.4s ease-in-out infinite;bord
 .tp-rocket{top:auto;bottom:-4px;animation:trFlame 1s ease-in forwards}@keyframes trFlame{0%{opacity:0}10%{opacity:1;transform:translate(-50%,0) scale(1.4)}60%{opacity:0;transform:translate(-50%,-110px)}100%{opacity:0}}
 .trick-finale .pet-svg{animation:trSpin .8s ease-in-out 2}
 .tp-finale{font-size:30px;animation:trBoom 1.6s ease-out forwards}@keyframes trBoom{0%{opacity:0;transform:translate(-50%,10px) scale(.3)}30%{opacity:1;transform:translate(-50%,-30px) scale(1.3)}100%{opacity:0;transform:translate(-50%,-50px) scale(1.6)}}
+/* Each pet's own trick */
+.trick-prat .pet-svg{animation:trMaze 1.6s ease-in-out;transform-origin:50% 90%}@keyframes trMaze{20%{transform:translateX(-14px)}40%{transform:translateX(10px) scaleX(-1)}60%{transform:translateX(-8px)}80%{transform:translateX(12px) scaleX(-1)}}
+.trick-pbee .pet-svg{animation:trWaggle 1.6s ease-in-out}@keyframes trWaggle{0%,100%{transform:none}12%,37%{transform:translateX(-10px) rotate(-12deg)}25%,50%{transform:translateX(10px) rotate(12deg)}75%{transform:translate(0,-14px) rotate(180deg)}}
+.trick-pteddy .pet-svg{animation:trShake .2s linear 6}
+.trick-pgoat .pet-svg{animation:trLeap 1.3s cubic-bezier(.3,.7,.4,1)}@keyframes trLeap{45%{transform:translate(18px,-46px) rotate(10deg)}100%{transform:none}}
+.trick-pfinch .pet-svg{animation:trHop .25s ease-in-out 6 alternate}
+.trick-powl .pet-svg{animation:trOwl 1.6s ease-in-out}@keyframes trOwl{30%,70%{transform:rotateY(180deg)}}
+.trick-palien .pet-svg{animation:trTele 1.6s steps(1)}@keyframes trTele{15%{opacity:0}30%{opacity:1;transform:translateX(-30px)}45%{opacity:0}60%{opacity:1;transform:translateX(26px)}75%{opacity:0}90%{opacity:1;transform:none}}
+.trick-prabbit .pet-svg{animation:trBinky .8s ease-in-out 2}@keyframes trBinky{40%{transform:translateY(-30px) rotate(-25deg) scaleX(-1)}}
+.trick-pgoldfish .pet-svg{animation:trHoopSwim 1.6s ease-in-out}@keyframes trHoopSwim{0%{transform:translateX(-30px)}50%{transform:translate(0,-16px)}100%{transform:translateX(30px)}}
+.trick-psheep .pet-svg{animation:trMoon 1.6s ease-in-out}
+.trick-psnake .pet-svg{animation:trSlither .3s ease-in-out 6 alternate}@keyframes trSlither{from{transform:skewX(-12deg) translateX(-6px)}to{transform:skewX(12deg) translateX(6px)}}
+.trick-pnim .pet-svg,.trick-pkanzi .pet-svg{animation:trHop .4s ease-in-out 4 alternate}
+.trick-phans .pet-svg{animation:trBell .2s ease-in-out 8 alternate}
 .den-tricks{margin-top:8px}
 .trick-pancake .pet-svg{animation:trHop .3s ease-in-out 2 alternate}
 .tp-pancake{font-size:26px;animation:pcFlip 1.6s ease-in-out forwards}
@@ -5115,17 +5129,42 @@ function denTummy(){ const el=$("#denTummy"); if(!el) return; const h=HUNGER[hun
 // [right answers needed, id, name, icon, optional line said in the den]
 const TRICKS = [[100,"wave","Wave","👋"],[150,"jump","Star jump","⭐"],[200,"spin","Spin","🌀"],[250,"shake","Shake it off","💦","Shake shake shake! Forgetting the wrong answers…"],[300,"roll","Roll over","🔄"],[350,"beg","Sit pretty","🥺","Pleeease? Positive reinforcement works on me!"],[400,"flip","Backflip","🤸"],[500,"juggle","Juggle","🤹"],[600,"dance","Disco dance","💃"],[700,"moon","Moonwalk","🕺"],[850,"sing","Sing a song","🎵","🎵 Primacy, recency, la la la… 🎶"],[1000,"bow","Take a bow","🎩"],[1200,"magic","Vanish","💨","Now you see me… now you don't! (That's an illusion, like Müller-Lyer.)"],[1500,"dead","Play dead","💤"],[1750,"hand","Handstand","🙃","Everything looks upside down! Good job my brain can adapt…"],[2000,"bell","Ring the bell","🔔","Ding! Bell means food now. Thanks, Pavlov! 🤤"],[2500,"hula","Hula hoop","⭕"],[3000,"rocket","Blast off","🚀","3… 2… 1… revision rocket!"],[4000,"finale","Grand finale","🎆","Thank you, thank you! 4000 right answers! 🎉"],
   [Infinity,"pancake","Pancake flip","🥞","Flip! Practice makes perfect: that's procedural memory! 🥞",()=>!!(G.flags&&G.flags.pancake)]];   // earned on Pancake Day
+/* ---- Every pet has one trick of its own: learned with 30 right answers while it's your pet ---- */
+const PET_TRICK_N = 30;
+const PET_TRICK = {   // kind: [name, emoji, what they say, prop]
+  rat:["Maze run","🧀","Left, right, left… cheese! Practice makes the route automatic.","🧀"],
+  bee:["Waggle dance","💃","Waggle waggle! The flowers are THAT way. Von Frisch cracked my code!","🌼"],
+  teddy:["Naughty swap","🔴","Oops, I moved the counters! Still the same number though…","🔴🔵🔴"],
+  goat:["Cliff leap","🏔️","Boing! I can see the drop: depth perception from day one!","🏔️"],
+  finch:["Birdsong","🎶","Tweet tweet! Young finches learn their song by copying adults.","🎶"],
+  owl:["Head turn","👀","Owls can turn their heads about 270°. Don't try this at home!","👀"],
+  alien:["Teleport","✨","Bzzzt! Beamed across the den!","✨"],
+  rabbit:["Binky","💫","A binky! Rabbits do this when they're happy. Hop, twist, repeat (and replicate)!","💫"],
+  goldfish:["Hoop swim","⭕","Through the hoop! Goldfish can be trained: no 3-second memory here!","⭕"],
+  sheep:["Follow the flock","🐑","Everyone else went this way, so I did too. Classic conformity!","🐑🐑🐑"],
+  snake:["Slither","🐍","Sssslither! First and last… I remember the ends best.","💨"],
+  nim:["Sign language","🤟","Give… Nim… banana! Lots of signs, not much grammar.","🤟🍌"],
+  kanzi:["Lexigram","🔣","Tap tap: GRAPE! I learned my symbols by watching.","🔣🍇"],
+  hans:["Hoof counting","🐴","Tap, tap, tap! Is it maths… or am I reading your face?","1… 2… 3!"],
+};
+const petTrickRow = k => PET_TRICK[k] && [Infinity, "p"+k, PET_TRICK[k][0], PET_TRICK[k][1], PET_TRICK[k][2], ()=>petTrickGot(k)];
+const petTrickN = k => ((G.pet && G.pet.tr) || {})[k] || 0;
+const petTrickGot = k => petTrickN(k) >= PET_TRICK_N;
+const ALL_TRICKS = () => TRICKS.concat(Object.keys(PET_TRICK).map(petTrickRow));
 const TRICK_PROP = {juggle:()=>{ const t=(petOf().treat||["🧀"])[0]; return t+t+t; }, sing:()=>"🎵🎶", pancake:()=>"🥞", magic:()=>"💨✨", bell:()=>"🔔", finale:()=>"🎆🎇🎆", dance:()=>"💃", rocket:()=>"🔥", hula:()=>""};
-const tricksKnown = () => TRICKS.filter(t=>t[5] ? t[5]() : (G.st.right||0)>=t[0]);
-function trickCheck(){ if(TEACHER) return; const n=G.st.right||0, t=TRICKS.find(x=>x[0]===n); if(!t) return; track("trick", t[1]);
+const tricksKnown = () => { const own=petTrickRow(petKind()); return (own && petTrickGot(petKind()) ? [own] : []).concat(TRICKS.filter(t=>t[5] ? t[5]() : (G.st.right||0)>=t[0])); };
+function trickCheck(){ if(TEACHER) return;
+  const k=petKind(), P=PET_TRICK[k]; if(P && G.pet){ G.pet.tr=G.pet.tr||{}; G.pet.tr[k]=(G.pet.tr[k]||0)+1;
+    if(G.pet.tr[k]===PET_TRICK_N){ track("trick", "p"+k); setTimeout(()=>{ toast(P[1], `${petShort()} learned ${petOf().pr[2]} own trick: ${P[0]}!`, `Only ${petShort()} can do this one. Tap ${petShort()} in the den to see it.`); sfx("badge"); }, 1500); } }
+  const n=G.st.right||0, t=TRICKS.find(x=>x[0]===n); if(!t) return; track("trick", t[1]);
   setTimeout(()=>{ toast(t[3], `${petShort()} learned a trick: ${t[2]}!`, `${n} right answers. Rewarded behaviour gets repeated: that's positive reinforcement! Tap ${petShort()} in the den to see it.`); sfx("badge"); }, 700); }
 function petTrick(host, k){
-  const t=TRICKS.find(x=>x[1]===k); if(!t || !host) return;
-  TRICKS.forEach(x=>host.classList.remove("trick-"+x[1])); host.querySelectorAll(".trick-prop").forEach(x=>x.remove()); void host.offsetWidth; host.classList.add("trick-"+k);
-  const pr=document.createElement("span"); pr.className="trick-prop tp-"+k; pr.textContent=TRICK_PROP[k]?TRICK_PROP[k]():t[3]; host.appendChild(pr);
+  const all=ALL_TRICKS(), t=all.find(x=>x[1]===k); if(!t || !host) return;
+  all.forEach(x=>host.classList.remove("trick-"+x[1])); host.querySelectorAll(".trick-prop").forEach(x=>x.remove()); void host.offsetWidth; host.classList.add("trick-"+k);
+  const pr=document.createElement("span"); pr.className="trick-prop tp-"+k; pr.textContent=TRICK_PROP[k]?TRICK_PROP[k]():PET_TRICK[k.slice(1)] && k==="p"+k.slice(1) ? PET_TRICK[k.slice(1)][3] : t[3]; host.appendChild(pr);
   setTimeout(()=>{ host.classList.remove("trick-"+k); pr.remove(); }, 1700); sfx("squeak"); G.st.tricks=(G.st.tricks||0)+1; }
 function trickRowHTML(){ const known=tricksKnown(), next=TRICKS.find(t=>!t[5] && (G.st.right||0)<t[0]);
-  return `<div class="trick-row"><b>🎓 Tricks</b> ${known.map(t=>`<button class="trick-b" data-trick="${t[1]}">${t[3]} ${esc(t[2])}</button>`).join("")}${next?`<span class="muted trick-next">🔒 Next: ${esc(next[2])} at ${next[0]} right answers (${G.st.right||0} so far)</span>`:`<span class="muted trick-next">All tricks learned! 🏆</span>`}</div>`; }
+  return `<div class="trick-row"><b>🎓 Tricks</b> ${known.map(t=>`<button class="trick-b" data-trick="${t[1]}">${t[3]} ${esc(t[2])}</button>`).join("")}${next?`<span class="muted trick-next">🔒 Next: ${esc(next[2])} at ${next[0]} right answers (${G.st.right||0} so far)</span>`:`<span class="muted trick-next">All tricks learned! 🏆</span>`}${PET_TRICK[petKind()] && !petTrickGot(petKind()) ? `<span class="muted trick-next">🔒 ${esc(petShort())}'s own trick: ${esc(PET_TRICK[petKind()][0])} after ${PET_TRICK_N} right answers together (${petTrickN(petKind())} so far)</span>` : ""}</div>`; }
 
 /* ---- Birthday: the anniversary of your first day revising ---- */
 function petBorn(){ if(!G.born){ const ds=Object.keys(G.hist||{}).filter(d=>G.hist[d]>0).sort(); G.born=ds[0]||today(); } return G.born; }
