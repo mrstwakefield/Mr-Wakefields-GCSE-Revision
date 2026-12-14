@@ -1557,7 +1557,8 @@ body:has(.buddy.in) .bobble{opacity:0}
 /* Solomon's farm den: straw floor, hay bales and lambs */
 .den-room.den-farm .den-floor{background:repeating-linear-gradient(100deg,transparent 0 6px,rgba(201,154,46,.35) 6px 8px),repeating-linear-gradient(80deg,transparent 0 9px,rgba(243,217,138,.5) 9px 11px),linear-gradient(180deg,#E9CF7A,#D9B65A)!important}
 .den-hay{position:absolute;z-index:1;line-height:0;cursor:pointer}.den-hay svg{width:100%;height:auto;display:block}
-.den-hay.hb1{left:2%;bottom:3%;width:64px}.den-hay.hb2{left:7%;bottom:15%;width:52px;filter:brightness(.95)}
+.den-haystack{position:absolute;left:2%;bottom:3%;width:86px;height:64px;z-index:1}
+.den-hay.hb1{left:0;bottom:0;width:64px}.den-hay.hb2{left:30px;bottom:26px;width:52px;filter:brightness(.95)}
 .den-lamb{position:absolute;left:55%;bottom:4%;width:46px;z-index:2;background:none;border:0;padding:0;cursor:pointer;line-height:0;transition:left 2.4s ease-in-out,bottom 2.4s ease-in-out}
 .den-lamb.lb1{width:40px}.den-lamb svg{width:100%;height:auto;display:block;animation:lambHop 1.8s ease-in-out infinite}.den-lamb.lb1 svg{animation-delay:-.7s}
 .den-lamb.flip svg{transform:scaleX(-1)}.den-lamb.flip svg{animation-name:lambHopF}
@@ -1567,24 +1568,24 @@ body:has(.buddy.in) .bobble{opacity:0}
 @keyframes lambHopF{0%,80%,100%{transform:scaleX(-1) translateY(0)}88%{transform:scaleX(-1) translateY(-6px)}}
 @keyframes lambJump{50%{transform:translateY(-14px)}}
 /* Every other pet's own den thing (DEN_KIT) */
-.den-kit,.den-kit-lip{position:absolute;right:3%;bottom:3%;z-index:1;line-height:0;cursor:pointer}.den-kit svg,.den-kit-lip svg{width:100%;height:auto;display:block}
-.den-kit-lip{z-index:3;pointer-events:none}.den-kit.dk-hang{top:0;bottom:auto;right:8%}
+.den-kit,.den-kit-lip{position:absolute;right:3%;bottom:3%;z-index:1;line-height:0;cursor:pointer;width:calc(var(--w) * var(--kz,1))}.den-kit svg,.den-kit-lip svg{width:100%;height:auto;display:block}
+.den-kit-lip{z-index:3;pointer-events:none}
 .dk-ctr{transition:transform .6s ease;transform-box:fill-box}.den-room.kit-busy .dk-ctr{transform:translateX(calc(var(--i)*5px))}
 .dk-heat{animation:dkHeat 1.6s ease-in-out infinite}@keyframes dkHeat{50%{transform:translateY(-3px);opacity:.3}}
 .den-pet.pose-hover .den-pose{animation:denHover 1.2s ease-in-out infinite alternate}@keyframes denHover{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-10px) rotate(5deg)}}
 .den-pet.pose-pop .den-pose{animation:denPop 2.2s ease-in-out infinite}@keyframes denPop{0%,30%{transform:translateY(55%)}45%,85%{transform:translateY(0)}100%{transform:translateY(55%)}}
 .den-pet.pose-bask .den-pose{transform:scaleY(.86);filter:drop-shadow(0 0 6px rgba(255,170,60,.8))}
 .den-pet.pose-pop{z-index:2}
-@media (max-width:560px){.den-kit,.den-kit-lip{transform:scale(.8);transform-origin:100% 100%}.den-kit.dk-hang{transform-origin:100% 0}}
+@media (max-width:560px){.den-room{--kz:.65}.den-tree{height:74%}}
 /* Nim and Kanzi's jungle den: a tree with a vine to swing on */
-.den-tree{position:absolute;right:0;bottom:3%;height:90%;aspect-ratio:160/240;z-index:1;cursor:pointer;line-height:0}.den-tree svg{width:100%;height:100%;display:block}
+.den-tree{position:absolute;right:0;bottom:3%;height:90%;aspect-ratio:160/240;z-index:0;cursor:pointer;line-height:0}.den-tree svg{width:100%;height:100%;display:block}
 .den-tree-hook{position:absolute;left:17%;top:25%;width:6px;height:6px}
 .den-room.den-jungle .den-floor{background:repeating-linear-gradient(95deg,transparent 0 10px,rgba(60,120,50,.18) 10px 12px),linear-gradient(180deg,#9BC77A,#7DAE5C)!important}
 .den-liana{position:absolute;z-index:-1;left:50%;bottom:50%;width:3px;margin-left:-1.5px;height:var(--L,60px);background:#4F8A2B;border-radius:2px}
 .den-pet.pose-swing{--L:60px;z-index:3}.den-pet.pose-swing .den-pose{transform-origin:50% calc(50% - var(--L));animation:denSwing 1.5s ease-in-out infinite alternate}
 .den-pet.walking .den-liana{opacity:0}.den-pet.walking .den-snack,.den-pet.munch .den-snack{opacity:0}
 @keyframes denSwing{from{transform:rotate(16deg)}to{transform:rotate(-16deg)}}
-@media (max-width:560px){.den-lamb{width:36px}.den-lamb.lb1{width:31px}.den-hay.hb1{width:50px}.den-hay.hb2{width:40px}.den-weed{font-size:34px}}
+@media (max-width:560px){.den-lamb{width:36px}.den-lamb.lb1{width:31px}.den-haystack{width:68px;height:50px}.den-hay.hb1{width:50px}.den-hay.hb2{width:40px;left:24px;bottom:20px}.den-weed{font-size:34px}}
 @media (prefers-reduced-motion:reduce){.den-room.den-water .den-pet .den-pose,.den-weed,.den-bubbles,.den-visitor.scuba .dv-art,.den-visitor .vbub,.den-lamb svg{animation:none!important}.den-lamb{transition:none}}
 /* secret scrolls */
 .scroll-bonus{display:block;margin-top:6px;font-size:12px;font-weight:800;color:#9A6324}
@@ -5259,12 +5260,12 @@ function denHTML(){
   const nSets=DEN_SETS.filter(denSetDone).length, nGuests=(den.guests||[]).length;
   return `<div class="box den-box"><h3 style="margin:0 0 8px">🏠 ${esc(G.pet.name)}'${/s$/i.test(G.pet.name)?"":"s"} den <small><span class="den-coin">💰 <b id="denCoins">${G.coins}</b> coins</span>${faceBtn(3)} · tap ＋ to decorate, or tap anything for a fact</small><button class="btn ghost den-close" id="denClose">✕ Leave the den</button></h3>
     <div class="den-room rt-${rt||"classic"} tm-${w.tm} ${Object.values(den.place).includes("lamp")&&denLit("lamp",dark)?"lamp-on":""} ${denDusty()?"dusty":"happy"} ${denWater()?"den-water":""} ${petKind()==="sheep"||denStable()?"den-farm":""} ${denApe()?"den-jungle":""}">${gradRecent()?`<div class="den-grad">🎓 Class of ${esc(gradYear())} · Moving on! 🎓</div>`:""}
-      <div class="den-wall"></div><div class="den-floor"></div>${denWater()?`<span class="den-weed" style="left:3%" aria-hidden="true">🌿</span><span class="den-weed" style="left:27%;animation-delay:-1.3s" aria-hidden="true">🌿</span><span class="den-weed" style="right:30%;animation-delay:-.6s" aria-hidden="true">🌿</span><span class="den-shell" data-fact="shell">🐚</span><i class="den-bubbles" aria-hidden="true"></i>`:""}${petKind()==="sheep"||denStable()?`<span class="den-hay hb1" data-fact="hay">${HAY_BALE}</span><span class="den-hay hb2" data-fact="hay">${HAY_BALE}</span><i class="den-straw" aria-hidden="true"></i>`:""}
+      <div class="den-wall"></div><div class="den-floor"></div>${denApe()?`<span class="den-tree den-fit" data-fact="tree">${JUNGLE_TREE}<i class="den-tree-hook"></i></span>`:""}${denWater()?`<span class="den-weed" style="left:3%" aria-hidden="true">🌿</span><span class="den-weed" style="left:27%;animation-delay:-1.3s" aria-hidden="true">🌿</span><span class="den-weed" style="right:30%;animation-delay:-.6s" aria-hidden="true">🌿</span><span class="den-shell" data-fact="shell">🐚</span><i class="den-bubbles" aria-hidden="true"></i>`:""}${petKind()==="sheep"||denStable()?`<i class="den-straw" aria-hidden="true"></i>`:""}
       <div class="den-window" style="--sky:${w.sky}"><span>${w.out}</span>${w.snow?'<i class="den-snow"></i>':""}${w.stars?'<i class="den-wstars"></i>':""}${denWeatherHTML(w)}</div>
       ${denDecorHTML()}
       ${denShelfHTML()}${denDecalHTML(rt)}${denGardenHTML()}${denCosyHTML()}${denCorkHTML()}${denSproutHTML()}${denRecentHTML()}
       ${slot("wall")}${slot("wall2")}${slot("ceil")}${slot("corner")}${slot("rug")}${slot("floorL")}${slot("floorR")}
-      ${denKit()?`<span class="den-kit dk-${petKind()}${denKit().hang?" dk-hang":""}" data-fact="kit" style="width:${denKit().w}px">${denKit().svg}</span>${denKit().lip?`<span class="den-kit-lip" style="width:${denKit().w}px" aria-hidden="true">${denKit().lip}</span>`:""}`:""}${denApe()?`<span class="den-tree" data-fact="tree">${JUNGLE_TREE}<i class="den-tree-hook"></i></span>`:""}<span class="den-bed" data-fact="bed">${denWater()?"🐚":petKind()==="sheep"||denStable()?"🌾":"🛏️"}</span><span class="den-bowl" data-feed="1" title="Tap to feed ${esc(petShort())}">🥣${cheeseLeft()?`<i class="den-cheese">${petOf().treat[0]}</i>`:""}</span>
+      ${petKind()==="sheep"||denStable()?`<span class="den-haystack den-fit"><span class="den-hay hb2" data-fact="hay">${HAY_BALE}</span><span class="den-hay hb1" data-fact="hay">${HAY_BALE}</span></span>`:""}${denKit()?`<span class="den-kit den-fit dk-${petKind()}" data-fact="kit" style="--w:${denKit().w}px">${denKit().svg}</span>${denKit().lip?`<span class="den-kit-lip" style="--w:${denKit().w}px" aria-hidden="true">${denKit().lip}</span>`:""}`:""}<span class="den-bed" data-fact="bed">${denWater()?"🐚":petKind()==="sheep"||denStable()?"🌾":"🛏️"}</span><span class="den-bowl" data-feed="1" title="Tap to feed ${esc(petShort())}">🥣${cheeseLeft()?`<i class="den-cheese">${petOf().treat[0]}</i>`:""}</span>
       ${petBday()?'<span class="den-cake" data-fact="bday">🎂</span><span class="den-balloons" aria-hidden="true">🎈🎈</span>':""}
       ${(()=>{ const a=denChoose(false); DEN_ACT=a; denActAt=denActAt||Date.now(); return denPetHTML(a); })()}${petKind()==="sheep"?denLambsHTML():""}
       ${webs?'<button class="den-web wl" aria-label="Cobweb: answer a question to clear it">🕸️</button>':""}${webs>1?'<button class="den-web wr" aria-label="Cobweb: answer a question to clear it">🕸️</button>':""}
@@ -5353,6 +5354,22 @@ function denPoke(room, slot, id){ const it=DEN_ITEMS.find(x=>x.id===id)||{};
     p.style.left=(r.left-R.left+r.width/2+(Math.random()*16-8))+"px"; p.style.top=(r.top-R.top+r.height*.35)+"px"; room.appendChild(p); setTimeout(()=>p.remove(), 1200); } }
 function denSay(pet, text){ pet.querySelectorAll(".den-say.tmp").forEach(x=>x.remove()); const b=document.createElement("span"); b.className="den-say tmp"; b.textContent=text; pet.appendChild(b); setTimeout(()=>b.remove(), 2600); }
 /** Mark the item Squeaks is using, so it can animate (the globe spins, the plant gets watered…). */
+/* Put the den things (tree, hay, each pet's own thing) in the emptiest bit of floor, so they never hide what's in the den */
+function denFit(room){
+  const R=room.getBoundingClientRect(); if(!R.width) return;
+  const skip=/den-(wall|floor|shade|decor|pet|lamb|fit|kit-lip|fact|say|straw|weed|snow|zz)\b|lights/, obs=[];
+  [...room.children].forEach(e=>{ const c=String(e.className.baseVal ?? e.className); if(skip.test(c)) return;
+    const t=e.classList.contains("den-slot") ? e.firstElementChild : e; if(!t) return; const r=t.getBoundingClientRect(); if(!r.width || r.width>R.width*.6) return;
+    obs.push([r, e.classList.contains("ds-rug") ? .15 : t.classList.contains("den-plus") ? .4 : /den-(bed|bowl)/.test(c) ? 3 : 1]); });
+  [...room.querySelectorAll(".den-fit")].sort((a,b)=>b.offsetWidth*b.offsetHeight-a.offsetWidth*a.offsetHeight).forEach(el=>{
+    const me=el.getBoundingClientRect(), w=me.width, h=me.height, bot=R.bottom-me.bottom; let best=R.width-w, bs=Infinity;
+    for(let x=0; x<=R.width-w; x+=4){ const L=R.left+x, T=R.bottom-bot-h; let sc=(R.width-w-x)*.6;   // a gentle pull to the right-hand side
+      obs.forEach(([o,k])=>{ const ix=Math.min(L+w,o.right)-Math.max(L,o.left), iy=Math.min(T+h,o.bottom)-Math.max(T,o.top); if(ix>0 && iy>0) sc+=ix*iy*k; });
+      if(sc<bs){ bs=sc; best=x; } }
+    el.style.right="auto"; el.style.left=(best/R.width*100).toFixed(1)+"%";
+    obs.push([{left:R.left+best, right:R.left+best+w, top:R.bottom-bot-h, bottom:R.bottom-bot}, 1]); });
+  const k=room.querySelector(".den-kit"), lip=room.querySelector(".den-kit-lip"); if(k && lip){ lip.style.right="auto"; lip.style.left=k.style.left; }
+}
 function denUse(a){ const room=document.querySelector(".den-room"); if(!room) return; room.querySelectorAll(".den-slot.in-use").forEach(x=>x.classList.remove("in-use")); room.classList.toggle("kit-busy", !!(a && a.id==="kit"));
   if(a && !a.nap && DEN_SLOTS[a.at]){ const s=room.querySelector(".ds-"+a.at); if(s) s.classList.add("in-use"); } }
 /* ---- Chunk the goldfish lives underwater; visitors wear old brass diving suits ---- */
@@ -5395,9 +5412,9 @@ const DEN_KIT = {
   goat:{ name:"rocky crag", pose:"stand", say:"🏔️ King of the mountain!", on:.06, x:.55, w:120,
     fact:"Gibson and Walk's visual cliff: baby goats wouldn't step onto the glass over the 'drop' from the very first day. That suggests depth perception is innate (nature). 🏔️",
     svg:`<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M2 80 L16 42 L36 22 L58 8 L80 18 L100 30 L118 80Z" fill="#9AA0A6"/><path d="M58 8 L80 18 L72 44 L48 36Z" fill="#B7BCC1"/><path d="M16 42 L36 22 L48 36 L30 58Z" fill="#AEB3B8"/><path d="M72 44 L100 30 L118 80 L84 80Z" fill="#80868B"/><path d="M30 58 L48 36 L72 44 L84 80 L2 80Z" fill="#8E949A"/><g fill="#5DAE4A"><path d="M50 10 l4 -6 l3 6 l4 -5 l2 5Z"/><path d="M8 78 l3 -6 l3 6 l3 -5 l2 5Z"/></g></svg>` },
-  finch:{ name:"bird feeder", pose:"eat", say:"🌾 Peck, peck, peck…", snack:"🌾", on:.86, x:.5, w:56, hang:1,
+  finch:{ name:"bird table", pose:"eat", say:"🌾 Peck, peck, peck…", snack:"🌾", on:.3, x:.5, w:70,
     fact:"Darwin noticed finches on different Galápagos islands had different beaks, each suited to the food there. That idea of adapting to survive is at the heart of evolution, and of the nature side of nature-nurture. 🐦",
-    svg:`<svg viewBox="0 0 60 150" aria-hidden="true"><path d="M30 0 V40" stroke="#6D5E40" stroke-width="2"/><path d="M14 40 h32 l-4 -8 h-24Z" fill="#B71C1C"/><rect x="18" y="40" width="24" height="70" rx="4" fill="#E3F2FD" opacity=".8" stroke="#90A4AE" stroke-width="2"/><rect x="20" y="66" width="20" height="42" fill="#D7B56D"/><g fill="#A0782B"><circle cx="24" cy="72" r="1.4"/><circle cx="31" cy="80" r="1.4"/><circle cx="36" cy="70" r="1.4"/><circle cx="26" cy="92" r="1.4"/><circle cx="34" cy="98" r="1.4"/><circle cx="29" cy="104" r="1.4"/></g><path d="M16 110 h28 v6 h-28Z" fill="#B71C1C"/><path d="M2 128 H58" stroke="#8D6E4A" stroke-width="4" stroke-linecap="round"/><path d="M30 116 V128" stroke="#8D6E4A" stroke-width="3"/></svg>` },
+    svg:`<svg viewBox="0 0 70 100" aria-hidden="true"><path d="M4 22 L35 4 L66 22Z" fill="#B71C1C"/><path d="M12 22 V34 M58 22 V34" stroke="#8D6E4A" stroke-width="3"/><rect x="6" y="32" width="58" height="7" rx="2" fill="#A1887F"/><g fill="#C9A24A"><ellipse cx="22" cy="31" rx="7" ry="2.5"/><ellipse cx="44" cy="31" rx="9" ry="3"/></g><path d="M35 39 V96" stroke="#8D6E4A" stroke-width="5"/><path d="M20 98 H50" stroke="#6D4C41" stroke-width="4" stroke-linecap="round"/></svg>` },
   owl:{ name:"tower of books", pose:"read", say:"📖 Hoo-ray for books!", on:.03, w:84,
     fact:"A tall tower of books for Socrates. Reading isn't the best way to revise on its own: testing yourself (retrieval practice) helps memories stick much better. 📚",
     svg:`<svg viewBox="0 0 84 76" aria-hidden="true"><rect x="6" y="58" width="74" height="16" rx="2" fill="#1565C0"/><rect x="2" y="42" width="70" height="16" rx="2" fill="#C62828"/><rect x="10" y="26" width="66" height="16" rx="2" fill="#2E7D32"/><rect x="4" y="12" width="62" height="14" rx="2" fill="#F9A825"/><rect x="14" y="0" width="56" height="12" rx="2" fill="#6A1B9A"/><g stroke="#fff" stroke-width="1.5" opacity=".7"><path d="M12 66 h60 M8 50 h56 M16 34 h52 M10 19 h48 M20 6 h42"/></g></svg>` },
@@ -5608,7 +5625,7 @@ function denBoardOpen(){ const den=denInit(), h=G.hist||{}, days=Object.keys(h).
 function denRefresh(){ const b=document.querySelector(".den-box"); if(b){ b.outerHTML=denHTML(); denWire(); } }
 function denWire(){
   const room=document.querySelector(".den-room"), den=denInit();
-  if(room && DEN_ACT) requestAnimationFrame(()=>{ const pe=room.querySelector(".den-pet"); if(pe){ pe.style.transition="none"; denPlace(pe, DEN_ACT); pe.offsetWidth; pe.style.transition=""; } denLambsFollow(true); denUse(DEN_ACT); });
+  if(room && DEN_ACT) requestAnimationFrame(()=>{ denFit(room); const pe=room.querySelector(".den-pet"); if(pe){ pe.style.transition="none"; denPlace(pe, DEN_ACT); pe.offsetWidth; pe.style.transition=""; } denLambsFollow(true); denUse(DEN_ACT); });
   if(room){ room.onclick=e=>{ const t=e.target;
     const fb=t.closest(".den-fact"); if(fb){ const c=t.closest("[data-chg]"); if(c||t.closest(".den-fact-x")) fb.remove(); if(c) denOpen(c.dataset.chg); return; }
     const pet=t.closest(".den-pet"); if(pet){ if(DEN_ACT && DEN_ACT.nap){ denSay(pet, DEN_ACT.night ? `Shh, ${petShort()} is sleeping 💤` : "💤 Zzz… five more minutes…"); sfx("snore"); } else { const k=tricksKnown(); if(k.length && Math.random()<.7 && !pet.classList.contains("walking")){ const tr=k[Math.floor(Math.random()*k.length)]; petTrick(pet.querySelector(".den-pose"), tr[1]); denSay(pet, tr[4] || `${tr[3]} ${tr[2]}!`); } else { denPetApply(true); sfx("squeak"); } } return; }
