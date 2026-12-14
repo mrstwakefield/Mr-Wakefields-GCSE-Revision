@@ -5149,7 +5149,7 @@ const PET_TRICK = {   // kind: [name, emoji, what they say, prop]
 };
 const petTrickRow = k => PET_TRICK[k] && [Infinity, "p"+k, PET_TRICK[k][0], PET_TRICK[k][1], PET_TRICK[k][2], ()=>petTrickGot(k)];
 const petTrickN = k => ((G.pet && G.pet.tr) || {})[k] || 0;
-const petTrickGot = k => petTrickN(k) >= PET_TRICK_N;
+const petTrickGot = k => DEMO || petTrickN(k) >= PET_TRICK_N;   // all on in demo mode
 const ALL_TRICKS = () => TRICKS.concat(Object.keys(PET_TRICK).map(petTrickRow));
 const TRICK_PROP = {juggle:()=>{ const t=(petOf().treat||["🧀"])[0]; return t+t+t; }, sing:()=>"🎵🎶", pancake:()=>"🥞", magic:()=>"💨✨", bell:()=>"🔔", finale:()=>"🎆🎇🎆", dance:()=>"💃", rocket:()=>"🔥", hula:()=>""};
 const tricksKnown = () => { const own=petTrickRow(petKind()); return (own && petTrickGot(petKind()) ? [own] : []).concat(TRICKS.filter(t=>t[5] ? t[5]() : (G.st.right||0)>=t[0])); };
