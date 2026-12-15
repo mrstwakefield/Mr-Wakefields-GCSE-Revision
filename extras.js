@@ -23,6 +23,7 @@ function bestLabel(k){
     : k==="maze" ? (st.mazeBest?`Fastest: ${mzClock(st.mazeBest)}`:"No time yet")
     : k==="sleep" ? (st.sleepDone?`Tucked in ${st.sleepDone} time${st.sleepDone===1?"":"s"}`:"No timer, no rush")
     : k==="catch" ? (st.catchBest?`Best: ${st.catchBest} cheeses`:"No score yet")
+    : k==="snack" ? (st.snackBest?`Best: ${st.snackBest}/10 snacks`:"New! 🧀")
     : k==="heist" ? (st.heistBest?`Best: ${st.heistBest} vault${st.heistBest===1?"":"s"}`:"No score yet")
     : k==="post" ? (st.postBest?`Best: ${st.postBest}/6`:"No score yet")
     : k==="cafe" ? (st.cafeBest?`Best: ${st.cafeBest}/12`:"No score yet")
@@ -1134,8 +1135,8 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Enter"){ const n=$("#mzNext"); if(n){ e.preventDefault(); n.click(); } } });
 
 /* ================= SQUEAKS ARCADE: eight games starring Squeaks, behind one button ================= */
-const SQ_GAMES = ["maze","post","cafe","askno","catch","heist","sleep","hide"];
-const SQ_BEST = {post:"postBest", cafe:"cafeBest", askno:"askBest", catch:"catchBest", heist:"heistBest", hide:"hideBest"};
+const SQ_GAMES = ["maze","post","cafe","askno","catch","snack","heist","sleep","hide"];
+const SQ_BEST = {snack:"snackBest", post:"postBest", cafe:"cafeBest", askno:"askBest", catch:"catchBest", heist:"heistBest", hide:"hideBest"};
 const sq = {kind:null, pool:[], d:null, cur:null, log:[], xp:0, score:0, locked:false, timer:null, raf:0};
 // the arcade Squeaks is always drawn grown-up enough to see clearly, even for a brand-new pet
 const sqPet = (mood, px) => petSVG(Math.min(petStagesFor().length-1, Math.max(petStage(), 4)), mood, px, petKind());
@@ -1144,6 +1145,7 @@ function sqCheese(x,y,sc,rot){ return `<g transform="translate(${x} ${y}) rotate
 const SQ_ART={
   maze:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#F3E5C8"/><g stroke="#8D6E63" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M5 5H95V70H5Z"/><path d="M30 5V36"/><path d="M52 70V32H72"/><path d="M72 5V18"/><path d="M95 48H80"/></g>`, pet:[50,0,-6], front:sqCheese(74,24,.8,0)},
   catch:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#DDEFF8"/>`, pet:[66,17,-6], front:`<g class="sq-fall">${sqCheese(36,4,.85,-16)}<path d="M40 0v-6M47 -1v-5M54 -2v-5" stroke="#90A4AE" stroke-width="1.6" stroke-linecap="round" transform="translate(0 5)"/></g>${sqCheese(70,14,.6,14)}`},
+  snack:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#FFF3C4"/><path d="M3 60H97" stroke="#F2D27A" stroke-width="3"/>`, pet:[58,2,-6,"ecstatic"], front:`${sqCheese(66,44,.9,-12)}<g class="sq-fall">${sqCheese(70,14,.7,24)}</g><path d="M64 26l-6 3M66 32l-7 1" stroke="#E0A100" stroke-width="1.6" stroke-linecap="round"/>`},
   heist:{back:`<circle cx="25" cy="38" r="22" fill="#90A4AE" stroke="#546E7A" stroke-width="4"/><circle cx="25" cy="38" r="11" fill="#CFD8DC" stroke="#607D8B" stroke-width="2"/><g stroke="#455A64" stroke-width="2.4" stroke-linecap="round"><path d="M25 27V20M25 49V56M14 38H7M36 38H43"/></g><circle cx="25" cy="38" r="3" fill="#455A64"/>`, pet:[60,42,-6], front:sqCheese(40,53,.7,-6)},
   post:{back:`<rect x="72" y="16" width="22" height="56" rx="9" fill="#E53935"/><rect x="70" y="12" width="26" height="9" rx="4" fill="#C62828"/><rect x="76" y="30" width="14" height="3" rx="1.5" fill="#4E1414"/><rect x="77" y="40" width="12" height="7" rx="1" fill="#FFCDD2"/>`, pet:[62,-2,-6], front:`<g transform="translate(46 46) rotate(-10)"><rect width="30" height="20" rx="2" fill="#FFFFFF" stroke="#90A4AE" stroke-width="1.4"/><path d="M1 1L15 12L29 1" fill="none" stroke="#90A4AE" stroke-width="1.4"/><circle cx="15" cy="12" r="3" fill="#E53935"/></g>`},
   cafe:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#FBE9E7"/><path d="M3 12H97" stroke="#FFCCBC" stroke-width="5"/>`, pet:[64,14,14], front:`<rect x="0" y="52" width="100" height="23" rx="3" fill="#8D6E63"/><rect x="0" y="50" width="100" height="5" rx="2" fill="#A1887F"/><ellipse cx="78" cy="50" rx="11" ry="2.4" fill="#ECEFF1" stroke="#B0BEC5"/><path d="M70 38H86L84 49H72Z" fill="#FFFFFF" stroke="#B0BEC5" stroke-width="1.2"/><path d="M86 41a4 4 0 0 1 0 6" fill="none" stroke="#B0BEC5" stroke-width="1.6"/><path d="M75 34c-2-3 2-4 0-7M81 34c-2-3 2-4 0-7" fill="none" stroke="#BCAAA4" stroke-width="1.4" stroke-linecap="round"/>`},
@@ -1470,7 +1472,59 @@ function hidePeek(k){ const h=sq.hd; if(h.phase!=="peek" || h.looked[k]) return;
   sfx("no"); h.phase="q"; sqNextQ(false); hideRender();
   const m=document.querySelector(".hd-msg"); if(m) m.innerHTML=`${esc(c[1])} <span class="muted">Not in ${esc(HIDE_SPOTS[k][1])}. Answer again for another peek.</span>`; }
 
-const SQ_START = {post:postStart, cafe:cafeStart, askno:askStart, catch:catchStart, heist:heistStart, sleep:sleepStart, hide:hideStart};
+/* ---------- 🧀 Squeaks' Snack Attack (from the A-level site): drag (or tap) the right answer into your pet's mouth as its own food. Its cheeks puff up with every one; wrong ones get spat out ---------- */
+const SN_MAX=10, SN_LIVES=3;
+// where each pet's mouth is, in its own drawing (x, y, and, if it's drawn side-on so only one cheek shows, how far back that cheek sits)
+const SN_FACE={rat:[60,67], bee:[51,73], teddy:[80,66], goat:[51,70], finch:[57,60], owl:[80,74], alien:[80,72], rabbit:[70,70], goldfish:[52,80,6], sheep:[59,72], nim:[60,67], kanzi:[60,68], hans:[30,55,15], snake:[123,65]};
+const SN_FUR={rat:"#C9CCD6", bee:"#FFD54F", teddy:"#C48A55", goat:"#EFE6D8", finch:"#C9A27A", owl:"#B08968", alien:"#9CCC65", rabbit:"#EEE6DC", goldfish:"#FFA726", sheep:"#FBFAF6", nim:"#D7B49E", kanzi:"#8D6E63", hans:"#A0673A", snake:"#8BC34A"};
+const SN_YUM=["Mmmf!","*munch munch*","Mmm, tasty.","More please!","*chomp*","Mmf mmf!","Delicious.","*crunch*"], SN_FULL=["Mmmmph…","*very muffled munching*","Mmf… mmmf… (full-ish)"];
+const SN_SPIT=["Pfft!","Ptooey!","Bleurgh!","Nope, that one's off!","*spits it across the room*"];
+const snPick1 = a => a[Math.floor(Math.random()*a.length)];
+const snStage = () => Math.min(petStagesFor().length-1, Math.max(petStage(), 4));   // the same size sqPet draws
+/* the stuffed-face pouches, drawn on top of the pet in its own coordinates */
+function snPuff(svg, n){ const k=petKind(), F=SN_FACE[k]; if(!F || !n) return svg; const sc=.62+snStage()*.076, X=x=>80+(x-80)*sc, Y=y=>118+(y-118)*sc;
+  const [fx,fy,side]=F, col=SN_FUR[k]||"#C9CCD6", r=(4.5+8.5*Math.min(n,SN_MAX)/SN_MAX)*sc, L=v=>v.toFixed(1);
+  const one=(x,y)=>{ const cx=X(x), cy=Y(y); return `<g class="sn-puff"><ellipse cx="${L(cx)}" cy="${L(cy)}" rx="${L(r*1.12)}" ry="${L(r*.92)}" fill="${col}"/><path d="M${L(cx-r*.95)} ${L(cy+r*.25)}Q${L(cx)} ${L(cy+r*1.05)} ${L(cx+r*.95)} ${L(cy+r*.25)}" fill="none" stroke="rgba(42,34,48,.18)" stroke-width="${L(1.3*sc)}" stroke-linecap="round"/><ellipse cx="${L(cx)}" cy="${L(cy+r*.1)}" rx="${L(r*.45)}" ry="${L(r*.26)}" fill="#F48FB1" opacity=".55"/></g>`; };
+  const mx=X(fx), my=Y(fy+1), m=`<path d="M${L(mx-3.2*sc)} ${L(my)}q${L(1.6*sc)} ${L(1.8*sc)} ${L(3.2*sc)} 0q${L(1.6*sc)} ${L(1.8*sc)} ${L(3.2*sc)} 0" fill="none" stroke="#2A2230" stroke-width="${L(1.4*sc)}" stroke-linecap="round"/>`;
+  const out=side ? one(fx+side,fy-3) : one(fx-10-r/sc*.35,fy)+one(fx+10+r/sc*.35,fy)+m;
+  return svg.replace(/<\/svg>\s*$/, out+"</svg>"); }
+function snMouth(){ const F=SN_FACE[petKind()]||[60,67], sc=.62+snStage()*.076; return [(80+(F[0]-80)*sc)/160*100, (118+(F[1]-118)*sc)/120*100]; }
+const snFood = () => petKind()==="rat" ? `<svg viewBox="-2 0 27 19" aria-hidden="true">${sqCheese(0,0,1,0)}</svg>` : `<i class="sn-emo">${petOf().treat[0]}</i>`;
+function snackStart(){ sqBegin("snack"); Object.assign(sq, {n:0, lives:SN_LIVES, sel:null, fx:"", say:"", fb:""}); snNext(true); }
+function snNext(first){ if(!first && (sq.lives<=0 || sq.n>=SN_MAX)) return snEnd(); sq.sel=null; sq.fb=""; sq.say=""; sq.fx="";
+  sqNextQ(false, (d,c)=>c.opts.every(o=>o.length<=110)); snRender(); }
+function snStageHTML(){ const full=sq.n>=SN_MAX, [mx,my]=snMouth(), pet=snPuff(sqPet(full||sq.fx==="eat"?"ecstatic":"happy",170), sq.n);
+  return `<div class="sn-stage${sq.fx==="spit"?" spit":""}"><div class="sn-pet" id="snPet" style="--mx:${mx.toFixed(1)}%;--my:${my.toFixed(1)}%">${pet}${sq.fx==="eat"?`<span class="sn-fly in">${snFood()}</span>`:sq.fx==="spit"?`<span class="sn-fly out">${snFood()}</span>`:""}${sq.say?`<span class="sn-say">${esc(sq.say)}</span>`:""}</div>
+    <div class="sn-meter" aria-label="${sq.n} of ${SN_MAX} snacks eaten"><i style="width:${(sq.n/SN_MAX*100).toFixed(0)}%"></i></div></div>`; }
+function snRender(){ const nm=esc(petShort()), d=sq.d, t=TMAP[d.t]||TMAP.Memory, sel=sq.sel, c=sq.cur;
+  $("#arcArea").innerHTML=`${sqTop(`<span class="big">${petOf().treat[0]} ${sq.n}/${SN_MAX}</span><span class="big" style="margin-left:10px" aria-label="${sq.lives} lives">${"❤️".repeat(sq.lives)}${"🖤".repeat(SN_LIVES-sq.lives)}</span>`)}
+    ${sq.n||sel!=null?"":`<p class="arc-note" style="margin:0 0 8px">${nm} is starving! Drag the right answer into ${nm}'s mouth (or tap it, or press A–D).</p>`}${snStageHTML()}
+    <div class="quiz-q" style="--c:${t.c}"><div class="tag">${esc(t.name)}</div>${scHTML(d)}<div class="q ${d.sc?"has-sc":""}" style="font-size:clamp(17px,2.1vw,21px)">${esc(d.q)}</div>
+    <div class="opts sn-opts">${c.opts.map((o,i)=>`<button class="opt sn-opt ${sel!=null?(i===c.correct?"right":i===sel?"wrong":"dim"):""}" data-sq="${i}" ${sel!=null?"disabled":""}><span class="sn-ch">${snFood()}<b>${"ABCD"[i]}</b></span><span>${esc(o)}</span></button>`).join("")}</div>
+    <div id="sqFb" aria-live="polite">${sq.fb}</div></div>${sqQuit}`;
+  sqWire(i=>snPickAns(i,false)); const q=$("#arcQuit"); if(q) q.onclick=()=>snEnd(true);
+  if(sel==null) document.querySelectorAll(".sn-opt").forEach(snDrag);
+  else sqNextBtn(sq.lives<=0||sq.n>=SN_MAX?"See how you did ›":"Next snack ›", ()=>snNext(), sq.fb); }
+let snDragT=0, snDragI=-1;
+function snDrag(b){ b.addEventListener("pointerdown",e=>{ if(e.button>0) return; if(e.pointerType==="mouse") e.preventDefault(); const x0=e.clientX, y0=e.clientY; let g=null;
+  const over=ev=>{ const pr=$("#snPet"); if(!pr) return false; const r=pr.getBoundingClientRect(); return ev.clientX>r.left&&ev.clientX<r.right&&ev.clientY>r.top&&ev.clientY<r.bottom; };
+  const mv=ev=>{ if(!g && Math.hypot(ev.clientX-x0,ev.clientY-y0)<8) return;
+    if(!g){ g=document.createElement("span"); g.className="sn-ghost"; g.innerHTML=`${snFood()}<span>${esc(sq.cur.opts[+b.dataset.sq])}</span>`; document.body.appendChild(g); b.classList.add("dragging"); }
+    g.style.left=ev.clientX+"px"; g.style.top=ev.clientY+"px"; const pr=$("#snPet"); if(pr) pr.classList.toggle("open", over(ev)); };
+  const up=ev=>{ removeEventListener("pointermove",mv); removeEventListener("pointerup",up); removeEventListener("pointercancel",up); if(!g) return;
+    g.remove(); b.classList.remove("dragging"); snDragT=Date.now(); snDragI=+b.dataset.sq; const pr=$("#snPet"); if(!pr) return;
+    if(ev.type==="pointerup" && over(ev)) snPickAns(+b.dataset.sq,true); else pr.classList.remove("open"); };
+  addEventListener("pointermove",mv); addEventListener("pointerup",up); addEventListener("pointercancel",up); }); }
+function snPickAns(i, dragged){ if(sq.sel!=null || arc.phase!=="sq") return; if(!dragged && i===snDragI && Date.now()-snDragT<350) return;
+  sq.sel=i; const ok=i===sq.cur.correct, nm=esc(petShort()); sqMark(sq.d, ok, document.querySelector(`[data-sq="${i}"]`));
+  if(ok){ sq.n++; sq.score=sq.n; sq.fx="eat"; sq.say=sq.n>=SN_MAX?"*GULP* …I'm full.":sq.n>=7?snPick1(SN_FULL):snPick1(SN_YUM); sq.fb=`<p><b>✅ ${sq.n>=SN_MAX?`${nm} can't fit any more in!`:"Down the hatch!"}</b></p>`; }
+  else { sq.lives--; sq.fx="spit"; sq.say=snPick1(SN_SPIT); sq.fb=`<p><b>🤢 Spat out!</b> It was: ${esc(sq.cur.opts[sq.cur.correct])}${sq.lives<=0?`<br>No lives left. ${nm} has gone off ${esc(petOf().treat[1].toLowerCase())} for now.`:""}</p>`+sqWhy(i); }
+  snRender(); }
+function snEnd(quit){ if(arc.phase!=="sq") return; const full=sq.n>=SN_MAX, nm=esc(petShort()); sq.fx=""; sq.say=full?"Mmmf. 😌":"";
+  sqFinish(!!quit, {score:`${sq.n}/${SN_MAX}`, best:sq.n, win:full, art:snStageHTML(),
+    title: full ? `${nm} is stuffed! ${petOf().treat[0]}` : `${sq.n} snack${sq.n===1?"":"s"} eaten`,
+    sub: full ? "Ten right answers: a well-fed brain too" : `${sq.lives<=0?"Out of lives":"Ended early"}`}); }
+const SQ_START = {snack:snackStart, post:postStart, cafe:cafeStart, askno:askStart, catch:catchStart, heist:heistStart, sleep:sleepStart, hide:hideStart};
 document.addEventListener("keydown",e=>{
   if(typeof tab==="undefined" || tab!=="arcade" || arc.phase!=="sq" || e.target.matches("input,textarea") || e.metaKey||e.ctrlKey||e.altKey) return;
   if(sq.kind==="catch"){ if(e.key==="Enter"){ const n=$("#sqNext"); if(n){ e.preventDefault(); n.click(); } return; }

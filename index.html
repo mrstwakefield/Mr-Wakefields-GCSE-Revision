@@ -558,6 +558,20 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .pl-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}.pl-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--c,#1C8A5E) 6%,transparent);font-size:clamp(15px,1.6vw,20px)}.pl-row b{flex:1 0 100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl-row.ok b,.pl-row.no b{flex:1 1 0}
 .pl-btns{display:flex;gap:6px}.pl-b{width:clamp(38px,3.4vw,50px);height:clamp(38px,3.4vw,50px);border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}.pl-b:hover{border-color:var(--c,#1C8A5E)}
 .pl-row.in{background:#E8F0FF}.pl-row.in .pl-b{opacity:.55}.pl-st{min-width:7.5em;font-size:.8em;font-weight:700}.pl-row.ok{background:var(--good-bg)}.pl-row.no{background:#FDE7E7}.pl-res{font-weight:800}
+/* 🧀 Squeaks' Snack Attack */
+.sn-stage{position:relative;max-width:300px;margin:0 auto 6px}
+.sn-pet{position:relative;width:220px;margin:0 auto;touch-action:none}.sn-pet>svg{display:block;width:100%;height:auto;transition:transform .15s}.sn-pet.open>svg{transform:scale(1.08)}.sn-pet.open::after{content:"😮";position:absolute;left:var(--mx);top:var(--my);transform:translate(-50%,-50%);font-size:26px}
+.sn-puff{animation:snPuff .35s ease-out;transform-box:fill-box;transform-origin:center}@keyframes snPuff{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.sn-fly{position:absolute;left:var(--mx);top:var(--my);width:34px;margin:-12px 0 0 -17px;pointer-events:none}.sn-fly svg{width:100%;display:block}
+.sn-fly.in{animation:snIn .45s ease-in forwards}@keyframes snIn{0%{transform:translate(40px,150px) rotate(-30deg) scale(1.2);opacity:1}85%{opacity:1}100%{transform:translate(0,0) rotate(10deg) scale(.3);opacity:0}}
+.sn-fly.out{animation:snOut .7s ease-out forwards}@keyframes snOut{0%{transform:scale(.4);opacity:1}100%{transform:translate(-120px,60px) rotate(-260deg) scale(1);opacity:0}}
+.sn-stage.spit .sn-pet>svg{animation:snShake .35s}@keyframes snShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.sn-say{position:absolute;right:-56px;top:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px 10px;font-size:14px;font-weight:700;max-width:130px;box-shadow:0 2px 6px rgba(0,0,0,.1);animation:pop .25s}
+.sn-meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px auto 0;max-width:220px}.sn-meter i{display:block;height:100%;background:linear-gradient(90deg,#FFD54F,#F9A825);transition:width .4s}
+.sn-opt{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.sn-opt.dragging{opacity:.45}.sn-ch{position:relative;flex:0 0 38px;width:38px}.sn-ch svg{width:100%;display:block}.sn-emo{display:block;font-style:normal;font-size:28px;line-height:1;text-align:center}.sn-fly .sn-emo{font-size:30px}.sn-ghost .sn-emo{flex:0 0 34px;font-size:28px}.sn-ch b{position:absolute;left:0;right:0;bottom:-3px;text-align:center;font-size:11px;color:#6D4C00}
+.sn-ghost{position:fixed;z-index:9999;display:flex;align-items:center;gap:6px;max-width:240px;padding:6px 10px 6px 6px;border-radius:12px;background:#FFE082;border:2px solid #E0A100;color:#4E3500;font-size:13px;font-weight:700;line-height:1.25;transform:translate(-20px,-50%) rotate(-3deg);pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.25)}.sn-ghost svg{flex:0 0 34px;width:34px;display:block}.sn-ghost span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+@media (max-width:520px){.sn-pet{width:170px}.sn-say{right:-40px;font-size:13px;max-width:110px}}
+@media (prefers-reduced-motion:reduce){.sn-puff,.sn-fly,.sn-stage.spit .sn-pet>svg{animation:none}.sn-fly{display:none}}
 .proj-modes{flex-wrap:wrap}.proj-team.out{opacity:.4;filter:grayscale(1)}.proj-team .pts.hearts{font-size:20px;letter-spacing:-2px;font-family:inherit}.proj-fire{font-size:15px;font-weight:800;color:#D84315}
 .proj-team .sw{width:16px;height:16px;border-radius:5px;background:var(--tc);flex:0 0 auto}
 .proj-wheel{text-align:center;font-size:clamp(20px,2.6vw,30px);margin:10px 0 4px}.wh-spin{display:inline-grid;place-items:center;width:2.1em;height:2.1em;margin:0 .15em;vertical-align:middle;border-radius:50%;font-family:var(--display);font-weight:800;font-size:1.4em;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.45);background:conic-gradient(#E53935 0 25%,#FB8C00 0 50%,#43A047 0 75%,#1E88E5 0);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}.wh-spin.go{animation:whSpin .9s cubic-bezier(.2,.7,.3,1)}@keyframes whSpin{from{transform:rotate(-720deg)}}
@@ -4594,6 +4608,7 @@ const MODES = {
   post:{icon:"📮", name:"Squeaks' Postbag", c:"#B91C1C", sq:1, desc:"Squeaks' animal friends have written in with their problems. Which idea from psychology explains each letter? 6 letters."},
   cafe:{icon:"☕", name:"Squeaks' Café", c:"#9A6324", sq:1, desc:"Customers order evaluations. Plate up a strength, a limitation and a study to back it up, and watch out for ingredients that don't belong. 4 dishes."},
   askno:{icon:"🎓", name:"Ask Professor Squeaks", c:"#7B5BE0", sq:1, desc:"Squeaks answers questions very confidently… but is he right? Tap Correct or Squeaks, no!, then fix his mistakes. 8 claims."},
+  snack:{icon:"🧀", name:"Squeaks' Snack Attack", c:"#F9A825", sq:1, desc:"Feed your pet its favourite food: drag the right answer into its mouth and watch its cheeks fill up. Wrong answers get spat out! 3 lives."},
   catch:{icon:"🧺", name:"Cheese Catch", c:"#E0A100", sq:1, desc:"Cheese falls with key terms on it. Move Squeaks under the one that matches the definition, and dodge the traps. It speeds up!"},
   heist:{icon:"🔦", name:"Cheese Heist", c:"#475569", sq:1, desc:"Each right answer cracks a digit of the vault code. Three wrong answers and the guards change the code. How many vaults in 2 minutes?"},
   sleep:{icon:"💤", name:"Squeaks' Sleepover", c:"#4A58B8", sq:1, desc:"Squeaks can't sleep. Each right answer turns off a light or tucks in a toy until he's snoring. No timer, no rush."},
@@ -4634,7 +4649,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=66046ce822"); add("extras.js?v=80f95d0239", true); }
+  add("content-extra.js?v=66046ce822"); add("extras.js?v=b98c0b8110", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }

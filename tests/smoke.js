@@ -110,7 +110,7 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
         : sq.kind === "post" ? os[sq.items[sq.i].correct] : os.find(o => +o.dataset.sq === sq.cur.correct);
       (pick || os[0]).click(); });
     const bad = [];
-    for (const k of ["post", "cafe", "askno", "sleep", "hide", "heist", "catch"]) {
+    for (const k of ["post", "cafe", "askno", "sleep", "hide", "heist", "catch", "snack"]) {
       await s.page.evaluate(k => startArc(k), k);
       if (k === "heist") await s.page.evaluate(() => { sq.h.end = Date.now() + 6000; });
       if (k === "catch") await s.page.evaluate(() => { document.querySelector("#sqNext").click(); sq.c.lives = 1; });
@@ -119,7 +119,7 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
       }
       if (await s.page.evaluate(() => arc.phase) !== "sqdone") bad.push(k + " didn't finish");
     }
-    const r = noErrors(s.errors) || (listed === "maze,post,cafe,askno,catch,heist,sleep,hide" ? "" : "Squeaks Arcade lists " + listed) || bad.join(", ");
+    const r = noErrors(s.errors) || (listed === "maze,post,cafe,askno,catch,snack,heist,sleep,hide" ? "" : "Squeaks Arcade lists " + listed) || bad.join(", ");
     await s.ctx.close(); return r;
   });
   await check("Team Battle on the projector", async () => {
