@@ -554,6 +554,20 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .proj-team b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .proj-team.turn{border-color:var(--c,#1C8A5E);box-shadow:0 0 0 4px color-mix(in srgb,var(--c,#1C8A5E) 30%,transparent);position:relative}.proj-turn-tag{position:absolute;top:-13px;left:14px;font-size:13px;font-weight:800;background:var(--c,#1C8A5E);color:#fff;border-radius:999px;padding:2px 10px}
 .proj-battle{text-align:center;font-size:clamp(20px,2.6vw,30px);margin:14px 0 4px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--c,#1C8A5E) 12%,transparent)}.proj-battle.steal{background:#FFF3C4;color:#5A3A00;animation:pkRing .6s linear}
+.proj-lock{margin:12px 0 4px;padding:12px 14px;border-radius:16px;background:var(--card);border:2px solid var(--line)}.pl-head{font-weight:800;font-size:clamp(16px,1.8vw,22px);margin-bottom:8px;text-align:center}
+.pl-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}.pl-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--c,#1C8A5E) 6%,transparent);font-size:clamp(15px,1.6vw,20px)}.pl-row b{flex:1 0 100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl-row.ok b,.pl-row.no b{flex:1 1 0}
+.pl-btns{display:flex;gap:6px}.pl-b{width:clamp(38px,3.4vw,50px);height:clamp(38px,3.4vw,50px);border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}.pl-b:hover{border-color:var(--c,#1C8A5E)}
+.pl-row.in{background:#E8F0FF}.pl-row.in .pl-b{opacity:.55}.pl-st{min-width:7.5em;font-size:.8em;font-weight:700}.pl-row.ok{background:var(--good-bg)}.pl-row.no{background:#FDE7E7}.pl-res{font-weight:800}
+.proj-modes{flex-wrap:wrap}.proj-team.out{opacity:.4;filter:grayscale(1)}.proj-team .pts.hearts{font-size:20px;letter-spacing:-2px;font-family:inherit}.proj-fire{font-size:15px;font-weight:800;color:#D84315}
+.proj-team .sw{width:16px;height:16px;border-radius:5px;background:var(--tc);flex:0 0 auto}
+.proj-wheel{text-align:center;font-size:clamp(20px,2.6vw,30px);margin:10px 0 4px}.wh-spin{display:inline-grid;place-items:center;width:2.1em;height:2.1em;margin:0 .15em;vertical-align:middle;border-radius:50%;font-family:var(--display);font-weight:800;font-size:1.4em;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.45);background:conic-gradient(#E53935 0 25%,#FB8C00 0 50%,#43A047 0 75%,#1E88E5 0);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}.wh-spin.go{animation:whSpin .9s cubic-bezier(.2,.7,.3,1)}@keyframes whSpin{from{transform:rotate(-720deg)}}
+.proj-bomb{display:inline-block;animation:bombTick var(--spd,1s) ease-in-out infinite}@keyframes bombTick{50%{transform:scale(1.2) rotate(-8deg)}}
+.proj-boom{position:fixed;inset:0;z-index:60;display:grid;place-items:center;text-align:center;background:rgba(255,226,190,.93);font-size:clamp(40px,8vw,110px);font-weight:900;line-height:1.05;color:#7A1F00;text-shadow:0 3px 0 #FFD54F;animation:boomIn .45s cubic-bezier(.2,1.6,.4,1)}.proj-boom small{display:block;font-size:.4em;margin-top:10px;color:var(--ink);text-shadow:none}@keyframes boomIn{from{transform:scale(.2);opacity:0}}
+.proj-boxpick{position:fixed;inset:0;z-index:55;display:grid;place-items:center;padding:16px;background:rgba(20,24,40,.55)}.pbp-card{background:var(--card);color:var(--ink);border-radius:22px;padding:22px 26px;width:min(860px,96vw);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:boomIn .35s ease-out}.pbp-card h2{margin:0;font-size:clamp(24px,3vw,38px);font-weight:600}.pbp-msg{margin:14px 0 0;font-size:clamp(18px,2.2vw,26px)}
+.proj-box.pick{background:#C8F7D4;border-color:var(--good);color:#0B5A33;opacity:1}
+.proj-boxgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;max-width:760px;margin:12px auto 2px}.proj-box{font-size:clamp(22px,3vw,36px);padding:10px 0;border-radius:14px;border:3px solid #C9A24A;background:#FFF3C4;color:#5A3A00;cursor:pointer;font-weight:800}.proj-box:hover:not(:disabled){transform:translateY(-3px)}.proj-box:disabled{opacity:.5;cursor:default;font-size:clamp(13px,1.4vw,17px)}
+.proj-board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:980px;margin:14px auto}.pb-cell{min-height:clamp(64px,12vh,118px);border-radius:14px;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 15%,var(--card));color:var(--ink);font:inherit;font-size:clamp(14px,1.6vw,20px);font-weight:700;padding:8px;cursor:pointer;display:grid;place-items:center;text-align:center}.pb-cell:hover{transform:translateY(-2px)}.pb-cell.own{background:var(--tc);border-color:var(--tc);color:#fff;cursor:default}
+@media (prefers-reduced-motion:reduce){.wh-spin.go,.proj-bomb,.proj-boom{animation:none}}
 .proj-team.can-steal{border-color:#D98E0F;background:#FFF8E1;cursor:pointer;animation:pkHop .6s ease 2}
 .proj-go.good-b{background:#1C8A5E;border-color:#1C8A5E;color:#fff}.proj-go.warn-b{background:#C8302F;border-color:#C8302F;color:#fff}
 .proj-team .k{font-weight:800;color:var(--muted);font-size:15px}
@@ -6888,10 +6902,28 @@ function tReportsHTML(rs){
 /* ================= PROJECTOR MODE (teacher page, or ?projector with no passcode) ================= */
 function projBack(){ if(PROJ) location.href=location.pathname; else tMain(); }
 const RACE_LEN=15, RACE_SQ={3:2,6:-2,9:2,12:-2};   // ⏫ +2, 🐍 −2
-const P = {mode:"points", pos:[], prev:[], sel:[...MOCK_TOPICS], teams:["Team 1","Team 2","Team 3","Team 4"], n:10, secs:30, items:[], i:0, scores:[], revealed:false, awarded:new Set(), timer:null, end:0, opts:null};
+const P = {mode:"points", pos:[], prev:[], sel:[...MOCK_TOPICS], teams:["Team 1","Team 2","Team 3","Team 4"], n:10, secs:30, items:[], i:0, scores:[], revealed:false, awarded:new Set(), timer:null, end:0, opts:null,
+  turn:0, lives:[], streak:[], val:1, board:[], cell:-1, used:new Set(), cur:null, boxes:[], fuseLeft:0, lastT:0, bombT:null, pass:false, booming:false, auto:true, picks:[], lockOrder:[]};
+const PMODES = {
+  points:["🏆 Points quiz", ()=>"Give a point to every team that gets it right. Most points wins."],
+  race:["🏁 Topic Race", ()=>`Each correct answer moves a team one square. Land on ⏫ to climb 2, on 🐍 to slide back 2. First to square ${RACE_LEN} wins (or furthest when the questions run out).`],
+  battle:["⚔️ Team Battle", ()=>"Teams take turns. If the team whose turn it is gets it right, they win 2 points. If they get it wrong, any other team can steal it for 1 point. Most points wins."],
+  streak:["🔥 Hot streak", ()=>"Every team that gets it right scores, and streaks score more: 1 point, then 2, then 3… Get one wrong and your streak starts again. Most points wins."],
+  lives:["❤️ Last team standing", ()=>"Every team has 3 lives. After each question, any team that got it wrong loses a life (unless nobody got it). The last team standing wins."],
+  wheel:["🎡 Spin for points", ()=>"Each question spins the wheel first: it's worth 1, 2, 3 or 5 points. Every team that gets it right wins that many. Most points wins."],
+  boxes:["🎁 Mystery boxes", ()=>"Teams take turns. Get it right and pick a mystery box: points, a steal, or a gift for everyone! Get it wrong and the other teams can steal it for 1 point."],
+  bomb:["💣 Pass the bomb", ()=>"The bomb starts with the first team, and its fuse is secret. Answer right to pass it on; answer wrong and you keep it for another question. BOOM costs that team one of their 3 lives. Last team standing wins."],
+  land:["🗺️ Claim the board", ()=>"Teams take turns to pick a square on the board and answer a question on its topic. Right: the square is theirs. Wrong: the other teams can steal it. Most squares when the board is full wins."],
+};
+const PTURN = new Set(["battle","boxes","bomb","land"]);
+const projLives = () => P.mode==="lives" || P.mode==="bomb";
+const projAlive = i => !projLives() || P.lives[i]>0;
+const projNextTurn = t => { const n=P.teams.length; for(let k=1;k<=n;k++){ const j=(t+k)%n; if(projAlive(j)) return j; } return t; };
+const projHearts = n => "❤️".repeat(Math.max(0,n))+"🖤".repeat(Math.max(0,3-n));
+const projCol = i => `hsl(${i*57+200} 62% 42%)`;
 function projSetup(){
-  clearInterval(P.timer);
-  const tp=$("#teacherApp");
+  clearInterval(P.timer); clearInterval(P.bombT); document.querySelectorAll(".proj-boom,.proj-boxpick").forEach(x=>x.remove());
+  const tp=$("#teacherApp"), turnKeys=PTURN.has(P.mode);
   tp.innerHTML=`<div class="proj"><div class="proj-bar"><b>📽️ Projector mode</b><span class="spacer"></span><button class="btn ghost" id="pFull">⛶ Full screen</button><button class="btn ghost" id="pExit">Exit</button></div>
     <div class="proj-setup">
       <div class="box"><h3>Topics <small><button class="linkbtn" id="pMock">Mock topics</button><button class="linkbtn" id="pY10">Year 10 topics</button><button class="linkbtn" id="pAll">All</button></small></h3>
@@ -6900,13 +6932,16 @@ function projSetup(){
         <div class="seg" role="group" aria-label="Number of teams">${[2,3,4,5,6].map(n=>`<button aria-pressed="${P.teams.length===n}" data-teams="${n}">${n}</button>`).join("")}</div>
         <div class="proj-names">${P.teams.map((t,i)=>`<label><span>${i+1}</span><input class="search" data-team="${i}" value="${esc(t)}" maxlength="24"></label>`).join("")}</div></div>
       <div class="box"><h3>Game</h3>
-        <div class="seg" role="group" aria-label="Game type">${[["points","🏆 Points quiz"],["race","🏁 Topic Race"],["battle","⚔️ Team Battle"]].map(([k,l])=>`<button aria-pressed="${P.mode===k}" data-pmode="${k}">${l}</button>`).join("")}</div>
-        <p class="muted" style="margin:8px 0 0;font-size:15px">${P.mode==="battle"?"Teams take turns. If the team whose turn it is gets it right, they win 2 points. If they get it wrong, any other team can steal it for 1 point. Most points wins.":P.mode==="race"?`Each correct answer moves a team one square. Land on ⏫ to climb 2, on 🐍 to slide back 2. First to square ${RACE_LEN} wins (or furthest when the questions run out).`:"Give a point to every team that gets it right. Most points wins."}</p></div>
+        <div class="seg proj-modes" role="group" aria-label="Game type">${Object.entries(PMODES).map(([k,m])=>`<button aria-pressed="${P.mode===k}" data-pmode="${k}">${m[0]}</button>`).join("")}</div>
+        <p class="muted" style="margin:8px 0 0;font-size:15px">${PMODES[P.mode][1]()}</p>
+        <h3 style="margin:14px 0 6px">Marking</h3>
+        <div class="seg" role="group" aria-label="Marking">${[[true,"✅ Teams lock in A–D (marked for you)"],[false,"🙋 I'll mark the answers"]].map(([v,l])=>`<button aria-pressed="${P.auto===v}" data-auto="${v?1:0}">${l}</button>`).join("")}</div>
+        <p class="muted" style="margin:8px 0 0;font-size:15px">${P.auto?"Every question is multiple choice. Each team tells you their letter and you tap it in: it stays hidden (🔒) until the reveal, then the game marks everyone. No arguments!":"You decide who got it right (good for spoken or written answers)."}</p></div>
       <div class="box"><h3>Questions and timer</h3>
-        <div class="seg" role="group" aria-label="Questions">${[5,10,15,20].map(n=>`<button aria-pressed="${P.n===n}" data-n="${n}">${n} questions</button>`).join("")}</div>
-        <div class="seg" role="group" aria-label="Timer" style="margin-top:10px">${[0,15,30,45,60].map(n=>`<button aria-pressed="${P.secs===n}" data-secs="${n}">${n?n+"s":"No timer"}</button>`).join("")}</div></div>
+        ${P.mode==="land"?`<p class="muted" style="margin:0">The game ends when all 16 squares on the board are claimed.</p>`:`<div class="seg" role="group" aria-label="Questions">${[5,10,15,20,30].map(n=>`<button aria-pressed="${P.n===n}" data-n="${n}">${n} questions</button>`).join("")}</div>`}
+        ${P.mode==="bomb"?`<p class="muted" style="margin:10px 0 0">No timer: the bomb's secret fuse is the timer! It pauses while an answer is showing.</p>`:`<div class="seg" role="group" aria-label="Timer" style="margin-top:10px">${[0,15,30,45,60].map(n=>`<button aria-pressed="${P.secs===n}" data-secs="${n}">${n?n+"s":"No timer"}</button>`).join("")}</div>`}</div>
       <button class="btn proj-go" id="pGo" ${P.sel.length?"":"disabled"}>Start the game</button>
-      <p class="muted" style="text-align:center">Keys: <b>Space</b> reveal / next · <b>1–6</b> give a team the point${P.mode==="battle"?" (or the steal)":""}${P.mode==="battle"?" · <b>Y</b> right · <b>N</b> wrong":""} · nothing here is saved or affects students' XP.</p>
+      <p class="muted" style="text-align:center">Keys: <b>Space</b> reveal / next${P.auto?(turnKeys?" · <b>A–D</b> lock in the answer for the team whose turn it is":""):` · <b>1–6</b> give a team the point${turnKeys?" (or the steal)":""}${turnKeys?" · <b>Y</b> right · <b>N</b> wrong":""}`} · nothing here is saved or affects students' XP.</p>
     </div></div>`;
   tp.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ const k=b.dataset.k; P.sel=P.sel.includes(k)?P.sel.filter(x=>x!==k):[...P.sel,k]; projSetup(); });
   $("#pMock").onclick=()=>{ P.sel=[...MOCK_TOPICS]; projSetup(); };
@@ -6915,30 +6950,92 @@ function projSetup(){
   tp.querySelectorAll("[data-teams]").forEach(b=>b.onclick=()=>{ const n=+b.dataset.teams; while(P.teams.length<n) P.teams.push("Team "+(P.teams.length+1)); P.teams=P.teams.slice(0,n); projSetup(); });
   tp.querySelectorAll("[data-team]").forEach(inp=>inp.oninput=()=>{ P.teams[+inp.dataset.team]=inp.value||("Team "+(+inp.dataset.team+1)); });
   tp.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ P.n=+b.dataset.n; projSetup(); });
-  tp.querySelectorAll("[data-pmode]").forEach(b=>b.onclick=()=>{ P.mode=b.dataset.pmode; if(P.mode==="race" && P.n<20) P.n=20; projSetup(); });
+  tp.querySelectorAll("[data-pmode]").forEach(b=>b.onclick=()=>{ P.mode=b.dataset.pmode; if(["race","lives","bomb"].includes(P.mode) && P.n<20) P.n=20; projSetup(); });
   tp.querySelectorAll("[data-secs]").forEach(b=>b.onclick=()=>{ P.secs=+b.dataset.secs; projSetup(); });
-  $("#pFull").onclick=projFull; $("#pExit").onclick=()=>{ clearInterval(P.timer); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); projBack(); };
-  $("#pGo").onclick=()=>{ const s=new Set(P.sel); P.items=shuffle(DATA.filter(d=>s.has(d.t))).slice(0,P.n); P.i=0; P.scores=P.teams.map(()=>0); P.pos=P.teams.map(()=>0); projQ(); };
+  tp.querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>{ P.auto=b.dataset.auto==="1"; projSetup(); });
+  $("#pFull").onclick=projFull; $("#pExit").onclick=()=>{ clearInterval(P.timer); clearInterval(P.bombT); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); projBack(); };
+  $("#pGo").onclick=projStart;
+}
+function projStart(){
+  const s=new Set(P.sel); P.items=shuffle(DATA.filter(d=>s.has(d.t) && (!P.auto || d.wrong))); if(P.mode!=="land") P.items=P.items.slice(0,P.n);
+  P.i=0; P.turn=0; P.used=new Set(); P.cell=-1; P.pass=false; P.booming=false;
+  P.scores=P.teams.map(()=>0); P.pos=P.teams.map(()=>0); P.streak=P.teams.map(()=>0); P.lives=P.teams.map(()=>3);
+  if(projLives()) P.scores=P.lives.slice();
+  P.boxes=projBoxes();
+  if(P.mode==="land"){ const ks=shuffle([...P.sel]); P.board=Array.from({length:16},(_,j)=>({k:ks[j%ks.length], own:-1})); }
+  clearInterval(P.bombT); P.fuseLeft=projFuse(); P.lastT=Date.now();
+  if(P.mode==="bomb") P.bombT=setInterval(projBombTick,200);
+  P.mode==="land" ? projBoard() : projQ();
 }
 function projFull(){ const el=document.documentElement; if(!document.fullscreenElement) el.requestFullscreen && el.requestFullscreen().catch(()=>{}); else document.exitFullscreen().catch(()=>{}); }
+function projPts(i){
+  if(projLives()) return `<span class="pts hearts" aria-label="${P.lives[i]} lives">${P.lives[i]>0?projHearts(P.lives[i]):"Out"}</span>`;
+  if(P.mode==="land") return `<span class="sw" style="--tc:${projCol(i)}"></span><span class="pts">${P.scores[i]}</span>`;
+  return `<span class="pts">${P.scores[i]}</span>${P.mode==="streak" && P.streak[i]?`<span class="proj-fire">🔥${P.streak[i]}</span>`:""}`;
+}
 function projScore(){ if(P.mode==="race") return projTrack();
-  if(P.mode==="battle"){ const turn=P.i%P.teams.length; return `<div class="proj-scores">${P.teams.map((t,i)=>`<button class="proj-team ${i===turn?"turn":""} ${P.steal && !P.revealed && i!==turn?"can-steal":""} ${P.awarded.has(i)?"won":""}" data-award="${i}" ${P.steal && !P.revealed && i!==turn?"":"disabled"}><span class="k">${i+1}</span><b>${esc(t)}</b><span class="pts">${P.scores[i]}</span>${i===turn?'<span class="proj-turn-tag">🎯 Their turn</span>':""}</button>`).join("")}</div>`; }
-  return `<div class="proj-scores">${P.teams.map((t,i)=>`<button class="proj-team ${P.awarded.has(i)?"won":""}" data-award="${i}" ${P.revealed?"":"disabled"}><span class="k">${i+1}</span><b>${esc(t)}</b><span class="pts">${P.scores[i]}</span></button>`).join("")}</div>`; }
+  if(PTURN.has(P.mode)){ const turn=P.turn, tag=P.mode==="bomb"?"💣 Has the bomb":P.mode==="land"?"🗺️ Their square":"🎯 Their turn";
+    return `<div class="proj-scores">${P.teams.map((t,i)=>{ const steal=P.steal && !P.revealed && i!==turn && projAlive(i) && !(P.auto && P.opts);
+      return `<button class="proj-team ${i===turn?"turn":""} ${steal?"can-steal":""} ${P.awarded.has(i)?"won":""} ${projAlive(i)?"":"out"}" data-award="${i}" ${steal?"":"disabled"}><span class="k">${i+1}</span><b>${esc(t)}</b>${projPts(i)}${i===turn?`<span class="proj-turn-tag">${tag}</span>`:""}</button>`; }).join("")}</div>`; }
+  return `<div class="proj-scores">${P.teams.map((t,i)=>`<button class="proj-team ${P.awarded.has(i)?"won":""} ${projAlive(i)?"":"out"}" data-award="${i}" ${P.revealed && projAlive(i)?"":"disabled"}><span class="k">${i+1}</span><b>${esc(t)}</b>${projPts(i)}</button>`).join("")}</div>`; }
+function projBanner(){ const tn=esc(P.teams[P.turn]||"");
+  if(P.mode==="battle") return `⚔️ <b>${tn}</b>, it's your turn!`;
+  if(P.mode==="boxes") return `🎁 <b>${tn}</b>, get it right to open a mystery box!`;
+  if(P.mode==="bomb") return `<span class="proj-bomb" id="pBomb">💣</span> <b>${tn}</b> ${/s$/i.test(P.teams[P.turn]||"")?"are":"is"} holding the bomb!`;
+  if(P.mode==="land") return `🗺️ <b>${tn}</b>, this square could be yours!`;
+  return ""; }
 function projQ(){
-  clearInterval(P.timer); P.revealed=false; P.awarded=new Set(); P.steal=false;
-  const d=P.items[P.i], t=TMAP[d.t], turn=P.i%P.teams.length;
-  P.opts = d.wrong ? mcFor(d, rngFrom("proj-"+d.id+"-"+P.i)) : null;
-  $("#teacherApp").innerHTML=`<div class="proj play" style="--c:${t.c}"><div class="proj-bar"><b>Question ${P.i+1} of ${P.items.length}</b><span class="proj-topic">${esc(t.name)}</span><span class="spacer"></span><span class="proj-time" id="pTime"></span><button class="btn ghost" id="pFull">⛶</button><button class="btn ghost" id="pEnd">End</button></div>
-    ${P.secs?`<div class="timebar" id="ptb"><i id="ptbFill"></i></div>`:""}
+  clearInterval(P.timer); P.revealed=false; P.awarded=new Set(); P.steal=false; P.boxing=false; projBoxClose(); P.picks=[]; P.lockOrder=[];
+  const d = P.mode==="land" ? P.cur : P.items[P.i], t=TMAP[d.t], turnMode=PTURN.has(P.mode);
+  P.cur=d; P.opts = d.wrong ? mcFor(d, rngFrom("proj-"+d.id+"-"+P.i)) : null;
+  if(P.mode==="wheel") P.val=[1,1,2,2,3,3,5][Math.floor(Math.random()*7)];
+  const owned=P.mode==="land" ? P.board.filter(c=>c.own>=0).length : 0;
+  const right={battle:"✓ Right (+2)", boxes:"✓ Right: pick a box", bomb:"✓ Right: pass the bomb", land:"✓ Right: claim it"}[P.mode];
+  const wrong=P.mode==="bomb" ? "✗ Wrong: keep the bomb" : "✗ Wrong: steal!";
+  $("#teacherApp").innerHTML=`<div class="proj play" style="--c:${t.c}"><div class="proj-bar"><b>${P.mode==="land"?`🗺️ Square ${owned+1} of 16`:`Question ${P.i+1} of ${P.items.length}`}</b><span class="proj-topic">${esc(t.name)}</span><span class="spacer"></span><span class="proj-time" id="pTime"></span><button class="btn ghost" id="pFull">⛶</button><button class="btn ghost" id="pEnd">End</button></div>
+    ${P.secs && P.mode!=="bomb"?`<div class="timebar" id="ptb"><i id="ptbFill"></i></div>`:""}
+    ${P.mode==="wheel"?`<div class="proj-wheel">🎡 This one's worth <span class="wh-spin" id="pWheel">?</span> point<span id="pWs">s</span>!</div>`:""}
     <div class="proj-card">${d.sc?`<div class="proj-sc">${esc(d.sc)}</div>`:""}<div class="proj-q">${esc(d.q)}</div>
       ${P.opts?`<ol class="proj-opts">${P.opts.opts.map((o,i)=>`<li data-o="${i}">${esc(o)}</li>`).join("")}</ol>`:""}
       <div class="proj-a" id="pAns" hidden><div class="tag">Answer</div><div class="a">${P.opts?esc(P.opts.opts[P.opts.correct]):fmtAnswer(d.a,d.id)}</div>${whyHTML(d)}</div></div>
-    ${P.mode==="battle"?`<div class="proj-battle" id="pBattle">⚔️ <b>${esc(P.teams[turn])}</b>, it's your turn!</div>`:""}
-    <div class="proj-actions">${P.mode==="battle"?`<button class="btn proj-go good-b" id="pRight">✓ Right (+2) <kbd>Y</kbd></button><button class="btn proj-go warn-b" id="pWrong">✗ Wrong: steal! <kbd>N</kbd></button>`:`<button class="btn proj-go" id="pReveal">Reveal answer <kbd>Space</kbd></button>`}</div>
+    ${turnMode?`<div class="proj-battle" id="pBattle">${projBanner()}</div>`:""}
+    ${P.auto && P.opts?`<div class="proj-lock" id="pLock">${projLockHTML()}</div>`:""}
+    <div class="proj-actions">${turnMode && P.auto && P.opts?`<span class="muted">Tap ${esc(P.teams[P.turn])}'s answer above (or press <kbd>A</kbd>–<kbd>D</kbd>)</span>`:turnMode?`<button class="btn proj-go good-b" id="pRight">${right} <kbd>Y</kbd></button><button class="btn proj-go warn-b" id="pWrong">${wrong} <kbd>N</kbd></button>`:`<button class="btn proj-go" id="pReveal">Reveal answer <kbd>Space</kbd></button>`}</div>
     ${projScore()}</div>`;
   wireProj();
-  if(P.secs){ P.end=Date.now()+P.secs*1000; P.timer=setInterval(projTick,100); projTick(); }
+  if(P.mode==="wheel") projSpin();
+  if(P.mode==="bomb") projBombTick();
+  if(P.secs && P.mode!=="bomb"){ P.end=Date.now()+P.secs*1000; P.timer=setInterval(projTick,100); projTick(); }
 }
+/* ---- Auto-marking: each team locks in a letter (hidden until the reveal), then the game marks them ---- */
+const projLetter = j => "ABCD"[j];
+function projLockers(){ const all=P.teams.map((_,i)=>i).filter(projAlive);
+  if(!PTURN.has(P.mode)) return all;
+  return P.steal ? all.filter(i=>i!==P.turn) : [P.turn]; }
+function projLockHTML(){
+  if(!P.opts) return ""; const who=P.revealed ? P.teams.map((_,i)=>i).filter(i=>P.picks[i]!=null) : projLockers(), c=P.opts.correct, n=P.opts.opts.length;
+  if(!who.length) return "";
+  return `<div class="pl-head">${P.revealed?"Who said what":P.steal?"🔓 Steal: other teams, lock in your answers":PTURN.has(P.mode)?`🔒 ${esc(P.teams[P.turn])}, lock in your answer`:"🔒 Lock in your answers"}</div>
+    <div class="pl-rows">${who.map(i=>{ const pk=P.picks[i];
+      if(P.revealed) return `<div class="pl-row ${pk===c?"ok":"no"}"><b>${esc(P.teams[i])}</b><span class="pl-res">${projLetter(pk)} ${pk===c?"✓":"✗"}</span></div>`;
+      return `<div class="pl-row ${pk!=null?"in":""}"><b>${esc(P.teams[i])}</b><span class="pl-btns">${Array.from({length:n},(_,j)=>`<button class="pl-b" data-lock="${i}:${j}" aria-label="${esc(P.teams[i])}: ${projLetter(j)}">${projLetter(j)}</button>`).join("")}</span><span class="pl-st">${pk!=null?"🔒 Locked in":""}</span></div>`; }).join("")}</div>`;
+}
+function projLock(i, j){ if(P.revealed || P.booming || P.boxing || !P.opts || !projLockers().includes(i)) return;
+  if(P.picks[i]==null) P.lockOrder.push(i); P.picks[i]=j; sfx("tap");
+  if(PTURN.has(P.mode) && !P.steal){ projBattle(j===P.opts.correct); return; }
+  projLockPaint();
+  // everyone's in: show the answer
+  if(!PTURN.has(P.mode) && projLockers().every(k=>P.picks[k]!=null)) setTimeout(()=>{ if(!P.revealed) projReveal(); }, 500); }
+function projLockPaint(){ const l=$("#pLock"); if(l){ l.innerHTML=projLockHTML(); wireProj(); } }
+/** Steal, auto-marked: battle and boxes give +1 to every team that got it right; on the board, the first right team takes the square. */
+function projStealAuto(){ if(P.revealed) return; const c=P.opts.correct, win=P.lockOrder.filter(i=>i!==P.turn && P.picks[i]===c);
+  if(!win.length){ projReveal(); projSay("Nobody stole it this time."); return; }
+  if(P.mode==="land"){ projClaim(win[0]); P.awarded.add(win[0]); } else win.forEach(i=>{ P.scores[i]+=1; P.awarded.add(i); });
+  sfx("ok"); confetti(50); projReveal();
+  projSay(P.mode==="land" ? `🕵️ <b>${esc(P.teams[win[0]])}</b> steal the square!` : `🕵️ ${win.map(i=>`<b>${esc(P.teams[i])}</b>`).join(" and ")} stole it! +1`); }
+function projSpin(){ const w=$("#pWheel"); if(!w) return; const show=v=>{ w.textContent=v; $("#pWs").textContent=v===1?"":"s"; };
+  if(reduced()){ show(P.val); return; } let n=0; w.classList.add("go");
+  const iv=setInterval(()=>{ if(!w.isConnected){ clearInterval(iv); return; } n++; if(n>=10){ clearInterval(iv); show(P.val); sfx("badge"); } else show([1,2,3,5][n%4]); }, 90); }
 function projTick(){
   const left=P.end-Date.now(), f=$("#ptbFill"), tm=$("#pTime"); if(!f){ clearInterval(P.timer); return; }
   f.style.width=Math.max(0,left/(P.secs*1000)*100)+"%"; $("#ptb").classList.toggle("low", left<5000);
@@ -6952,6 +7049,8 @@ function wireProj(){
   const br=$("#pRight"); if(br) br.onclick=()=>projBattle(true);
   const bw=$("#pWrong"); if(bw) bw.onclick=()=>projBattle(false);
   document.querySelectorAll("[data-award]").forEach(b=>b.onclick=()=>projAward(+b.dataset.award));
+  document.querySelectorAll("[data-box]").forEach(b=>b.onclick=()=>projBoxOpen(+b.dataset.box));
+  document.querySelectorAll("[data-lock]").forEach(b=>b.onclick=()=>{ const [i,j]=b.dataset.lock.split(":").map(Number); projLock(i,j); });
   const n=$("#pNext"); if(n) n.onclick=projNext;
   const nb=$("#pNobody"); if(nb) nb.onclick=projNext;
 }
@@ -6959,55 +7058,135 @@ function projReveal(){
   if(P.revealed) return; P.revealed=true; clearInterval(P.timer);
   $("#pAns").hidden=false; sfx("badge");
   if(P.opts){ document.querySelectorAll(".proj-opts li").forEach(li=>li.classList.add(+li.dataset.o===P.opts.correct?"right":"dim")); }
-  document.querySelector(".proj-actions").innerHTML=`${P.mode==="battle"?"":`<button class="btn ghost" id="pNobody">Nobody got it</button>`}<button class="btn proj-go" id="pNext">${P.i+1>=P.items.length?"See the winners":"Next question"} <kbd>Space</kbd></button>`;
+  if(P.auto && P.opts && !PTURN.has(P.mode)) P.teams.forEach((_,i)=>{ if(P.picks[i]===P.opts.correct && projAlive(i) && !P.awarded.has(i)) projAwardPts(i); });
+  const last = P.mode==="land" ? P.board.every(c=>c.own>=0) : P.i+1>=P.items.length;
+  document.querySelector(".proj-actions").innerHTML=`${PTURN.has(P.mode)?"":`<button class="btn ghost" id="pNobody">Nobody got it</button>`}<button class="btn proj-go" id="pNext">${last?"See the winners":P.mode==="land"?"Back to the board":"Next question"} <kbd>Space</kbd></button>`;
   document.querySelector(".proj-scores").outerHTML=projScore();
+  if(P.auto) projLockPaint();
   wireProj();
 }
+function projSay(html){ const b=$("#pBattle"); if(b){ b.classList.remove("steal"); b.innerHTML=html; } }
 function projTrack(){
   const sq=n=>RACE_SQ[n]>0?"⏫":RACE_SQ[n]<0?"🐍":n===RACE_LEN?"🏁":"";
   return `<div class="proj-scores race">${P.teams.map((t,i)=>`<div class="race-lane"><button class="proj-team ${P.awarded.has(i)?"won":""}" data-award="${i}" ${P.revealed?"":"disabled"}><span class="k">${i+1}</span><b>${esc(t)}</b></button>
     <div class="race-track">${Array.from({length:RACE_LEN+1},(_,n)=>`<span class="race-sq ${n===RACE_LEN?"fin":""} ${RACE_SQ[n]>0?"up":RACE_SQ[n]<0?"down":""}">${P.pos[i]===n?`<i class="race-tok" style="--h:${i*57}">${i+1}</i>`:sq(n)}</span>`).join("")}</div></div>`).join("")}</div>`;
 }
-/** Team Battle: the team whose turn it is answers. Right = 2 points; wrong = the other teams can steal it for 1. */
-function projBattle(right){ if(P.revealed || P.steal) return; const turn=P.i%P.teams.length;
-  if(right){ P.scores[turn]+=2; P.awarded.add(turn); sfx("ok"); confetti(60); projReveal(); $("#pBattle").innerHTML=`🎉 <b>${esc(P.teams[turn])}</b> win 2 points!`; return; }
-  P.steal=true; sfx("no"); clearInterval(P.timer);
+/** Turn games (Team Battle, Mystery boxes, Pass the bomb, Claim the board): the team whose turn it is answers.
+    Wrong = the other teams can steal it (except the bomb, which just stays put). */
+function projBattle(right){ if(P.revealed || P.steal || P.booming) return; const turn=P.turn, tn=esc(P.teams[turn]);
+  if(right){ P.awarded.add(turn); sfx("ok");
+    if(P.mode==="battle"){ P.scores[turn]+=2; confetti(60); projReveal(); projSay(`🎉 <b>${tn}</b> win 2 points!`); }
+    else if(P.mode==="land"){ projClaim(turn); confetti(60); projReveal(); projSay(`🗺️ <b>${tn}</b> claim the square!`); }
+    else if(P.mode==="bomb"){ P.pass=true; projReveal(); projSay(`💨 Phew! <b>${tn}</b> pass the bomb to <b>${esc(P.teams[projNextTurn(turn)])}</b>.`); }
+    else if(P.mode==="boxes"){ confetti(40); projReveal(); projBoxPick(turn); }
+    return; }
+  sfx("no"); clearInterval(P.timer);
+  if(P.mode==="bomb"){ P.pass=false; projReveal(); projSay(`😬 <b>${tn}</b> keep the bomb… tick, tick…`); return; }
+  P.steal=true;
+  if(P.auto && P.opts){
+    $("#pBattle").innerHTML=`❌ Not this time! 🔓 <b>Steal:</b> other teams, lock in your answers.`; $("#pBattle").classList.add("steal");
+    document.querySelector(".proj-actions").innerHTML=`<button class="btn proj-go" id="pStealGo">Show the answer <kbd>Space</kbd></button>`;
+    document.querySelector(".proj-scores").outerHTML=projScore(); projLockPaint(); $("#pStealGo").onclick=projStealAuto; return; }
   $("#pBattle").innerHTML=`🔓 <b>Steal!</b> Hands up, other teams: tap the team that answers it right.`; $("#pBattle").classList.add("steal");
   document.querySelector(".proj-actions").innerHTML=`<button class="btn ghost" id="pNobody">Nobody: show the answer <kbd>Space</kbd></button>`;
   document.querySelector(".proj-scores").outerHTML=projScore(); wireProj(); const nb=$("#pNobody"); if(nb) nb.onclick=projReveal; }
 function projAward(i){
-  if(P.mode==="battle"){ const turn=P.i%P.teams.length; if(!P.steal || P.revealed || i===turn || i>=P.teams.length) return;
-    P.scores[i]+=1; P.awarded.add(i); sfx("ok"); confetti(40); projReveal(); $("#pBattle").innerHTML=`🕵️ <b>${esc(P.teams[i])}</b> stole it! +1`; return; }
-  if(!P.revealed || i>=P.teams.length) return;
+  if(i>=P.teams.length || !projAlive(i) || P.booming) return;
+  if(PTURN.has(P.mode)){ if(!P.steal || P.revealed || i===P.turn || (P.auto && P.opts)) return;
+    if(P.mode==="land") projClaim(i); else P.scores[i]+=1;
+    P.awarded.add(i); sfx("ok"); confetti(40); projReveal(); projSay(P.mode==="land"?`🕵️ <b>${esc(P.teams[i])}</b> steal the square!`:`🕵️ <b>${esc(P.teams[i])}</b> stole it! +1`); return; }
+  if(!P.revealed) return;
   if(P.mode==="race"){
     if(P.awarded.has(i)){ P.awarded.delete(i); P.pos[i]=P.prev[i]; }
     else { P.awarded.add(i); P.prev[i]=P.pos[i]; let n=Math.min(RACE_LEN,P.pos[i]+1); const fx=RACE_SQ[n]||0; n=Math.max(0,Math.min(RACE_LEN,n+fx)); P.pos[i]=n; sfx(fx<0?"no":"ok"); confetti(fx>0?60:30); }
     P.scores=P.pos.slice(); document.querySelector(".proj-scores").outerHTML=projScore(); wireProj(); return;
   }
-  if(P.awarded.has(i)){ P.awarded.delete(i); P.scores[i]--; } else { P.awarded.add(i); P.scores[i]++; sfx("ok"); confetti(40); }
-  document.querySelector(".proj-scores").outerHTML=projScore(); wireProj();
+  const v=projVal(i);
+  if(P.awarded.has(i)){ P.awarded.delete(i); P.scores[i]-=v; document.querySelector(".proj-scores").outerHTML=projScore(); wireProj(); } else projAwardPts(i);
 }
-function projNext(){ P.i++; if(P.i>=P.items.length || (P.mode==="race" && P.pos.some(x=>x>=RACE_LEN))) projEnd(); else projQ(); }
+const projVal = i => P.mode==="wheel" ? P.val : P.mode==="streak" ? P.streak[i]+1 : P.mode==="lives" ? 0 : 1;
+function projAwardPts(i){
+  if(P.mode==="race"){ P.awarded.add(i); P.prev[i]=P.pos[i]; let n=Math.min(RACE_LEN,P.pos[i]+1); const fx=RACE_SQ[n]||0; n=Math.max(0,Math.min(RACE_LEN,n+fx)); P.pos[i]=n; P.scores=P.pos.slice(); sfx(fx<0?"no":"ok"); confetti(fx>0?60:30); }
+  else { P.awarded.add(i); P.scores[i]+=projVal(i); sfx("ok"); confetti(40); }
+  const sc=document.querySelector(".proj-scores"); if(sc){ sc.outerHTML=projScore(); wireProj(); } }
+/* ---- Mystery boxes ---- */
+function projBoxes(){ return shuffle([1,1,2,2,2,3,3,5,"steal","gift","double",4]).map(v=>({v, open:-1})); }
+function projBoxPick(t){
+  if(P.boxes.every(b=>b.open>=0)) P.boxes=projBoxes();
+  projSay(`🎁 <b>${esc(P.teams[t])}</b> get to open a mystery box!`);
+  const ov=document.createElement("div"); ov.className="proj-boxpick"; ov.innerHTML=`<div class="pbp-card"><h2>🎁 <b>${esc(P.teams[t])}</b>, pick a box!</h2><div class="proj-boxgrid">${P.boxes.map((b,j)=>`<button class="proj-box" data-box="${j}" ${b.open>=0?"disabled":""}>${b.open>=0?projBoxLabel(b.v):j+1}</button>`).join("")}</div><p class="pbp-msg" id="pbpMsg">Opened boxes show what was inside.</p></div>`;
+  document.body.appendChild(ov); P.boxing=true; wireProj(); }
+const projBoxLabel = v => typeof v==="number" ? "+"+v : v==="steal" ? "🕵️ Steal 2" : v==="gift" ? "🎁 +1 all" : "✨ Double";
+function projBoxOpen(j){ const b=P.boxes[j]; if(!b || b.open>=0 || !P.boxing) return; const t=P.turn, tn=esc(P.teams[t]); b.open=t; P.boxing=false; let msg;
+  if(typeof b.v==="number"){ P.scores[t]+=b.v; msg=`📦 <b>+${b.v}</b> for <b>${tn}</b>!`; }
+  else if(b.v==="gift"){ P.scores=P.scores.map(s=>s+1); msg=`🎁 A gift! <b>Every team</b> gets +1.`; }
+  else if(b.v==="double"){ const g=Math.min(5, Math.max(1, P.scores[t])); P.scores[t]+=g; msg=`✨ Double! <b>${tn}</b> get +${g}${g===5?" (the most a double can give)":""}.`; }
+  else { const others=P.teams.map((_,i)=>i).filter(i=>i!==t), top=others.sort((a,c)=>P.scores[c]-P.scores[a])[0], take=Math.min(2, P.scores[top]||0);
+    if(take>0){ P.scores[top]-=take; P.scores[t]+=take; msg=`🕵️ <b>${tn}</b> steal ${take} from <b>${esc(P.teams[top])}</b>!`; } else { P.scores[t]+=2; msg=`🕵️ Nothing to steal, so <b>${tn}</b> get +2!`; } }
+  sfx("lvl"); confetti(80); projSay(msg); document.querySelector(".proj-scores").outerHTML=projScore(); wireProj();
+  const bx=document.querySelector(`.proj-boxpick [data-box="${j}"]`); if(bx){ bx.classList.add("pick"); bx.textContent=projBoxLabel(b.v); }
+  const m=$("#pbpMsg"); if(m) m.innerHTML=msg; setTimeout(projBoxClose, reduced()?900:1900); }
+function projBoxClose(){ document.querySelectorAll(".proj-boxpick").forEach(x=>x.remove()); }
+/* ---- Pass the bomb: a secret fuse that only burns while a question is up ---- */
+const projFuse = () => 25000 + Math.random()*35000;
+function projBombTick(){ const now=Date.now(), dt=now-(P.lastT||now); P.lastT=now;
+  if(P.mode!=="bomb" || !document.querySelector(".proj.play") || P.revealed || P.booming) return;
+  P.fuseLeft-=dt; const b=$("#pBomb"); if(b) b.style.setProperty("--spd", (P.fuseLeft<8000?.22:P.fuseLeft<20000?.5:1)+"s");
+  if(P.fuseLeft<=0) projBoom(); }
+function projBoom(){ const t=P.turn; P.booming=true; clearInterval(P.timer);
+  P.lives[t]=Math.max(0,P.lives[t]-1); P.scores=P.lives.slice(); sfx("no"); try{ navigator.vibrate && navigator.vibrate(200); }catch(e){}
+  const out=P.lives[t]===0, alive=P.teams.filter((_,i)=>projAlive(i)).length;
+  const el=document.createElement("div"); el.className="proj-boom"; el.innerHTML=`<div>💥<br>BOOM!<br><small><b>${esc(P.teams[t])}</b> ${out?"are out!":"lose a life!"}</small></div>`; document.body.appendChild(el);
+  setTimeout(()=>{ el.remove(); P.booming=false; P.fuseLeft=projFuse(); P.turn=projNextTurn(t); P.i++;
+    if(alive<=1 || P.i>=P.items.length) projEnd(); else projQ(); }, reduced()?1200:2400); }
+/* ---- Claim the board ---- */
+function projClaim(i){ if(P.cell<0) return; P.board[P.cell].own=i; P.scores=P.teams.map((_,j)=>P.board.filter(c=>c.own===j).length); }
+function projBoard(){
+  clearInterval(P.timer); const tn=esc(P.teams[P.turn]);
+  $("#teacherApp").innerHTML=`<div class="proj pboard"><div class="proj-bar"><b>🗺️ Claim the board</b><span class="spacer"></span><button class="btn ghost" id="pFull">⛶</button><button class="btn ghost" id="pEnd">End</button></div>
+    <div class="proj-battle">🗺️ <b>${tn}</b>, pick a square!</div>
+    <div class="proj-board">${P.board.map((c,j)=>{ const tp=TMAP[c.k]; return c.own>=0 ? `<div class="pb-cell own" style="--tc:${projCol(c.own)}">${esc(P.teams[c.own])}</div>` : `<button class="pb-cell" style="--c:${tp.c}" data-cell="${j}">${esc(tp.name)}</button>`; }).join("")}</div>
+    <div class="proj-scores">${P.teams.map((t,i)=>`<div class="proj-team ${i===P.turn?"turn":""}"><span class="k">${i+1}</span><b>${esc(t)}</b>${projPts(i)}${i===P.turn?'<span class="proj-turn-tag">🗺️ Picking</span>':""}</div>`).join("")}</div></div>`;
+  $("#pFull").onclick=projFull; $("#pEnd").onclick=projEnd;
+  document.querySelectorAll("[data-cell]").forEach(b=>b.onclick=()=>{ const j=+b.dataset.cell, k=P.board[j].k;
+    const d=P.items.find(x=>x.t===k && !P.used.has(x.id)) || P.items.find(x=>!P.used.has(x.id)) || P.items[0]; if(!d) return projEnd();
+    P.used.add(d.id); P.cell=j; P.cur=d; projQ(); });
+}
+function projNext(){
+  if(P.booming) return;
+  if(P.mode==="streak") P.teams.forEach((_,i)=>P.streak[i]=P.awarded.has(i)?P.streak[i]+1:0);
+  if(P.mode==="lives"){ if(P.awarded.size) P.teams.forEach((_,i)=>{ if(P.lives[i]>0 && !P.awarded.has(i)) P.lives[i]--; }); P.scores=P.lives.slice(); }
+  if(PTURN.has(P.mode) && (P.mode!=="bomb" || P.pass)) P.turn=projNextTurn(P.turn);
+  P.pass=false; P.i++;
+  if(P.mode==="land"){ if(P.board.every(c=>c.own>=0)) projEnd(); else projBoard(); return; }
+  const alive=P.teams.filter((_,i)=>projAlive(i)).length;
+  if(P.i>=P.items.length || (P.mode==="race" && P.pos.some(x=>x>=RACE_LEN)) || (projLives() && alive<=1)) projEnd(); else projQ();
+}
 function projEnd(){
-  clearInterval(P.timer);
+  clearInterval(P.timer); clearInterval(P.bombT); P.booming=false; P.boxing=false; document.querySelectorAll(".proj-boom,.proj-boxpick").forEach(x=>x.remove());
   const order=P.teams.map((t,i)=>({t,s:P.scores[i]})).sort((a,b)=>b.s-a.s);
   const top=order[0]?order[0].s:0, winners=order.filter(o=>o.s===top);
   const pod=[order[1],order[0],order[2]];
+  const unit=o=> P.mode==="race" ? (o.s>=RACE_LEN?"🏁 Finished":"Square "+o.s) : projLives() ? (o.s>0?projHearts(o.s):"Out") : P.mode==="land" ? `${o.s} square${o.s===1?"":"s"}` : `${o.s} pt${o.s===1?"":"s"}`;
   $("#teacherApp").innerHTML=`<div class="proj"><div class="proj-bar"><b>📽️ Final scores</b><span class="spacer"></span><button class="btn ghost" id="pFull">⛶</button></div>
     <h2 class="proj-win">${winners.length>1?"It's a draw! 🤝":"🏆 "+esc(winners[0].t)+" wins!"}</h2>
-    <div class="podium">${pod.map((o,j)=>o?`<div class="pod p${[2,1,3][j]}"><b>${esc(o.t)}</b><span>${P.mode==="race"?(o.s>=RACE_LEN?"🏁 Finished":"Square "+o.s):`${o.s} pt${o.s===1?"":"s"}`}</span><div class="block">${[2,1,3][j]}</div></div>`:"<div></div>").join("")}</div>
-    ${order.length>3?`<p class="muted" style="text-align:center">${order.slice(3).map((o,j)=>`${j+4}. ${esc(o.t)} (${o.s})`).join(" · ")}</p>`:""}
+    <div class="podium">${pod.map((o,j)=>o?`<div class="pod p${[2,1,3][j]}"><b>${esc(o.t)}</b><span>${unit(o)}</span><div class="block">${[2,1,3][j]}</div></div>`:"<div></div>").join("")}</div>
+    ${order.length>3?`<p class="muted" style="text-align:center">${order.slice(3).map((o,j)=>`${j+4}. ${esc(o.t)} (${unit(o)})`).join(" · ")}</p>`:""}
     <div class="proj-actions"><button class="btn proj-go" id="pAgain">Play again</button><button class="btn ghost" id="pSetup">Change settings</button><button class="btn ghost" id="pExit">${PROJ?"Exit":"Back to teacher tools"}</button></div></div>`;
   sfx("lvl"); confetti(260);
   $("#pFull").onclick=projFull;
-  $("#pAgain").onclick=()=>{ const s=new Set(P.sel); P.items=shuffle(DATA.filter(d=>s.has(d.t))).slice(0,P.n); P.i=0; P.scores=P.teams.map(()=>0); P.pos=P.teams.map(()=>0); projQ(); };
+  $("#pAgain").onclick=projStart;
   $("#pSetup").onclick=projSetup;
   $("#pExit").onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); projBack(); };
 }
 document.addEventListener("keydown",e=>{
-  if(!TEACHER || !document.querySelector(".proj.play") || e.target.matches("input,textarea")) return;
-  if(P.mode==="battle" && !P.revealed && !P.steal && /^[yn]$/i.test(e.key)){ e.preventDefault(); projBattle(e.key.toLowerCase()==="y"); return; }
-  if(P.mode==="battle" && !P.revealed && !P.steal && e.key===" "){ e.preventDefault(); return; }
+  if(!TEACHER || !document.querySelector(".proj.play") || e.target.matches("input,textarea") || P.booming) return;
+  if(P.boxing){ if(/^[1-9]$/.test(e.key)){ e.preventDefault(); projBoxOpen(+e.key-1); } return; }
+  const turnQ = PTURN.has(P.mode) && !P.revealed && !P.steal;
+  if(P.auto && P.opts && turnQ && /^[a-d]$/i.test(e.key)){ e.preventDefault(); projLock(P.turn, "abcd".indexOf(e.key.toLowerCase())); return; }
+  if(P.auto && P.opts && P.steal && !P.revealed && e.key===" "){ e.preventDefault(); projStealAuto(); return; }
+  if(turnQ && !(P.auto && P.opts) && /^[yn]$/i.test(e.key)){ e.preventDefault(); projBattle(e.key.toLowerCase()==="y"); return; }
+  if(turnQ && e.key===" "){ e.preventDefault(); return; }
   if(e.key===" "){ e.preventDefault(); P.revealed ? projNext() : projReveal(); }
   else if(/^[1-6]$/.test(e.key)){ e.preventDefault(); projAward(+e.key-1); }
 });

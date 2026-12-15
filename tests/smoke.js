@@ -124,13 +124,35 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
   });
   await check("Team Battle on the projector", async () => {
     const s = await open(browser, { query: "?projector" });
-    await s.page.click("[data-pmode=battle]"); await s.page.click("#pGo"); await s.page.waitForTimeout(200);
+    await s.page.click("[data-pmode=battle]"); await s.page.click('[data-auto="0"]'); await s.page.click("#pGo"); await s.page.waitForTimeout(200);
     await s.page.keyboard.press("y"); await s.page.keyboard.press(" "); await s.page.waitForTimeout(200);
     await s.page.click("#pWrong"); await s.page.keyboard.press("1"); await s.page.waitForTimeout(200);
     const sc = await s.page.evaluate(() => P.scores.slice(0, 2).join(","));
     const r = noErrors(s.errors) || (sc === "3,0" ? "" : "Scores were " + sc + " (expected 3,0)"); await s.ctx.close(); return r;
   });
 
+  await check("every projector game type plays to a winner (auto-marked and teacher-marked)", async () => {
+    const s = await open(browser, { query: "?projector" }); const p = s.page, bad = [];
+    const modes = await p.evaluate(() => Object.keys(PMODES));
+    for (const auto of [1, 0]) for (const m of modes) {
+      await p.evaluate(() => projSetup()); await p.click(`[data-pmode=${m}]`); await p.click('[data-teams="3"]'); await p.click(`[data-auto="${auto}"]`);
+      if (await p.$('[data-n="5"]')) await p.click('[data-n="5"]'); if (await p.$('[data-secs="0"]')) await p.click('[data-secs="0"]');
+      await p.click("#pGo"); let n = 0, a = 0;
+      while (n++ < 150 && !(await p.$(".proj-win"))) {
+        if (await p.$("[data-cell]")) { await p.click("[data-cell]"); continue; }
+        if (await p.$(".proj-boxpick .proj-box:not([disabled])")) { await p.click(".proj-boxpick .proj-box:not([disabled])"); await p.waitForTimeout(50); }
+        else if (await p.$("[data-lock]")) { const t = await p.evaluate(k => { const L = projLockers().filter(i => P.picks[i] == null); return L.length ? L[0] + ":" + (k % 3 ? P.opts.correct : (P.opts.correct + 1) % P.opts.opts.length) : null; }, a++);
+          if (t) await p.click(`[data-lock="${t}"]`); await p.waitForTimeout(30); if (await p.$("#pReveal")) await p.keyboard.press(" "); if (await p.$("#pStealGo")) await p.click("#pStealGo"); }
+        else if (await p.$("#pStealGo")) await p.click("#pStealGo");
+        else if (await p.$("#pRight")) { await p.keyboard.press(a++ % 3 ? "y" : "n"); if (await p.$("#pNobody")) await p.click("#pNobody"); }
+        else if (await p.$("#pReveal")) { await p.keyboard.press(" "); await p.keyboard.press(String(1 + n % 3)); }
+        if (await p.$("#pNext")) await p.keyboard.press(" ");
+      }
+      if (!(await p.$(".proj-win"))) { bad.push(m + (auto ? " (auto)" : "") + " didn't finish"); await p.click("#pEnd").catch(() => {}); }
+      await p.click("#pSetup");
+    }
+    const r = noErrors(s.errors) || (modes.length >= 9 ? "" : "Only " + modes.length + " game types") || bad.join(", "); await s.ctx.close(); return r;
+  });
   await check("Year 11 pets (Nim, Kanzi, Clever Hans) can be won by Year 11 only", async () => {
     const res = [];
     for (const yr of ["y11", "y10"]) {
