@@ -558,6 +558,29 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .pl-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}.pl-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--c,#1C8A5E) 6%,transparent);font-size:clamp(15px,1.6vw,20px)}.pl-row b{flex:1 0 100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl-row.ok b,.pl-row.no b{flex:1 1 0}
 .pl-btns{display:flex;gap:6px}.pl-b{width:clamp(38px,3.4vw,50px);height:clamp(38px,3.4vw,50px);border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}.pl-b:hover{border-color:var(--c,#1C8A5E)}
 .pl-row.in{background:#E8F0FF}.pl-row.in .pl-b{opacity:.55}.pl-st{min-width:7.5em;font-size:.8em;font-weight:700}.pl-row.ok{background:var(--good-bg)}.pl-row.no{background:#FDE7E7}.pl-res{font-weight:800}
+/* 🚀 Squeaks' Ludicrous Launch */
+.ll-sky{position:relative;height:270px;max-width:520px;margin:0 auto 4px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,var(--s1),var(--s2));transition:background .6s}
+.ll-sky.small{height:190px;max-width:320px;margin-bottom:10px}
+.ll-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 4px #fff}
+.ll-cloud{position:absolute;font-size:44px;opacity:.9}.ll-sky.up .ll-cloud{animation:llPass .9s ease-out}@keyframes llPass{0%{transform:translateY(-180px)}100%{transform:translateY(0)}}
+.ll-moonfar{position:absolute;right:12%;top:10%;line-height:1}
+.ll-ground{position:absolute;left:-10%;right:-10%;bottom:-30px;height:70px;border-radius:50%;background:#8BC34A}.ll-ground.far{bottom:-58px;opacity:.85}.ll-sky.up .ll-ground.far{animation:llDrop .9s ease-out}@keyframes llDrop{0%{transform:translateY(-40px)}100%{transform:none}}
+.ll-ride{position:absolute;left:50%;bottom:18px;width:170px;margin-left:-85px;display:flex;flex-direction:column;align-items:center;animation:llBob 2.4s ease-in-out infinite}
+.ll-sky.small .ll-ride{transform:scale(.72);transform-origin:50% 100%;animation:none}
+@keyframes llBob{50%{transform:translateY(-8px)}}
+.ll-sky.up .ll-ride{animation:llUp .7s cubic-bezier(.2,1.4,.4,1)}@keyframes llUp{0%{transform:translateY(80px) scale(.6) rotate(-8deg);opacity:.2}100%{transform:none;opacity:1}}
+.ll-sky.wob .ll-ride{animation:llWob .5s}@keyframes llWob{20%{transform:rotate(-9deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+.ll-pet{width:110px;margin-bottom:-34px;position:relative;z-index:2}.ll-pet svg{display:block;width:100%;height:auto}
+.ll-veh{position:relative;z-index:1;width:150px;display:flex;justify-content:center}.ll-svg{width:150px;display:block}
+.ll-emo{position:relative;display:inline-block;font-size:96px;line-height:1}.ll-x{position:absolute;font-style:normal;line-height:1}
+.ll-ride.moon .ll-emo{font-size:130px}.ll-ride.moon .ll-pet{margin-bottom:-58px}
+.ll-say{right:10px;top:10px}
+.ll-alt{position:absolute;right:8px;top:8px;bottom:8px;display:flex;flex-direction:column;justify-content:space-between;padding:4px 3px;border-radius:12px;background:rgba(255,255,255,.22)}
+.ll-alt span{font-size:14px;line-height:1;filter:grayscale(1);opacity:.35}.ll-alt span.got{filter:none;opacity:1}.ll-alt span.now{transform:scale(1.35)}
+.ll-alt+.ll-say,.ll-sky .ll-say{right:42px}
+.ll-ridename{text-align:center;margin:0 0 10px;font-size:15px}
+@media (max-width:520px){.ll-sky{height:240px}.ll-emo{font-size:80px}.ll-ride.moon .ll-emo{font-size:108px}.ll-pet{width:92px;margin-bottom:-28px}}
+@media (prefers-reduced-motion:reduce){.ll-ride,.ll-sky.up .ll-ride,.ll-sky.wob .ll-ride,.ll-sky.up .ll-cloud,.ll-sky.up .ll-ground.far{animation:none}}
 /* 🧀 Squeaks' Snack Attack */
 .sn-stage{position:relative;max-width:300px;margin:0 auto 6px}
 .sn-pet{position:relative;width:220px;margin:0 auto;touch-action:none}.sn-pet>svg{display:block;width:100%;height:auto;transition:transform .15s}.sn-pet.open>svg{transform:scale(1.08)}.sn-pet.open::after{content:"😮";position:absolute;left:var(--mx);top:var(--my);transform:translate(-50%,-50%);font-size:26px}
@@ -4609,6 +4632,7 @@ const MODES = {
   cafe:{icon:"☕", name:"Squeaks' Café", c:"#9A6324", sq:1, desc:"Customers order evaluations. Plate up a strength, a limitation and a study to back it up, and watch out for ingredients that don't belong. 4 dishes."},
   askno:{icon:"🎓", name:"Ask Professor Squeaks", c:"#7B5BE0", sq:1, desc:"Squeaks answers questions very confidently… but is he right? Tap Correct or Squeaks, no!, then fix his mistakes. 8 claims."},
   snack:{icon:"🧀", name:"Squeaks' Snack Attack", c:"#F9A825", sq:1, desc:"Feed your pet its favourite food: drag the right answer into its mouth and watch its cheeks fill up. Wrong answers get spat out! 3 lives."},
+  launch:{icon:"🚀", name:"Squeaks' Ludicrous Launch", c:"#3A62B4", sq:1, desc:"Every right answer upgrades your pet's ride, each sillier than the last: a cheese cannon, a runaway shopping trolley, a T. rex, a helicopter flown by a pigeon… all the way to the Moon. 3 wobbles and you crash-land."},
   catch:{icon:"🧺", name:"Cheese Catch", c:"#E0A100", sq:1, desc:"Cheese falls with key terms on it. Move Squeaks under the one that matches the definition, and dodge the traps. It speeds up!"},
   heist:{icon:"🔦", name:"Cheese Heist", c:"#475569", sq:1, desc:"Each right answer cracks a digit of the vault code. Three wrong answers and the guards change the code. How many vaults in 2 minutes?"},
   sleep:{icon:"💤", name:"Squeaks' Sleepover", c:"#4A58B8", sq:1, desc:"Squeaks can't sleep. Each right answer turns off a light or tucks in a toy until he's snoring. No timer, no rush."},
@@ -4649,7 +4673,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=66046ce822"); add("extras.js?v=b98c0b8110", true); }
+  add("content-extra.js?v=66046ce822"); add("extras.js?v=e21ac6703b", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }

@@ -24,6 +24,7 @@ function bestLabel(k){
     : k==="sleep" ? (st.sleepDone?`Tucked in ${st.sleepDone} time${st.sleepDone===1?"":"s"}`:"No timer, no rush")
     : k==="catch" ? (st.catchBest?`Best: ${st.catchBest} cheeses`:"No score yet")
     : k==="snack" ? (st.snackBest?`Best: ${st.snackBest}/10 snacks`:"New! 🧀")
+    : k==="launch" ? (st.launchBest?(st.launchBest>=10?"🌕 Reached the Moon!":`Best: ${st.launchBest}/10 rides`):"New! 🚀")
     : k==="heist" ? (st.heistBest?`Best: ${st.heistBest} vault${st.heistBest===1?"":"s"}`:"No score yet")
     : k==="post" ? (st.postBest?`Best: ${st.postBest}/6`:"No score yet")
     : k==="cafe" ? (st.cafeBest?`Best: ${st.cafeBest}/12`:"No score yet")
@@ -1135,8 +1136,8 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Enter"){ const n=$("#mzNext"); if(n){ e.preventDefault(); n.click(); } } });
 
 /* ================= SQUEAKS ARCADE: eight games starring Squeaks, behind one button ================= */
-const SQ_GAMES = ["maze","post","cafe","askno","catch","snack","heist","sleep","hide"];
-const SQ_BEST = {snack:"snackBest", post:"postBest", cafe:"cafeBest", askno:"askBest", catch:"catchBest", heist:"heistBest", hide:"hideBest"};
+const SQ_GAMES = ["maze","post","cafe","askno","catch","snack","launch","heist","sleep","hide"];
+const SQ_BEST = {launch:"launchBest", snack:"snackBest", post:"postBest", cafe:"cafeBest", askno:"askBest", catch:"catchBest", heist:"heistBest", hide:"hideBest"};
 const sq = {kind:null, pool:[], d:null, cur:null, log:[], xp:0, score:0, locked:false, timer:null, raf:0};
 // the arcade Squeaks is always drawn grown-up enough to see clearly, even for a brand-new pet
 const sqPet = (mood, px) => petSVG(Math.min(petStagesFor().length-1, Math.max(petStage(), 4)), mood, px, petKind());
@@ -1146,6 +1147,7 @@ const SQ_ART={
   maze:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#F3E5C8"/><g stroke="#8D6E63" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M5 5H95V70H5Z"/><path d="M30 5V36"/><path d="M52 70V32H72"/><path d="M72 5V18"/><path d="M95 48H80"/></g>`, pet:[50,0,-6], front:sqCheese(74,24,.8,0)},
   catch:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#DDEFF8"/>`, pet:[66,17,-6], front:`<g class="sq-fall">${sqCheese(36,4,.85,-16)}<path d="M40 0v-6M47 -1v-5M54 -2v-5" stroke="#90A4AE" stroke-width="1.6" stroke-linecap="round" transform="translate(0 5)"/></g>${sqCheese(70,14,.6,14)}`},
   snack:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#FFF3C4"/><path d="M3 60H97" stroke="#F2D27A" stroke-width="3"/>`, pet:[58,2,-6,"ecstatic"], front:`${sqCheese(66,44,.9,-12)}<g class="sq-fall">${sqCheese(70,14,.7,24)}</g><path d="M64 26l-6 3M66 32l-7 1" stroke="#E0A100" stroke-width="1.6" stroke-linecap="round"/>`},
+  launch:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#1C2258"/><circle cx="80" cy="18" r="11" fill="#FFF3C4"/><circle cx="76" cy="15" r="2.4" fill="#F2D27A"/><circle cx="84" cy="22" r="1.8" fill="#F2D27A"/><g fill="#fff"><circle cx="14" cy="12" r="1"/><circle cx="40" cy="8" r=".8"/><circle cx="58" cy="20" r="1"/><circle cx="24" cy="30" r=".7"/><circle cx="90" cy="44" r=".8"/></g><path d="M8 72L30 50" stroke="#FFD54F" stroke-width="5" stroke-linecap="round" opacity=".7"/><path d="M14 72L34 54" stroke="#FF8A65" stroke-width="3" stroke-linecap="round" opacity=".7"/>`, pet:[50,22,26,"ecstatic"], front:`<g transform="rotate(-28 40 62)"><rect x="24" y="56" width="40" height="14" rx="6" fill="#FFD54F" stroke="#E0A100" stroke-width="1.6"/><circle cx="36" cy="62" r="2" fill="#F2B705"/><circle cx="50" cy="65" r="1.6" fill="#E0A100"/></g>`},
   heist:{back:`<circle cx="25" cy="38" r="22" fill="#90A4AE" stroke="#546E7A" stroke-width="4"/><circle cx="25" cy="38" r="11" fill="#CFD8DC" stroke="#607D8B" stroke-width="2"/><g stroke="#455A64" stroke-width="2.4" stroke-linecap="round"><path d="M25 27V20M25 49V56M14 38H7M36 38H43"/></g><circle cx="25" cy="38" r="3" fill="#455A64"/>`, pet:[60,42,-6], front:sqCheese(40,53,.7,-6)},
   post:{back:`<rect x="72" y="16" width="22" height="56" rx="9" fill="#E53935"/><rect x="70" y="12" width="26" height="9" rx="4" fill="#C62828"/><rect x="76" y="30" width="14" height="3" rx="1.5" fill="#4E1414"/><rect x="77" y="40" width="12" height="7" rx="1" fill="#FFCDD2"/>`, pet:[62,-2,-6], front:`<g transform="translate(46 46) rotate(-10)"><rect width="30" height="20" rx="2" fill="#FFFFFF" stroke="#90A4AE" stroke-width="1.4"/><path d="M1 1L15 12L29 1" fill="none" stroke="#90A4AE" stroke-width="1.4"/><circle cx="15" cy="12" r="3" fill="#E53935"/></g>`},
   cafe:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#FBE9E7"/><path d="M3 12H97" stroke="#FFCCBC" stroke-width="5"/>`, pet:[64,14,14], front:`<rect x="0" y="52" width="100" height="23" rx="3" fill="#8D6E63"/><rect x="0" y="50" width="100" height="5" rx="2" fill="#A1887F"/><ellipse cx="78" cy="50" rx="11" ry="2.4" fill="#ECEFF1" stroke="#B0BEC5"/><path d="M70 38H86L84 49H72Z" fill="#FFFFFF" stroke="#B0BEC5" stroke-width="1.2"/><path d="M86 41a4 4 0 0 1 0 6" fill="none" stroke="#B0BEC5" stroke-width="1.6"/><path d="M75 34c-2-3 2-4 0-7M81 34c-2-3 2-4 0-7" fill="none" stroke="#BCAAA4" stroke-width="1.4" stroke-linecap="round"/>`},
@@ -1524,7 +1526,60 @@ function snEnd(quit){ if(arc.phase!=="sq") return; const full=sq.n>=SN_MAX, nm=e
   sqFinish(!!quit, {score:`${sq.n}/${SN_MAX}`, best:sq.n, win:full, art:snStageHTML(),
     title: full ? `${nm} is stuffed! ${petOf().treat[0]}` : `${sq.n} snack${sq.n===1?"":"s"} eaten`,
     sub: full ? "Ten right answers: a well-fed brain too" : `${sq.lives<=0?"Out of lives":"Ended early"}`}); }
-const SQ_START = {snack:snackStart, post:postStart, cafe:cafeStart, askno:askStart, catch:catchStart, heist:heistStart, sleep:sleepStart, hide:hideStart};
+/* ---------- 🚀 Squeaks' Ludicrous Launch: every right answer upgrades your pet's ride, each sillier than the last, all the way to the Moon ---------- */
+const LL_LIVES=3;
+const llCannon = `<svg class="ll-svg" viewBox="0 0 100 70" aria-hidden="true"><g transform="rotate(-28 46 44)"><rect x="18" y="30" width="70" height="26" rx="10" fill="#FFD54F" stroke="#E0A100" stroke-width="2.5"/><rect x="82" y="26" width="10" height="34" rx="4" fill="#FFC107" stroke="#E0A100" stroke-width="2.5"/><circle cx="36" cy="40" r="4" fill="#F2B705"/><circle cx="54" cy="48" r="3" fill="#E0A100"/><circle cx="68" cy="38" r="3.4" fill="#F2B705"/></g><circle cx="34" cy="56" r="12" fill="#8D6E63" stroke="#5D4037" stroke-width="3"/><circle cx="34" cy="56" r="3" fill="#5D4037"/><path d="M8 68H92" stroke="#7CB342" stroke-width="4" stroke-linecap="round"/></svg>`;
+const llPad = `<svg class="ll-svg" viewBox="0 0 100 40" aria-hidden="true"><rect x="12" y="14" width="76" height="12" rx="3" fill="#90A4AE"/><path d="M18 14l8 12M34 14l8 12M50 14l8 12M66 14l8 12" stroke="#FFD54F" stroke-width="5"/><rect x="20" y="26" width="6" height="12" fill="#78909C"/><rect x="74" y="26" width="6" height="12" fill="#78909C"/></svg>`;
+const llE = (e, extra) => `<span class="ll-emo">${e}${extra||""}</span>`;
+// [meter icon, ride, the picture, what happens: nm is the pet's name]
+const LL_RIDES = [
+  ["🧀","a cheese cannon", llCannon, nm=>`Squeaks loads ${nm} into the cheese cannon. 3… 2… 1… <b>*SPLOOMPH!*</b>`],
+  ["🛒","a runaway shopping trolley", llE("🛒"), nm=>`${nm} lands in a runaway shopping trolley. One wonky wheel, no brakes, lots of speed.`],
+  ["🛁","a rocket-powered bathtub", llE("🛁",`<i class="ll-x" style="left:-22%;bottom:8%;font-size:.36em;transform:rotate(-90deg)">🔥</i>`), nm=>`Upgrade! A rocket-powered bathtub. Still full of bubbles. ${nm} is very clean now.`],
+  ["🦖","a T. rex", llE("🦖"), nm=>`A passing T. rex offers ${nm} a lift. Tiny arms, huge stride, no seatbelts.`],
+  ["🚁","a helicopter flown by a pigeon", llE("🚁",`<i class="ll-x" style="left:17%;top:50%;font-size:.28em">🐦</i>`), nm=>`All aboard the helicopter! The pilot is a pigeon. No licence, loads of confidence.`],
+  ["🎈","a hot-air balloon knitted from odd socks", llE("🎈",`<i class="ll-x" style="left:18%;top:20%;font-size:.3em">🧦</i><i class="ll-x" style="right:16%;top:44%;font-size:.3em;transform:rotate(40deg)">🧦</i>`), nm=>`Up, up and away in a hot-air balloon knitted from odd socks. It smells… adventurous.`],
+  ["🐋","a flying whale", llE("🐋",`<i class="ll-x" style="left:30%;top:-14%;font-size:.3em">💦</i>`), nm=>`A flying whale swoops past and ${nm} hops on. Mind the blowhole!`],
+  ["🛸","a UFO", llE("🛸"), nm=>`Beam me up! Some very polite aliens give ${nm} a lift in their UFO.`],
+  ["🦄","a space unicorn", llE("🦄",`<i class="ll-x" style="right:-6%;top:0;font-size:.34em">✨</i>`), nm=>`A space unicorn gallops across the stars. ${nm} climbs on. Obviously.`],
+  ["🌕","the Moon", llE("🌕",`<i class="ll-x" style="right:8%;top:-22%;font-size:.42em">🚩</i>`), nm=>`One small step for ${nm}… ${nm} has landed on <b>the Moon!</b> 🌕`],
+];
+const LL_MAX = LL_RIDES.length;
+const LL_SKY = ["#CFEFFF","#BDE6FF","#A6DCFF","#8ED0FA","#76C0F2","#5EA8E6","#4A88D2","#3A62B4","#2C3D88","#1C2258","#0E0F33"];
+const LL_WOBBLE = ["*sputter sputter*","Uh-oh, wobbly!","Hold on tight!","That wasn't the fuel we needed!","*ominous creaking*","Wheeeee… wait, no!"];
+const LL_CHEER = ["Wheee!","Faster!","Higher!","Best. Ride. Ever.","Is this safe? Who cares!","Woo-hoo!"];
+function launchStart(){ sqBegin("launch"); Object.assign(sq, {lv:0, lives:LL_LIVES, sel:null, fx:"", say:"", fb:""}); llNext(true); }
+function llNext(first){ if(!first && (sq.lives<=0 || sq.lv>=LL_MAX)) return llEnd(); sq.sel=null; sq.fb=""; sq.say=""; sq.fx="";
+  sqNextQ(false, (d,c)=>c.opts.every(o=>o.length<=110)); llRender(); }
+function llStage(small){ const lv=sq.lv, r=lv?LL_RIDES[lv-1]:null, moon=lv>=LL_MAX;
+  const stars = lv>=6 ? (()=>{ let z=7; const rnd=()=>(z=(z*16807)%2147483647)/2147483647; return Array.from({length:lv*3},()=>`<i class="ll-star" style="left:${(rnd()*92).toFixed(1)}%;top:${(rnd()*90).toFixed(1)}%;opacity:${(.3+rnd()*.6).toFixed(2)}"></i>`).join(""); })() : "";
+  const clouds = lv>=1 && lv<=6 ? `<span class="ll-cloud" style="left:6%;top:18%">☁️</span><span class="ll-cloud" style="right:16%;top:58%;font-size:30px">☁️</span>` : "";
+  const ground = lv<=1 ? `<div class="ll-ground${lv?" far":""}"></div>` : "";
+  const moonFar = lv>=7 && !moon ? `<span class="ll-moonfar" style="font-size:${14+(lv-7)*12}px">🌕</span>` : "";
+  return `<div class="ll-sky${small?" small":""}${sq.fx==="up"?" up":""}${sq.fx==="wob"?" wob":""}" style="--s1:${LL_SKY[Math.min(lv+1,LL_MAX)]};--s2:${LL_SKY[lv]}">${stars}${moonFar}${clouds}${ground}
+    <div class="ll-ride${moon?" moon":""}${lv===1?" fly":""}"><div class="ll-pet">${sqPet(lv?"ecstatic":"happy",110)}</div><div class="ll-veh">${r?r[2]:llPad}</div></div>
+    ${sq.say?`<span class="sn-say ll-say">${esc(sq.say)}</span>`:""}
+    ${small?"":`<div class="ll-alt" aria-hidden="true">${LL_RIDES.map((x,i)=>`<span class="${i<lv?"got":""}${i===lv-1?" now":""}">${x[0]}</span>`).reverse().join("")}</div>`}</div>`; }
+function llRender(){ const nm=esc(petShort()), sel=sq.sel, c=sq.cur, lv=sq.lv;
+  $("#arcArea").innerHTML=`${sqTop(`<span class="big" aria-label="Height ${lv} of ${LL_MAX}">🚀 ${lv}/${LL_MAX}</span><span class="big" style="margin-left:10px" aria-label="${sq.lives} lives">${"❤️".repeat(sq.lives)}${"🖤".repeat(LL_LIVES-sq.lives)}</span>`)}
+    ${lv||sel!=null?"":`<p class="arc-note" style="margin:0 0 8px">Every right answer upgrades ${nm}'s ride, each one sillier than the last. Ten gets ${nm} to the Moon! Three wobbles and it's a crash landing.</p>`}
+    ${llStage()}<p class="ll-ridename">${lv?`Riding <b>${esc(LL_RIDES[lv-1][1])}</b>`:"On the launch pad"}${lv<LL_MAX?` · next: <span class="muted">${LL_RIDES[lv][0]} ???</span>`:""}</p>
+    ${sqQHTML()}${sqQuit}`;
+  if(sel!=null){ sqPaint(sel); sqNextBtn(sq.lives<=0||lv>=LL_MAX?"See how you did ›":"Next question ›", ()=>llNext(), sq.fb); }
+  else sqWire(i=>llPick(i));
+  const q=$("#arcQuit"); if(q) q.onclick=()=>llEnd(true); }
+function llPick(i){ if(sq.sel!=null || arc.phase!=="sq") return; sq.sel=i; const ok=i===sq.cur.correct, nm=esc(petShort());
+  sqMark(sq.d, ok, document.querySelector(`[data-sq="${i}"]`));
+  if(ok){ sq.lv++; sq.score=sq.lv; sq.fx="up"; const r=LL_RIDES[sq.lv-1]; sq.say=sq.lv>=LL_MAX?"🌕 We made it!":LL_CHEER[Math.floor(Math.random()*LL_CHEER.length)];
+    sq.fb=`<p><b>🚀 ${sq.lv>=LL_MAX?"Moon landing!":"Ride upgrade!"}</b> ${r[3](nm)}</p>`; if(sq.lv>=LL_MAX) confetti(160); }
+  else { sq.lives--; sq.fx="wob"; sq.say=LL_WOBBLE[Math.floor(Math.random()*LL_WOBBLE.length)];
+    sq.fb=`<p><b>😬 Wobble!</b> It was: ${esc(sq.cur.opts[sq.cur.correct])}${sq.lives<=0?`<br>💥 Crash landing! ${nm} is fine, just a bit dizzy.`:""}</p>`+sqWhy(i); }
+  llRender(); }
+function llEnd(quit){ if(arc.phase!=="sq") return; const nm=esc(petShort()), lv=sq.lv, moon=lv>=LL_MAX; sq.fx=""; sq.say=moon?"Cheese up here? 🧀":"";
+  sqFinish(!!quit, {score:`${lv}/${LL_MAX}`, best:lv, win:moon, art:llStage(true),
+    title: moon ? `🌕 ${nm} made it to the Moon!` : lv ? `${nm} got as far as ${esc(LL_RIDES[lv-1][1])}` : `${nm} never left the launch pad`,
+    sub: moon ? "Ten right answers: one giant leap for revision" : quit ? "Ended early" : "Crash landing"}); }
+const SQ_START = {launch:launchStart, snack:snackStart, post:postStart, cafe:cafeStart, askno:askStart, catch:catchStart, heist:heistStart, sleep:sleepStart, hide:hideStart};
 document.addEventListener("keydown",e=>{
   if(typeof tab==="undefined" || tab!=="arcade" || arc.phase!=="sq" || e.target.matches("input,textarea") || e.metaKey||e.ctrlKey||e.altKey) return;
   if(sq.kind==="catch"){ if(e.key==="Enter"){ const n=$("#sqNext"); if(n){ e.preventDefault(); n.click(); } return; }
