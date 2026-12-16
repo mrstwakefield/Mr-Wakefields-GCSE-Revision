@@ -1598,22 +1598,33 @@ function llEnd(quit){ if(arc.phase!=="sq") return; const nm=esc(petShort()), lv=
     title: moon ? `🌕 ${nm} made it to the Moon!` : lv ? `${nm} got as far as ${esc(LL_RIDES[lv-1][1])}` : `${nm} never left the launch pad`,
     sub: moon ? "Ten right answers: one giant leap for revision" : quit ? "Ended early" : "Crash landing"}); }
 /* ---------- 🏰 The Gauntlet (a challenge): climb a tower, one floor per topic you've been taught. One hard question each, one life, one 50:50 ---------- */
-const GT_MIN=6, GT_MAX=12;
+const GT_MIN=10, GT_MAX=16, GT_T0=30, GT_T1=12;   // floors; seconds on the first floor, and on the top one
 const gtTopics = () => { const L=stageInfo().locked, have=new Set(sqCards().map(d=>d.t)); return TOPICS.filter(t=>t.key!=="Exam skills" && taught(t.key) && !L.has(t.key) && have.has(t.key)).map(t=>t.key); };
-function gtStart(){ sqBegin("gaunt"); const tops=shuffle(gtTopics()), floors=[];
-  while(floors.length<Math.min(GT_MAX, Math.max(GT_MIN, tops.length)) && tops.length) floors.push(tops[floors.length % tops.length]);   // few topics taught yet? go round them again
-  const cards=sqCards(), hard=d=>status(d.id)==="l"?0:status(d.id)===""?1:2, used=new Set();
-  sq.floors=floors.map(k=>{ const c=shuffle(cards.filter(d=>d.t===k && !used.has(d.id))).sort((a,b)=>hard(a)-hard(b));
-    const d=c.find(x=>mcFor(x).opts.every(o=>o.length<=120)) || c[0]; if(d) used.add(d.id); return d; }).filter(Boolean);
+function gtStart(){ sqBegin("gaunt"); const tops=gtTopics(), N=Math.min(GT_MAX, Math.max(GT_MIN, tops.length*2));
+  // hardest first: still learning, then not seen, then known; long answers are harder to spot than short ones
+  const cards=sqCards(), rank=d=>(status(d.id)==="l"?0:status(d.id)===""?10:20) + (d.a.length<30?6:d.a.length<50?3:0) + Math.random()*4, used=new Set();
+  const take=k=>{ const c=cards.filter(d=>d.t===k && !used.has(d.id)).sort((a,b)=>rank(a)-rank(b));
+    const d=c.find(x=>mcFor(x).opts.every(o=>o.length<=120) && !/\b(both|neither)\b/i.test(x.a)) || c[0]; if(d) used.add(d.id); return d; };
+  // two laps of the topics: the first lap's questions are the gentler ones, so the second lap (the top of the tower) is the hardest
+  const firsts=[], seconds=[]; shuffle(tops).forEach(k=>{ const a=take(k), b=take(k); if(a&&b){ const [e,h]=rank(a)<=rank(b)?[b,a]:[a,b]; firsts.push(e); seconds.push(h); } else if(a) firsts.push(a); });
+  let floors=shuffle(firsts).concat(shuffle(seconds)); while(floors.length<N && floors.length){ const d=take(tops[floors.length % tops.length]); if(!d) break; floors.push(d); }
+  sq.floors=floors.slice(0,N);
   Object.assign(sq, {fl:0, sel:null, fifty:1, gone:[], fb:""}); gtQ(); }
-function gtQ(){ sq.d=sq.floors[sq.fl]; sq.cur=mcFor(sq.d); sq.sel=null; sq.gone=[]; sq.fb=""; gtRender(); arcToTop(); }
+const gtSecs = () => { const N=sq.floors.length; return Math.round(GT_T0-(GT_T0-GT_T1)*sq.fl/Math.max(1,N-1)); };
+function gtQ(){ sq.d=sq.floors[sq.fl]; sq.cur=mcFor(sq.d); sq.sel=null; sq.gone=[]; sq.fb=""; gtRender(); arcToTop();
+  clearInterval(sq.timer); sq.secs=gtSecs(); sq.end=Date.now()+sq.secs*1000; sq.timer=setInterval(gtTick,100); gtTick(); }
+function gtTick(){ if(arc.phase!=="sq" || sq.kind!=="gaunt" || sq.sel!=null){ clearInterval(sq.timer); return; }
+  const left=Math.max(0, sq.end-Date.now()), f=$("#gtFill"), t=$("#gtTime");
+  if(f){ f.style.width=(left/(sq.secs*1000)*100)+"%"; f.style.background=left<5000?"var(--warn)":""; } if(t) t.textContent=Math.ceil(left/1000)+"s";
+  if(left<=0) gtPick(-1); }
 function gtTower(){ const N=sq.floors.length;
   return `<div class="gt-tower" aria-hidden="true">${sq.floors.map((d,i)=>{ const t=TMAP[d.t]||TMAP.Memory, st=i<sq.fl?"done":i===sq.fl?"now":"";
     return `<div class="gt-floor ${st}" style="--c:${t.c}"><span class="gt-n">${i+1}</span><span class="gt-name">${esc(shortName(d.t))}</span>${i===sq.fl?`<span class="gt-me">${sqPet(sq.sel!=null&&sq.sel!==sq.cur.correct?"missed":"happy",40)}</span>`:i<sq.fl?"✓":""}</div>`; }).reverse().join("")}
     <div class="gt-base">🏰 Floor ${Math.min(sq.fl+1,N)} of ${N}</div></div>`; }
 function gtRender(){ const sel=sq.sel, c=sq.cur, N=sq.floors.length;
-  $("#arcArea").innerHTML=`${sqTop(`<span class="big">🏰 ${sq.fl}/${N}</span><span class="big" style="margin-left:10px" aria-label="One life">${sel!=null&&sel!==c.correct?"🖤":"❤️"}</span>`)}
-    ${sq.fl||sel!=null?"":`<p class="arc-note" style="margin:0 0 8px">One floor per topic you've been taught, with your hardest questions first. <b>One wrong answer and you're out.</b> You have one ✂️ 50:50 for the whole climb, so save it for the tough ones. No timer: read carefully.</p>`}
+  $("#arcArea").innerHTML=`${sqTop(`<span class="big">🏰 ${sq.fl}/${N}</span><span class="big" id="gtTime" style="margin-left:10px;min-width:2.2em;text-align:right">${sel!=null?"":sq.secs?sq.secs+"s":""}</span><span class="big" style="margin-left:10px" aria-label="One life">${sel!=null&&sel!==c.correct?"🖤":"❤️"}</span>`)}
+    ${sq.fl||sel!=null?"":`<p class="arc-note" style="margin:0 0 8px">Two floors for every topic you've been taught, with your hardest questions saved for the top. <b>One wrong answer and you're out.</b> The clock gets shorter as you climb: ${GT_T0} seconds on floor 1, only ${GT_T1} at the top. You have one ✂️ 50:50 for the whole climb, so save it for the tough ones.</p>`}
+    <div class="timebar gt-timebar"><i id="gtFill" style="width:${sel!=null?0:100}%"></i></div>
     <div class="gt-wrap">${gtTower()}<div class="gt-q">${sqQHTML(`Floor ${sq.fl+1}`)}
     ${sel==null?`<p style="margin:8px 0 0"><button class="btn ghost" id="gtFifty" ${sq.fifty?"":"disabled"}>✂️ 50:50${sq.fifty?"":" (used)"}</button></p>`:""}</div></div>${sqQuit}`;
   sq.gone.forEach(j=>{ const b=document.querySelector(`[data-sq="${j}"]`); if(b){ b.disabled=true; b.classList.add("dim"); } });
@@ -1623,10 +1634,10 @@ function gtRender(){ const sel=sq.sel, c=sq.cur, N=sq.floors.length;
   const q=$("#arcQuit"); if(q) q.onclick=()=>gtEnd(true); }
 function gtFifty(){ if(!sq.fifty || sq.sel!=null) return; sq.fifty=0; const c=sq.cur, wrong=shuffle(c.opts.map((_,j)=>j).filter(j=>j!==c.correct));
   sq.gone=wrong.slice(0, Math.max(0, c.opts.length-2)); sfx("ok"); gtRender(); }
-function gtPick(i){ if(sq.sel!=null || sq.gone.includes(i) || arc.phase!=="sq") return; sq.sel=i; const ok=i===sq.cur.correct, N=sq.floors.length;
-  sqMark(sq.d, ok, document.querySelector(`[data-sq="${i}"]`));
+function gtPick(i){ if(sq.sel!=null || sq.gone.includes(i) || arc.phase!=="sq") return; clearInterval(sq.timer); sq.sel=i; const ok=i===sq.cur.correct, N=sq.floors.length;
+  sqMark(sq.d, ok, document.querySelector(`[data-sq="${i<0?sq.cur.correct:i}"]`));
   if(ok){ sq.fl++; sq.score=sq.fl; sq.fb=`<p><b>✅ Floor ${sq.fl} cleared!</b> ${sq.fl>=N?"That was the top floor!":`${N-sq.fl} to go.`}</p>`; if(sq.fl>=N) confetti(160); }
-  else sq.fb=`<p><b>💥 Out on floor ${sq.fl+1}!</b> So close. Here's the answer:</p>`+sqWhy(i);
+  else sq.fb=`<p><b>${i<0?"⏰ Time's up":"💥 Out"} on floor ${sq.fl+1}!</b> So close. Here's the answer:</p>`+sqWhy(i<0?sq.cur.correct:i);
   gtRender(); }
 function gtEnd(quit){ if(arc.phase!=="sq") return; const N=sq.floors.length, top=sq.fl>=N;
   const first = top && !quit && !(G.flags&&G.flags.dungeon);

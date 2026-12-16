@@ -580,6 +580,7 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .gt-floor.done{background:color-mix(in srgb,var(--c) 22%,#fff)}.gt-floor.now{background:#fff;box-shadow:0 0 0 2px var(--c);transform:scale(1.04)}
 .gt-n{flex:0 0 16px;opacity:.6}.gt-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gt-me{width:30px;margin:-6px -2px -4px 0}.gt-me svg{display:block;width:100%;height:auto}
 .gt-prize{background:#FFF3C4;border:2px solid #E0A100;border-radius:12px;padding:8px 12px;color:#4E3500}
+.gt-timebar{margin:0 0 10px}
 .gt-base{text-align:center;font-size:12px;font-weight:800;color:#4A3B6B;padding-top:4px}
 @media (max-width:640px){.gt-wrap{grid-template-columns:1fr}.gt-tower{flex-direction:row-reverse;flex-wrap:wrap;gap:3px;padding:6px}.gt-floor{flex:1 0 calc(25% - 3px);min-height:24px;font-size:11px;padding:2px 4px}.gt-floor .gt-n{display:none}.gt-base{flex-basis:100%}}
 /* 🚀 Squeaks' Ludicrous Launch */
@@ -4651,7 +4652,7 @@ const MODES = {
   maths:{icon:"🧮", name:"RM Maths", c:"#4A58B8", desc:"Brand-new scenarios every time: mean, median, mode, range, percentages, ratios, standard form and more. 10 questions."},
   blitz:{icon:"⚡", name:"Blitz", c:"#E0533D", desc:"60 seconds. Answer as many as you can. Wrong answers cost 3 seconds. Includes exam-skills bonus questions."},
   boss:{icon:"🐉", name:"Boss Battles", c:"#B91C1C", desc:"Face the boss of each topic. 15 HP, 3 lives, 15 seconds a question. Combos of 5+ deal double damage."},
-  gaunt:{icon:"🏰", name:"The Gauntlet", c:"#6D28D9", desc:"Climb a tower with one floor for every topic you've been taught, and your hardest questions first. One wrong answer and you're out. One ✂️ 50:50 for the whole climb. Reach the top to unlock the 🛡️ Dungeoneer theme."},
+  gaunt:{icon:"🏰", name:"The Gauntlet", c:"#6D28D9", desc:"Climb a tower with two floors for every topic you've been taught, the hardest questions at the top, and a clock that gets shorter as you climb. One wrong answer and you're out. One ✂️ 50:50 for the whole climb. Reach the top to unlock the 🛡️ Dungeoneer theme."},
   surv:{icon:"❤️", name:"Survival", c:"#7B5BE0", desc:"Three lives and 12 seconds per question. How far can you get? Includes exam-skills bonus questions."},
   flaw:{icon:"🔍", name:"Spot the Flaw", c:"#9A6324", hot:"2× XP", desc:"Read a short study, find what's wrong with it, then pick the best fix. 8 studies, 2 points each."},
   sleigh:{icon:"🛷", name:"Santa's Sleigh", c:"#B91C1C", dec:1, desc:"December only! Fly over the rooftops and drop each present down the chimney with the right answer. 60 seconds: how many can you deliver?"},
@@ -4714,7 +4715,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=66046ce822"); add("extras.js?v=9d715cbbc6", true); }
+  add("content-extra.js?v=66046ce822"); add("extras.js?v=37bd6d602f", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }
