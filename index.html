@@ -6921,7 +6921,7 @@ const P = {mode:"points", pos:[], prev:[], sel:[...MOCK_TOPICS], teams:["Team 1"
   turn:0, lives:[], streak:[], val:1, board:[], cell:-1, used:new Set(), cur:null, boxes:[], fuseLeft:0, lastT:0, bombT:null, pass:false, booming:false, auto:true, picks:[], lockOrder:[]};
 const PMODES = {
   points:["🏆 Points quiz", ()=>"Give a point to every team that gets it right. Most points wins."],
-  race:["🏁 Topic Race", ()=>`Each correct answer moves a team one square. Land on ⏫ to climb 2, on 🐍 to slide back 2. First to square ${RACE_LEN} wins (or furthest when the questions run out).`],
+  race:["🏁 Topic Race", ()=>`Each correct answer moves a team one square. Land on ⏫ to climb 2, on 🐍 to slide back 2 (each snake only bites a team once, then it's 💤). First to square ${RACE_LEN} wins (or furthest when the questions run out).`],
   battle:["⚔️ Team Battle", ()=>"Teams take turns. If the team whose turn it is gets it right, they win 2 points. If they get it wrong, any other team can steal it for 1 point. Most points wins."],
   streak:["🔥 Hot streak", ()=>"Every team that gets it right scores, and streaks score more: 1 point, then 2, then 3… Get one wrong and your streak starts again. Most points wins."],
   lives:["❤️ Last team standing", ()=>"Every team has 3 lives. After each question, any team that got it wrong loses a life (unless nobody got it). The last team standing wins."],
@@ -6974,7 +6974,7 @@ function projSetup(){
 function projStart(){
   const s=new Set(P.sel); P.items=shuffle(DATA.filter(d=>s.has(d.t) && (!P.auto || d.wrong))); if(P.mode!=="land") P.items=P.items.slice(0,P.n);
   P.i=0; P.turn=0; P.used=new Set(); P.cell=-1; P.pass=false; P.booming=false;
-  P.scores=P.teams.map(()=>0); P.pos=P.teams.map(()=>0); P.streak=P.teams.map(()=>0); P.lives=P.teams.map(()=>3);
+  P.scores=P.teams.map(()=>0); P.pos=P.teams.map(()=>0); P.bit=P.teams.map(()=>[]); P.streak=P.teams.map(()=>0); P.lives=P.teams.map(()=>3);
   if(projLives()) P.scores=P.lives.slice();
   P.boxes=projBoxes();
   if(P.mode==="land"){ const ks=shuffle([...P.sel]); P.board=Array.from({length:16},(_,j)=>({k:ks[j%ks.length], own:-1})); }
@@ -7082,9 +7082,9 @@ function projReveal(){
 }
 function projSay(html){ const b=$("#pBattle"); if(b){ b.classList.remove("steal"); b.innerHTML=html; } }
 function projTrack(){
-  const sq=n=>RACE_SQ[n]>0?"⏫":RACE_SQ[n]<0?"🐍":n===RACE_LEN?"🏁":"";
+  const sq=(n,i)=>RACE_SQ[n]>0?"⏫":RACE_SQ[n]<0?(P.bit[i]&&P.bit[i].includes(n)?"💤":"🐍"):n===RACE_LEN?"🏁":"";
   return `<div class="proj-scores race">${P.teams.map((t,i)=>`<div class="race-lane"><button class="proj-team ${P.awarded.has(i)?"won":""}" data-award="${i}" ${P.revealed?"":"disabled"}><span class="k">${i+1}</span><b>${esc(t)}</b></button>
-    <div class="race-track">${Array.from({length:RACE_LEN+1},(_,n)=>`<span class="race-sq ${n===RACE_LEN?"fin":""} ${RACE_SQ[n]>0?"up":RACE_SQ[n]<0?"down":""}">${P.pos[i]===n?`<i class="race-tok" style="--h:${i*57}">${i+1}</i>`:sq(n)}</span>`).join("")}</div></div>`).join("")}</div>`;
+    <div class="race-track">${Array.from({length:RACE_LEN+1},(_,n)=>`<span class="race-sq ${n===RACE_LEN?"fin":""} ${RACE_SQ[n]>0?"up":RACE_SQ[n]<0?"down":""}">${P.pos[i]===n?`<i class="race-tok" style="--h:${i*57}">${i+1}</i>`:sq(n,i)}</span>`).join("")}</div></div>`).join("")}</div>`;
 }
 /** Turn games (Team Battle, Mystery boxes, Pass the bomb, Claim the board): the team whose turn it is answers.
     Wrong = the other teams can steal it (except the bomb, which just stays put). */
@@ -7112,16 +7112,22 @@ function projAward(i){
     P.awarded.add(i); sfx("ok"); confetti(40); projReveal(); projSay(P.mode==="land"?`🕵️ <b>${esc(P.teams[i])}</b> steal the square!`:`🕵️ <b>${esc(P.teams[i])}</b> stole it! +1`); return; }
   if(!P.revealed) return;
   if(P.mode==="race"){
-    if(P.awarded.has(i)){ P.awarded.delete(i); P.pos[i]=P.prev[i]; }
-    else { P.awarded.add(i); P.prev[i]=P.pos[i]; let n=Math.min(RACE_LEN,P.pos[i]+1); const fx=RACE_SQ[n]||0; n=Math.max(0,Math.min(RACE_LEN,n+fx)); P.pos[i]=n; sfx(fx<0?"no":"ok"); confetti(fx>0?60:30); }
+    if(P.awarded.has(i)){ P.awarded.delete(i); P.pos[i]=P.prev[i].pos; P.bit[i]=P.prev[i].bit; }
+    else projRaceStep(i);
     P.scores=P.pos.slice(); document.querySelector(".proj-scores").outerHTML=projScore(); wireProj(); return;
   }
   const v=projVal(i);
   if(P.awarded.has(i)){ P.awarded.delete(i); P.scores[i]-=v; document.querySelector(".proj-scores").outerHTML=projScore(); wireProj(); } else projAwardPts(i);
 }
 const projVal = i => P.mode==="wheel" ? P.val : P.mode==="streak" ? P.streak[i]+1 : P.mode==="lives" ? 0 : 1;
+/* Topic Race: one square per right answer. A snake only bites each team once (it's asleep for them after that),
+   otherwise a team that slid back from a snake would land straight on it again, and never get past. */
+function projRaceStep(i){ P.awarded.add(i); P.prev[i]={pos:P.pos[i], bit:[...P.bit[i]]};
+  let n=Math.min(RACE_LEN,P.pos[i]+1); const fx=RACE_SQ[n]<0 && P.bit[i].includes(n) ? 0 : RACE_SQ[n]||0;
+  if(fx<0) P.bit[i]=[...P.bit[i], n];
+  P.pos[i]=Math.max(0,Math.min(RACE_LEN,n+fx)); sfx(fx<0?"no":"ok"); confetti(fx>0?60:30); }
 function projAwardPts(i){
-  if(P.mode==="race"){ P.awarded.add(i); P.prev[i]=P.pos[i]; let n=Math.min(RACE_LEN,P.pos[i]+1); const fx=RACE_SQ[n]||0; n=Math.max(0,Math.min(RACE_LEN,n+fx)); P.pos[i]=n; P.scores=P.pos.slice(); sfx(fx<0?"no":"ok"); confetti(fx>0?60:30); }
+  if(P.mode==="race"){ projRaceStep(i); P.scores=P.pos.slice(); }
   else { P.awarded.add(i); P.scores[i]+=projVal(i); sfx("ok"); confetti(40); }
   const sc=document.querySelector(".proj-scores"); if(sc){ sc.outerHTML=projScore(); wireProj(); } }
 /* ---- Mystery boxes ---- */
@@ -7140,7 +7146,8 @@ function projBoxOpen(j){ const b=P.boxes[j]; if(!b || b.open>=0 || !P.boxing) re
     if(take>0){ P.scores[top]-=take; P.scores[t]+=take; msg=`🕵️ <b>${tn}</b> steal ${take} from <b>${esc(P.teams[top])}</b>!`; } else { P.scores[t]+=2; msg=`🕵️ Nothing to steal, so <b>${tn}</b> get +2!`; } }
   sfx("lvl"); confetti(80); projSay(msg); document.querySelector(".proj-scores").outerHTML=projScore(); wireProj();
   const bx=document.querySelector(`.proj-boxpick [data-box="${j}"]`); if(bx){ bx.classList.add("pick"); bx.textContent=projBoxLabel(b.v); }
-  const m=$("#pbpMsg"); if(m) m.innerHTML=msg; setTimeout(projBoxClose, reduced()?900:1900); }
+  const m=$("#pbpMsg"); if(m) m.innerHTML=msg;
+  const ov=document.querySelector(".proj-boxpick"); setTimeout(()=>{ if(ov) ov.remove(); }, reduced()?900:1900); }   // only this picker: a quick next right answer may already have opened a new one
 function projBoxClose(){ document.querySelectorAll(".proj-boxpick").forEach(x=>x.remove()); }
 /* ---- Pass the bomb: a secret fuse that only burns while a question is up ---- */
 const projFuse = () => 25000 + Math.random()*35000;

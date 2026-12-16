@@ -153,6 +153,32 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
     }
     const r = noErrors(s.errors) || (modes.length >= 9 ? "" : "Only " + modes.length + " game types") || bad.join(", "); await s.ctx.close(); return r;
   });
+  await check("on the projector, a team that gets everything right wins every game type (and finishes Topic Race)", async () => {
+    const s = await open(browser, { query: "?projector" }); const p = s.page, bad = [];
+    const modes = await p.evaluate(() => Object.keys(PMODES));
+    for (const m of modes) {
+      await p.evaluate(() => projSetup()); await p.click(`[data-pmode=${m}]`); await p.click('[data-teams="3"]'); await p.click('[data-auto="1"]');
+      if (await p.$('[data-n="20"]')) await p.click('[data-n="20"]'); if (await p.$('[data-secs="0"]')) await p.click('[data-secs="0"]');
+      await p.click("#pGo"); let n = 0;
+      while (n++ < 400 && !(await p.$(".proj-win"))) {
+        if (await p.$("[data-cell]")) { await p.click("[data-cell]"); continue; }
+        if (await p.$(".proj-boxpick .proj-box:not([disabled])")) { await p.click(".proj-boxpick .proj-box:not([disabled])"); await p.waitForTimeout(50); }
+        else if (await p.$("[data-lock]")) {   // Team 1 always right, everyone else always wrong
+          const t = await p.evaluate(() => { const L = projLockers().filter(i => P.picks[i] == null); return L.length ? L[0] + ":" + (L[0] === 0 ? P.opts.correct : (P.opts.correct + 1) % P.opts.opts.length) : null; });
+          if (t) await p.click(`[data-lock="${t}"]`); await p.waitForTimeout(30); if (await p.$("#pReveal")) await p.keyboard.press(" "); if (await p.$("#pStealGo")) await p.click("#pStealGo"); }
+        else if (await p.$("#pStealGo")) await p.click("#pStealGo");
+        else if (await p.$("#pReveal")) await p.keyboard.press(" ");
+        if (await p.$("#pNext")) await p.keyboard.press(" ");
+      }
+      const out = await p.evaluate(() => ({ win: (document.querySelector(".proj-win") || {}).textContent || "", pos: P.pos[0], fin: RACE_LEN }));
+      if (m === "bomb") { if (!out.win) bad.push("bomb didn't finish"); }   // the bomb's fuse is real time, so at test speed it rarely goes off: a draw is fair
+      else if (!/Team 1 wins/.test(out.win)) bad.push(m + ": " + (out.win || "didn't finish"));
+      else if (m === "race" && out.pos < out.fin) bad.push("race: Team 1 only reached square " + out.pos + " of " + out.fin);
+      if (!out.win) await p.click("#pEnd").catch(() => {});
+      await p.click("#pSetup");
+    }
+    const r = noErrors(s.errors) || bad.join(", "); await s.ctx.close(); return r;
+  });
   await check("Year 11 pets (Nim, Kanzi, Clever Hans) can be won by Year 11 only", async () => {
     const res = [];
     for (const yr of ["y11", "y10"]) {
