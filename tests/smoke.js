@@ -110,7 +110,7 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
         : sq.kind === "post" ? os[sq.items[sq.i].correct] : os.find(o => +o.dataset.sq === sq.cur.correct);
       (pick || os[0]).click(); });
     const bad = [];
-    for (const k of ["post", "cafe", "askno", "sleep", "hide", "heist", "catch", "snack", "launch"]) {
+    for (const k of ["post", "cafe", "askno", "sleep", "hide", "heist", "catch", "snack", "launch", "gaunt"]) {
       await s.page.evaluate(k => startArc(k), k);
       if (k === "heist") await s.page.evaluate(() => { sq.h.end = Date.now() + 6000; });
       if (k === "catch") await s.page.evaluate(() => { document.querySelector("#sqNext").click(); sq.c.lives = 1; });

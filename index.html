@@ -573,6 +573,15 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .pl-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}.pl-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--c,#1C8A5E) 6%,transparent);font-size:clamp(15px,1.6vw,20px)}.pl-row b{flex:1 0 100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl-row.ok b,.pl-row.no b{flex:1 1 0}
 .pl-btns{display:flex;gap:6px}.pl-b{width:clamp(38px,3.4vw,50px);height:clamp(38px,3.4vw,50px);border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}.pl-b:hover{border-color:var(--c,#1C8A5E)}
 .pl-row.in{background:#E8F0FF}.pl-row.in .pl-b{opacity:.55}.pl-st{min-width:7.5em;font-size:.8em;font-weight:700}.pl-row.ok{background:var(--good-bg)}.pl-row.no{background:#FDE7E7}.pl-res{font-weight:800}
+/* 🏰 The Gauntlet */
+.gt-wrap{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:start}
+.gt-tower{display:flex;flex-direction:column;gap:3px;background:linear-gradient(180deg,#EDE7F6,#D1C4E9);border:2px solid #B39DDB;border-radius:14px 14px 6px 6px;padding:8px 6px 6px}
+.gt-floor{position:relative;display:flex;align-items:center;gap:6px;min-height:28px;padding:3px 6px;border-radius:7px;background:rgba(255,255,255,.55);font-size:12px;font-weight:700;color:#4A3B6B;border-left:5px solid var(--c)}
+.gt-floor.done{background:color-mix(in srgb,var(--c) 22%,#fff)}.gt-floor.now{background:#fff;box-shadow:0 0 0 2px var(--c);transform:scale(1.04)}
+.gt-n{flex:0 0 16px;opacity:.6}.gt-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gt-me{width:30px;margin:-6px -2px -4px 0}.gt-me svg{display:block;width:100%;height:auto}
+.gt-prize{background:#FFF3C4;border:2px solid #E0A100;border-radius:12px;padding:8px 12px;color:#4E3500}
+.gt-base{text-align:center;font-size:12px;font-weight:800;color:#4A3B6B;padding-top:4px}
+@media (max-width:640px){.gt-wrap{grid-template-columns:1fr}.gt-tower{flex-direction:row-reverse;flex-wrap:wrap;gap:3px;padding:6px}.gt-floor{flex:1 0 calc(25% - 3px);min-height:24px;font-size:11px;padding:2px 4px}.gt-floor .gt-n{display:none}.gt-base{flex-basis:100%}}
 /* 🚀 Squeaks' Ludicrous Launch */
 .ll-sky{position:relative;height:270px;max-width:520px;margin:0 auto 4px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,var(--s1),var(--s2));transition:background .6s}
 .ll-sky.small{height:190px;max-width:320px;margin-bottom:10px}
@@ -2080,6 +2089,21 @@ body.fx-tickpad{padding-bottom:32px}
 :root[data-skin="sage"] .h1t::after{content:" 🏆"}
 :root[data-skin="fountyear"]{--paper:#14061F;--card:#22102F;--ink:#FFF4D6;--muted:#D8BE8A;--line:#4A2A55;--soft:#2E1840;--good:#F2C14E;--good-bg:#3D2E10;--warn:#FF7A8A;--warn-bg:#3D1420;color-scheme:dark}
 :root[data-skin="fountyear"] .h1t::after{content:" 👑"}
+:root[data-skin="dungeon"]{--paper:#14110D;--card:rgba(34,29,23,.93);--ink:#F1E6CC;--muted:#BFAF8E;--line:rgba(124,255,155,.28);--soft:rgba(48,41,32,.85);--good:#7CFF9B;--good-bg:#173322;--warn:#FF8A5B;--warn-bg:#3A1C10;color-scheme:dark}
+:root[data-skin="dungeon"] body{background:radial-gradient(circle at 6% 22%,rgba(255,170,60,.22),transparent 22%),radial-gradient(circle at 94% 22%,rgba(255,170,60,.22),transparent 22%),repeating-linear-gradient(0deg,transparent 0 37px,rgba(0,0,0,.35) 37px 40px),repeating-linear-gradient(90deg,transparent 0 77px,rgba(0,0,0,.3) 77px 80px),linear-gradient(180deg,#2B251D,#100D0A);background-attachment:fixed}
+:root[data-skin="dungeon"] body::before,:root[data-skin="dungeon"] body::after{content:"🔥";position:fixed;top:14%;font-size:34px;z-index:0;pointer-events:none;animation:dgFlick 1.6s ease-in-out infinite;filter:drop-shadow(0 0 14px #FFA43A)}
+:root[data-skin="dungeon"] body::before{left:2.5%}:root[data-skin="dungeon"] body::after{right:2.5%;animation-delay:.7s}
+@keyframes dgFlick{0%,100%{opacity:1;transform:scale(1)}30%{opacity:.75;transform:scale(.94) rotate(-3deg)}60%{opacity:.95;transform:scale(1.05) rotate(2deg)}}
+:root[data-skin="dungeon"] .h1t{background:linear-gradient(180deg,#FFE6A6,#C98B2E);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;letter-spacing:.01em}
+:root[data-skin="dungeon"] h1::before{content:"🛡️ "}
+:root[data-skin="dungeon"] .box,:root[data-skin="dungeon"] .plan,:root[data-skin="dungeon"] .tabs{border-color:rgba(201,139,46,.45)}
+:root[data-skin="dungeon"] .hud{border:2px solid #7CFF9B;box-shadow:0 0 0 3px rgba(124,255,155,.12),0 0 26px rgba(124,255,155,.35),inset 0 0 22px rgba(124,255,155,.12)}
+:root[data-skin="dungeon"] .btn{background:linear-gradient(180deg,#8A5A22,#5A3712);border-color:#C98B2E;color:#FFF1CF}
+:root[data-skin="dungeon"] .btn.ghost{background:transparent;color:#FFC870}
+:root[data-skin="dungeon"] .plan-go{background:linear-gradient(120deg,#1F4D2E,#2E7D4A 55%,#7CFF9B);color:#F1FFF4;border:2px solid #7CFF9B;box-shadow:0 0 18px rgba(124,255,155,.35)}
+:root[data-skin="dungeon"] .plan-go *{color:inherit}
+@media (prefers-reduced-motion:reduce){:root[data-skin="dungeon"] body::before,:root[data-skin="dungeon"] body::after{animation:none}}
+@media (max-width:700px){:root[data-skin="dungeon"] body::before,:root[data-skin="dungeon"] body::after{display:none}}
 :root[data-skin="adrenaline"]{--paper:#1A0306;--card:rgba(40,6,12,.88);--ink:#FFE9E6;--muted:#E7A9A3;--line:rgba(255,45,61,.35);--soft:rgba(70,10,20,.7);--good:#FFB020;--good-bg:#3D2508;--warn:#FF5A6A;--warn-bg:#3D0C14;color-scheme:dark}
 :root[data-skin="adrenaline"] body{background:radial-gradient(ellipse at 50% 120%,#5A0A14 0%,#1A0306 60%);background-attachment:fixed}
 :root[data-skin="adrenaline"] .h1t{background:linear-gradient(90deg,#FF2D3D,#FFB020,#FF2D3D);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fountShine 3s linear infinite, adrGlowT 1.1s ease-in-out infinite}
@@ -4007,6 +4031,7 @@ const THEMES = [
   {k:"romeo", name:"🐾 Romeo", lvl:1, secret:true, romeo:true, sw:["#FFF4E8","#4A2410","#E07B2E"]},   // very very secret: not in the scroll count, no hints anywhere
   {k:"stroop", name:"🎨 Stroop Effect", note:"Psych Lab: finish the Stroop test. Reading the word gets in the way of naming the colour", flag:"stroop", lvl:0, sw:["#FFFFFF","#1B1B2F","#E63946"]},
   {k:"kanizsa", name:"🔺 Kanizsa's Triangle", note:"Perception: get 10 Perception questions right in a row. Your brain fills in a triangle that isn't there", flag:"kanizsa", lvl:0, sw:["#F6F7FB","#1E2235","#2B2D42"]},
+  {k:"dungeon", name:"🛡️ Dungeoneer", note:"Challenges: conquer The Gauntlet, every floor to the top without a single mistake. Torchlit stone and an eerie green glow", flag:"dungeon", lvl:0, sw:["#14110D","#F1E6CC","#7CFF9B"]},
   {k:"pareidolia", name:"🙂 Pareidolia", note:"Spot the 5 little faces hidden around the site. Seeing faces in everyday things is pareidolia", flag:"pareidolia", lvl:0, sw:["#FFF8EE","#3A2A1A","#E07A2E"]},
   {k:"placebo", name:"💊 Placebo", note:"Research methods: a fake treatment that works because you expect it to. It looks exactly like Classic…", lvl:22, sw:["#EEF1F7","#18203A","#3B7DD8"]},
   {k:"brainweek", name:"🧠 Brain Awareness Week", note:"Seasonal: answer 10 questions in Brain Awareness Week (March)", hol:"brainweek", lvl:0, sw:["#16102E","#F1ECFF","#B388FF"]},
@@ -4626,6 +4651,7 @@ const MODES = {
   maths:{icon:"🧮", name:"RM Maths", c:"#4A58B8", desc:"Brand-new scenarios every time: mean, median, mode, range, percentages, ratios, standard form and more. 10 questions."},
   blitz:{icon:"⚡", name:"Blitz", c:"#E0533D", desc:"60 seconds. Answer as many as you can. Wrong answers cost 3 seconds. Includes exam-skills bonus questions."},
   boss:{icon:"🐉", name:"Boss Battles", c:"#B91C1C", desc:"Face the boss of each topic. 15 HP, 3 lives, 15 seconds a question. Combos of 5+ deal double damage."},
+  gaunt:{icon:"🏰", name:"The Gauntlet", c:"#6D28D9", desc:"Climb a tower with one floor for every topic you've been taught, and your hardest questions first. One wrong answer and you're out. One ✂️ 50:50 for the whole climb. Reach the top to unlock the 🛡️ Dungeoneer theme."},
   surv:{icon:"❤️", name:"Survival", c:"#7B5BE0", desc:"Three lives and 12 seconds per question. How far can you get? Includes exam-skills bonus questions."},
   flaw:{icon:"🔍", name:"Spot the Flaw", c:"#9A6324", hot:"2× XP", desc:"Read a short study, find what's wrong with it, then pick the best fix. 8 studies, 2 points each."},
   sleigh:{icon:"🛷", name:"Santa's Sleigh", c:"#B91C1C", dec:1, desc:"December only! Fly over the rooftops and drop each present down the chimney with the right answer. 60 seconds: how many can you deliver?"},
@@ -4688,7 +4714,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=66046ce822"); add("extras.js?v=1fa1023f14", true); }
+  add("content-extra.js?v=66046ce822"); add("extras.js?v=9d715cbbc6", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }

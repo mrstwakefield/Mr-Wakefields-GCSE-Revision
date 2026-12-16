@@ -24,6 +24,7 @@ function bestLabel(k){
     : k==="sleep" ? (st.sleepDone?`Tucked in ${st.sleepDone} time${st.sleepDone===1?"":"s"}`:"No timer, no rush")
     : k==="catch" ? (st.catchBest?`Best: ${st.catchBest} cheeses`:"No score yet")
     : k==="snack" ? (st.snackBest?`Best: ${st.snackBest}/10 snacks`:"New! 🧀")
+    : k==="gaunt" ? (st.gauntWins?`🏆 Conquered ${st.gauntWins===1?"once":st.gauntWins+" times"}`:st.gauntBest?`Best: floor ${st.gauntBest+1}`:"New! 🏰")
     : k==="launch" ? (st.launchBest?(st.launchBest>=10?"🌕 Reached the Moon!":`Best: ${st.launchBest}/10 rides`):"New! 🚀")
     : k==="heist" ? (st.heistBest?`Best: ${st.heistBest} vault${st.heistBest===1?"":"s"}`:"No score yet")
     : k==="post" ? (st.postBest?`Best: ${st.postBest}/6`:"No score yet")
@@ -43,7 +44,7 @@ function modeCard(k, m, dd, n){
 // the arcade's sections (like the A-level site): [icon, name, id, games]. Anything not listed lands in "More"
 const ARC_GROUPS=[["🎉","Festival specials","fest",["sleigh"]],["📰","Daily and weekly","daily",["psychle","escape","rare","exam"]],
   ["⚡","Quick play","quick",["blitz","surv","terms","swipe","odd","hilo","gap","match"]],["🕵️","Study skills","study",["which","truths","lab","flaw","order","maths","fix"]],
-  ["✍️","Exam technique","examt",["examiner","tdee","synoptic"]],["🐉","Challenges","chal",["boss"]]];
+  ["✍️","Exam technique","examt",["examiner","tdee","synoptic"]],["🐉","Challenges","chal",["boss","gaunt"]]];
 // which sections are open: remembered on this device only (a convenience, so it's fine if it can't be saved)
 function arcOpen(){ try{ return JSON.parse(localStorage.getItem("fount-arc-open")||"{}")||{}; }catch(e){ return {}; } }
 function renderArcade(){
@@ -1152,7 +1153,7 @@ document.addEventListener("keydown",e=>{
 
 /* ================= SQUEAKS ARCADE: eight games starring Squeaks, behind one button ================= */
 const SQ_GAMES = ["maze","post","cafe","askno","catch","snack","launch","heist","sleep","hide"];
-const SQ_BEST = {launch:"launchBest", snack:"snackBest", post:"postBest", cafe:"cafeBest", askno:"askBest", catch:"catchBest", heist:"heistBest", hide:"hideBest"};
+const SQ_BEST = {gaunt:"gauntBest", launch:"launchBest", snack:"snackBest", post:"postBest", cafe:"cafeBest", askno:"askBest", catch:"catchBest", heist:"heistBest", hide:"hideBest"};
 const sq = {kind:null, pool:[], d:null, cur:null, log:[], xp:0, score:0, locked:false, timer:null, raf:0};
 // the arcade Squeaks is always drawn grown-up enough to see clearly, even for a brand-new pet
 const sqPet = (mood, px) => petSVG(Math.min(petStagesFor().length-1, Math.max(petStage(), 4)), mood, px, petKind());
@@ -1208,7 +1209,8 @@ function sqFinish(quit, o={}){ if(arc.phase!=="sq") return; sqStop(); arc.phase=
     <p class="score">${o.score!=null?o.score:sq.score}</p><p class="muted">${o.sub?o.sub+" · ":""}+${sq.xp} XP</p>${o.extra||""}
     <button class="btn" id="arcAgain">Play again</button> <button class="btn ghost" id="arcMenu">🐀 Squeaks Arcade</button>
     ${missed.length?`<ul class="results" style="margin-top:22px"><li style="padding-left:14px;background:none;border:0"><b>Learn from these:</b></li>${missed.slice(0,20).map(x=>`<li class="no"><b>${esc(x.item.q)}</b><div class="ans">${esc(x.item.a)}</div></li>`).join("")}</ul>`:""}</div>`;
-  $("#arcAgain").onclick=()=>startArc(k); $("#arcMenu").onclick=sqMenu; }
+  $("#arcAgain").onclick=()=>startArc(k); $("#arcMenu").onclick=m.sq?sqMenu:()=>{ arc.phase="menu"; renderArcade(); arcToTop(); };
+  if(!m.sq) $("#arcMenu").textContent="Arcade menu"; }
 
 /* ---------- 📮 Squeaks' Postbag: which idea explains each letter? ---------- */
 // [topic, sender, name, letter, the idea that explains it, three wrong ideas, Squeaks' reply]
@@ -1595,7 +1597,44 @@ function llEnd(quit){ if(arc.phase!=="sq") return; const nm=esc(petShort()), lv=
   sqFinish(!!quit, {score:`${lv}/${LL_MAX}`, best:lv, win:moon, art:llStage(true),
     title: moon ? `🌕 ${nm} made it to the Moon!` : lv ? `${nm} got as far as ${esc(LL_RIDES[lv-1][1])}` : `${nm} never left the launch pad`,
     sub: moon ? "Ten right answers: one giant leap for revision" : quit ? "Ended early" : "Crash landing"}); }
-const SQ_START = {launch:launchStart, snack:snackStart, post:postStart, cafe:cafeStart, askno:askStart, catch:catchStart, heist:heistStart, sleep:sleepStart, hide:hideStart};
+/* ---------- 🏰 The Gauntlet (a challenge): climb a tower, one floor per topic you've been taught. One hard question each, one life, one 50:50 ---------- */
+const GT_MIN=6, GT_MAX=12;
+const gtTopics = () => { const L=stageInfo().locked, have=new Set(sqCards().map(d=>d.t)); return TOPICS.filter(t=>t.key!=="Exam skills" && taught(t.key) && !L.has(t.key) && have.has(t.key)).map(t=>t.key); };
+function gtStart(){ sqBegin("gaunt"); const tops=shuffle(gtTopics()), floors=[];
+  while(floors.length<Math.min(GT_MAX, Math.max(GT_MIN, tops.length)) && tops.length) floors.push(tops[floors.length % tops.length]);   // few topics taught yet? go round them again
+  const cards=sqCards(), hard=d=>status(d.id)==="l"?0:status(d.id)===""?1:2, used=new Set();
+  sq.floors=floors.map(k=>{ const c=shuffle(cards.filter(d=>d.t===k && !used.has(d.id))).sort((a,b)=>hard(a)-hard(b));
+    const d=c.find(x=>mcFor(x).opts.every(o=>o.length<=120)) || c[0]; if(d) used.add(d.id); return d; }).filter(Boolean);
+  Object.assign(sq, {fl:0, sel:null, fifty:1, gone:[], fb:""}); gtQ(); }
+function gtQ(){ sq.d=sq.floors[sq.fl]; sq.cur=mcFor(sq.d); sq.sel=null; sq.gone=[]; sq.fb=""; gtRender(); arcToTop(); }
+function gtTower(){ const N=sq.floors.length;
+  return `<div class="gt-tower" aria-hidden="true">${sq.floors.map((d,i)=>{ const t=TMAP[d.t]||TMAP.Memory, st=i<sq.fl?"done":i===sq.fl?"now":"";
+    return `<div class="gt-floor ${st}" style="--c:${t.c}"><span class="gt-n">${i+1}</span><span class="gt-name">${esc(shortName(d.t))}</span>${i===sq.fl?`<span class="gt-me">${sqPet(sq.sel!=null&&sq.sel!==sq.cur.correct?"missed":"happy",40)}</span>`:i<sq.fl?"✓":""}</div>`; }).reverse().join("")}
+    <div class="gt-base">🏰 Floor ${Math.min(sq.fl+1,N)} of ${N}</div></div>`; }
+function gtRender(){ const sel=sq.sel, c=sq.cur, N=sq.floors.length;
+  $("#arcArea").innerHTML=`${sqTop(`<span class="big">🏰 ${sq.fl}/${N}</span><span class="big" style="margin-left:10px" aria-label="One life">${sel!=null&&sel!==c.correct?"🖤":"❤️"}</span>`)}
+    ${sq.fl||sel!=null?"":`<p class="arc-note" style="margin:0 0 8px">One floor per topic you've been taught, with your hardest questions first. <b>One wrong answer and you're out.</b> You have one ✂️ 50:50 for the whole climb, so save it for the tough ones. No timer: read carefully.</p>`}
+    <div class="gt-wrap">${gtTower()}<div class="gt-q">${sqQHTML(`Floor ${sq.fl+1}`)}
+    ${sel==null?`<p style="margin:8px 0 0"><button class="btn ghost" id="gtFifty" ${sq.fifty?"":"disabled"}>✂️ 50:50${sq.fifty?"":" (used)"}</button></p>`:""}</div></div>${sqQuit}`;
+  sq.gone.forEach(j=>{ const b=document.querySelector(`[data-sq="${j}"]`); if(b){ b.disabled=true; b.classList.add("dim"); } });
+  if(sel!=null){ sqPaint(sel); sqNextBtn(sel!==c.correct||sq.fl>=N?"See how you did ›":"Climb to the next floor ›", ()=>{ if(sel!==c.correct||sq.fl>=N) gtEnd(); else gtQ(); }, sq.fb); }
+  else sqWire(i=>gtPick(i));
+  const f=$("#gtFifty"); if(f) f.onclick=gtFifty;
+  const q=$("#arcQuit"); if(q) q.onclick=()=>gtEnd(true); }
+function gtFifty(){ if(!sq.fifty || sq.sel!=null) return; sq.fifty=0; const c=sq.cur, wrong=shuffle(c.opts.map((_,j)=>j).filter(j=>j!==c.correct));
+  sq.gone=wrong.slice(0, Math.max(0, c.opts.length-2)); sfx("ok"); gtRender(); }
+function gtPick(i){ if(sq.sel!=null || sq.gone.includes(i) || arc.phase!=="sq") return; sq.sel=i; const ok=i===sq.cur.correct, N=sq.floors.length;
+  sqMark(sq.d, ok, document.querySelector(`[data-sq="${i}"]`));
+  if(ok){ sq.fl++; sq.score=sq.fl; sq.fb=`<p><b>✅ Floor ${sq.fl} cleared!</b> ${sq.fl>=N?"That was the top floor!":`${N-sq.fl} to go.`}</p>`; if(sq.fl>=N) confetti(160); }
+  else sq.fb=`<p><b>💥 Out on floor ${sq.fl+1}!</b> So close. Here's the answer:</p>`+sqWhy(i);
+  gtRender(); }
+function gtEnd(quit){ if(arc.phase!=="sq") return; const N=sq.floors.length, top=sq.fl>=N;
+  const first = top && !quit && !(G.flags&&G.flags.dungeon);
+  if(top && !quit){ G.st.gauntWins=(G.st.gauntWins||0)+1; themeEarn("dungeon"); }
+  sqFinish(!!quit, {score:`${sq.fl}/${N}`, best:sq.fl, win:top, title: top ? "🏆 You conquered The Gauntlet!" : sq.fl ? `🏰 You reached floor ${sq.fl+1}` : "🏰 Out on the first floor",
+    sub: top ? `Every topic, no mistakes${sq.fifty?", and you never needed the 50:50":""}` : quit ? "Ended early" : "One wrong answer ends the climb",
+    extra: first ? `<p class="gt-prize">🛡️ <b>New theme unlocked: Dungeoneer!</b> Switch to it in Progress → Themes.</p>` : top && G.st.gauntWins>1 ? `<p class="muted">You've conquered it ${G.st.gauntWins} times.</p>` : !top ? `<p class="muted">🏰 Conquer every floor to unlock the 🛡️ <b>Dungeoneer</b> theme.</p>` : ""}); }
+const SQ_START = {gaunt:gtStart, launch:launchStart, snack:snackStart, post:postStart, cafe:cafeStart, askno:askStart, catch:catchStart, heist:heistStart, sleep:sleepStart, hide:hideStart};
 document.addEventListener("keydown",e=>{
   if(typeof tab==="undefined" || tab!=="arcade" || arc.phase!=="sq" || e.target.matches("input,textarea") || e.metaKey||e.ctrlKey||e.altKey) return;
   if(sq.kind==="catch"){ if(e.key==="Enter"){ const n=$("#sqNext"); if(n){ e.preventDefault(); n.click(); } return; }
@@ -3013,6 +3052,7 @@ function modeLock(k){
   if(k==="examiner" && EXAMINER.filter(e=>taught(e[0])).length<3) return "Needs a few more topics first."+when;
   if(k==="tdee" && TDEE.filter(e=>taught(e[0])).length<3) return "Needs a few more topics first."+when;
   if(k==="synoptic" && SYNOPTIC.filter(l=>taught(l[0])&&taught(l[2])).length<6) return "Needs a few more topics first."+when;
+  if(k==="gaunt" && gtTopics().length<3) return "Needs at least 3 topics you've been taught."+when;
   if(k==="odd" && NX_BUILD.odd().length<4) return "Needs a few more topics first."+when;
   return "";
 }
