@@ -96,8 +96,8 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
   });
   await check("every Squeaks Arcade game can be played to the end", async () => {
     const s = await open(browser, { store: student() });
-    await s.page.evaluate(() => { goTab("arcade"); document.querySelector("[data-sqarc]").click(); });
-    const listed = await s.page.evaluate(() => [...document.querySelectorAll("#arcArea [data-mode]")].map(b => b.dataset.mode).join(","));
+    await s.page.evaluate(() => { goTab("arcade"); });
+    const listed = await s.page.evaluate(() => [...document.querySelectorAll('#arcArea [data-grp="sq"] [data-mode]')].map(b => b.dataset.mode).join(","));
     // one move: press Next if it's there, otherwise pick the right answer (or peek, or move to the right lane)
     const step = () => s.page.evaluate(() => {
       document.querySelectorAll(".overlay").forEach(o => o.remove());

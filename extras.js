@@ -40,20 +40,35 @@ function modeCard(k, m, dd, n){
   const g=k===gotd();
   const tag = g ? `<span class="new gotd-tag">🌟 Game of the day · ${m.hot?"4× XP":"2× XP"}</span>` : k==="daily"&&!(dd&&dd.done) ? '<span class="new">NEW</span>' : m.hot ? `<span class="new" style="background:#9A6324">${m.hot}</span>` : "";
   return `<button class="mode ${k==="exam"?"featured":""} ${g?"gotd":""}" style="--c:${m.c}" data-mode="${k}" ${dis?"disabled":""}>${tag}<span class="mi${m.art?" sq-mi":""}">${m.art?m.art(124):m.icon}</span><h3>${m.name}</h3><p>${lockMsg?"🔒 "+esc(lockMsg):m.desc}</p><span class="best">${lockMsg?"":bestLabel(k)}</span></button>`; }
-const sqCard = () => `<button class="mode sq-card" style="--c:#D98E0F" data-sqarc><span class="new" style="background:#D98E0F">${SQ_GAMES.length} games</span><span class="mi sq-mi">${sqArt("arcade",124)}</span><h3>Squeaks Arcade</h3><p>Squeaks' own games: the maze, a cheese heist, his café, letters from his friends, hide and squeak and more.</p><span class="best">Play with Squeaks</span></button>`;
+// the arcade's sections (like the A-level site): [icon, name, id, games]. Anything not listed lands in "More"
+const ARC_GROUPS=[["🎉","Festival specials","fest",["sleigh"]],["📰","Daily and weekly","daily",["psychle","escape","rare","exam"]],
+  ["⚡","Quick play","quick",["blitz","surv","terms","swipe","odd","hilo","gap","match"]],["🕵️","Study skills","study",["which","truths","lab","flaw","order","maths","fix"]],
+  ["✍️","Exam technique","examt",["examiner","tdee","synoptic"]],["🐉","Challenges","chal",["boss"]]];
+// which sections are open: remembered on this device only (a convenience, so it's fine if it can't be saved)
+function arcOpen(){ try{ return JSON.parse(localStorage.getItem("fount-arc-open")||"{}")||{}; }catch(e){ return {}; } }
 function renderArcade(){
   const area=$("#arcArea");
   if(["sq","sqdone","maze","mazedone"].includes(arc.phase)) return;   // these games keep their own screen when you switch tabs
   if(arc.phase==="menu"){
     const dd=G.daily[today()], n=pool().length;
     const gm0=MODES[gotd()];
-    area.innerHTML=`<div class="gotd-bar"><span class="gotd-ico">🌟</span><div><b>Game of the day: ${gm0.icon} ${esc(gm0.name)}</b><span>Double XP on every answer and the end-of-game bonus, today only. A new game tomorrow!</span></div><button class="btn" id="gotdGo">Play</button></div>
-      ${(()=>{ const nx=nextUnlocks(); const off=TOPICS.filter(t=>NOT_YET.has(t.key)); return off.length?`<p class="arc-note year-note">🎮 <b>${YEAR_NAME(YR)} games</b> only use topics you've been taught. ${nx.length?`Coming up: ${nx.map(([k,d])=>`${esc(TMAP[k].name)} (${niceDate(d)})`).join(", ")}.`:""} Flashcards have every topic.</p>`:""; })()}
-      <div class="modes">${Object.entries(MODES).filter(([k,m])=>(!m.dec || isDecember()) && !m.sq).map(([k,m])=>modeCard(k,m,dd,n)+(k==="daily"?sqCard():"")).join("")}</div>
+    const card=k=>MODES[k] && (!MODES[k].dec || isDecember()) ? modeCard(k,MODES[k],dd,n) : "";
+    const used=new Set(ARC_GROUPS.flatMap(g=>g[3]).concat(["daily"])), rest=Object.keys(MODES).filter(k=>!used.has(k) && !MODES[k].sq && card(k));
+    const groups=ARC_GROUPS.map(g=>[g[0],g[1],g[2],g[3].filter(k=>card(k))]).filter(g=>g[3].length).concat(rest.length?[["✨","More","more",rest]]:[]);
+    const open=arcOpen(), isOpen=g=>open[g[2]]!=null ? open[g[2]] : g[2]==="sq" || g[3].includes(gotd());
+    area.innerHTML=`${(()=>{ const nx=nextUnlocks(); const off=TOPICS.filter(t=>NOT_YET.has(t.key)); return off.length?`<p class="arc-note year-note">🎮 <b>${YEAR_NAME(YR)} games</b> only use topics you've been taught. ${nx.length?`Coming up: ${nx.map(([k,d])=>`${esc(TMAP[k].name)} (${niceDate(d)})`).join(", ")}.`:""} Flashcards have every topic.</p>`:""; })()}
+      <div class="modes arc-daily">${card("daily")}</div>
+      <div class="gotd-bar"><span class="gotd-ico">🌟</span><div><b>Game of the day: ${gm0.icon} ${esc(gm0.name)}</b><span>Double XP on every answer and the end-of-game bonus, today only. A new game tomorrow!</span></div><button class="btn" id="gotdGo">Play</button></div>
+      <div class="arc-groups">
+        <details class="mgroup" data-grp="sq" ${isOpen(["","","sq",SQ_GAMES])?"open":""}><summary><span>🐀</span>Squeaks Arcade<small>${SQ_GAMES.length}</small></summary>
+          <p class="mgroup-note">Professor Squeaks stars in all of these. Every right answer still earns XP and coins.</p>
+          <div class="modes sq-tiles">${SQ_GAMES.map(k=>modeCard(k,MODES[k],dd,n)).join("")}</div></details>
+        ${groups.map(g=>`<details class="mgroup" data-grp="${g[2]}" ${isOpen(g)?"open":""}><summary><span>${g[0]}</span>${g[1]}<small>${g[3].length}</small></summary><div class="modes">${g[3].map(card).join("")}</div></details>`).join("")}
+      </div>
       <p class="arc-note">Blitz, Survival and Key Terms use the topics you've selected above${n?` (${n} questions)`:". Pick at least one"}. Wrong answers go into your still-learning pile. Press A, B, C or D (or 1–4) to answer quickly.</p>`;
     area.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>startArc(b.dataset.mode));
+    area.querySelectorAll("details[data-grp]").forEach(d=>d.addEventListener("toggle",()=>{ const o=arcOpen(); o[d.dataset.grp]=d.open; try{ localStorage.setItem("fount-arc-open", JSON.stringify(o)); }catch(e){} }));
     $("#gotdGo").onclick=()=>startArc(gotd());
-    const sc=area.querySelector("[data-sqarc]"); if(sc) sc.onclick=sqMenu;
     return;
   }
   if(arc.phase==="sqmenu"){
@@ -1160,7 +1175,8 @@ function sqArt(k, px){ if(k==="hide") return hsPeek(px); const a=SQ_ART[k==="arc
   return `<span class="sq-art" style="--s:${px}px" aria-hidden="true"><svg viewBox="0 0 100 75">${a.back}</svg><span class="sq-artpet" style="width:${w.toFixed(1)}%;left:${l.toFixed(1)}%;bottom:${b}%">${petSVG(st,mood||"happy",px,petKind())}</span><svg viewBox="0 0 100 75" class="sq-artfront">${a.front}</svg></span>`; }
 const sqHideArt = px => hsPeek(px);
 SQ_GAMES.forEach(k=>{ MODES[k].art = px=>sqArt(k, px); });
-function sqMenu(){ sqStop(); clearInterval(mz.timer); arc.phase="sqmenu"; renderArcade(); arcToTop(); }
+function sqMenu(){ sqStop(); clearInterval(mz.timer); arc.phase="menu"; const o=arcOpen(); o.sq=true; try{ localStorage.setItem("fount-arc-open", JSON.stringify(o)); }catch(e){}
+  renderArcade(); const g=document.querySelector('#arcArea [data-grp="sq"]'); if(g){ g.open=true; g.scrollIntoView({block:"start", behavior:"smooth"}); } else arcToTop(); }
 function sqStop(){ clearInterval(sq.timer); cancelAnimationFrame(sq.raf); sq.timer=null; sq.raf=0; }
 function sqBegin(kind){ anPlay(kind); clearInterval(arc.timer); sqStop(); arc.phase="sq"; arc.mode=kind;
   Object.assign(sq, {kind, pool:[], d:null, cur:null, log:[], xp:0, score:0, locked:false}); resetCombo(); }

@@ -409,6 +409,21 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .shake{animation:shake .35s}
 /* Squeaks Arcade */
 .sq-card{border-style:dashed;border-width:3px}
+/* arcade sections (like the A-level site) */
+.arc-daily{grid-template-columns:1fr;margin-bottom:12px}
+.arc-groups{display:grid;gap:10px;margin:4px 0 14px}
+.mgroup{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 14px}
+.mgroup>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 2px;font-weight:800;font-size:17px;cursor:pointer}
+.mgroup>summary::-webkit-details-marker{display:none}
+.mgroup>summary small{margin-left:auto;font-weight:600;color:var(--muted);font-size:13px}
+.mgroup>summary::after{content:"▾";color:var(--muted);transition:transform .2s}
+.mgroup:not([open])>summary::after{transform:rotate(-90deg)}
+.mgroup>.modes{padding:0 0 14px}
+.mgroup-note{margin:-6px 0 10px;font-size:14px;color:var(--muted)}
+.sq-tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.sq-tiles .mode{padding:10px 10px 12px;border-radius:16px;gap:4px}.sq-tiles .mode p{display:none}.sq-tiles .mode h3{font-size:15px;line-height:1.2}
+.sq-tiles .mode .best{font-size:12px}.sq-tiles .sq-art{--s:96px!important}.sq-tiles .hs-peek{--s:84px!important;margin:0 0 -2px}.sq-tiles .mode .new{font-size:10px;padding:2px 7px}
+@media (max-width:520px){.sq-tiles{grid-template-columns:repeat(2,1fr)}}
 .hs-peek{position:relative;display:inline-block;vertical-align:middle;width:var(--s);height:calc(var(--s)*.78);overflow:hidden}
 .hs-peek>svg:first-child{position:absolute;left:8%;top:-2%;width:100%;height:auto;animation:hsPeek 3.2s ease-in-out infinite}
 .hs-peek .hs-box{position:absolute;left:0;bottom:0;width:100%;height:58%}
@@ -4673,7 +4688,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=66046ce822"); add("extras.js?v=e21ac6703b", true); }
+  add("content-extra.js?v=66046ce822"); add("extras.js?v=1fa1023f14", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }
