@@ -1784,6 +1784,15 @@ body:has(.buddy.in) .bobble{opacity:0}
 @keyframes petwag{from{transform:rotate(-6deg)}to{transform:rotate(8deg)}}
 @keyframes petz{0%,100%{opacity:.2;transform:translateY(4px)}50%{opacity:1;transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.pet-svg *{animation:none!important}}
+/* …but when a student taps Squeaks, or he pops up to cheer a streak, he still reacts: a small, short wiggle that stops by itself
+   (Windows "animation effects off", common on school PCs, turns on reduced motion; a completely frozen Squeaks looked broken). Calm mode still keeps him still. */
+@keyframes petNudge{30%{transform:translateY(-4px) rotate(-3deg)}65%{transform:translateY(-2px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){
+  html:not([data-calm]) .pet-svg.tapdance .pet-body,html:not([data-calm]) .pet-svg.tapsnooze .pet-body{animation:petNudge .9s ease-in-out 1!important;transform-origin:80px 110px;transform-box:view-box}
+  html:not([data-calm]) .pet-svg.ecstatic .pet-body{animation:petdance .7s ease-in-out 4 alternate!important;transform-origin:80px 110px;transform-box:view-box}
+  html:not([data-calm]) .buddy-art{animation:trHop .35s ease-in-out 6 alternate!important}
+  html:not([data-calm]) .buddy-art .pet-svg .pet-body{animation:petNudge .9s ease-in-out 2!important;transform-origin:80px 110px;transform-box:view-box}
+}
 .proj-scores.race{grid-template-columns:1fr;gap:8px}
 .race-lane{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:10px;align-items:center}
 .race-track{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
