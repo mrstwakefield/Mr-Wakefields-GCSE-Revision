@@ -573,6 +573,11 @@ mark{background:#FFE17A;color:#18203A;border-radius:3px;padding:0 1px}
 .pl-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}.pl-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--c,#1C8A5E) 6%,transparent);font-size:clamp(15px,1.6vw,20px)}.pl-row b{flex:1 0 100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl-row.ok b,.pl-row.no b{flex:1 1 0}
 .pl-btns{display:flex;gap:6px}.pl-b{width:clamp(38px,3.4vw,50px);height:clamp(38px,3.4vw,50px);border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}.pl-b:hover{border-color:var(--c,#1C8A5E)}
 .pl-row.in{background:#E8F0FF}.pl-row.in .pl-b{opacity:.55}.pl-st{min-width:7.5em;font-size:.8em;font-weight:700}.pl-row.ok{background:var(--good-bg)}.pl-row.no{background:#FDE7E7}.pl-res{font-weight:800}
+/* 🎈 Squeaks' Balloon Dash */
+.ds-q{max-width:760px;margin:0 auto 8px;min-height:84px}.ds-q .q{font-size:clamp(16px,2vw,20px);margin:4px 0 0}
+.ds-wrap{position:relative;max-width:760px;margin:0 auto;border-radius:16px;overflow:hidden;touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none;line-height:0}
+.ds-wrap canvas{display:block;max-width:100%}
+.ds-start{position:absolute;left:50%;top:62%;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:rgba(34,32,43,.82);color:#fff;font-weight:800;font-size:17px;line-height:1.2;pointer-events:none;animation:pop .3s}
 /* 🏰 The Gauntlet */
 .gt-wrap{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:start}
 .gt-tower{display:flex;flex-direction:column;gap:3px;background:linear-gradient(180deg,#EDE7F6,#D1C4E9);border:2px solid #B39DDB;border-radius:14px 14px 6px 6px;padding:8px 6px 6px}
@@ -4682,6 +4687,7 @@ const MODES = {
   post:{icon:"📮", name:"Squeaks' Postbag", c:"#B91C1C", sq:1, desc:"Squeaks' animal friends have written in with their problems. Which idea from psychology explains each letter? 6 letters."},
   cafe:{icon:"☕", name:"Squeaks' Café", c:"#9A6324", sq:1, desc:"Customers order evaluations. Plate up a strength, a limitation and a study to back it up, and watch out for ingredients that don't belong. 4 dishes."},
   askno:{icon:"🎓", name:"Ask Professor Squeaks", c:"#7B5BE0", sq:1, desc:"Squeaks answers questions very confidently… but is he right? Tap Correct or Squeaks, no!, then fix his mistakes. 8 claims."},
+  dash:{icon:"🎈", name:"Squeaks' Balloon Dash", c:"#E91E63", sq:1, desc:"Tap to float through the gap with the right answer. Wrong gaps and crashes pop a balloon. 3 balloons, and it speeds up as you go!"},
   snack:{icon:"🧀", name:"Squeaks' Snack Attack", c:"#F9A825", sq:1, desc:"Feed your pet its favourite food: drag the right answer into its mouth and watch its cheeks fill up. Wrong answers get spat out! 3 lives."},
   launch:{icon:"🚀", name:"Squeaks' Ludicrous Launch", c:"#3A62B4", sq:1, desc:"Every right answer upgrades your pet's ride, each sillier than the last: a cheese cannon, a runaway shopping trolley, a T. rex, a helicopter flown by a pigeon… all the way to the Moon. 3 wobbles and you crash-land."},
   catch:{icon:"🧺", name:"Cheese Catch", c:"#E0A100", sq:1, desc:"Cheese falls with key terms on it. Move Squeaks under the one that matches the definition, and dodge the traps. It speeds up!"},
@@ -4724,7 +4730,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=66046ce822"); add("extras.js?v=37bd6d602f", true); }
+  add("content-extra.js?v=66046ce822"); add("extras.js?v=6587072a5c", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }

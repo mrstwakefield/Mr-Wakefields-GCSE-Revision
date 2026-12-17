@@ -102,6 +102,7 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
     const step = () => s.page.evaluate(() => {
       document.querySelectorAll(".overlay").forEach(o => o.remove());
       const n = document.querySelector("#sqNext"); if (n) { n.click(); return; }
+      if (sq.kind === "dash") { dsFlap(); if (sq.ds && sq.ds.t > 2) document.querySelector("#arcQuit").click(); return; }   // float about for a moment, then end it
       if (sq.kind === "catch") { catchMove((sq.c.correct + 1) % 3); return; }   // miss on purpose: one life, so the game ends
       if (sq.kind === "hide" && sq.hd.phase === "peek") { const b = document.querySelector("[data-hd]:not(:disabled)"); if (b) b.click(); return; }
       const os = [...document.querySelectorAll("#arcArea [data-sq]:not(:disabled)")]; if (!os.length) return;
@@ -110,7 +111,7 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
         : sq.kind === "post" ? os[sq.items[sq.i].correct] : os.find(o => +o.dataset.sq === sq.cur.correct);
       (pick || os[0]).click(); });
     const bad = [];
-    for (const k of ["post", "cafe", "askno", "sleep", "hide", "heist", "catch", "snack", "launch", "gaunt"]) {
+    for (const k of ["post", "cafe", "askno", "sleep", "hide", "heist", "catch", "snack", "launch", "gaunt", "dash"]) {
       await s.page.evaluate(k => startArc(k), k);
       if (k === "heist") await s.page.evaluate(() => { sq.h.end = Date.now() + 6000; });
       if (k === "catch") await s.page.evaluate(() => { document.querySelector("#sqNext").click(); sq.c.lives = 1; });
@@ -119,7 +120,7 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
       }
       if (await s.page.evaluate(() => arc.phase) !== "sqdone") bad.push(k + " didn't finish");
     }
-    const r = noErrors(s.errors) || (listed === "maze,post,cafe,askno,catch,snack,launch,heist,sleep,hide" ? "" : "Squeaks Arcade lists " + listed) || bad.join(", ");
+    const r = noErrors(s.errors) || (listed === "maze,post,cafe,askno,catch,dash,snack,launch,heist,sleep,hide" ? "" : "Squeaks Arcade lists " + listed) || bad.join(", ");
     await s.ctx.close(); return r;
   });
   await check("Team Battle on the projector", async () => {
