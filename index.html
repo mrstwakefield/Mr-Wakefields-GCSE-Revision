@@ -4048,7 +4048,7 @@ const THEMES = [
   {k:"bookday", name:"📚 World Book Day", note:"Seasonal: answer 10 questions in World Book Day week (early March)", hol:"bookday", lvl:0, sw:["#FBF6EA","#2E2416","#8C3B2E"]},
   {k:"rednose", name:"🔴 Red Nose Day", note:"Seasonal: answer 10 questions in Red Nose Day week (March)", hol:"rednose", lvl:0, sw:["#FFF5F5","#2A1414","#E10600"]},
   {k:"mhweek", name:"💚 Mental Health Awareness Week", note:"Seasonal: answer 10 questions in Mental Health Awareness Week (May). Be kind to your brain", hol:"mhweek", lvl:0, sw:["#EEF7F0","#173326","#3FA66B"]},
-  {k:"valentine", name:"💘 Imprinted on You", note:"Seasonal: answer 10 questions between 10 and 14 February. Lorenz's goslings would approve", hol:"valentine", lvl:0, sw:["#FFF0F5","#3A1426","#E0457B"]},
+  {k:"valentine", name:"💘 Heart Racing", note:"Seasonal: answer 10 questions between 10 and 14 February. A racing heart when you see someone you like? That's your sympathetic nervous system", hol:"valentine", lvl:0, sw:["#FFF0F5","#3A1426","#E0457B"]},
   {k:"countdown", name:"⏳ Final Countdown", note:"Year 11: opens two weeks before Paper 1. Calm, no distractions, just the countdown", count:true, year:"y11", lvl:0, sw:["#F4F4F0","#1F2328","#2F6F5E"]},
   {k:"results", name:"🎓 Results Day", note:"Year 11: visit the site on GCSE results day", results:true, year:"y11", lvl:0, sw:["#0F1A3A","#FFF6DA","#F2C14E"]},
   {k:"necker", name:"🎲 Necker Cube", lvl:1, secret:true, hush:true, flag:"necker", sw:["#0C1B2E","#DDEBFF","#5AB0FF"]},
@@ -4985,7 +4985,7 @@ const DEN_THEMES = [
 ];
 /** Visitors who pop in for a chat (the other study pets you're not looking after, plus a few famous animals). */
 const DEN_GUESTS = [
-  {k:"goose", e:"🦆", name:"Lorenz's goose", lines:["Honk! I followed Lorenz everywhere because he was the first thing I saw. Imprinting!","Imprinting only happens in a short critical period after hatching. Honk."]},
+  {k:"goose", e:"🦆", name:"A friendly goose", lines:["Honk! When I come in to land, I judge distance with depth cues. Far-away things look smaller: that's relative size!","Honk! The lake looks like it meets the sky far away. Parallel lines meeting in the distance is linear perspective."]},
   {k:"pigeon", e:"🐦", name:"Skinner's pigeon", lines:["Peck the key, get some grain. That's operant conditioning!","Reward me every time and I learn fast. Reward me now and then and I never stop pecking!"]},
   {k:"dog", e:"🐕", name:"Pavlov's dog", lines:["Ding! Sorry, I drool whenever I hear a bell. Classical conditioning.","The bell was neutral at first. Pair it with food enough times and… *drool*."]},
   {k:"monkey", e:"🐒", name:"Harlow's monkey", lines:["Wire mum had the milk, but I cuddled cloth mum. Comfort matters!","Harlow showed attachment isn't just about food."]},
@@ -5318,7 +5318,7 @@ const DEN_SEASON_GUESTS = {
     {k:"santa", e:"🎅", name:"Santa", night:1, lines:["Ho ho ho! I make a list and check it twice. That's test-retest reliability!","I see you when you're sleeping… for a naturalistic observation, of course. Ho ho ho!","Little and often is the best present you can give your memory. Ho ho ho!","Squeaks has been very good this year. Mostly. Apart from the textbook chewing."]}],
   bonfire:{k:"hedgehog", e:"🦔", name:"Hazel the hedgehog", night:1, lines:["Please check bonfires before you light them: hedgehogs like me love to snooze in the pile!","BANG! Fireworks make my heart race. That's the fight-or-flight response: adrenaline from my sympathetic nervous system.","Remember, remember the 5th of November… memory works best with rehearsal, so say it twice!","Ooh, sparklers! Write your name in the air and you'll see a trail. That's your eyes' persistence of vision."]},
   pancake:{k:"chef", e:"👨‍🍳", name:"Chef Crêpe", lines:["Flip! I've practised so much I don't even think about it now. That's procedural memory!","Smell is strongly linked to memory. The smell of pancakes might bring back a childhood memory!","Tell people these are posh pancakes and they say they taste better. Expectations change perception!","Lemon and sugar or chocolate? Everyone else picked chocolate, so… chocolate. Hello, conformity!"]},
-  easter:{k:"chick", e:"🐣", name:"The Easter chick", lines:["Cheep! I followed the first thing I saw after hatching. Imprinting, just like Lorenz's geese!","Imprinting has to happen soon after hatching. That's called a critical period."]},
+  easter:{k:"chick", e:"🐣", name:"The Easter chick", lines:["Cheep! In Gibson and Walk's visual cliff study, chicks less than a day old never stepped onto the 'deep' side!","No time to learn about drops in a day, so depth perception might be innate. Cheep! 🐣"]},
 };
 const denSeasonGuest = () => { const h=holsNow().find(x=>DEN_SEASON_GUESTS[x.id]); if(!h) return null; const v=DEN_SEASON_GUESTS[h.id]; return Array.isArray(v) ? v[Math.floor(Math.random()*v.length)] : v; };
 const xmasNow = () => holsNow().some(x=>x.id==="christmas");
