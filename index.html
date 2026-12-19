@@ -721,7 +721,7 @@ body[data-starter="2"] #tab-pet{animation:stPulse 1.4s ease-in-out infinite;bord
 .esc-hint{margin:10px 0 0;font-size:14px;color:var(--muted)}
 @media (max-width:560px){.esc-match label{grid-template-columns:1fr}.esc-door{width:36px;height:36px;font-size:20px}}
 @media (prefers-reduced-motion:reduce){.esc-door.now{animation:none}}
-.den-coin{font-weight:700;color:var(--ink)}.den-box h3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.den-close{margin-left:auto;padding:5px 12px;font-size:13px}
+.den-coin{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;padding:2px 4px;border-radius:8px;cursor:pointer}.den-coin:hover{background:var(--soft,rgba(0,0,0,.06))}.sb-flip{display:block;margin:4px auto;background:none;border:0;padding:0;cursor:pointer;perspective:800px;width:min(240px,70vw);aspect-ratio:1}.sb-in{position:relative;display:block;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}.sb-flip.flipped .sb-in{transform:rotateY(180deg)}.sb-in img{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}.sb-b{transform:rotateY(180deg)}@media (prefers-reduced-motion:reduce){.sb-in{transition:none}}.den-box h3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.den-close{margin-left:auto;padding:5px 12px;font-size:13px}
 .den-room{position:relative;height:270px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
 .den-bowl{cursor:pointer}.den-cheese{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:15px;font-style:normal;animation:denTw 1.6s ease-in-out infinite}
 .den-heart{position:absolute;left:calc(35% + var(--i)*14%);top:0;font-size:16px;pointer-events:none;animation:denHeart 1.6s ease-out forwards;animation-delay:calc(var(--i)*.2s);opacity:0}
@@ -3725,6 +3725,63 @@ function floater(text, el, cls=""){
   const f=document.createElement("div"); f.className="floater "+cls; f.textContent=text; f.style.left=x+"px"; f.style.top=(y-10)+"px";
   document.body.appendChild(f); setTimeout(()=>f.remove(),1200);
 }
+/** Squeaks Bucks: a gold coin with an etched portrait of Professor Squeaks (front) and a cheese wedge (back). */
+const SB_COIN = (()=>{
+  const D="#7A560E", L="#FFF4C2";
+  const ring=(r,n,w,len)=>Array.from({length:n},(_,i)=>{ const a=i/n*Math.PI*2, c=Math.cos(a), s=Math.sin(a); return `M${(100+r*c).toFixed(1)} ${(100+r*s).toFixed(1)}L${(100+(r+len)*c).toFixed(1)} ${(100+(r+len)*s).toFixed(1)}`; }).join("");
+  const beads=(r,n,br)=>Array.from({length:n},(_,i)=>{ const a=i/n*Math.PI*2; return `<circle cx="${(100+r*Math.cos(a)).toFixed(1)}" cy="${(100+r*Math.sin(a)).toFixed(1)}" r="${br}"/>`; }).join("");
+  const hatch=(x0,x1,y0,y1,step,slope)=>{ let d=""; for(let x=x0;x<=x1;x+=step) d+=`M${x} ${y0}l${slope} ${y1-y0}`; return d; };
+  const base=(id,top,bottom,art)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs>
+    <radialGradient id="g" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#FFF0A8"/><stop offset=".45" stop-color="#F3C744"/><stop offset=".85" stop-color="#C8921E"/><stop offset="1" stop-color="#9C6A0E"/></radialGradient>
+    <radialGradient id="f" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FCE38A"/><stop offset="1" stop-color="#DDA932"/></radialGradient>
+    <clipPath id="fc"><circle cx="100" cy="100" r="57"/></clipPath>
+    <path id="tt" d="M34 100a66 66 0 0 1 132 0"/><path id="tb" d="M24 100a76 76 0 0 0 152 0"/></defs>
+    <circle cx="100" cy="100" r="99" fill="#8F620C"/><path d="${ring(92,90,0,6.5)}" stroke="#E8B840" stroke-width="1.6"/>
+    <circle cx="100" cy="100" r="91.5" fill="url(#g)"/><circle cx="100" cy="100" r="88" fill="none" stroke="${D}" stroke-width="1.4"/>
+    <circle cx="100" cy="100" r="87" fill="none" stroke="${L}" stroke-width=".7" opacity=".7"/>
+    <g fill="${D}">${beads(84,64,1.1)}</g>
+    <g font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="13" letter-spacing="2.2" text-anchor="middle">
+      <text fill="${L}" opacity=".55" transform="translate(.7 .7)"><textPath href="#tt" startOffset="50%">${top}</textPath></text>
+      <text fill="${D}"><textPath href="#tt" startOffset="50%">${top}</textPath></text>
+      <text fill="${L}" opacity=".55" transform="translate(.7 .7)" font-size="10" letter-spacing="1.6"><textPath href="#tb" startOffset="50%">${bottom}</textPath></text>
+      <text fill="${D}" font-size="10" letter-spacing="1.6"><textPath href="#tb" startOffset="50%">${bottom}</textPath></text></g>
+    <circle cx="100" cy="100" r="58.5" fill="none" stroke="${D}" stroke-width="1.3"/><circle cx="100" cy="100" r="57" fill="url(#f)"/>
+    <g clip-path="url(#fc)">${art}</g>
+    </svg>`;
+  // the etching is drawn twice: a pale line nudged down-right (the polished edge) under the dark cut
+  const etch=g=>`<g fill="none" stroke="${L}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".75" transform="translate(.8 .9)">${g}</g><g fill="none" stroke="${D}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${g}</g>`;
+  const head="M147 113C142 101 127 91 110 89C97 88 85 94 79 104C73 114 75 128 86 136C97 143 120 142 132 133C140 127 147 121 147 113Z";
+  const front = `<clipPath id="hc"><path d="${head}"/></clipPath><clipPath id="gc"><path d="M58 160L78 132Q105 146 133 132L150 160Z"/></clipPath>
+    ${etch(`<path d="M58 160L78 132Q105 146 133 132L150 160"/><path d="M104 140l-7 -6v12zM104 140l7 -6v12z"/><circle cx="104" cy="140" r="1.6"/>
+      <path d="M89 103C78 101 70 90 74 79C78 68 94 68 99 79C102 86 99 95 94 100"/><path d="M89 98C82 96 78 89 80 83C83 76 92 77 94 83"/>
+      <path d="${head}"/>
+      <path d="M85 85L113 74L141 84L113 95Z"/><path d="M95 89V96Q113 102 131 96V88"/><path d="M113 84L141 84V101"/><path d="M139 101l2 8l2 -8"/>
+      <circle cx="126" cy="105" r="8.5"/><path d="M117.5 104L98 101"/><path d="M134 106l4 -1"/>
+      <path d="M138 121q-4 4 -9 2"/><path d="M141 117L166 111M141 119L166 120M140 121L162 129M136 118L156 104"/>
+      <path d="M108 126q-6 6 -2 12M100 120q-4 5 -1 10"/><path d="M119 114q4 3 10 2M121 118q4 2 9 1"/><path d="M79 112l-4 2M77 121l-4 1M80 129l-4 3"/>`)}
+    <path d="M83 93q-4 -6 -2 -12M87 95q-3 -6 -1 -11M91 96q-2 -5 0 -10" stroke="${D}" stroke-width=".7" fill="none" opacity=".7"/>
+    <path d="M88 102q4 6 12 7M92 110q5 4 12 4M96 117q6 3 12 2M100 124q5 2 10 1M86 116q3 6 9 9" stroke="${D}" stroke-width=".7" fill="none" opacity=".6"/>
+    <g fill="${D}" opacity=".7">${[[138,108],[141,106],[136,112],[142,110],[139,114],[133,110],[144,115],[137,117]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".7"/>`).join("")}</g>
+    <circle cx="126" cy="105" r="3.3" fill="${D}"/><circle cx="127.3" cy="103.8" r="1" fill="${L}"/><ellipse cx="146" cy="112" rx="3.2" ry="2.8" fill="${D}"/>
+    <path d="${hatch(70,104,84,144,4,-12)}" stroke="${D}" stroke-width=".7" opacity=".75" clip-path="url(#hc)"/>
+    <path d="${hatch(50,160,130,162,4.5,9)}${hatch(50,160,130,162,4.5,-9)}" stroke="${D}" stroke-width=".6" opacity=".55" clip-path="url(#gc)"/>
+    <path d="${hatch(86,140,74,96,3,4)}" stroke="${D}" stroke-width=".6" opacity=".6" clip-path="url(#bc)"/><clipPath id="bc"><path d="M85 85L113 74L141 84L113 95Z"/></clipPath>`;
+  const back = `<clipPath id="cw"><path d="M60 126L130 76L146 118Z"/></clipPath>
+    ${etch(`<path d="M60 126L130 76L146 118Z"/><path d="M60 126L60 138L146 130L146 118"/><circle cx="104" cy="108" r="6"/><circle cx="125" cy="98" r="4"/><circle cx="88" cy="117" r="3.5"/><circle cx="133" cy="112" r="2.6"/><circle cx="114" cy="122" r="2.4"/><circle cx="85" cy="132" r="2.5"/><circle cx="120" cy="131" r="2.2"/>
+      <path d="M52 150q-14 -30 4 -62M148 150q14 -30 -4 -62"/>${[0,1,2,3,4].map(i=>`<path d="M${52-i*1.5} ${144-i*12}q-8 -2 -10 -9q8 0 10 9M${148+i*1.5} ${144-i*12}q8 -2 10 -9q-8 0 -10 9"/>`).join("")}`)}
+    <path d="${hatch(60,150,118,140,3,-3)}" stroke="${D}" stroke-width=".6" opacity=".6" clip-path="url(#cs)"/><clipPath id="cs"><path d="M60 126L60 138L146 130L146 118Z"/></clipPath>
+    <text x="100" y="72" fill="${D}" font-family="Georgia,serif" font-weight="700" font-size="20" text-anchor="middle">1</text>`;
+  const uri=s=>"data:image/svg+xml,"+encodeURIComponent(s.replace(/\s*\n\s*/g," "));
+  return { front:uri(base("f","★ SQUEAKS BUCKS ★","IN CHEESE WE TRUST",front)), back:uri(base("b","★ ONE SQUEAKS BUCK ★","EARNED BY REVISING",back)) };
+})();
+const SB = '<i class=sbk aria-hidden=true></i>';   // the Squeaks Buck coin, sized to the text around it
+document.head.insertAdjacentHTML("beforeend", `<style>.sbk{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.25em;background:url("${SB_COIN.front}") center/contain no-repeat;font-style:normal}</style>`);
+/** A close look at a Squeaks Buck: tap it to flip between the portrait and the cheese. */
+function sbShow(){
+  denSheet(`${SB} Squeaks Bucks`, `<button class="sb-flip" id="sbFlip" type="button" aria-pressed="false" aria-label="Flip the coin over"><span class="sb-in"><img class="sb-f" src="${SB_COIN.front}" alt="Front: an etching of Professor Squeaks in his mortarboard and glasses, with the words Squeaks Bucks, in cheese we trust"><img class="sb-b" src="${SB_COIN.back}" alt="Back: a wedge of cheese in a laurel wreath, with the words one Squeaks Buck, earned by revising"></span></button>
+    <p class="muted" style="text-align:center;margin:6px 0 0">Every Squeaks Buck is etched with Professor Squeaks' portrait. Tap the coin to flip it.</p><p style="text-align:center;margin:6px 0 0">You have <b>${G.coins||0}</b> to spend on the den.</p>`,
+    el=>{ const b=el.querySelector("#sbFlip"); b.onclick=()=>{ const on=b.classList.toggle("flipped"); b.setAttribute("aria-pressed", on); }; });
+}
 function toast(icon,title,sub="",force=false){
   if(!force && (G.calm || (typeof focusOn==="function" && focusOn()))) return;   // focus mode and calm mode pause pop-ups
   const w=$("#toasts"), t=document.createElement("div"); t.className="toast"; t.setAttribute("role","status");
@@ -3923,7 +3980,7 @@ const BADGES = [
   ["l100","⛲","Dedicated Wakefield Stan","Reach level 100, the very top",()=>lvlFor(G.xp)>=100],
   // ---- secret badges: the last item is the cryptic hint shown while locked ----
   ["gold1","✨","Lucky find","Get a golden card right",()=>G.st.gold>=1, "Not all cards are created equal…"],
-  ["gold10","💰","Treasure hunter","Get 10 golden cards right",()=>G.st.gold>=10, "…and some people collect them"],
+  ["gold10","<i class=sbk aria-hidden=true></i>","Treasure hunter","Get 10 golden cards right",()=>G.st.gold>=10, "…and some people collect them"],
   ["weekend","🛋️","Weekend warrior","Revise on a Saturday or Sunday",()=>[0,6].includes(new Date().getDay()) && G.st.cards>0, "Saturday? Sunday? Still here."],
   ["lark","🐦","Early bird","Revise before 7am",()=>new Date().getHours()<7 && G.st.cards>0, "The early bird catches the… mark scheme"],
   ["miller","🧠","Miller's magic number","End a run of correct answers at exactly 7",()=>!!G.flags.miller, "7 ± 2"],
@@ -5281,7 +5338,7 @@ function petBorn(){ if(!G.born){ const ds=Object.keys(G.hist||{}).filter(d=>G.hi
 function petBday(){ const b=petBorn(), t=today(); if(t.slice(0,4)<=b.slice(0,4)) return 0; let md=b.slice(5); const y=+t.slice(0,4);
   if(md==="02-29" && !(y%4===0 && (y%100!==0 || y%400===0))) md="02-28"; return t.slice(5)===md ? y-(+b.slice(0,4)) : 0; }
 function bdayCheck(){ const n=petBday(); if(!n || TEACHER || G.bdayGot===today()) return; G.bdayGot=today(); addCoins(50); addXP(100,false); save(); track("pet_birthday", n);
-  setTimeout(()=>{ toast("🎂", `Happy birthday, ${petShort()}!`, `You've been revising together for ${n} year${n>1?"s":""}. Here's 💰 50 coins and 100 XP as a present.`); confetti(220); sfx("lvl"); }, 900); }
+  setTimeout(()=>{ toast("🎂", `Happy birthday, ${petShort()}!`, `You've been revising together for ${n} year${n>1?"s":""}. Here's <i class=sbk aria-hidden=true></i> 50 Squeaks Bucks and 100 XP as a present.`); confetti(220); sfx("lvl"); }, 900); }
 const partyHatSVG = (x,y) => `<g class="pet-acc" transform="translate(${x} ${y-2})"><path d="M-13 0 L0 -30 L13 0 Z" fill="#7B5BE0"/><path d="M-8.6 -10 H8.6 M-4.3 -20 H4.3" stroke="#FFD23F" stroke-width="3"/><circle cy="-31" r="4.2" fill="#FF4FA3"/><path d="M-14 0 H14" stroke="#FFD23F" stroke-width="3.4" stroke-linecap="round"/></g>`;
 
 /* ---- Streak garden: a flower in the window box for each day you've revised this week ---- */
@@ -5337,7 +5394,7 @@ function denSleigh(){
   room.appendChild(el); sfx("jingle");
   el.onclick=e=>{ e.stopPropagation(); if(el.dataset.w) return; el.dataset.w=1; sfx("jingle");
     const say=document.createElement("span"); say.className="den-say sl-say"; say.textContent="🎅 Ho ho ho! Keep up the revision!"; el.appendChild(say);
-    if(G.sleighD!==today()){ G.sleighD=today(); G.st.sleighs=(G.st.sleighs||0)+1; addCoins(5); save(); toast("🎅","Santa waved back!","Ho ho ho! +5 coins for the den. Santa flies past again tomorrow.",true); } track("den_sleigh",""); };
+    if(G.sleighD!==today()){ G.sleighD=today(); G.st.sleighs=(G.st.sleighs||0)+1; addCoins(5); save(); toast("🎅","Santa waved back!","Ho ho ho! +5 Squeaks Bucks for the den. Santa flies past again tomorrow.",true); } track("den_sleigh",""); };
   setTimeout(()=>el.remove(), reduced()?6000:9500); }
 
 /* ---- Study buddy: Squeaks pops up to cheer a run of right answers ---- */
@@ -5398,7 +5455,7 @@ function denPrizeCheck(){ if(TEACHER) return; const den=denInit(), got=[];
 const denSetDone = st => st.items.every(id=>denInit().own.includes(id));
 function denSetCheck(){ const den=denInit(); den.sets=den.sets||{};
   DEN_SETS.forEach(st=>{ if(den.sets[st.k] || !denSetDone(st)) return; den.sets[st.k]=1; addCoins(DEN_SET_COINS); save(); track("den_set", st.k);
-    setTimeout(()=>{ toast(st.ic,`Set complete: ${st.name}!`,`+${DEN_SET_COINS} coins for collecting the whole set.`); confetti(120); sfx("gold"); }, 500); }); }
+    setTimeout(()=>{ toast(st.ic,`Set complete: ${st.name}!`,`+${DEN_SET_COINS} Squeaks Bucks for collecting the whole set.`); confetti(120); sfx("gold"); }, 500); }); }
 
 function denHTML(){
   denPrizeCheck();
@@ -5407,7 +5464,7 @@ function denHTML(){
   const dark=w.tm==="night"||w.tm==="evening", webs=!denDusty() ? 0 : missedYesterday() ? 2 : 1;
   const slot=s=>{ const it=item(s); return `<button class="den-slot ds-${s} ${it?"has":""} ${it&&denLit(it.id,dark)?"lit":""}${it&&it.id==="lamp"&&denLampSet()&&!denLampSet().on?" lamp-off":""}" data-den="${s}" ${it?`data-item="${it.id}"`:""} aria-label="${DEN_SLOTS[s]}: ${it?esc(it.name)+". Tap for a fact, or to change it":"empty, tap to decorate"}">${it?denItemHTML(it):'<span class="den-plus">＋</span>'}</button>`; };
   const nSets=DEN_SETS.filter(denSetDone).length, nGuests=(den.guests||[]).length;
-  return `<div class="box den-box"><h3 style="margin:0 0 8px">🏠 ${esc(G.pet.name)}'${/s$/i.test(G.pet.name)?"":"s"} den <small><span class="den-coin">💰 <b id="denCoins">${G.coins}</b> coins</span>${faceBtn(3)} · tap ＋ to decorate, or tap anything for a fact</small><button class="btn ghost den-close" id="denClose">✕ Leave the den</button></h3>
+  return `<div class="box den-box"><h3 style="margin:0 0 8px">🏠 ${esc(G.pet.name)}'${/s$/i.test(G.pet.name)?"":"s"} den <small><button class="den-coin" id="denCoinBtn" type="button" title="Look at a Squeaks Buck"><i class=sbk aria-hidden=true></i> <b id="denCoins">${G.coins}</b> Squeaks Bucks</button>${faceBtn(3)} · tap ＋ to decorate, or tap anything for a fact</small><button class="btn ghost den-close" id="denClose">✕ Leave the den</button></h3>
     <div class="den-room rt-${rt||"classic"} tm-${w.tm} ${Object.values(den.place).includes("lamp")&&denLit("lamp",dark)?"lamp-on":""} ${denDusty()?"dusty":"happy"} ${denWater()?"den-water":""} ${petKind()==="sheep"||denStable()?"den-farm":""} ${denApe()?"den-jungle":""}">${gradRecent()?`<div class="den-grad">🎓 Class of ${esc(gradYear())} · Moving on! 🎓</div>`:""}
       <div class="den-wall"></div><div class="den-floor"></div>${denApe()?`<span class="den-tree den-fit" data-fact="tree">${JUNGLE_TREE}<i class="den-tree-hook"></i></span>`:""}${denWater()?`<span class="den-weed" style="left:3%" aria-hidden="true">🌿</span><span class="den-weed" style="left:27%;animation-delay:-1.3s" aria-hidden="true">🌿</span><span class="den-weed" style="right:30%;animation-delay:-.6s" aria-hidden="true">🌿</span><span class="den-shell" data-fact="shell">🐚</span><i class="den-bubbles" aria-hidden="true"></i>`:""}${petKind()==="sheep"||denStable()?`<i class="den-straw" aria-hidden="true"></i>`:""}
       <div class="den-window" style="--sky:${w.sky}"><span>${w.out}</span>${w.snow?'<i class="den-snow"></i>':""}${w.stars?'<i class="den-wstars"></i>':""}${denWeatherHTML(w)}</div>
@@ -5424,7 +5481,7 @@ function denHTML(){
     <div class="den-tools">${(()=>{ const sp=denSpecial(); return sp && !TEACHER ? `<button class="btn ghost den-spec" id="denSpec">🏷️ Half price this week: ${esc(sp.name.replace(/^Poster: /,""))} <s>${sp.price}</s> <b>${denPrice(sp)}</b></button>` : ""; })()}<button class="btn ghost" id="denStyle">🎨 Room style</button><button class="btn ghost" id="denSetsB">📦 Sets ${nSets}/${DEN_SETS.length}</button><button class="btn ghost" id="denSnap">📸 Photo</button>${tricksKnown().length?`<button class="btn ghost" id="denTricksB" aria-expanded="false">🎓 Tricks ${tricksKnown().length}</button>`:""}<span class="den-tummy" id="denTummy"></span></div>
     <div class="trick-row den-tricks" id="denTricks" hidden>${tricksKnown().map(t=>`<button class="trick-b" data-dtrick="${t[1]}">${t[3]} ${esc(t[2])}</button>`).join("")}</div>
     ${G.acc&&G.acc.own.length?`<div class="acc-pick den-acc"><b>👕 Dress ${esc(G.pet.name)}</b> ${accButtons()}</div>`:""}
-    <p class="muted" style="font-size:13px;margin:8px 0 0">💰 Earn coins: 1 for each right answer (up to 60 a day), 10 for hitting your daily goal, 25 for beating a boss, 30 for escaping the weekly escape room, ${DEN_SET_COINS} for completing a room set, and some mystery boxes.${wheelPlaced()?` 🎡 The wheel turns while you answer questions: 20 minutes in a row earns 5 minutes of double XP on flashcards (${Math.floor(((G.wheel||{}).run||0)/60)}/20 min so far).`:` Tip: buy the 🎡 exercise wheel for the corner. 20 minutes of revision in a row earns double XP!`}${nGuests?` 👋 Visitors so far: ${nGuests}.`:""}</p></div>`;
+    <p class="muted" style="font-size:13px;margin:8px 0 0"><i class=sbk aria-hidden=true></i> Earn Squeaks Bucks: 1 for each right answer (up to 60 a day), 10 for hitting your daily goal, 25 for beating a boss, 30 for escaping the weekly escape room, ${DEN_SET_COINS} for completing a room set, and some mystery boxes.${wheelPlaced()?` 🎡 The wheel turns while you answer questions: 20 minutes in a row earns 5 minutes of double XP on flashcards (${Math.floor(((G.wheel||{}).run||0)/60)}/20 min so far).`:` Tip: buy the 🎡 exercise wheel for the corner. 20 minutes of revision in a row earns double XP!`}${nGuests?` 👋 Visitors so far: ${nGuests}.`:""}</p></div>`;
 }
 /** A shop sheet (slot items, room styles or sets). */
 function denSheet(title, body, onWire){
@@ -5435,26 +5492,26 @@ function denSheet(title, body, onWire){
 function denOpen(slot){
   const den=denInit(), kind=slotKind(slot), items=DEN_ITEMS.filter(x=>(x.slot===kind || (/^floor/.test(kind) && /^floor/.test(x.slot))) && (!x.prize || den.own.includes(x.id) || x.rare)), cur=den.place[slot];
   const body=`<div class="den-shop">${items.map(it=>{ const own=den.own.includes(it.id), on=cur===it.id, taken=Object.entries(den.place).some(([s,v])=>v===it.id && s!==slot), locked=it.prize && !own;
-      return `<button class="den-item ${on?"on":""} ${locked?"locked":""}" data-buy="${it.id}" ${locked || (!own && G.coins<denPrice(it))?"disabled":""}><span class="di-art">${denItemHTML(it)}</span><b>${esc(it.name.replace(/^Poster: /,""))}</b><small>${on?"✓ In place":own?(taken?"Move here":"Place it"):locked?"🔒 "+esc(it.rare||"Prize"):denPrice(it)<it.price?`🏷️ <s>${it.price}</s> <b>${denPrice(it)}</b> this week`:`💰 ${it.price}`}${it.prize&&own&&!on?" · ⭐ prize":""}</small></button>`; }).join("")}</div>`;
-  denSheet(`${esc(DEN_SLOTS[slot])} <small class="muted">💰 ${G.coins} coins</small>`, body, (el, close)=>{
+      return `<button class="den-item ${on?"on":""} ${locked?"locked":""}" data-buy="${it.id}" ${locked || (!own && G.coins<denPrice(it))?"disabled":""}><span class="di-art">${denItemHTML(it)}</span><b>${esc(it.name.replace(/^Poster: /,""))}</b><small>${on?"✓ In place":own?(taken?"Move here":"Place it"):locked?"🔒 "+esc(it.rare||"Prize"):denPrice(it)<it.price?`🏷️ <s>${it.price}</s> <b>${denPrice(it)}</b> this week`:`<i class=sbk aria-hidden=true></i> ${it.price}`}${it.prize&&own&&!on?" · ⭐ prize":""}</small></button>`; }).join("")}</div>`;
+  denSheet(`${esc(DEN_SLOTS[slot])} <small class="muted"><i class=sbk aria-hidden=true></i> ${G.coins} Squeaks Bucks</small>`, body, (el, close)=>{
     if(cur){ const b=document.createElement("button"); b.className="btn ghost"; b.id="denClear"; b.textContent="Take it away"; el.querySelector("#denFoot").prepend(b); b.onclick=()=>{ delete den.place[slot]; save(); close(); }; }
     el.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{ const it=DEN_ITEMS.find(x=>x.id===b.dataset.buy);
       if(!den.own.includes(it.id)){ const pr=denPrice(it); if(it.prize || G.coins<pr) return; G.coins-=pr; den.own.push(it.id); sfx("badge"); track("den_buy", it.id);
         if(den.wish && den.wish.id===it.id && !den.wish.got){ den.wish.got=today(); addCoins(DEN_WISH_BONUS); track("den_wish", it.id);
-          setTimeout(()=>{ toast("💕",`${petShort()} is so happy!`,`You got the thing on the wishlist. +${DEN_WISH_BONUS} bonus coins!`,true); try{ confetti(90); }catch(e){} const pe=document.querySelector(".den-room .den-pet"); if(pe) denSay(pe, "💕 Thank you, thank you!"); }, 500); }
+          setTimeout(()=>{ toast("💕",`${petShort()} is so happy!`,`You got the thing on the wishlist. +${DEN_WISH_BONUS} bonus Squeaks Bucks!`,true); try{ confetti(90); }catch(e){} const pe=document.querySelector(".den-room .den-pet"); if(pe) denSay(pe, "💕 Thank you, thank you!"); }, 500); }
         else toast("🏠",`${it.name} bought!`,`It's in ${G.pet.name}'${/s$/i.test(G.pet.name)?"":"s"} den now.`,true); }
       Object.keys(den.place).forEach(s=>{ if(den.place[s]===it.id) delete den.place[s]; }); den.place[slot]=it.id; save(); denSetCheck(); close(); }); });
 }
 function denStyleOpen(){ const den=denInit(); den.rts=den.rts||[""];
   const body=`<p class="muted" style="margin:0 0 6px;font-size:14px">🏆 Mastery rooms unlock free when you get gold stars (★★★) in that topic.</p><div class="den-shop">${DEN_THEMES.filter(t=>!t.gold||taught(t.gold)).map(t=>{ const locked=t.gold && !den.rts.includes(t.k), own=!locked && (!t.price||den.rts.includes(t.k)), on=(den.rt||"")===t.k;
-    return `<button class="den-item ${on?"on":""} ${locked?"locked":""}" data-rt="${t.k}" ${locked || (!own && G.coins<t.price)?"disabled":""}><span class="den-sw rt-${t.k||"classic"}"><i class="w"></i><i class="f"></i></span><b>${esc(t.name)}</b><small>${on?"✓ In use":locked?`🔒 ★★★ in ${esc(TMAP[t.gold].name)}`:own?"Use this":`💰 ${t.price}`}</small></button>`; }).join("")}</div>`;
-  denSheet(`🎨 Room style <small class="muted">💰 ${G.coins} coins</small>`, body, (el, close)=>{
+    return `<button class="den-item ${on?"on":""} ${locked?"locked":""}" data-rt="${t.k}" ${locked || (!own && G.coins<t.price)?"disabled":""}><span class="den-sw rt-${t.k||"classic"}"><i class="w"></i><i class="f"></i></span><b>${esc(t.name)}</b><small>${on?"✓ In use":locked?`🔒 ★★★ in ${esc(TMAP[t.gold].name)}`:own?"Use this":`<i class=sbk aria-hidden=true></i> ${t.price}`}</small></button>`; }).join("")}</div>`;
+  denSheet(`🎨 Room style <small class="muted"><i class=sbk aria-hidden=true></i> ${G.coins} Squeaks Bucks</small>`, body, (el, close)=>{
     el.querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>{ const t=DEN_THEMES.find(x=>x.k===b.dataset.rt); if(t.gold && !den.rts.includes(t.k)) return;
       if(t.price && !den.rts.includes(t.k)){ if(G.coins<t.price) return; G.coins-=t.price; den.rts.push(t.k); sfx("badge"); track("den_style", t.k); toast("🎨",`${t.name} bought!`,`${G.pet.name}'s den has a new look.`,true); }
       den.rt=t.k; save(); close(); }); });
 }
 function denSetsOpen(){ const den=denInit(), nm=id=>(DEN_ITEMS.find(x=>x.id===id)||{}).name||id;
-  const body=`<p class="muted" style="margin:0 0 10px;font-size:14px">Collect every item in a set (it doesn't need to be on show) for a bonus of 💰 ${DEN_SET_COINS}.</p><div class="den-sets">${DEN_SETS.map(st=>{ const n=st.items.filter(id=>den.own.includes(id)).length, done=n===st.items.length;
+  const body=`<p class="muted" style="margin:0 0 10px;font-size:14px">Collect every item in a set (it doesn't need to be on show) for a bonus of <i class=sbk aria-hidden=true></i> ${DEN_SET_COINS}.</p><div class="den-sets">${DEN_SETS.map(st=>{ const n=st.items.filter(id=>den.own.includes(id)).length, done=n===st.items.length;
     return `<div class="den-set ${done?"done":""}"><b>${st.ic} ${esc(st.name)} <small>${done?"✓ Complete":`${n}/${st.items.length}`}</small></b><span>${st.items.map(id=>`<i class="${den.own.includes(id)?"got":""}">${den.own.includes(id)?"✓":"○"} ${esc(nm(id).replace(/^Poster: /,""))}</i>`).join("")}</span></div>`; }).join("")}</div>`;
   denSheet("📦 Room sets", body);
 }
@@ -5724,12 +5781,12 @@ function denWish(){ const den=denInit(); let w=den.wish;
 function denWishHTML(){ if(TEACHER) return ""; const w=denWish(), it=w && DEN_ITEMS.find(x=>x.id===w.id); if(!it) return "";
   if(w.got) return `<div class="den-wish got"><span class="dw-art">${denItemHTML(it)}</span><div class="dw-txt"><b>💕 ${esc(petShort())}: "I love ${esc(denAName(it))}! Thank you!"</b><small>There'll be a new wish tomorrow.</small></div></div>`;
   const pr=denPrice(it), have=Math.min(G.coins,pr), can=G.coins>=pr;
-  return `<div class="den-wish"><span class="dw-art">${denItemHTML(it)}</span><div class="dw-txt"><b>${esc(petShort())}: "I'd really like ${esc(denAName(it))}! 🥺"</b><span class="dw-bar" role="progressbar" aria-label="Coins saved towards the wish" aria-valuemin="0" aria-valuemax="${pr}" aria-valuenow="${have}"><i style="width:${Math.round(have/pr*100)}%"></i></span><small>💰 ${have} / ${pr}${pr<it.price?" (half price this week!)":""} · ${can?"You can get it now!":`${pr-G.coins} to go`} · +${DEN_WISH_BONUS} bonus coins when you do</small></div><button class="btn ${can?"":"ghost"}" id="denWishGo">${can?"Get it":"See it"}</button></div>`; }
+  return `<div class="den-wish"><span class="dw-art">${denItemHTML(it)}</span><div class="dw-txt"><b>${esc(petShort())}: "I'd really like ${esc(denAName(it))}! 🥺"</b><span class="dw-bar" role="progressbar" aria-label="Squeaks Bucks saved towards the wish" aria-valuemin="0" aria-valuemax="${pr}" aria-valuenow="${have}"><i style="width:${Math.round(have/pr*100)}%"></i></span><small><i class=sbk aria-hidden=true></i> ${have} / ${pr}${pr<it.price?" (half price this week!)":""} · ${can?"You can get it now!":`${pr-G.coins} to go`} · +${DEN_WISH_BONUS} bonus Squeaks Bucks when you do</small></div><button class="btn ${can?"":"ghost"}" id="denWishGo">${can?"Get it":"See it"}</button></div>`; }
 
 /* ---- Visitors sometimes ask you a quick question, for a few coins ---- */
 const DEN_VQ_MAX = 5, DEN_VQ_COINS = 3;
 const denVQLeft = () => { if(TEACHER) return 0; const v=denInit().vq; return DEN_VQ_MAX-(v && v.d===today() ? v.n : 0); };
-const denVQBtn = () => denVQLeft()>0 ? `<i class="dv-q" data-vq="1">❓ Quiz me (+${DEN_VQ_COINS} coins)</i>` : "";
+const denVQBtn = () => denVQLeft()>0 ? `<i class="dv-q" data-vq="1">❓ Quiz me (+${DEN_VQ_COINS} Squeaks Bucks)</i>` : "";
 function denGuestQuiz(gk){ if(denVQLeft()<=0) return;
   const g=denGuestPool().concat(DEN_GUESTS, Object.values(DEN_SEASON_GUESTS).flat()).find(x=>x.k===gk), ok=unlockedNow();
   const pool=DATA.filter(d=>d.id<5000 && d.t!=="Exam skills" && taught(d.t) && ok(d) && !heldItem(d.t, d.q+" "+d.a) && d.q.length<=160 && d.a.length<=90); if(!pool.length) return;
@@ -5740,7 +5797,7 @@ function denGuestQuiz(gk){ if(denVQLeft()<=0) return;
     el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ if(el.dataset.done) return; el.dataset.done="1"; const right=+b.dataset.o===mc.correct;
       el.querySelectorAll("[data-o]").forEach(x=>{ x.disabled=true; if(+x.dataset.o===mc.correct) x.classList.add("dvq-right"); }); if(!right) b.classList.add("dvq-wrong");
       const r=el.querySelector(".dvq-r");
-      if(right){ addCoins(DEN_VQ_COINS); sfx("ok"); r.textContent=`✅ Right! +${DEN_VQ_COINS} coins.`; }
+      if(right){ addCoins(DEN_VQ_COINS); sfx("ok"); r.textContent=`✅ Right! +${DEN_VQ_COINS} Squeaks Bucks.`; }
       else { sfx("no"); try{ srsWrong(d.id, false); }catch(e){} r.textContent="❌ Not quite. That one will come back in your due cards so you can try it again."; }
       save(); track("den_quiz", right?"right":"wrong"); }); }); }
 
@@ -5767,7 +5824,7 @@ function denRecentHTML(){ const t=TMAP[denRecentKey()]; return t ? `<span class=
 function denBoardOpen(){ const den=denInit(), h=G.hist||{}, days=Object.keys(h).filter(d=>h[d]>0).length, nb=BADGES.filter(b=>G.badges[b[0]]).length;
   const perf=Object.keys(G.daily||{}).sort().find(d=>{ const x=G.daily[d]; return x && x.done && x.score>=10; });
   const notes=[["🔥","Best streak",`${G.best||0} day${G.best===1?"":"s"}`],["📅","Days revised",days],["🗓️","Spaced weeks (4+ days)",spacedWeeks()],["⭐","Level",lvlFor(G.xp)],["🏅","Badges",`${nb} of ${BADGES.length}`],
-    ["💯","First perfect Daily 10", perf?niceDate(perf):"Not yet!"],["🧀","Treats given",(G.st&&G.st.feeds)||0],["👋","Visitors met",(den.guests||[]).length],["💰","Coins earned",(G.st&&G.st.coinsEver)||0],["🎂","Revising together since",niceDate(petBorn())]];
+    ["💯","First perfect Daily 10", perf?niceDate(perf):"Not yet!"],["🧀","Treats given",(G.st&&G.st.feeds)||0],["👋","Visitors met",(den.guests||[]).length],["<i class=sbk aria-hidden=true></i>","Squeaks Bucks earned",(G.st&&G.st.coinsEver)||0],["🎂","Revising together since",niceDate(petBorn())]];
   const cols=["#FFF3A6","#C9F2D9","#FFD6E0","#CFE6FF","#FFE1B8"];
   denSheet("📌 Noticeboard", `<div class="den-board">${notes.map((n,i)=>`<div class="db-note" style="--bg:${cols[i%5]};--r:${[-2,1.5,-1,2,-1.5,1][i%6]}deg"><i class="db-pin" aria-hidden="true"></i><span aria-hidden="true">${n[0]}</span><b>${esc(String(n[2]))}</b><small>${esc(n[1])}</small></div>`).join("")}</div>`);
   track("den_board",""); }
@@ -5803,7 +5860,7 @@ function denWire(){
     if(DEN_OPEN && !box){ document.querySelector(".pet-box").insertAdjacentHTML("afterend", denHTML()); denWire(); document.querySelector(".den-box").scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); setTimeout(()=>{ if(DEN_OPEN && Math.random()<.5) denGuestVisit(); }, 4000);
       if(xmasNow() && G.sleighSeen!==today()){ G.sleighSeen=today(); setTimeout(()=>{ if(DEN_OPEN) denSleigh(); }, 2500); } }
     else if(!DEN_OPEN && box) box.remove(); go.textContent=DEN_OPEN?"🏠 Close the den":"🏠 Visit the den"; };
-  const cl=$("#denClose"); if(cl) cl.onclick=()=>{ DEN_OPEN=false; const box=document.querySelector(".den-box"); if(box) box.remove(); const g=$("#denGo"); if(g){ g.textContent="🏠 Visit the den"; g.scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); } };
+  const cbn=$("#denCoinBtn"); if(cbn) cbn.onclick=sbShow; const cl=$("#denClose"); if(cl) cl.onclick=()=>{ DEN_OPEN=false; const box=document.querySelector(".den-box"); if(box) box.remove(); const g=$("#denGo"); if(g){ g.textContent="🏠 Visit the den"; g.scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); } };
 }
 
 
@@ -5836,7 +5893,7 @@ function crackerCheck(ok){
   const t=today(); if(!G.crk || G.crk.d!==t) G.crk={d:t, n:0};
   if(G.crk.n>=3 || Math.random()>.05) return;   // about 1 right answer in 20, up to 3 crackers a day
   G.crk.n++; const j=CRACKERS[Math.floor(Math.random()*CRACKERS.length)]; addCoins(5);
-  setTimeout(()=>toast("🎉", "Cracker! "+j[0], j[1]+" (+5 coins)"), 700);
+  setTimeout(()=>toast("🎉", "Cracker! "+j[0], j[1]+" (+5 Squeaks Bucks)"), 700);
 }
 
 /* ---- Advent calendar: 24 doors, 1–24 December. Each door opens after 10 answers that day. ---- */
@@ -5861,7 +5918,7 @@ function advCan(day){ const s=advState(); if(!advOn() || s.o[day] || day>advDay(
 function advPrizeText(p){
   if(p.den){ const it=DEN_ITEMS.find(x=>x.id===p.den); return {ic:it.e||"🎄", h:it.name+" for the den", s:`It's in ${G.pet.name}'s den now (Squeaks tab → Visit the den).`}; }
   if(p.acc){ const a=ACCS.find(x=>x[0]===p.acc); return {ic:p.acc==="antlers"?"🦌":"🧶", h:a[1]+" for "+G.pet.name, s:"They're wearing it now. Change it on the Squeaks tab."}; }
-  if(p.coins) return {ic:"💰", h:`+${p.coins} coins`, s:"Spend them on the den."};
+  if(p.coins) return {ic:"<i class=sbk aria-hidden=true></i>", h:`+${p.coins} Squeaks Bucks`, s:"Spend them on the den."};
   if(p.xp) return {ic:"✨", h:`+${p.xp} XP`, s:"A little festive boost."};
   if(p.fact!==undefined) return {ic:"💡", h:"Revision tip", s:ADV_FACTS[p.fact]};
   const j=CRACKERS[p.joke*5 % CRACKERS.length]; return {ic:"🎉", h:j[0], s:j[1]};
@@ -5930,12 +5987,12 @@ function pmCheck(){ const k=pmK(); if(!k || TEACHER) return; const s=pmState(); 
   const [cur,need]=PM_DAYS[k-1].f(); if(cur<need) return;
   s.done[k]=1; addCoins(25); addXP(30,false); save(); const all=Object.keys(s.done).length;
   if(all===12) addCoins(100);
-  setTimeout(()=>{ toast("🎶", `${PM_ORD[k-1]} day of Psychmas: done!`, all===12 ? "All 12 days! +100 bonus coins. Merry Christmas! 🎄" : `+25 coins and +30 XP. ${all} of 12 so far.`); confetti(all===12?260:110); sfx("badge"); renderPlan(); }, 800);
+  setTimeout(()=>{ toast("🎶", `${PM_ORD[k-1]} day of Psychmas: done!`, all===12 ? "All 12 days! +100 bonus Squeaks Bucks. Merry Christmas! 🎄" : `+25 Squeaks Bucks and +30 XP. ${all} of 12 so far.`); confetti(all===12?260:110); sfx("badge"); renderPlan(); }, 800);
 }
 function pmCardHTML(){
   const k=pmK(); if(!k) return ""; const s=pmState(), done=!!s.done[k], [cur,need]=PM_DAYS[k-1].f();
   const row=PM_DAYS.map((_,i)=>`<i class="${s.done[i+1]?"on":i+1===k?"now":""}">${s.done[i+1]?"⭐":i+1<k?"·":""}</i>`).join("");
-  return `<div class="nudge-card nc-pm"><span class="nc-ic">🎶</span><span><b>On the ${PM_ORD[k-1]} day of Psychmas…</b><small>${done?"✅ ":""}${esc(PM_DAYS[k-1].t)}${done?"":` (${cur}/${need})`} · +25 coins</small><span class="pm-row" aria-label="${Object.keys(s.done).length} of 12 days done">${row}</span></span></div>`;
+  return `<div class="nudge-card nc-pm"><span class="nc-ic">🎶</span><span><b>On the ${PM_ORD[k-1]} day of Psychmas…</b><small>${done?"✅ ":""}${esc(PM_DAYS[k-1].t)}${done?"":` (${cur}/${need})`} · +25 Squeaks Bucks</small><span class="pm-row" aria-label="${Object.keys(s.done).length} of 12 days done">${row}</span></span></div>`;
 }
 
 /* ---- Santa's Sleigh (December only): drop each present down the chimney with the right answer ---- */
@@ -6016,8 +6073,8 @@ function eggPlace(){
 function eggFind(k, el){ const s=eggState(); if(s.f.includes(k)) return; s.f.push(k); addCoins(5); sfx("badge"); track("egg", k);
   if(el){ el.classList.add("got"); setTimeout(()=>el.remove(), 500); }
   if(s.f.length===EGG_SPOTS.length){ const den=denInit(); if(!den.own.includes("goldnest")) den.own.push("goldnest"); if(!den.place.floorL) den.place.floorL="goldnest"; addCoins(100); addXP(50,false); confetti(240);
-    toast("🐣","You found all 10 eggs!",`+100 coins, +50 XP and a nest of golden eggs for ${G.pet.name}'s den.`); }
-  else toast("🥚",`Egg ${s.f.length} of ${EGG_SPOTS.length} found! +5 coins`, s.f.length>=7 ? `Still hiding: ${EGG_SPOTS.filter(x=>!s.f.includes(x.k)).map(x=>x.hint).join(", ")}.` : "Keep looking around the site.", true);
+    toast("🐣","You found all 10 eggs!",`+100 Squeaks Bucks, +50 XP and a nest of golden eggs for ${G.pet.name}'s den.`); }
+  else toast("🥚",`Egg ${s.f.length} of ${EGG_SPOTS.length} found! +5 Squeaks Bucks`, s.f.length>=7 ? `Still hiding: ${EGG_SPOTS.filter(x=>!s.f.includes(x.k)).map(x=>x.hint).join(", ")}.` : "Keep looking around the site.", true);
   save(); try{ renderPlan(); }catch(e){} }
 function eggCardHTML(){ if(!eggOn()) return ""; const s=eggState(), n=s.f.length, all=n===EGG_SPOTS.length;
   return `<div class="nudge-card nc-egg"><span class="nc-ic">🐣</span><span><b>Easter egg hunt: ${n}/${EGG_SPOTS.length} found</b><small>${all?"All found! Happy Easter 🐣":eggReady()?"10 eggs are hidden around the site today: tabs, the den, even the footer. Go find them!":`Answer ${10-(G.hist[today()]||0)} more question${10-(G.hist[today()]||0)===1?"":"s"} today to make the eggs appear.`}</small></span></div>`; }
@@ -6034,8 +6091,8 @@ function lightsNow(){ return holsNow().filter(h=>LIGHTS[h.id]).map(h=>{ const L=
 function lightCheck(){ if(TEACHER) return; lightsNow().forEach(x=>{ G.lit=G.lit||{}; const rec=G.lit[x.key]=G.lit[x.key]||{n:0};
   if(x.lit<=rec.n) return; rec.n=x.lit; addCoins(10);
   if(x.lit>=x.L.n && !rec.prize){ rec.prize=1; const den=denInit(), it=DEN_ITEMS.find(i=>i.id===x.L.item); if(!den.own.includes(it.id)) den.own.push(it.id); if(!den.place[it.slot]) den.place[it.slot]=it.id; addCoins(50);
-    setTimeout(()=>{ toast(x.L.ic, `All ${x.L.n} lit! ${x.h.greet}`, `+50 coins and a ${it.name.toLowerCase()} for ${G.pet.name}'s den.`); confetti(200); }, 900); }
-  else setTimeout(()=>toast(x.L.ic, `${x.L.unit[0].toUpperCase()+x.L.unit.slice(1)} ${x.lit} of ${x.L.n} lit! +10 coins`, "Come back tomorrow to light the next one."), 900);
+    setTimeout(()=>{ toast(x.L.ic, `All ${x.L.n} lit! ${x.h.greet}`, `+50 Squeaks Bucks and a ${it.name.toLowerCase()} for ${G.pet.name}'s den.`); confetti(200); }, 900); }
+  else setTimeout(()=>toast(x.L.ic, `${x.L.unit[0].toUpperCase()+x.L.unit.slice(1)} ${x.lit} of ${x.L.n} lit! +10 Squeaks Bucks`, "Come back tomorrow to light the next one."), 900);
   save(); }); }
 function lightsCardHTML(){ return lightsNow().map(x=>{ const today10=(G.hist[today()]||0)>=10;
   return `<div class="nudge-card nc-light"><span class="nc-ic">${x.L.ic}</span><span><b>${esc(x.L.name)}: ${x.lit}/${x.L.n}</b><small>${esc(x.L.txt)}${today10?" Today's is lit ✨":` ${10-(G.hist[today()]||0)} more today.`}</small><span class="lt-row">${Array.from({length:x.L.n},(_,i)=>`<i class="${i<x.lit?"on":""}">${x.L.ic}</i>`).join("")}</span></span></div>`; }).join(""); }
@@ -6091,7 +6148,7 @@ const mrevDone = (k) => { const m=G.mrev, n=((G.tacc||{})[k]||[0,0])[1]-((m.base
 function mrevList(){ const m=G.mrev; if(!m) return []; return Object.entries(m.r).filter(([k,v])=>v>0 && TMAP[k]).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({k, goal:MREV_GOAL[v], n:Math.min(MREV_GOAL[v], mrevDone(k))})); }
 function mrevCheck(){ const m=G.mrev; if(!m || m.fin) return; const L=mrevList(); if(!L.length || L.some(x=>x.n<x.goal)) return;
   m.fin=today(); addCoins(50); addXP(50,false); save(); track("mock_fix_done", String(L.length));
-  setTimeout(()=>{ toast("🎯","Mock fix-list complete! +50 XP, +50 coins","You've gone back over every topic that cost you marks. Brilliant."); confetti(160); sfx("badge"); },500); }
+  setTimeout(()=>{ toast("🎯","Mock fix-list complete! +50 XP, +50 Squeaks Bucks","You've gone back over every topic that cost you marks. Brilliant."); confetti(160); sfx("badge"); },500); }
 function mrevCardHTML(){ if(!mrevOn()) return ""; const m=G.mrev;
   if(!m) return `<button class="nudge-card nc-mrev" id="mrevGo"><span class="nc-ic">📝</span><span><b>How did your mocks go?</b><small>Tell us which topics cost you marks and we'll line them up for you</small></span></button>`;
   const L=mrevList(); if(!L.length) return `<button class="nudge-card nc-mrev" id="mrevGo"><span class="nc-ic">📝</span><span><b>Mock review saved ✓</b><small>No topics cost you marks. Tap to change your answers.</small></span></button>`;
@@ -6119,7 +6176,7 @@ function mrevOpen(){
 function mrevWire(){ document.querySelectorAll("#mrevGo").forEach(b=>b.onclick=mrevOpen);
   const nx=$("#mrevNext"); if(nx) nx.onclick=()=>{ selectTopics([nx.dataset.t]); goTab("cards"); setFilter("all"); $("#cardArea").scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); }; }
 
-/* ---- January fresh start: four weeks, revise on 3 days each week (10+ answers a day). Each week = 20 coins; all four = the goal board for the den. ---- */
+/* ---- January fresh start: four weeks, revise on 3 days each week (10+ answers a day). Each week = 20 Squeaks Bucks; all four = the goal board for the den. ---- */
 const FS_DAYS = 3, FS_ANS = 10;
 function fsStart(y){ const d=new Date(y+"-01-02T12:00:00"); while(d.getDay()!==1) d.setDate(d.getDate()+1); return dstr(d); }   // first Monday from 2 January
 function fsInfo(){ const t=today(), y=+t.slice(0,4), s=fsStart(y), end=plusDays(s,27);
@@ -6128,13 +6185,13 @@ function fsInfo(){ const t=today(), y=+t.slice(0,4), s=fsStart(y), end=plusDays(
   const cur=weeks.findIndex(w=>t>=w.a && t<=w.b); return {y, s, end, weeks, cur, before:t<s}; }
 function fsCheck(){ const f=fsInfo(); if(!f) return; G.fs = G.fs&&G.fs.y===f.y ? G.fs : {y:f.y, w:[0,0,0,0]};
   f.weeks.forEach((w,i)=>{ if(w.n>=FS_DAYS && !G.fs.w[i]){ G.fs.w[i]=1; addCoins(20); save();
-    setTimeout(()=>{ toast("🌱",`Fresh start: week ${i+1} done! +20 coins`, i<3?`${3-i} week${3-i===1?"":"s"} to go for the goal board.`:"That's all four!",true); sfx("badge"); },400); } });
+    setTimeout(()=>{ toast("🌱",`Fresh start: week ${i+1} done! +20 Squeaks Bucks`, i<3?`${3-i} week${3-i===1?"":"s"} to go for the goal board.`:"That's all four!",true); sfx("badge"); },400); } });
   if(G.fs.w.every(Boolean) && !G.fs.done){ G.fs.done=1; const den=denInit(); if(!den.own.includes("goalboard")) den.own.push("goalboard"); addXP(50,false); save(); track("fresh_start_done", String(f.y));
     setTimeout(()=>{ toast("🎯","Fresh start complete!",`A goal board for ${G.pet.name}'${/s$/i.test(G.pet.name)?"":"s"} den, and +50 XP. Four great weeks!`); confetti(180); },1200); } }
 function fsCardHTML(){ const f=fsInfo(); if(!f) return ""; const st=G.fs&&G.fs.y===f.y?G.fs:{w:[0,0,0,0]};
   const weekTxt=f.weeks.map((w,i)=>`<i class="${st.w[i]?"on":i===f.cur?"now":""}" title="Week ${i+1}: ${niceDate(w.a)} to ${niceDate(w.b)}">${st.w[i]?"✅":`W${i+1} ${Math.min(w.n,FS_DAYS)}/${FS_DAYS}`}</i>`).join("");
   const sub = st.done ? `Done! The goal board is in ${esc(G.pet.name)}'${/s$/i.test(G.pet.name)?"":"s"} den.` : f.before ? `Starts ${niceDate(f.s)}: revise on ${FS_DAYS} days each week for 4 weeks to win a goal board for the den.`
-    : f.cur<0 ? "The challenge has finished." : `Revise on ${FS_DAYS} days this week (${FS_ANS}+ answers a day). 20 coins a week; all four wins a goal board for the den.`;
+    : f.cur<0 ? "The challenge has finished." : `Revise on ${FS_DAYS} days this week (${FS_ANS}+ answers a day). 20 Squeaks Bucks a week; all four wins a goal board for the den.`;
   return `<div class="nudge-card nc-fs"><span class="nc-ic">🌱</span><span><b>Fresh start challenge${st.done?" ✓":""}</b><span class="mrev-row fs-row">${weekTxt}</span><small>${sub}</small></span></div>`; }
 
 /* ---- "Explain it to Squeaks": after a wrong answer, put the right answer into your own words (the self-explanation effect) ---- */
@@ -6543,7 +6600,7 @@ function petBoxHTML(){
       <p class="muted" style="margin:2px 0 4px;font-size:13px">👆 Tap ${esc(p.name)} to make ${P.pr[0]} dance</p>
       <p class="muted" style="margin:6px 0 0;font-size:15px">${P.treat[1]} today: ${P.treat[0].repeat(treats)}${`<span style='opacity:.25'>${P.treat[0]}</span>`.repeat(3-treats)} <span style="font-size:13px">(one for every 10 answers)</span></p>
       <p class="muted" style="margin:4px 0 0;font-size:14px">${HUNGER[hunger()][0]} Tummy: <b style="color:var(--ink)">${HUNGER[hunger()][1]}</b>${cheeseLeft()?` · give ${P.pr[0]} ${P.treat[0]} ${cheeseLeft()} in the den`:hunger()!=="full"?" · answer 10 questions to earn a treat":""}</p>
-      <p style="margin:10px 0 0"><button class="btn den-go" id="denGo">${DEN_OPEN?"🏠 Close the den":"🏠 Visit the den"}</button> <span class="muted" style="font-size:13px">💰 ${G.coins||0} coins to spend on furniture</span></p>
+      <p style="margin:10px 0 0"><button class="btn den-go" id="denGo">${DEN_OPEN?"🏠 Close the den":"🏠 Visit the den"}</button> <span class="muted" style="font-size:13px"><i class=sbk aria-hidden=true></i> ${G.coins||0} Squeaks Bucks to spend on furniture</span></p>
       <div class="acc-pick"><b>Accessories</b> ${G.acc&&G.acc.own.length?accButtons():`<span class="muted" style="font-size:13px">Win them from the daily 🎁 mystery box (play the Daily 10 first)</span>`}<span class="muted" style="font-size:13px"> ${G.acc?G.acc.own.length:0}/${ACCS.length} collected${G.acc&&G.acc.own.includes("ny"+NY_NEXT())?"":` · 🥳 revise between 31 Dec and 7 Jan for the ${NY_NEXT()} glasses`}</span></div></div>
     ${trickRowHTML()}
     ${petPickerHTML()}</div>`;
@@ -7443,7 +7500,7 @@ function openBox(){
   if(r<.25 && trials.length){ const th=trials[Math.floor(Math.random()*trials.length)]; G.trial={k:th.k, until:Date.now()+864e5, prev:G.skin||""}; G.skin=th.k; applySkin(); pz={ic:"🎨", h:`24-hour theme: ${th.name}`, s:`It's yours until this time tomorrow. Reach level ${th.lvl} to keep it for good.`}; }
   else if(r<.42 && G.freeze<2){ G.freeze++; pz={ic:"❄️", h:"A streak freeze", s:"It saves your streak if you miss a day."}; }
   else if(r<.65 && accLeft.length){ const a=accLeft[Math.floor(Math.random()*accLeft.length)]; G.acc.own.push(a[0]); G.acc.on=a[0]; pz={ic:a[0], h:`New accessory: ${a[1].replace(/^Pair of /,"")} for ${G.pet.name}`, s:`${G.pet.name} is wearing it now. Change accessories on the Squeaks tab.`}; }
-  else if(r<.82){ const c=[20,25,30,40,50][Math.floor(Math.random()*5)]; addCoins(c); pz={ic:"💰", h:`+${c} coins`, s:`Spend them on furniture for ${G.pet.name}'s den (Squeaks tab).`}; }
+  else if(r<.82){ const c=[20,25,30,40,50][Math.floor(Math.random()*5)]; addCoins(c); pz={ic:"<i class=sbk aria-hidden=true></i>", h:`+${c} Squeaks Bucks`, s:`Spend them on furniture for ${G.pet.name}'s den (Squeaks tab).`}; }
   else { const xp=[25,30,40,50,75][Math.floor(Math.random()*5)]; addXP(xp,false); pz={ic:"✨", h:`+${xp} bonus XP`, s:"Come back tomorrow for another box."}; }
   G.box={d:today(), p:pz.h}; save(); track("mystery_box", pz.h); petHud(); renderPlan();
   const el=document.createElement("div"); el.className="rep-ov";
