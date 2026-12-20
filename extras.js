@@ -14,6 +14,8 @@ function bestLabel(k){
     : k==="sleigh" ? (G.st.sleighBest ? `Best: ${G.st.sleighBest} presents` : "Deliver as many as you can")
     : k==="escape" ? (G.esc && G.esc.k===escWeek().key && G.esc.done ? `Escaped in ${mmss(G.esc.time)} · new room Monday` : G.esc && G.esc.k===escWeek().key && G.esc.i ? `${G.esc.i}/5 locks open · clock running` : `Room #${escWeek().n}: ${escRoom().name}`)
     : k==="rare" ? (G.rare && G.rare.k===rareRound().key && G.rare.done ? `Done: ${rareMetres(G.rare).toLocaleString()} m · next round ${rareRound().next}` : G.rare && G.rare.k===rareRound().key && G.rare.res.length ? `Round #${rareRound().n} in progress` : `Round #${rareRound().n} is ready`)
+    : k==="who" ? (whoSt().done ? (whoSt().won?`Done today: ${whoSt().clue} clue${whoSt().clue===1?"":"s"} ✓`:"Done today: stumped!") : `Who Am I? #${whoNo()} is ready`)
+    : k==="pinata" ? (!isFriday() ? "Fridays only!" : (G.pin&&G.pin.d===today()&&G.pin.won ? "Burst today! 🍬 Come back next Friday" : "It's Friday: whack it!"))
     : k==="psychle" ? (G.psychle&&G.psychle[today()]&&G.psychle[today()].done ? (G.psychle[today()].won?`Done today: ${G.psychle[today()].g.length}/6 ✓`:"Done today: X/6") : `Psychle #${psyNo()} is ready`)
     : k==="swipe" ? (Object.keys(G.st.swipe||{}).length?`Best: ${Math.max(...Object.values(G.st.swipe))}`:"No score yet")
     : k==="which" ? (G.st.whichBest?`Best: ${G.st.whichBest}/40`:"No score yet")
@@ -26,6 +28,7 @@ function bestLabel(k){
     : k==="snack" ? (st.snackBest?`Best: ${st.snackBest}/10 snacks`:"New! 🧀")
     : k==="dash" ? (st.dashBest?`Best: ${st.dashBest} gate${st.dashBest===1?"":"s"}`:"New! 🎈")
     : k==="gaunt" ? (st.gauntWins?`🏆 Conquered ${st.gauntWins===1?"once":st.gauntWins+" times"}`:st.gauntBest?`Best: floor ${st.gauntBest+1}`:"New! 🏰")
+    : k==="golf" ? (st.golfBest?`Best: ${28-st.golfBest} strokes (par 18)`:"New! ⛳")
     : k==="launch" ? (st.launchBest?(st.launchBest>=10?"🌕 Reached the Moon!":`Best: ${st.launchBest}/10 rides`):"New! 🚀")
     : k==="heist" ? (st.heistBest?`Best: ${st.heistBest} vault${st.heistBest===1?"":"s"}`:"No score yet")
     : k==="post" ? (st.postBest?`Best: ${st.postBest}/6`:"No score yet")
@@ -43,14 +46,14 @@ function modeCard(k, m, dd, n){
   const tag = g ? `<span class="new gotd-tag">🌟 Game of the day · ${m.hot?"4× XP":"2× XP"}</span>` : k==="daily"&&!(dd&&dd.done) ? '<span class="new">NEW</span>' : m.hot ? `<span class="new" style="background:#9A6324">${m.hot}</span>` : "";
   return `<button class="mode ${k==="exam"?"featured":""} ${g?"gotd":""}" style="--c:${m.c}" data-mode="${k}" ${dis?"disabled":""}>${tag}<span class="mi${m.art?" sq-mi":""}">${m.art?m.art(124):m.icon}</span><h3>${m.name}</h3><p>${lockMsg?"🔒 "+esc(lockMsg):m.desc}</p><span class="best">${lockMsg?"":bestLabel(k)}</span></button>`; }
 // the arcade's sections (like the A-level site): [icon, name, id, games]. Anything not listed lands in "More"
-const ARC_GROUPS=[["🎉","Festival specials","fest",["sleigh"]],["📰","Daily and weekly","daily",["psychle","escape","rare","exam"]],
+const ARC_GROUPS=[["🎉","Festival specials","fest",["sleigh"]],["📰","Daily and weekly","daily",["who","pinata","psychle","escape","rare","exam"]],
   ["⚡","Quick play","quick",["blitz","surv","terms","swipe","odd","hilo","gap","match"]],["🕵️","Study skills","study",["which","truths","lab","flaw","order","maths","fix"]],
   ["✍️","Exam technique","examt",["cmd","examiner","tdee","synoptic"]],["🐉","Challenges","chal",["duel","boss","gaunt"]]];
 // which sections are open: remembered on this device only (a convenience, so it's fine if it can't be saved)
 function arcOpen(){ try{ return JSON.parse(localStorage.getItem("fount-arc-open")||"{}")||{}; }catch(e){ return {}; } }
 function renderArcade(){
   const area=$("#arcArea");
-  if(["sq","sqdone","maze","mazedone"].includes(arc.phase)) return;   // these games keep their own screen when you switch tabs
+  if(["sq","sqdone","maze","mazedone","who","pinata"].includes(arc.phase)) return;   // these games keep their own screen when you switch tabs
   if(arc.phase==="menu"){
     const dd=G.daily[today()], n=pool().length;
     const gm0=MODES[gotd()];
@@ -224,6 +227,101 @@ function duelOpen(){
     const sc=raw.match(/got\s+(\d{1,2})\/10(?:\s+in\s+([\d:]+))?/i); D.them=sc?{s:+sc[1], t:sc[2]||""}:null; go(D); };
 }
 
+/* ---------- 🕵️ Who Am I? A daily riddle: one famous name from psychology, clues get easier. Same for everyone. ---------- */
+const WHO = [
+  ["Milgram","Social influence",["My participants thought my study was about punishment and learning.","I recruited 40 men through newspaper adverts.","My study took place at Yale University.","I studied obedience: would people give 'shocks' when told to?"]],
+  ["Asch","Social influence",["When I used 2 confederates, the effect was 13.6%. With 3, it was 31.8%.","Writing answers down privately made my effect drop.","Everyone in the room except one person was secretly working with me.","I asked people to match the length of lines, to study conformity."]],
+  ["Piliavin","Social influence",["Men were more likely to help in my study.","I found no diffusion of responsibility, even when it was busy.","Sometimes my 'victim' carried a cane; sometimes he smelled of alcohol.","I studied bystanders helping on a New York subway train."]],
+  ["Adorno","Social influence",["I said very strict parents and conditional love shape us.","I thought obedience comes from who you are, not the situation.","I measured people with the F-scale.","I came up with the authoritarian personality."]],
+  ["Zimbardo","Social influence",["My participants were female students.","Some wore identical coats and hoods; others had name badges.","The ones who couldn't be identified gave twice as many shocks.","I studied deindividuation."]],
+  ["Murdock","Memory",["My task was artificial, so it lacks mundane realism.","I gave people lists of words to recall in any order.","The middle of the list was remembered worst.","I found the serial position effect: primacy and recency."]],
+  ["Bartlett","Memory",["My participants retold a story after 15 minutes, a day, a week…","Unfamiliar parts changed to fit English culture.","I called it repeated reproduction, and found levelling.","My story was the War of the Ghosts."]],
+  ["Godden and Baddeley","Memory",["We had 4 conditions and 36 unrelated words.","Our 18 participants were divers.","Some learned on the beach, some 10 feet down.","We showed recall is best in the same context you learned in."]],
+  ["Loftus and Pickrell","Memory",["Relatives gave us four childhood stories about each person.","Three of the stories were true; one was not.","25% recalled the false event fully or partly.","We planted a memory of being lost in a shopping mall."]],
+  ["Clive Wearing","Memory",["A virus damaged my brain.","I can't form new long-term memories.","My diary is full of 'now I am awake' entries.","I'm a musician who can still play the piano."]],
+  ["Gregory","Perception",["I said perception is top-down.","We use what we already know to make sense of what we see.","Visual illusions fooled the brain, in my view.","My theory of perception is the constructivist theory."]],
+  ["Gibson","Perception",["I said sensation and perception are the same thing.","I said perception is bottom-up.","All the information we need is already in the light reaching our eyes.","My theory of perception is the direct theory."]],
+  ["Bruner and Minturn","Perception",["92% of one group saw it one way; 83% of the other saw it the other way.","Some participants saw letters first; others saw numbers.","Our ambiguous figure could be read as a B or as 13.","We showed that context creates perceptual set."]],
+  ["Piaget","Development",["I watched my own children closely.","I said children go through stages in a fixed order.","Sensorimotor, pre-operational, concrete operational, formal operational.","My three mountains task tested egocentrism."]],
+  ["McGarrigle and Donaldson","Development",["62% could do it in one condition and only 16% in the other.","We were testing conservation.","We said children got confused when an adult changed the display on purpose.","Our study used a 'naughty teddy'."]],
+  ["Hughes","Development",["I said the three mountains task was confusing for young children.","My task made sense to children because it was like a game.","Children had to hide a boy doll.","My study used a policeman doll."]],
+  ["Dweck","Development",["My study had 48 underachieving 12 to 13-year-olds.","Half were taught the brain is like a muscle.","I said praise for effort beats praise for talent.","I developed mindset theory: fixed and growth."]],
+  ["Willingham","Development",["I said teaching should match the content, not the student.","Maps in geography, for example.","I said there's no good evidence for my target theory.","I criticised learning styles."]],
+  ["Sapir and Whorf","Language, thought & communication",["Our ideas have a strong and a weak version.","We did many cross-cultural studies.","We said language comes before thought.","Our hypothesis says language shapes how you think."]],
+  ["von Frisch","Language, thought & communication",["I was an ethologist: I studied animals in their natural habitat.","The slower the dance, the further away the food.","A figure of eight shows the direction.","I studied the bee waggle dance."]],
+  ["Yuki","Language, thought & communication",["My sample came from the USA and Japan.","I found cultural differences in reading emotions.","Japanese participants focused more on the eyes.","I studied emoticons: eyes versus mouths."]],
+  ["Darwin","Language, thought & communication",["I said facial expressions are similar across cultures.","Blind children's expressions support my idea.","I said non-verbal behaviour is innate: it has evolved.","My big theory was evolution by natural selection."]],
+  ["Penfield","Brain & neuropsychology",["My sample was over 1,000 patients.","They all had epilepsy.","They were awake while I stimulated their brains with a mild current.","I studied the interpretive cortex during brain surgery."]],
+  ["Tulving","Brain & neuropsychology",["My sample was just 6 people, including me and my wife.","I used radioactive gold.","I used PET scans.","My 'gold' memory study showed episodic and semantic memories use different brain areas."]],
+  ["Kaij","Psychological problems",["My sample was 174 pairs of male twins.","I used records from a temperance board.","My study took place in Sweden.","I did a twin study of alcoholism."]],
+  ["Wiles et al.","Psychological problems",["Our study had 469 participants.","It was published in 2013.","One group had antidepressants only; the other had antidepressants plus CBT.","Our study was the CoBalT trial."]],
+];
+const WHO_BUCKS = [20,15,10,5];
+const whoNo = () => dayNum(today())-dayNum("2026-12-01")+1;
+function whoList(){ const L=WHO.filter(w=>taught(w[1])); return L.length>=6 ? L : WHO; }
+function whoToday(){ const L=whoList(), O=shuffleR(L, rngFrom("who-order-v1")); return O[((whoNo()%O.length)+O.length)%O.length]; }
+function whoSt(){ G.who=G.who||{}; const t=today(); Object.keys(G.who).forEach(k=>{ if(k<plusDays(t,-14)) delete G.who[k]; }); return G.who[t]=G.who[t]||{g:[], clue:1, done:false, won:false}; }
+function whoOpts(){ const w=whoToday(), r=rngFrom("who-opts-"+today()), same=whoList().filter(x=>x!==w && x[1]===w[1]), other=whoList().filter(x=>x!==w && x[1]!==w[1]);
+  return shuffleR([w].concat(shuffleR(same,r).slice(0,3), shuffleR(other,r)).slice(0,6), r).map(x=>x[0]); }
+function whoStart(){ anPlay("who"); clearInterval(arc.timer); arc.phase="who"; arc.mode="who"; whoRender(); arcToTop(); }
+function whoShare(){ const s=whoSt(); return `🕵️ Who Am I? #${whoNo()}\n${"🔍".repeat(s.won?s.clue-1:s.clue)}${s.won?"✅":"❌"} ${s.won?`got it in ${s.clue} clue${s.clue===1?"":"s"}`:"stumped!"}`; }
+function whoRender(){ const w=whoToday(), s=whoSt(), opts=whoOpts();
+  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🕵️ Who Am I? #${whoNo()}</span><span class="spacer"></span><span class="pill">${s.done?"Done":"Clue "+s.clue+" of 4"}</span></div>
+    ${s.done||s.g.length?"":`<p class="arc-note" style="margin:0 0 8px">A famous name from your GCSE. The clues get easier. Guess early for more Squeaks Bucks: ${WHO_BUCKS.join(", ")}. A wrong guess shows the next clue. Same mystery for everyone today.</p>`}
+    <div class="who-clues">${w[2].map((c,i)=>i<(s.done?4:s.clue)?`<p class="who-clue${i===s.clue-1&&!s.done?" new":""}"><b>${i+1}</b>${esc(c)}</p>`:`<p class="who-clue hid"><b>${i+1}</b>???</p>`).join("")}</div>
+    ${s.done?`<div class="who-end"><p class="score" style="font-size:34px">${s.won?"✅ "+esc(w[0])+"!":"It was "+esc(w[0])}</p><p class="muted">${s.won?`Got it in ${s.clue} clue${s.clue===1?"":"s"}: +${WHO_BUCKS[s.clue-1]} Squeaks Bucks.`:"Stumped this time. There's a new mystery tomorrow."} ${esc(TMAP[w[1]]?TMAP[w[1]].name:"")}</p>
+      <div class="share" id="whoTxt">${esc(whoShare())}</div><p><button class="btn ghost" id="whoCopy">Copy result</button> <button class="btn" id="arcMenu">Arcade menu</button></p></div>`
+    :`<div class="opts who-opts">${opts.map((o,i)=>`<button class="opt" data-who="${i}" ${s.g.includes(o)?"disabled":""}><span class="k">${"ABCDEF"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+      <p style="text-align:right;margin-top:10px"><button class="linkbtn" id="arcQuit">Back to the arcade</button></p>`}`;
+  document.querySelectorAll("[data-who]").forEach(b=>b.onclick=()=>whoGuess(opts[+b.dataset.who], b));
+  const q=$("#arcQuit"); if(q) q.onclick=()=>{ arc.phase="menu"; renderArcade(); };
+  const m=$("#arcMenu"); if(m) m.onclick=()=>{ arc.phase="menu"; renderArcade(); arcToTop(); };
+  const c=$("#whoCopy"); if(c) c.onclick=()=>{ navigator.clipboard && navigator.clipboard.writeText(whoShare()).then(()=>{ c.textContent="Copied ✓"; }).catch(()=>{}); }; }
+function whoGuess(name, el){ const s=whoSt(), w=whoToday(); if(s.done || s.g.includes(name)) return; s.g.push(name);
+  if(name===w[0]){ s.done=s.won=true; addCoins(WHO_BUCKS[s.clue-1]); addXP(10,false); sfx("badge"); confetti(90); track("who", "clue "+s.clue); }
+  else { sfx("no"); if(s.clue>=4){ s.done=true; track("who","stumped"); } else s.clue++; }
+  save(); whoRender(); }
+
+/* ---------- 🪅 Friday piñata: 10 right answers burst it. First burst each Friday wins a prize. ---------- */
+const PIN_HITS = 10;
+const isFriday = () => DEMO || new Date().getDay()===5;
+function pinStart(){ if(!isFriday()){ toast("🪅","The piñata only comes out on Fridays","See you on Friday!",true); return; }
+  anPlay("pinata"); clearInterval(arc.timer); arc.phase="pinata"; arc.mode="pinata";
+  const ok=unlockedNow(); arc.base=shuffle(pool().filter(gameOK)); if(!arc.base.length) arc.base=shuffle(DATA.filter(d=>d.id<5000 && gameOK(d) && ok(d)));
+  Object.assign(arc,{pin:{hits:0, miss:0, sel:null, q:null, fx:"", burst:false}, bi:0, xp:0}); resetCombo(); pinNext(); arcToTop(); }
+function pinNext(){ const P=arc.pin; for(let n=0;n<20;n++){ if(arc.bi>=arc.base.length){ arc.base=shuffle(arc.base); arc.bi=0; } const d=arc.base[arc.bi++], c=mcFor(d); if(c.opts.every(o=>o.length<=110)){ P.q={d,c}; break; } } P.sel=null; P.fx=""; pinRender(); }
+function pinArt(){ const P=arc.pin, h=P.hits, burst=!!P.burst, cracks=Math.min(5,Math.floor(h/2));
+  return `<div class="pin-stage${P.fx?" "+P.fx:""}"><div class="pin-rope"></div>${burst?`<div class="pin-burst" aria-hidden="true">${"🍬🍭🍫🍬🍭🎉🍬🍫".split("").filter(x=>x.trim()).join("")}</div>`:`<svg class="pin-svg" viewBox="0 0 160 120" aria-hidden="true"><g transform="translate(20 10)">
+    <rect x="10" y="40" width="90" height="44" rx="10" fill="#FF7043"/><g fill="none" stroke-width="6"><path d="M14 52H96" stroke="#FFEB3B"/><path d="M14 64H96" stroke="#4FC3F7"/><path d="M14 76H96" stroke="#AB47BC"/></g>
+    <rect x="80" y="14" width="22" height="40" rx="8" fill="#FF7043"/><path d="M80 30H102" stroke="#FFEB3B" stroke-width="5"/><path d="M86 14l-2-14 8 10zM98 14l4-14-10 10z" fill="#FF7043"/><circle cx="96" cy="24" r="2.6" fill="#263238"/>
+    <rect x="18" y="82" width="10" height="22" rx="4" fill="#FF7043"/><rect x="40" y="82" width="10" height="22" rx="4" fill="#FF7043"/><rect x="62" y="82" width="10" height="22" rx="4" fill="#FF7043"/><rect x="84" y="82" width="10" height="22" rx="4" fill="#FF7043"/>
+    <path d="M10 52l-14 6 14 4" fill="#4FC3F7"/>${Array.from({length:cracks},(_,i)=>`<path d="M${24+i*15} 42l5 10-6 8 7 10" stroke="#3E2723" stroke-width="2" fill="none"/>`).join("")}</g></svg>`}
+    <div class="pin-pet">${sqPet(burst?"ecstatic":P.sel!=null&&P.sel!==P.q.c.correct?"missed":"happy",80)}</div></div>`; }
+function pinRender(){ const P=arc.pin, d=P.q.d, c=P.q.c, sel=P.sel, burst=!!P.burst, t=TMAP[d.t]||{c:"#888",name:d.t}, prize=G.pin&&G.pin.d===today()?G.pin:null;
+  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🪅 Friday Piñata</span><span class="spacer"></span><span class="big">💥 ${Math.min(P.hits,PIN_HITS)}/${PIN_HITS}</span></div>
+    <div class="progressline"><i style="width:${Math.min(1,P.hits/PIN_HITS)*100}%"></i></div>
+    ${P.hits||sel!=null?"":`<p class="arc-note" style="margin:0 0 8px">Every right answer is a whack. ${PIN_HITS} whacks and it bursts! Wrong answers just swing and miss.</p>`}
+    ${pinArt()}
+    ${burst?`<div class="who-end"><p class="score" style="font-size:34px">🎉 It burst!</p><p class="muted">${prize&&prize.got?esc(prize.got):"Sweets everywhere!"}${P.miss?` · ${P.miss} miss${P.miss===1?"":"es"}`:" · no misses!"}</p><p><button class="btn" id="pinAgain">Hang up another one</button> <button class="btn ghost" id="arcMenu">Arcade menu</button></p></div>`
+    :`<div class="quiz-q" style="--c:${t.c}"><div class="tag">${esc(t.name)}</div>${d.sc?`<div class="sc">${esc(d.sc)}</div>`:""}<div class="q">${esc(d.q)}</div>
+      <div class="opts">${c.opts.map((o,i)=>`<button class="opt ${sel==null?"":i===c.correct?"right":i===sel?"wrong":"dim"}" data-pin="${i}" ${sel==null?"":"disabled"}><span class="k">${"ABCDEF"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+      ${sel!=null&&sel!==c.correct?`<div class="gapfb"><b style="color:var(--warn)">Swing and a miss!</b> <span class="muted">It was: ${esc(c.opts[c.correct])}</span></div>`:""}</div>
+      ${sel!=null?`<p style="text-align:right;margin-top:10px"><button class="btn" id="pinNext">${P.hits>=PIN_HITS?"Burst it! ›":"Next swing ›"}</button></p>`:""}
+      <p style="text-align:right;margin-top:6px"><button class="linkbtn" id="arcQuit">End game</button></p>`}`;
+  document.querySelectorAll("[data-pin]").forEach(b=>b.onclick=()=>pinPick(+b.dataset.pin, b));
+  const n=$("#pinNext"); if(n) n.onclick=()=>{ if(P.hits>=PIN_HITS){ P.sel=null; pinBurst(); } else pinNext(); };
+  const a=$("#pinAgain"); if(a) a.onclick=pinStart;
+  const q=$("#arcQuit"); if(q) q.onclick=()=>{ arc.phase="menu"; renderArcade(); };
+  const m=$("#arcMenu"); if(m) m.onclick=()=>{ arc.phase="menu"; renderArcade(); arcToTop(); }; }
+function pinPick(i, el){ const P=arc.pin; if(P.sel!=null) return; P.sel=i; const d=P.q.d, ok=i===P.q.c.correct;
+  mark(d.id, ok?"k":"l"); trackMistake(d.id, ok); arc.xp+=answer({ok, el, mode:"arcade", topic:d.t})||0;
+  if(ok){ P.hits++; P.fx="whack"; } else { P.miss++; P.fx="swing"; }
+  pinRender(); }
+function pinBurst(){ const P=arc.pin, t=today(); let got=""; if(P.burst) return; P.burst=true;
+  if(!(G.pin && G.pin.d===t && G.pin.won)){ const c=[30,40,50,60][Math.floor(Math.random()*4)]+(P.miss?0:20); addCoins(c); got=`Prize: +${c} Squeaks Bucks${P.miss?"":" (including +20 for no misses)"}! 🍬`; G.pin={d:t, won:1, got}; save(); track("pinata", P.miss+" misses"); }
+  else got="Sweets everywhere! (Today's prize is already yours: come back next Friday.)";
+  G.pin.got=got; confetti(220, ["#FF7043","#FFEB3B","#4FC3F7","#AB47BC","#66BB6A"]); sfx("lvl"); pinRender(); }
+
 function fmtTime(ms){ const s=Math.round(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
 function untilMidnight(){ const n=new Date(), m=new Date(n); m.setHours(24,0,0,0); const h=Math.floor((m-n)/36e5), mi=Math.floor((m-n)%36e5/6e4); return h?`${h}h ${mi}m`:`${mi}m`; }
 /** Share card: one emoji per question, the topic's emoji if right and ❌ if wrong, in two rows of five. */
@@ -261,6 +359,8 @@ function startArc(mode){ anPlay("arcade:"+mode); try{ pmNote({game:mode}); }catc
   if(mode==="swipe") return swStart();
   if(mode==="which") return wsStart();
   if(mode==="psychle") return psyStart();
+  if(mode==="who") return whoStart();
+  if(mode==="pinata") return pinStart();
   if(mode==="rare") return rareStart();
   if(mode==="escape") return escStart();
   if(mode==="sleigh") return isDecember() ? sleighStart() : undefined;
@@ -1233,14 +1333,15 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Enter"){ const n=$("#mzNext"); if(n){ e.preventDefault(); n.click(); } } });
 
 /* ================= SQUEAKS ARCADE: eight games starring Squeaks, behind one button ================= */
-const SQ_GAMES = ["maze","post","cafe","askno","catch","dash","snack","launch","heist","sleep","hide"];
-const SQ_BEST = {dash:"dashBest", gaunt:"gauntBest", launch:"launchBest", snack:"snackBest", post:"postBest", cafe:"cafeBest", askno:"askBest", catch:"catchBest", heist:"heistBest", hide:"hideBest"};
+const SQ_GAMES = ["maze","post","cafe","askno","catch","dash","snack","launch","golf","heist","sleep","hide"];
+const SQ_BEST = {golf:"golfBest", dash:"dashBest", gaunt:"gauntBest", launch:"launchBest", snack:"snackBest", post:"postBest", cafe:"cafeBest", askno:"askBest", catch:"catchBest", heist:"heistBest", hide:"hideBest"};
 const sq = {kind:null, pool:[], d:null, cur:null, log:[], xp:0, score:0, locked:false, timer:null, raf:0};
 // the arcade Squeaks is always drawn grown-up enough to see clearly, even for a brand-new pet
 const sqPet = (mood, px) => petSVG(Math.min(petStagesFor().length-1, Math.max(petStage(), 4)), mood, px, petKind());
 // drawn pictures of Squeaks doing each game (the same artwork as the A-level site). Each scene is 100 x 75 units
 function sqCheese(x,y,sc,rot){ return `<g transform="translate(${x} ${y}) rotate(${rot||0}) scale(${sc||1})"><path d="M0 12L20 2L23 12Z" fill="#FFD54F" stroke="#E0A100" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 12H23V17H0Z" fill="#FFC107" stroke="#E0A100" stroke-width="1.2" stroke-linejoin="round"/><circle cx="9" cy="14.5" r="1.4" fill="#E0A100"/><circle cx="16" cy="9" r="1.6" fill="#F2B705"/><circle cx="18" cy="14.5" r="1.1" fill="#E0A100"/></g>`; }
 const SQ_ART={
+  golf:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#7CC655"/><path d="M8 50Q50 38 92 46" stroke="#9BDB72" stroke-width="14" fill="none" stroke-linecap="round"/><ellipse cx="82" cy="46" rx="4.5" ry="2" fill="#2E3B1F"/><path d="M82 46V20" stroke="#5D4037" stroke-width="1.6"/><path d="M82 20l12 4-12 4z" fill="#E53935"/>`, pet:[14,14,-4,"happy"], front:`<circle cx="44" cy="52" r="3" fill="#fff" stroke="#B0BEC5" stroke-width=".8"/>`},
   maze:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#F3E5C8"/><g stroke="#8D6E63" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M5 5H95V70H5Z"/><path d="M30 5V36"/><path d="M52 70V32H72"/><path d="M72 5V18"/><path d="M95 48H80"/></g>`, pet:[50,0,-6], front:sqCheese(74,24,.8,0)},
   catch:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#DDEFF8"/>`, pet:[66,17,-6], front:`<g class="sq-fall">${sqCheese(36,4,.85,-16)}<path d="M40 0v-6M47 -1v-5M54 -2v-5" stroke="#90A4AE" stroke-width="1.6" stroke-linecap="round" transform="translate(0 5)"/></g>${sqCheese(70,14,.6,14)}`},
   snack:{back:`<rect x="3" y="3" width="94" height="69" rx="8" fill="#FFF3C4"/><path d="M3 60H97" stroke="#F2D27A" stroke-width="3"/>`, pet:[58,2,-6,"ecstatic"], front:`${sqCheese(66,44,.9,-12)}<g class="sq-fall">${sqCheese(70,14,.7,24)}</g><path d="M64 26l-6 3M66 32l-7 1" stroke="#E0A100" stroke-width="1.6" stroke-linecap="round"/>`},
@@ -1679,6 +1780,54 @@ function llEnd(quit){ if(arc.phase!=="sq") return; const nm=esc(petShort()), lv=
   sqFinish(!!quit, {score:`${lv}/${LL_MAX}`, best:lv, win:moon, art:llStage(true),
     title: moon ? `🌕 ${nm} made it to the Moon!` : lv ? `${nm} got as far as ${esc(LL_RIDES[lv-1][1])}` : `${nm} never left the launch pad`,
     sub: moon ? "Ten right answers: one giant leap for revision" : quit ? "Ended early" : "Crash landing"}); }
+/* ---------- ⛳ Squeaks' Mini Golf: 9 silly holes. Right answer = a perfect putt; wrong = the obstacle gets you ---------- */
+const MG_TEE=[10,61], MG_CUP=[90,55.5];
+const MG_HOLES = [
+  ["The Windmill", [42,66], "Bonk! A windmill blade whacked it back.", `<rect x="148" y="62" width="24" height="62" rx="3" fill="#E57373"/><path d="M142 64L160 44L178 64Z" fill="#C62828"/><rect x="155" y="104" width="10" height="20" rx="5" fill="#5D4037"/><g class="mg-spin" style="transform-origin:160px 60px"><g fill="#FFF8E1" stroke="#8D6E63" stroke-width="1.5"><rect x="157" y="22" width="6" height="36" rx="2"/><rect x="157" y="62" width="6" height="36" rx="2"/><rect x="122" y="57" width="36" height="6" rx="2"/><rect x="162" y="57" width="36" height="6" rx="2"/></g><circle cx="160" cy="60" r="4" fill="#8D6E63"/></g>`],
+  ["Cheese Ramp", [36,66], "It slid off the cheese. Greasy!", `<path d="M128 126H194V82Z" fill="#FFD54F" stroke="#F9A825" stroke-width="2"/><g fill="#F9A825"><circle cx="176" cy="104" r="5"/><circle cx="186" cy="118" r="3.5"/><circle cx="160" cy="118" r="4"/><circle cx="184" cy="94" r="2.5"/></g>`],
+  ["The Sleeping Cat", [38,72], "The cat woke up and batted it away!", `<path d="M136 112q-18 -4 -14 -22" stroke="#757575" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="158" cy="114" rx="28" ry="15" fill="#9E9E9E"/><circle cx="184" cy="104" r="12" fill="#9E9E9E"/><path d="M175 96l2 -12 7 8zM186 94l6 -10 3 12z" fill="#9E9E9E"/><path d="M178 104q3 3 6 0M187 104q3 3 6 0" stroke="#424242" stroke-width="1.6" fill="none"/><text x="196" y="86" font-size="13" font-weight="800" fill="#455A64" font-family="sans-serif">z</text><text x="205" y="76" font-size="16" font-weight="800" fill="#455A64" font-family="sans-serif">Z</text>`],
+  ["Duck Pond", [50,64], "Splash! A duck is looking at it suspiciously.", `<ellipse cx="160" cy="112" rx="42" ry="19" fill="#4FC3F7" stroke="#0288D1" stroke-width="2"/><path d="M132 112q8 -4 16 0M166 120q8 -4 16 0" stroke="#B3E5FC" stroke-width="2" fill="none"/><text x="168" y="110" font-size="20">🦆</text>`],
+  ["Loop-the-Loop", [44,60], "Not enough speed: it rolled back down the loop.", `<circle cx="160" cy="92" r="28" fill="none" stroke="#FF7043" stroke-width="8"/><circle cx="160" cy="92" r="28" fill="none" stroke="#FFAB91" stroke-width="2" stroke-dasharray="4 6"/><rect x="128" y="118" width="64" height="8" rx="4" fill="#FF7043"/>`],
+  ["Sand Castle", [52,66], "Stuck in the sand castle moat.", `<ellipse cx="160" cy="116" rx="42" ry="17" fill="#F5DEB3" stroke="#D7B98E" stroke-width="2"/><rect x="146" y="86" width="28" height="26" fill="#E6C99A"/><path d="M146 86v-6h6v6h4v-6h8v6h4v-6h6v6" fill="#E6C99A"/><rect x="156" y="100" width="8" height="12" rx="4" fill="#A1887F"/><path d="M160 80V66" stroke="#5D4037" stroke-width="1.4"/><path d="M160 66l9 3-9 3z" fill="#42A5F5"/>`],
+  ["Pigeon Bridge", [40,60], "A pigeon stole it, then dropped it. Rude.", `<rect x="146" y="0" width="28" height="180" fill="#4FC3F7"/><path d="M150 20q10 6 20 0M150 150q10 6 20 0" stroke="#B3E5FC" stroke-width="2" fill="none"/><path d="M134 108q26 -24 52 0" stroke="#8D6E63" stroke-width="10" fill="none"/><path d="M134 108q26 -24 52 0" stroke="#A1887F" stroke-width="3" fill="none" stroke-dasharray="3 5"/><text x="160" y="88" font-size="16">🐦</text>`],
+  ["The Volcano", [58,50], "The volcano burped it straight back out!", `<path d="M126 128L148 78H172L194 128Z" fill="#8D6E63"/><ellipse cx="160" cy="78" rx="12" ry="4" fill="#FF7043"/><path d="M152 80l-4 14M166 80l5 12" stroke="#FF7043" stroke-width="3" stroke-linecap="round"/><g fill="#CFD8DC" opacity=".9"><circle cx="162" cy="64" r="6"/><circle cx="170" cy="54" r="8"/><circle cx="160" cy="42" r="9"/></g>`],
+  ["The Giant Brain", [50,56], "It got lost in the folds of the cortex.", `<path d="M126 108c-4-18 10-30 22-26 4-12 26-12 30 0 14-4 24 10 18 24 6 10-2 22-14 20-6 8-22 8-28 0-14 4-30-6-28-18z" fill="#F8BBD0" stroke="#EC407A" stroke-width="2"/><g stroke="#EC407A" stroke-width="1.6" fill="none"><path d="M140 96q6 -6 12 0t12 0"/><path d="M146 112q8 -6 14 0t14 0"/><path d="M162 88q6 4 4 10"/><path d="M178 100q6 4 2 12"/></g>`],
+];
+function golfStart(){ sqBegin("golf"); Object.assign(sq, {h:0, tries:0, cards:[], sel:null, fb:"", pos:MG_TEE, from:MG_TEE, sunk:false}); mgQ(); }
+function mgQ(){ sq.sel=null; sq.fb=""; sqNextQ(false, (d,c)=>c.opts.every(o=>o.length<=110)); mgRender(); }
+function mgCourse(){ const H=MG_HOLES[sq.h], [x0,y0]=sq.from;
+  return `<div class="mg-course"><svg viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true"><rect width="320" height="180" fill="#6DBE45"/><g fill="#79C850">${[0,1,2,3,4,5].map(i=>`<rect x="${i*60-10}" y="0" width="30" height="180"/>`).join("")}</g>
+    <path d="M30 112Q160 ${sq.h%2?84:132} 290 100" stroke="#9BDB72" stroke-width="44" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="110" rx="12" ry="5" fill="#5BA83A"/>
+    ${H[3]}<ellipse cx="288" cy="100" rx="8" ry="3.5" fill="#263238"/><path d="M288 100V52" stroke="#5D4037" stroke-width="2"/><path d="M288 52l20 7-20 7z" fill="#E53935"/><text x="294" y="63" font-size="8" font-weight="800" fill="#fff" font-family="sans-serif">${sq.h+1}</text></svg>
+    <div class="mg-pet">${sqPet(sq.sel==null?"happy":sq.sunk?"ecstatic":"missed",64)}</div>
+    <i class="mg-ball${sq.sunk?" sink":""}" id="mgBall" style="left:${x0}%;top:${y0}%"></i>${sq.splash?`<span class="mg-splash" style="left:${sq.pos[0]}%;top:${sq.pos[1]}%">${sq.splash}</span>`:""}</div>`; }
+function mgCard(){ const par=sq.cards.reduce((n,c)=>n+c,0)-2*sq.cards.length;
+  return `<div class="mg-card" aria-label="Scorecard">${MG_HOLES.map((_,i)=>{ const c=sq.cards[i]; return `<span class="${c===1?"ace":c===2?"par":c?"bogey":i===sq.h?"now":""}"><small>${i+1}</small>${c||""}</span>`; }).join("")}<b>${sq.cards.length?(par===0?"Level par":par<0?`${-par} under par`:`${par} over par`):"Par 18"}</b></div>`; }
+function mgRender(){ const H=MG_HOLES[sq.h], sel=sq.sel, strokes=sq.cards.reduce((n,c)=>n+c,0);
+  $("#arcArea").innerHTML=`${sqTop(`<span class="big">⛳ Hole ${sq.h+1}/9</span><span class="big" style="margin-left:10px">${strokes+sq.tries} stroke${strokes+sq.tries===1?"":"s"}</span>`)}
+    ${sq.h||sq.tries||sel!=null?"":`<p class="arc-note" style="margin:0 0 8px">Nine holes, par 2 each. A right answer is a perfect putt, so get it first time for a hole in one! A wrong answer and the obstacle gets you: try again from where the ball lands.</p>`}
+    <p class="mg-name"><b>Hole ${sq.h+1}: ${esc(H[0])}</b> <span class="muted">· par 2</span></p>${mgCourse()}${mgCard()}
+    ${sqQHTML()}${sqQuit}`;
+  const b=$("#mgBall"); if(b && (sq.pos[0]!==sq.from[0] || sq.pos[1]!==sq.from[1])) requestAnimationFrame(()=>requestAnimationFrame(()=>{ b.style.left=sq.pos[0]+"%"; b.style.top=sq.pos[1]+"%"; sq.from=sq.pos; }));
+  if(sel!=null){ sqPaint(sel); const done=sq.h>=MG_HOLES.length-1 && sq.holed; sqNextBtn(done?"See your scorecard ›":sq.holed?"Next hole ›":"Putt again ›", ()=>{ if(done) return mgEnd(); if(sq.holed){ sq.h++; sq.tries=0; sq.holed=false; sq.sunk=false; sq.pos=sq.from=MG_TEE; sq.splash=""; } mgQ(); }, sq.fb); }
+  else sqWire(i=>mgPick(i));
+  const q=$("#arcQuit"); if(q) q.onclick=()=>mgEnd(true); }
+function mgPick(i){ if(sq.sel!=null || arc.phase!=="sq") return; sq.sel=i; const ok=i===sq.cur.correct, H=MG_HOLES[sq.h], nm=esc(petShort());
+  sqMark(sq.d, ok, document.querySelector(`[data-sq="${i}"]`)); sq.tries++; sq.splash="";
+  if(ok){ sq.pos=MG_CUP; sq.sunk=true; sq.holed=true; sq.cards[sq.h]=sq.tries; const ace=sq.tries===1;
+    sq.fb=`<p><b>${ace?"⛳ HOLE IN ONE!":"⛳ In the hole!"}</b> ${ace?`${nm} does a little victory dance.`:"Par. Nice recovery!"}</p>`; if(ace){ confetti(70); sq.score++; } }
+  else if(sq.tries>=2){ sq.pos=MG_CUP; sq.sunk=true; sq.holed=true; sq.cards[sq.h]=3;
+    sq.fb=`<p><b>🙈 Bogey.</b> ${nm} picks the ball up and drops it in when nobody's looking. That's 3. It was: ${esc(sq.cur.opts[sq.cur.correct])}</p>`+sqWhy(i); }
+  else { sq.pos=H[1]; sq.splash=/Splash/.test(H[2])?"💦":/burped/.test(H[2])?"💨":"💥";
+    sq.fb=`<p><b>😬 ${esc(H[2])}</b> It was: ${esc(sq.cur.opts[sq.cur.correct])}</p>`+sqWhy(i); }
+  mgRender(); }
+function mgEnd(quit){ if(arc.phase!=="sq") return; const n=sq.cards.length, strokes=sq.cards.reduce((a,c)=>a+c,0), full=n===MG_HOLES.length, par=strokes-2*n, aces=sq.cards.filter(c=>c===1).length;
+  sq.score=aces; sq.sel=null;
+  sqFinish(!!quit, {score: full?`${strokes} strokes`:`${n}/9 holes`, best: full && !quit ? 28-strokes : 0, win: full && par<=0,
+    art:`<div style="max-width:420px;margin:0 auto 8px">${mgCard()}</div>`,
+    title: !full ? `${esc(petShort())} left the course after ${n} hole${n===1?"":"s"}` : aces===9 ? "⛳ Nine holes in one. Golf legend!" : par<0 ? `${-par} under par!` : par===0 ? "Level par: a solid round" : `${par} over par`,
+    sub: full ? `${aces} hole${aces===1?"":"s"} in one` : "Ended early"}); }
+
 /* ---------- 🏰 The Gauntlet (a challenge): climb a tower, one floor per topic you've been taught. One hard question each, one life, one 50:50 ---------- */
 const GT_MIN=10, GT_MAX=16, GT_T0=30, GT_T1=12;   // floors; seconds on the first floor, and on the top one
 const gtTopics = () => { const L=stageInfo().locked, have=new Set(sqCards().map(d=>d.t)); return TOPICS.filter(t=>t.key!=="Exam skills" && taught(t.key) && !L.has(t.key) && have.has(t.key)).map(t=>t.key); };
@@ -1793,7 +1942,7 @@ function dsDraw(D){ const {ctx,W,H}=D, GY=H-D.ground;
   D.parts.forEach(p=>{ ctx.fillStyle=p.c; ctx.globalAlpha=Math.max(0,p.life/.7); ctx.fillRect(p.x-3,p.y-3,6,6); }); ctx.globalAlpha=1; }
 function dsEnd(quit){ if(arc.phase!=="sq" || sq.kind!=="dash") return; const n=sq.score; sq.ds=null;
   sqFinish(!!quit, {score:`${n} gate${n===1?"":"s"}`, best:n, win:n>=15, title: n>=15 ? "🎈 Sky-high revision!" : n>=6 ? "🎈 Lovely flying!" : "🎈 Keep practising your floating!", sub: quit ? "Ended early" : "All 3 balloons popped"}); }
-const SQ_START = {dash:dashStart, gaunt:gtStart, launch:launchStart, snack:snackStart, post:postStart, cafe:cafeStart, askno:askStart, catch:catchStart, heist:heistStart, sleep:sleepStart, hide:hideStart};
+const SQ_START = {golf:golfStart, dash:dashStart, gaunt:gtStart, launch:launchStart, snack:snackStart, post:postStart, cafe:cafeStart, askno:askStart, catch:catchStart, heist:heistStart, sleep:sleepStart, hide:hideStart};
 document.addEventListener("keydown",e=>{
   if(typeof tab==="undefined" || tab!=="arcade" || arc.phase!=="sq" || e.target.matches("input,textarea") || e.metaKey||e.ctrlKey||e.altKey) return;
   if(sq.kind==="catch"){ if(e.key==="Enter"){ const n=$("#sqNext"); if(n){ e.preventDefault(); n.click(); } return; }

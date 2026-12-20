@@ -681,6 +681,27 @@ html[data-easy]{font-size:112%}html[data-easy] body{line-height:1.75;letter-spac
  #printCards .prc:nth-child(6n+1){border-top:1px dashed #888}#printCards .prc:nth-child(6n){page-break-after:always;break-after:page}
  #printCards .prc>div{padding:4mm 5mm;overflow:hidden;display:flex;flex-direction:column;gap:2mm}#printCards .prc-q{border-right:1px dotted #bbb}
  #printCards small{font-size:8pt;text-transform:uppercase;letter-spacing:.05em;font-weight:700}#printCards .prc-a small{color:#666}}
+.mg-name{margin:0 0 6px;text-align:center}.mg-course{position:relative;max-width:620px;margin:0 auto;aspect-ratio:16/9;border-radius:16px;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.08)}.mg-course svg{position:absolute;inset:0;width:100%;height:100%}
+.mg-pet{position:absolute;left:1%;top:30%;width:17%}.mg-pet svg{width:100%;height:auto}
+.mg-ball{position:absolute;width:3.4%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#E0E0E0);box-shadow:0 1px 2px rgba(0,0,0,.4);transform:translate(-50%,-50%);transition:left .9s cubic-bezier(.2,.7,.3,1),top .9s cubic-bezier(.2,.7,.3,1)}
+.mg-ball.sink{animation:mgSink .4s .95s forwards}@keyframes mgSink{to{transform:translate(-50%,-50%) scale(.2);opacity:0}}
+.mg-splash{position:absolute;transform:translate(-50%,-90%);font-size:clamp(18px,4vw,28px);animation:mgPop .5s .8s both}@keyframes mgPop{from{opacity:0;transform:translate(-50%,-60%) scale(.4)}}
+.mg-spin{animation:mgSpin 5s linear infinite}@keyframes mgSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.mg-spin{animation:none}.mg-ball{transition:none}}html[data-calm] .mg-spin{animation:none}
+.mg-card{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;margin:8px auto;max-width:620px}.mg-card span{display:flex;flex-direction:column;align-items:center;width:34px;padding:2px 0;border:1px solid var(--line);border-radius:8px;font-weight:800;background:var(--card);min-height:38px}
+.mg-card small{font-size:10px;color:var(--muted);font-weight:700}.mg-card .ace{background:#FFF59D;border-color:#F9A825}.mg-card .par{background:#C8E6C9;border-color:#43A047}.mg-card .bogey{background:#FFCDD2;border-color:#E57373}.mg-card .now{outline:2px solid var(--accent,#6D28D9)}.mg-card b{margin-left:8px;font-size:14px}
+.who-clues{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}.who-clue{margin:0;display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:17px}
+.who-clue b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#5E35B1;color:#fff;font-size:14px}.who-clue.hid{color:var(--muted)}.who-clue.hid b{background:var(--line);color:var(--muted)}.who-clue.new{border-color:#5E35B1;animation:whoIn .4s}@keyframes whoIn{from{opacity:0;transform:translateY(6px)}}
+.who-end{text-align:center}.pin-stage{position:relative;height:200px;max-width:520px;margin:0 auto 10px;background:linear-gradient(#FFF8E1,#FFE0B2);border-radius:16px;overflow:hidden}
+.pin-rope{position:absolute;left:50%;top:0;width:3px;height:30px;background:#8D6E63}.pin-svg{position:absolute;left:50%;top:22px;width:200px;transform:translateX(-50%);transform-origin:50% 0}
+.pin-stage.whack .pin-svg{animation:pinHit .5s}.pin-stage.swing .pin-svg{animation:pinSwing 1s}@keyframes pinHit{30%{transform:translateX(-50%) rotate(14deg) scale(.95)}60%{transform:translateX(-50%) rotate(-8deg)}}@keyframes pinSwing{25%{transform:translateX(-50%) rotate(-10deg)}75%{transform:translateX(-50%) rotate(10deg)}}
+.pin-pet{position:absolute;left:4%;bottom:4px;width:90px}.pin-pet svg{width:100%;height:auto}.pin-burst{position:absolute;inset:20px 0 0;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:6px 14px;font-size:34px;animation:pinPop .6s}@keyframes pinPop{from{transform:scale(.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pin-stage .pin-svg{animation:none!important}}
+.bg-slide{max-width:1100px;margin:0 auto;padding:10px 16px}.bg-slide h2{text-align:center;font-size:clamp(20px,3vw,34px)}
+.bg-terms{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.bg-terms span{border:2px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;font-weight:700;font-size:clamp(15px,2vw,24px);background:var(--card)}
+.bg-terms.called span{opacity:.45}.bg-terms.called span.on{opacity:1;border-color:var(--good);color:var(--good)}
+.bg-clue{font-size:clamp(24px,4vw,46px);font-weight:700;text-align:center;margin:6vh 0 3vh;line-height:1.25}.bg-ans{font-size:clamp(22px,3.4vw,40px);text-align:center;color:var(--good);font-weight:800}
+@media(max-width:600px){.bg-terms{grid-template-columns:repeat(2,1fr)}}
 .pace{margin:-6px 0 16px}.pace-in{position:relative;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 40px 12px 14px}
 .pace-in>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.pace-in small{font-size:13px;color:var(--muted)}.pace-n{color:var(--accent,#6D28D9);font-size:1.15em}
 .pace-bar{display:block;height:6px;margin:3px 0}.pace-wait{font-weight:600}.pace-ring{position:relative;flex:none;width:52px;height:52px}.pace-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px}.pace-ring.hit b{color:#16A34A}
@@ -4803,6 +4824,8 @@ const MODES = {
   sleigh:{icon:"🛷", name:"Santa's Sleigh", c:"#B91C1C", dec:1, desc:"December only! Fly over the rooftops and drop each present down the chimney with the right answer. 60 seconds: how many can you deliver?"},
   escape:{icon:"🔐", name:"Escape Room", c:"#2F6E5E", desc:"A new room every Monday: crack five locks (a keypad, a password, a sequence, wiring and a lever) as fast as you can. Hints cost 60 seconds."},
   rare:{icon:"💎", name:"Rare Find", c:"#5B3FD6", desc:"7 prompts, 20 seconds each. Type any right answer: the rarer it is, the deeper you dig. New round every Monday and Thursday."},
+  who:{icon:"🕵️", name:"Who Am I?", c:"#5E35B1", desc:"A daily riddle: one famous name from your GCSE. Clues get easier one by one; guess early for more Squeaks Bucks. Share your result."},
+  pinata:{icon:"🪅", name:"Friday Piñata", c:"#FF7043", desc:"Fridays only! Every right answer is a whack: 10 whacks and it bursts with sweets and a prize."},
   psychle:{icon:"🔤", name:"Psychle", c:"#1C8A5E", desc:"Today's mystery key term. Six guesses, Wordle-style, with a clue after three. Same word for everyone. Share your result."},
   swipe:{icon:"👉", name:"Swipe Sort", c:"#9A6324", hot:"2× XP", desc:"Theory or study? Strength or weakness? Nature or nurture? AO1 or AO3? S or C? Swipe as many as you can in 45 seconds."},
   which:{icon:"🕵️", name:"Which Study?", c:"#9A6324", hot:"2× XP", desc:"Clues appear one at a time. Name the study as early as you can: 5 points on the first clue, 1 on the last."},
@@ -4822,6 +4845,7 @@ examiner:{icon:"📝", name:"Be the Examiner", c:"#9A6324", hot:"2× XP", desc:"
   askno:{icon:"🎓", name:"Ask Professor Squeaks", c:"#7B5BE0", sq:1, desc:"Squeaks answers questions very confidently… but is he right? Tap Correct or Squeaks, no!, then fix his mistakes. 8 claims."},
   dash:{icon:"🎈", name:"Squeaks' Balloon Dash", c:"#E91E63", sq:1, desc:"Tap to float through the gap with the right answer. Wrong gaps and crashes pop a balloon. 3 balloons, and it speeds up as you go!"},
   snack:{icon:"🧀", name:"Squeaks' Snack Attack", c:"#F9A825", sq:1, desc:"Feed your pet its favourite food: drag the right answer into its mouth and watch its cheeks fill up. Wrong answers get spat out! 3 lives."},
+  golf:{icon:"⛳", name:"Squeaks' Mini Golf", c:"#3F9A2E", sq:1, desc:"Nine silly holes: a windmill, a sleeping cat, a duck pond, a volcano and a giant brain. A right answer is a perfect putt. Par 18: can you get holes in one?"},
   launch:{icon:"🚀", name:"Squeaks' Ludicrous Launch", c:"#3A62B4", sq:1, desc:"Every right answer upgrades your pet's ride, each sillier than the last: a cheese cannon, a runaway shopping trolley, a T. rex, a helicopter flown by a pigeon… all the way to the Moon. 3 wobbles and you crash-land."},
   catch:{icon:"🧺", name:"Cheese Catch", c:"#E0A100", sq:1, desc:"Cheese falls with key terms on it. Move Squeaks under the one that matches the definition, and dodge the traps. It speeds up!"},
   heist:{icon:"🔦", name:"Cheese Heist", c:"#475569", sq:1, desc:"Each right answer cracks a digit of the vault code. Three wrong answers and the guards change the code. How many vaults in 2 minutes?"},
@@ -4863,7 +4887,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=66046ce822"); add("extras.js?v=16fbaee731", true); }
+  add("content-extra.js?v=66046ce822"); add("extras.js?v=efa9fca8ec", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }
@@ -7185,7 +7209,7 @@ const projCol = i => `hsl(${i*57+200} 62% 42%)`;
 function projSetup(){
   clearInterval(P.timer); clearInterval(P.bombT); document.querySelectorAll(".proj-boom,.proj-boxpick").forEach(x=>x.remove());
   const tp=$("#teacherApp"), turnKeys=PTURN.has(P.mode);
-  tp.innerHTML=`<div class="proj"><div class="proj-bar"><b>📽️ Projector mode</b><span class="spacer"></span><button class="btn ghost" id="pStarter">🚀 Lesson starter</button><button class="btn ghost" id="pExit3">🎟️ Exit ticket</button><button class="btn ghost" id="pClass">🏆 Class total</button><button class="btn ghost" id="pPace">📅 Start-now slide</button><button class="btn ghost" id="pFull">⛶ Full screen</button><button class="btn ghost" id="pExit">Exit</button></div>
+  tp.innerHTML=`<div class="proj"><div class="proj-bar"><b>📽️ Projector mode</b><span class="spacer"></span><button class="btn ghost" id="pStarter">🚀 Lesson starter</button><button class="btn ghost" id="pExit3">🎟️ Exit ticket</button><button class="btn ghost" id="pBingo">🎱 Psych Bingo</button><button class="btn ghost" id="pClass">🏆 Class total</button><button class="btn ghost" id="pPace">📅 Start-now slide</button><button class="btn ghost" id="pFull">⛶ Full screen</button><button class="btn ghost" id="pExit">Exit</button></div>
     <div class="proj-setup">
       <div class="box"><h3>Topics <small><button class="linkbtn" id="pMock">Mock topics</button><button class="linkbtn" id="pY10">Year 10 topics</button><button class="linkbtn" id="pAll">All</button></small></h3>
         <div class="chips">${TOPICS.map(t=>`<button class="chip" style="--c:${t.c}" aria-pressed="${P.sel.includes(t.key)}" data-k="${esc(t.key)}"><span class="row"><span class="dot"></span>${esc(t.name)}</span></button>`).join("")}</div></div>
@@ -7214,7 +7238,7 @@ function projSetup(){
   tp.querySelectorAll("[data-pmode]").forEach(b=>b.onclick=()=>{ P.mode=b.dataset.pmode; if(["race","lives","bomb"].includes(P.mode) && P.n<20) P.n=20; projSetup(); });
   tp.querySelectorAll("[data-secs]").forEach(b=>b.onclick=()=>{ P.secs=+b.dataset.secs; projSetup(); });
   tp.querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>{ P.auto=b.dataset.auto==="1"; projSetup(); });
-  $("#pPace").onclick=projPace; $("#pStarter").onclick=()=>projStarter(); $("#pExit3").onclick=()=>projStarter(false,"exit"); $("#pClass").onclick=projClass; $("#pFull").onclick=projFull; $("#pExit").onclick=()=>{ clearInterval(P.timer); clearInterval(P.bombT); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); projBack(); };
+  $("#pPace").onclick=projPace; $("#pStarter").onclick=()=>projStarter(); $("#pExit3").onclick=()=>projStarter(false,"exit"); $("#pBingo").onclick=()=>projBingo(); $("#pClass").onclick=projClass; $("#pFull").onclick=projFull; $("#pExit").onclick=()=>{ clearInterval(P.timer); clearInterval(P.bombT); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); projBack(); };
   $("#pGo").onclick=projStart;
 }
 function projStart(){
@@ -7584,6 +7608,36 @@ function projStarter(show, kind){
     <p style="text-align:center"><button class="btn proj-go" id="psShow">${show?"🙈 Hide answers":"👀 Show answers"}</button></p></div></div>`;
   $("#psShow").onclick=()=>projStarter(!show, kind); $("#psNew").onclick=()=>{ P.starter=null; projStarter(false, kind); };
   $("#pFull").onclick=projFull; $("#pBack").onclick=()=>{ P.starter=null; P.stKind=null; projSetup(); };
+}
+/** Projector Psych Bingo: students copy 9 of 16 key terms into a 3×3 grid, then the teacher reads clues one at a time. */
+function projBingo(stage){
+  clearInterval(P.timer); clearInterval(P.bombT);
+  const ok=d=>d.id<5000 && !d.sc && d.a.length<=28 && d.q.length<150 && !/[\d(–,]/.test(d.a) && !/^(yes|no|true|false|mainly|the number|in the|it|by)\b/i.test(d.a) && !/\bor\b/.test(d.a),
+    key=d=>/called|name|^who |^which|term|known as/i.test(d.q);
+  const norm=a=>a.toLowerCase().replace(/^(an?|the)\s+/,"").replace(/[^a-z ]/g,"").trim();
+  if(!stage || !P.bingo){ const sel=new Set(P.sel.length?P.sel:TOPICS.map(t=>t.key)), pick=pool=>{ const seen=new Set(), out=[]; shuffle(pool).forEach(d=>{ const k=norm(d.a); if(k && !seen.has(k) && out.length<16){ seen.add(k); out.push(d); } }); return out; };
+    const top=(it,pool)=>it.concat(pick(pool.filter(d=>!it.some(x=>norm(x.a)===norm(d.a))))).slice(0,16);
+    let it=pick(DATA.filter(d=>ok(d) && key(d) && sel.has(d.t)));
+    if(it.length<16) it=top(it, DATA.filter(d=>ok(d) && sel.has(d.t))); if(it.length<16) it=top(it, DATA.filter(ok));
+    P.bingo={terms:shuffle(it.slice()), calls:shuffle(it.slice()), i:-1, show:false}; stage="list"; }
+  const B=P.bingo, bar=(t,extra="")=>`<div class="proj-bar"><b>${t}</b><span class="spacer"></span>${extra}<button class="btn ghost" id="pFull">⛶ Full screen</button><button class="btn ghost" id="pBack">← Back</button></div>`;
+  const wire=()=>{ $("#pFull").onclick=projFull; $("#pBack").onclick=()=>{ P.bingo=null; projSetup(); };
+    const on=(id,f)=>{ const e=$("#"+id); if(e) e.onclick=f; };
+    on("bgNew",()=>{ P.bingo=null; projBingo(); }); on("bgGo",()=>{ B.i=0; B.show=false; projBingo("call"); });
+    on("bgNext",()=>{ if(B.i<B.calls.length-1){ B.i++; B.show=false; } projBingo("call"); }); on("bgShow",()=>{ B.show=true; projBingo("call"); });
+    on("bgCheck",()=>projBingo("check")); on("bgBackCall",()=>projBingo("call")); on("bgTerms",()=>projBingo("list")); };
+  let body="";
+  if(stage==="list") body=`${bar("🎱 Psych Bingo",`<button class="btn ghost" id="bgNew">🔀 New terms</button>`)}<div class="bg-slide"><h2>Draw a 3×3 grid. Copy any <b>9</b> of these terms into it.</h2>
+    <div class="bg-terms">${B.terms.map(d=>`<span>${esc(d.a.replace(/\.$/,""))}</span>`).join("")}</div>
+    <p class="muted">I'll read out clues. If the answer is on your grid, cross it off. A full line (across, down or diagonal) wins: shout BINGO!</p>
+    <p style="text-align:center"><button class="btn proj-go" id="bgGo">${B.i>=0?"Back to the clues ›":"Start the clues ›"}</button></p></div>`;
+  else if(stage==="call"){ const d=B.calls[B.i], last=B.i>=B.calls.length-1;
+    body=`${bar(`🎱 Clue ${B.i+1} of ${B.calls.length}`,`<button class="btn ghost" id="bgTerms">📋 Terms</button><button class="btn ghost" id="bgCheck">✅ Check a bingo</button>`)}<div class="bg-slide">
+    <p class="bg-clue">${esc(d.q)}</p>${B.show?`<p class="bg-ans">${esc(d.a)}</p>`:`<p style="text-align:center"><button class="btn ghost" id="bgShow">👀 Show the answer</button></p>`}
+    <p style="text-align:center">${last?`<span class="muted">That's every clue! Anyone with a full grid?</span>`:`<button class="btn proj-go" id="bgNext">Next clue ›</button>`}</p></div>`; }
+  else body=`${bar("✅ Check a bingo",`<button class="btn ghost" id="bgBackCall">← Back to the clues</button>`)}<div class="bg-slide"><p class="muted">Called so far (${B.i+1}). Ask them to read their line out:</p>
+    <div class="bg-terms called">${B.terms.map(d=>{ const c=B.calls.indexOf(d)<=B.i; return `<span class="${c?"on":""}">${c?"✔ ":""}${esc(d.a)}</span>`; }).join("")}</div></div>`;
+  $("#teacherApp").innerHTML=`<div class="proj">${body}</div>`; wire();
 }
 /** Projector slide: how many cards a day it takes, depending on the day you start. */
 function projPace(){

@@ -111,7 +111,7 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
         : sq.kind === "post" ? os[sq.items[sq.i].correct] : os.find(o => +o.dataset.sq === sq.cur.correct);
       (pick || os[0]).click(); });
     const bad = [];
-    for (const k of ["post", "cafe", "askno", "sleep", "hide", "heist", "catch", "snack", "launch", "gaunt", "dash"]) {
+    for (const k of ["post", "cafe", "askno", "sleep", "hide", "heist", "catch", "snack", "launch", "golf", "gaunt", "dash"]) {
       await s.page.evaluate(k => startArc(k), k);
       if (k === "heist") await s.page.evaluate(() => { sq.h.end = Date.now() + 6000; });
       if (k === "catch") await s.page.evaluate(() => { document.querySelector("#sqNext").click(); sq.c.lives = 1; });
@@ -120,7 +120,7 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
       }
       if (await s.page.evaluate(() => arc.phase) !== "sqdone") bad.push(k + " didn't finish");
     }
-    const r = noErrors(s.errors) || (listed === "maze,post,cafe,askno,catch,dash,snack,launch,heist,sleep,hide" ? "" : "Squeaks Arcade lists " + listed) || bad.join(", ");
+    const r = noErrors(s.errors) || (listed === "maze,post,cafe,askno,catch,dash,snack,launch,golf,heist,sleep,hide" ? "" : "Squeaks Arcade lists " + listed) || bad.join(", ");
     await s.ctx.close(); return r;
   });
   await check("the pace card counts today's new cards and the start-now slide opens", async () => {
@@ -134,7 +134,9 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
     await q.page.click("#pPace"); const rows = await q.page.locator(".pp-row").count(); await q.page.click("#pBack");
     await q.page.click("#pStarter"); const sq = await q.page.locator(".ps-list li").count(); await q.page.click("#psShow");
     const sa = await q.page.locator(".ps-a").count(); await q.page.click("#pBack");
-    const back = await q.page.isVisible("#pGo") && sq === 6 && sa === 6;
+    await q.page.click("#pBingo"); const bt = await q.page.locator(".bg-terms span").count(); await q.page.click("#bgGo"); await q.page.click("#bgShow"); await q.page.click("#bgNext"); await q.page.click("#bgCheck");
+    const bon = await q.page.locator(".bg-terms span.on").count(); await q.page.click("#pBack");
+    const back = await q.page.isVisible("#pGo") && sq === 6 && sa === 6 && bt === 16 && bon === 2;
     const r = noErrors(s.errors) || noErrors(q.errors) || (need > 0 ? "" : "no daily number on the pace card") || (hit ? "" : "learning today's cards didn't tick the pace card") || (rows > 3 && back ? "" : "start-now slide: " + rows + " rows, back " + back);
     await q.ctx.close(); return r;
   });
