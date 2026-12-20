@@ -686,7 +686,7 @@ html[data-easy]{font-size:112%}html[data-easy] body{line-height:1.75;letter-spac
 .pace-bar{display:block;height:6px;margin:3px 0}.pace-wait{font-weight:600}.pace-ring{position:relative;flex:none;width:52px;height:52px}.pace-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px}.pace-ring.hit b{color:#16A34A}
 .pace-big{font-size:34px;flex:none}.pace-wk i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin:0 1px;vertical-align:0}.pace-wk i.on{background:#16A34A}.pace-go{flex:none;white-space:nowrap}.pace-x{position:absolute;top:6px;right:8px;font-size:14px;color:var(--muted)}
 @media (max-width:560px){.pace-in{flex-wrap:wrap}.pace-go{width:100%}}
-.ps-conf{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0;font-size:clamp(18px,2vw,28px)}.ps-conf span{display:flex;gap:clamp(16px,4vw,60px)}.ps-conf i{font-style:normal;font-size:clamp(36px,min(5vw,8vh),72px);display:flex;flex-direction:column;align-items:center}.ps-conf small{font-size:clamp(14px,1.3vw,18px);font-weight:700}
+.diary h3 .wk-home{margin-left:auto;padding:5px 12px;font-size:13px}.duel-vs{font-size:18px;margin:8px 0}.ps-conf{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0;font-size:clamp(18px,2vw,28px)}.ps-conf span{display:flex;gap:clamp(16px,4vw,60px)}.ps-conf i{font-style:normal;font-size:clamp(36px,min(5vw,8vh),72px);display:flex;flex-direction:column;align-items:center}.ps-conf small{font-size:clamp(14px,1.3vw,18px);font-weight:700}
 .pc-slide{text-align:center;max-width:1000px;margin:0 auto;padding:10px 16px}.pc-lab{font-size:clamp(20px,2.4vw,34px);margin:4px 0}.pc-big{font-family:var(--display);font-weight:800;font-size:clamp(70px,13vw,190px);line-height:1;margin:6px 0;color:var(--accent,#6D28D9)}
 .pc-yrs{display:flex;justify-content:center;gap:clamp(16px,4vw,60px);margin:18px 0}.pc-yrs div{display:flex;flex-direction:column}.pc-yrs b{font-size:clamp(28px,3.4vw,48px);font-family:var(--display)}.pc-yrs small{font-size:clamp(14px,1.3vw,18px);color:var(--muted)}.pc-note{font-size:clamp(18px,2vw,28px);font-weight:700}
 .ps-slide{max-width:1150px;margin:0 auto;padding:6px 16px 24px}.ps-sub{font-size:clamp(15px,1.5vw,20px);margin:4px 0 10px}
@@ -4810,7 +4810,9 @@ const MODES = {
   lab:{icon:"🧪", name:"Psych Lab", c:"#0F766E", desc:"Be the participant! Mini versions of classic studies (Murdock, chunking, Müller-Lyer, B or 13?) with your own results explained."},
   truths:{icon:"🤥", name:"Two Truths and a Lie", c:"#9A6324", desc:"Three statements about a study. Two are true, one is borrowed from a different study. Spot the lie. 6 rounds."},
   odd:{icon:"🧩", name:"Odd One Out", c:"#9A6324", desc:"Four items, one doesn't belong: a binocular cue among monocular ones, a term from the wrong topic… 8 rounds."},
-  examiner:{icon:"📝", name:"Be the Examiner", c:"#9A6324", hot:"2× XP", desc:"Read a student's answer and the mark scheme, then give it a mark. 3 points for spot on, 1 for one mark out. 5 answers."},
+  cmd:{icon:"🗣️", name:"Command Words", c:"#9A6324", hot:"2× XP", desc:"Outline or describe? Explain or evaluate? 10 quick questions on what each exam command word wants, so you write the right thing."},
+duel:{icon:"🤝", name:"Challenge a Friend", c:"#2563EB", desc:"Make a code for 10 questions and send it to a friend, or paste theirs. Same questions, compare scores. No accounts."},
+examiner:{icon:"📝", name:"Be the Examiner", c:"#9A6324", hot:"2× XP", desc:"Read a student's answer and the mark scheme, then give it a mark. 3 points for spot on, 1 for one mark out. 5 answers."},
   tdee:{icon:"🧱", name:"TDEE Builder", c:"#9A6324", hot:"2× XP", desc:"Build an evaluation paragraph in the right order: Term, Define, Evidence, Explain. Watch out for sentences that don't belong."},
   synoptic:{icon:"🔗", name:"Synoptic Links", c:"#9A6324", hot:"2× XP", desc:"Year 11: link ideas across topics, ready for the synoptic 9-mark questions. 6 rounds."},
   order:{icon:"🔢", name:"Put it in Order", c:"#9A6324", hot:"2× XP", desc:"Tap the steps in the right order: synaptic transmission, MSM, CBT, sampling, AMRC, TDEE and more. 6 rounds."},
@@ -4834,7 +4836,7 @@ function gotd(){ const n=dayNum(today()), L=GOTD_ORDER.length; for(let j=0;j<L;j
 const gotdMult = () => (typeof arc!=="undefined" && arc.mode===gotd()) ? 2 : 1;
 const arc={phase:"menu", mode:null, items:[], base:[], bi:0, i:0, score:0, right:0, lives:3, end:0, qEnd:0, timer:null, cur:null, locked:false, log:[], t0:0, xp:0, best:false, tries:0, hints:0};
 const dailyNo = () => dayNum(today())-dayNum("2026-01-01")+1;
-const ROUND10 = {exam:1, terms:1, maths:1, daily:1};
+const ROUND10 = {exam:1, terms:1, maths:1, daily:1, cmd:1, duel:1};
 const BOSS_HP=15, HARD_HP=25;
 const bossMax = () => arc.hard ? HARD_HP : BOSS_HP;
 const bossSecs = () => arc.hard ? 10000 : 15000;
@@ -4861,7 +4863,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=66046ce822"); add("extras.js?v=6587072a5c", true); }
+  add("content-extra.js?v=66046ce822"); add("extras.js?v=16fbaee731", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }
@@ -8383,10 +8385,39 @@ function diaryEntry(off){
   if(off===0 && (G.streak||0)>=3) lines.push(`Our streak is ${G.streak} days. I've drawn it on the wall.`);
   return {a, any, html:`<p class="dy-head">Week of ${esc(niceDate(a))}</p>${lines.map(l=>`<p>${l}</p>`).join("")}<p class="dy-sign">Signed, ${esc(nm)} ${tr[0]}</p>`}; }
 function diaryHTML(){ if(TEACHER) return ""; const now=diaryEntry(0), past=[1,2,3].map(diaryEntry).filter(x=>x.any);
-  return `<div class="box diary"><h3>📔 ${esc(G.pet.name)}'${/s$/i.test(G.pet.name)?"":"s"} diary <small>written from your week</small></h3><div class="dy-page">${now.html}</div>
+  return `<div class="box diary"><h3>📔 ${esc(G.pet.name)}'${/s$/i.test(G.pet.name)?"":"s"} diary <small>written from your week</small> <button class="btn ghost wk-home" id="wkHome" type="button">📨 Send my week home</button></h3><div class="dy-page">${now.html}</div>
     ${past.length?`<details class="dy-old"><summary>Older pages (${past.length})</summary>${past.map(x=>`<div class="dy-page">${x.html}</div>`).join("")}</details>`:""}</div>`; }
 document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("[data-dfix]"); if(!b) return; const id=+b.dataset.dfix, d=BY_ID[id]; if(!d) return;
   selectTopics([d.t]); goTab("cards"); try{ setFilter("all"); }catch(_){}; deck=[id]; pos=0; flipped=false; sessionRes={}; MC_DONE={}; renderCard(); toast("📔","One card to fix",`${G.pet.name} believes in you.`,true); });
+
+/* ---- 📨 "My week" summary a student can send home (they choose to send it; nothing is uploaded) ---- */
+function weekSummary(){
+  const t=today(), a=ymd(weekStart(0)), days=[...Array(7)].map((_,i)=>plusDays(a,i)).filter(d=>d<=t), H=G.hist||{};
+  const qs=days.reduce((n,d)=>n+(H[d]||0),0), on=days.filter(d=>(H[d]||0)>0).length, d10=days.filter(d=>(G.daily[d]||{}).done).length;
+  const pace=days.filter(d=>(G.paceHits||{})[d]).length, N=DATA.length, k=DATA.filter(d=>store.p[d.id]==="k").length;
+  const ml=Object.entries(G.mlog||{}).filter(([id,v])=>v.d>=a && BY_ID[id]), tc={}; ml.forEach(([id,v])=>{ const tt=BY_ID[id].t; tc[tt]=(tc[tt]||0)+v.n; });
+  const weakK=Object.entries(tc).sort((x,y)=>y[1]-x[1]).map(x=>x[0]).filter(x=>TMAP[x])[0] || weakestTopic(), weak=TMAP[weakK]?TMAP[weakK].name:"";
+  const name=G.name?G.name.split(" ")[0]:"";
+  return [`📨 ${name?name+"'s":"My"} GCSE Psychology week (w/c ${niceDate(a)})`,
+    `• Revised on ${on} of ${days.length} day${days.length===1?"":"s"}, ${qs} question${qs===1?"":"s"} answered`,
+    `• Daily 10 done: ${d10} time${d10===1?"":"s"}${(G.streak||0)>1?` · streak: ${G.streak} days 🔥`:""}`,
+    YR==="y11" ? `• Cards known: ${k.toLocaleString()} of ${N.toLocaleString()} (${Math.floor(k/N*100)}%)${pace?` · on pace ${pace} day${pace===1?"":"s"} this week`:""}` : `• Cards known: ${k.toLocaleString()}`,
+    weak ? `• Needs work: ${weak}` : "",
+    `Ask me a few questions with Parent mode on the revision site!`].filter(Boolean).join("\n"); }
+function weekHomeOpen(){ const txt=weekSummary(), el=document.createElement("div"); el.className="rep-ov";
+  el.innerHTML=`<div class="rep-sheet" role="dialog" aria-modal="true" aria-labelledby="wkH"><h3 id="wkH">📨 Send my week home</h3>
+    <p class="muted" style="margin:0 0 8px;font-size:14px">A quick summary of your week to send to a parent or carer. You choose whether to send it, and nothing is uploaded.</p>
+    <div class="share" style="white-space:pre-wrap;text-align:left">${esc(txt)}</div>
+    <div class="rep-foot"><button class="btn ghost" id="wkX">Close</button><button class="btn ghost" id="wkCopy">Copy</button>${navigator.share?'<button class="btn" id="wkShare">Share…</button>':""}</div></div>`;
+  document.body.appendChild(el); el.onclick=e=>{ if(e.target===el) el.remove(); }; el.querySelector("#wkX").onclick=()=>el.remove();
+  const c=el.querySelector("#wkCopy"); c.onclick=()=>{ navigator.clipboard && navigator.clipboard.writeText(txt).then(()=>{ c.textContent="Copied ✓"; track("week_home","copy"); }).catch(()=>{}); };
+  const sh=el.querySelector("#wkShare"); if(sh) sh.onclick=()=>{ navigator.share({text:txt}).then(()=>track("week_home","share")).catch(()=>{}); }; }
+document.addEventListener("click", e=>{ if(e.target.closest && e.target.closest("#wkHome")) weekHomeOpen(); });
+
+/* ---- 📶 Offline: say clearly that nothing is lost (everything is saved on this device) ---- */
+addEventListener("offline", ()=>{ const mock=document.querySelector(".mock-bar");
+  toast("📶","You're offline: nothing is lost", mock?"Keep going with your mock. The timer and your answers are saved on this device.":"Your progress is saved on this device. Keep revising: everything still works.", true); });
+addEventListener("online", ()=>toast("📶","Back online","All good. Your progress was saved the whole time.", true));
 
 /* ================= ✉️ HOLIDAY POSTCARDS from famous places in psychology ================= */
 const PC_PLACES=[

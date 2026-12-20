@@ -45,7 +45,7 @@ function modeCard(k, m, dd, n){
 // the arcade's sections (like the A-level site): [icon, name, id, games]. Anything not listed lands in "More"
 const ARC_GROUPS=[["🎉","Festival specials","fest",["sleigh"]],["📰","Daily and weekly","daily",["psychle","escape","rare","exam"]],
   ["⚡","Quick play","quick",["blitz","surv","terms","swipe","odd","hilo","gap","match"]],["🕵️","Study skills","study",["which","truths","lab","flaw","order","maths","fix"]],
-  ["✍️","Exam technique","examt",["examiner","tdee","synoptic"]],["🐉","Challenges","chal",["boss","gaunt"]]];
+  ["✍️","Exam technique","examt",["cmd","examiner","tdee","synoptic"]],["🐉","Challenges","chal",["duel","boss","gaunt"]]];
 // which sections are open: remembered on this device only (a convenience, so it's fine if it can't be saved)
 function arcOpen(){ try{ return JSON.parse(localStorage.getItem("fount-arc-open")||"{}")||{}; }catch(e){ return {}; } }
 function renderArcade(){
@@ -127,7 +127,10 @@ function renderArcade(){
   let head="", extra="";
   if(arc.mode==="blitz") head=`<p class="score">${arc.score.toLocaleString()}</p><p class="muted">${arc.right} right in 60 seconds</p>`;
   if(arc.mode==="surv") head=`<p class="score">${arc.right}</p><p class="muted">questions survived</p>`;
-  if(arc.mode==="exam"||arc.mode==="maths") head=`<p class="score">${arc.right}/10</p>`;
+  if(arc.mode==="exam"||arc.mode==="maths"||arc.mode==="cmd") head=`<p class="score">${arc.right}/10</p>`;
+  if(arc.mode==="duel"){ const D=arc.duel, time=Date.now()-arc.t0, txt=duelShare(arc.right, time), th=D.them;
+    head=`<p class="score">${arc.right}/10</p><p class="muted">Challenge <b>${esc(D.code)}</b> · ${fmtTime(time)}</p>${th?`<p class="duel-vs">You <b>${arc.right}</b> · Your friend <b>${th.s}</b>${th.t?` <small class="muted">(${esc(th.t)})</small>`:""}<br>${arc.right>th.s?"🏆 You win!":arc.right<th.s?"Your friend wins this time. Rematch?":"🤝 It's a draw!"}</p>`:""}`;
+    extra=`<p class="muted" style="font-size:14px">${th?"Send your score back:":"Send this to a friend. They paste it into 🤝 Challenge a friend to get the same 10 questions."}</p><div class="share" id="shareTxt">${esc(txt)}</div><br><button class="btn ghost" id="duelCopy">Copy</button> ${navigator.share?'<button class="btn ghost" id="duelShare">Share…</button>':""}`; }
   if(arc.mode==="fix") head=`<p class="score">${arc.right}/${arc.items.length}</p><p class="muted">${mistakeCount()?`${mistakeCount()} mistake${mistakeCount()===1?"":"s"} still in your bank. Each needs two correct answers in a row.`:"Your mistakes bank is empty! 🎉"}</p>`;
   if(arc.mode==="terms") head=`<p class="score">${arc.score}/30</p><p class="muted">${arc.right} of 10 terms correct</p>`;
   if(arc.mode==="daily"){
@@ -148,8 +151,79 @@ function renderArcade(){
   const c=$("#copyShare"); if(c) c.onclick=()=>{ navigator.clipboard && navigator.clipboard.writeText(shareText()).then(()=>{ c.textContent="Copied ✓"; }).catch(()=>{}); };
   const ns=$("#nativeShare"); if(ns) ns.onclick=()=>{ navigator.share({text:shareText()}).catch(()=>{}); };
   const bg=$("#boxGo"); if(bg) bg.onclick=()=>{ openBox(); bg.remove(); };
+  const dc=$("#duelCopy"); if(dc) dc.onclick=()=>{ navigator.clipboard && navigator.clipboard.writeText($("#shareTxt").textContent).then(()=>{ dc.textContent="Copied ✓"; }).catch(()=>{}); };
+  const ds=$("#duelShare"); if(ds) ds.onclick=()=>{ navigator.share({text:$("#shareTxt").textContent}).catch(()=>{}); };
   const rm=$("#arcRemind"); if(rm) rm.onclick=()=>openReminder();
 }
+/* ---------- 🗣️ Command Words: what each exam command word is asking for (own wording) ---------- */
+const CMD = [
+  ["Identify","Pick out one thing and say what it is, briefly: a word or phrase is often enough","short"],
+  ["Name","Give the name of something, with no explanation","short"],
+  ["State","Say a fact or point briefly, with no explanation","short"],
+  ["Give","Write down a fact, example or point, briefly","short"],
+  ["Outline","Set out the main points briefly, without going into detail"],
+  ["Describe","Give a detailed account of what something is or what happened, without saying why"],
+  ["Explain","Say how or why: give reasons and link the ideas together"],
+  ["Evaluate","Weigh up strengths and weaknesses, then make a judgement"],
+  ["Discuss","Look at different sides, for example strengths and weaknesses, to give a balanced answer"],
+  ["Compare","Say what is similar and what is different about two things"],
+  ["Distinguish between","Say how two things are different from each other"],
+  ["Suggest","Use what you know to put forward a sensible idea for a new situation"],
+  ["Calculate","Work out a number, showing your working"],
+  ["Justify","Give reasons that back up your choice or answer"],
+  ["Complete","Fill in the missing parts of a table, diagram or sentence"],
+];
+const CMD_STEMS = [
+  ["Outline","___ what is meant by deindividuation. [2 marks]","They want the main points of the idea in brief."],
+  ["Describe","___ the procedure of a study into conformity. [4 marks]","They want a detailed account of what happened, step by step."],
+  ["Explain","___ one weakness of the multi-store model. [2 marks]","They want the weakness AND why it is a problem."],
+  ["Identify","___ the independent variable in this study. [1 mark]","They just want you to pick it out."],
+  ["Calculate","___ the mean number of words recalled. Show your working. [2 marks]","They want a number, with working shown."],
+  ["Suggest","___ one way a teacher could use this research to help students revise. [2 marks]","They want a sensible idea applied to a new situation."],
+  ["Compare","___ the two sampling methods used in these studies. [4 marks]","They want similarities and differences."],
+  ["Distinguish between","___ short-term memory and long-term memory. [2 marks]","They want how the two are different."],
+  ["Justify","Choose a research method for this study and ___ your choice. [3 marks]","They want reasons that support your choice."],
+  ["Evaluate","___ the theory, then say how useful you think it is overall. [9 marks]","They want strengths and weaknesses AND a judgement."],
+  ["Complete","___ the table by filling in the two missing percentages. [2 marks]","They want the gaps filled in."],
+  ["Discuss","___ the nature/nurture debate in perception, looking at both sides. [6 marks]","They want a balanced look at different sides."],
+];
+function CMD_ITEMS(){ const r=Math.random, pick=(arr,n)=>shuffle(arr).slice(0,n), out=[];
+  const meaning=c=>c[1], nonShort=x=>a=>!(x[2]==="short" && a[2]==="short");
+  CMD.forEach(c=>{ const others=CMD.filter(x=>x!==c && nonShort(c)(x));
+    out.push({t:"Exam skills", q:`What does the command word “${c[0]}” ask you to do?`, a:meaning(c), opt:meaning(c), wrong:pick(others,3).map(meaning)});
+    out.push({t:"Exam skills", q:`Which command word means: ${meaning(c).charAt(0).toLowerCase()+meaning(c).slice(1)}?`, a:c[0], opt:c[0], wrong:pick(others,3).map(x=>x[0])}); });
+  CMD_STEMS.forEach(([w,stem,why])=>{ const c=CMD.find(x=>x[0]===w), others=CMD.filter(x=>x!==c && nonShort(c)(x));
+    out.push({t:"Exam skills", q:`Which command word fills the gap? “${stem}” ${why}`, a:w, opt:w, wrong:pick(others,3).map(x=>x[0])}); });
+  out.push({t:"Exam skills", q:"In the exam, about how long should you spend on each mark?", a:"About a minute per mark", opt:"About a minute per mark", wrong:["About 10 seconds per mark","About 5 minutes per mark","It doesn't matter: just write as much as you can"]});
+  out.push({t:"Exam skills", q:"A question starts “Explain one strength…” and is worth 2 marks. What gets both marks?", a:"Saying the strength and explaining why it is a strength", opt:"Saying the strength and explaining why it is a strength", wrong:["Naming the strength in one word","Listing three different strengths","Describing the whole study"]});
+  out.push({t:"Exam skills", q:"A question says “Describe…” only. Should you evaluate as well?", a:"No: describing gets the marks, evaluation uses up time for nothing", opt:"No: describing gets the marks, evaluation uses up time for nothing", wrong:["Yes: always add strengths and weaknesses","Yes: evaluation is worth double","Only if it's a 1-mark question"]});
+  return out; }
+
+/* ---------- 🤝 Challenge a friend: a code gives both of you the same 10 questions. No accounts; scores travel in the message you send. ---------- */
+const DUEL_ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";   // no 0/O or 1/I/L to mix up
+const DUEL_TOPICS = () => TOPICS.map(t=>t.key).filter(k=>k!=="Exam skills");
+function duelEncode(seed, topics){ const all=DUEL_TOPICS(); let mask=0; topics.forEach(k=>{ const i=all.indexOf(k); if(i>=0) mask|=1<<i; });
+  let n=seed*256+mask, c=""; for(let i=0;i<6;i++){ c=DUEL_ABC[n%31]+c; n=Math.floor(n/31); } return c; }
+function duelDecode(code){ code=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,""); if(code.length!==6) return null; let n=0;
+  for(const ch of code){ const i=DUEL_ABC.indexOf(ch); if(i<0) return null; n=n*31+i; }
+  const mask=n%256, all=DUEL_TOPICS(), topics=all.filter((k,i)=>mask&(1<<i)); return topics.length ? {code, topics} : null; }
+function duelShare(score, ms){ return `🤝 Squeaks challenge ${arc.duel.code}\nI got ${score}/10 in ${fmtTime(ms)}. Can you beat me?\nOpen the revision site → Arcade → Challenge a friend, and paste this message.`; }
+function duelOpen(){
+  const el=document.createElement("div"); el.className="rep-ov"; const sel=(store.sel||[]).filter(k=>DUEL_TOPICS().includes(k));
+  el.innerHTML=`<div class="rep-sheet" role="dialog" aria-modal="true" aria-labelledby="duH"><h3 id="duH">🤝 Challenge a friend</h3>
+    <p class="muted" style="margin:0 0 10px;font-size:14px">You both get the same 10 questions. No accounts and nothing is uploaded: your score travels in the message you send.</p>
+    <div class="box" style="margin:0 0 10px"><b>Start a new challenge</b><p class="muted" style="font-size:13px;margin:4px 0 8px">Topics: ${sel.length?esc(sel.map(k=>TMAP[k].name).join(", ")):"all topics"} <span>(pick topics at the top of the page to change them)</span></p><button class="btn" id="duNew">Make a challenge</button></div>
+    <div class="box" style="margin:0"><label for="duIn"><b>Got a challenge?</b> <span class="muted" style="font-size:13px">Paste your friend's message or type the 6-letter code</span></label>
+      <textarea id="duIn" class="search" rows="3" style="width:100%;margin:6px 0" placeholder="e.g. 🤝 Squeaks challenge K7QMXA…"></textarea><p class="muted" id="duMsg" style="font-size:13px;margin:0 0 6px" aria-live="polite"></p><button class="btn" id="duGo">Play their challenge</button></div>
+    <div class="rep-foot"><button class="btn ghost" id="duX">Close</button></div></div>`;
+  document.body.appendChild(el); el.onclick=e=>{ if(e.target===el) el.remove(); }; el.querySelector("#duX").onclick=()=>el.remove();
+  const go=D=>{ el.remove(); arc.duel=D; arc.duelGo=true; startArc("duel"); };
+  el.querySelector("#duNew").onclick=()=>{ const topics=sel.length?sel:DUEL_TOPICS(); go({code:duelEncode(Math.floor(Math.random()*9e5)+1000, topics), topics, them:null}); };
+  el.querySelector("#duGo").onclick=()=>{ const raw=el.querySelector("#duIn").value, m=raw.match(/challenge\s+([A-Z0-9]{6})/i) || raw.trim().match(/^([A-Za-z0-9]{6})$/), D=m&&duelDecode(m[1]);
+    if(!D){ el.querySelector("#duMsg").textContent="Hmm, that doesn't look like a challenge code. It's 6 letters and numbers, like K7QMXA."; return; }
+    const sc=raw.match(/got\s+(\d{1,2})\/10(?:\s+in\s+([\d:]+))?/i); D.them=sc?{s:+sc[1], t:sc[2]||""}:null; go(D); };
+}
+
 function fmtTime(ms){ const s=Math.round(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
 function untilMidnight(){ const n=new Date(), m=new Date(n); m.setHours(24,0,0,0); const h=Math.floor((m-n)/36e5), mi=Math.floor((m-n)%36e5/6e4); return h?`${h}h ${mi}m`:`${mi}m`; }
 /** Share card: one emoji per question, the topic's emoji if right and ❌ if wrong, in two rows of five. */
@@ -190,6 +264,7 @@ function startArc(mode){ anPlay("arcade:"+mode); try{ pmNote({game:mode}); }catc
   if(mode==="rare") return rareStart();
   if(mode==="escape") return escStart();
   if(mode==="sleigh") return isDecember() ? sleighStart() : undefined;
+  if(mode==="duel" && !arc.duelGo){ duelOpen(); return; }
   if(mode==="boss"){ clearInterval(arc.timer); arc.phase="bossmenu"; arc.mode="boss"; renderArcade(); arcToTop(); return; }
   if(mode==="daily"){
     const dd=G.daily[today()];
@@ -212,6 +287,11 @@ function startArc(mode){ anPlay("arcade:"+mode); try{ pmNote({game:mode}); }catc
   } else if(mode==="fix"){
     const ok=unlockedNow(); arc.items=shuffle(DATA.filter(d=>G.mistakes[d.id]!==undefined && gameOK(d) && ok(d))).slice(0,10); arc.rng=Math.random;
     if(!arc.items.length){ arc.phase="menu"; renderArcade(); return; }
+  } else if(mode==="cmd"){
+    arc.items=shuffle(CMD_ITEMS()).slice(0,10); arc.rng=Math.random;
+  } else if(mode==="duel"){
+    const D=arc.duel; arc.duelGo=false; arc.rng=rngFrom("duel-"+D.code);
+    arc.items=shuffleR(DATA.filter(d=>d.id<5000 && D.topics.includes(d.t)).sort((a,b)=>a.id-b.id), arc.rng).slice(0,10);
   } else if(mode==="terms"){
     const s=new Set(store.sel), L=stageInfo().locked; let p=TERMS.filter(x=>s.has(x.t) && taught(x.t) && !L.has(x.t) && !heldItem(x.t, x.term+" "+x.def)); if(p.length<10) p=TERMS.filter(x=>taught(x.t) && !L.has(x.t));
     arc.items=shuffle(p).slice(0,10);
