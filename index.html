@@ -702,6 +702,18 @@ html[data-easy]{font-size:112%}html[data-easy] body{line-height:1.75;letter-spac
 .bg-terms.called span{opacity:.45}.bg-terms.called span.on{opacity:1;border-color:var(--good);color:var(--good)}
 .bg-clue{font-size:clamp(24px,4vw,46px);font-weight:700;text-align:center;margin:6vh 0 3vh;line-height:1.25}.bg-ans{font-size:clamp(22px,3.4vw,40px);text-align:center;color:var(--good);font-weight:800}
 @media(max-width:600px){.bg-terms{grid-template-columns:repeat(2,1fr)}}
+.fc{margin:16px auto 6px;max-width:440px}.fc-cookie{display:inline-flex;flex-direction:column;align-items:center;gap:2px;background:none;border:2px dashed var(--line);border-radius:16px;padding:10px 18px;cursor:pointer;color:inherit;font:inherit}
+.fc-cookie span{font-size:44px;animation:fcWob 2.4s ease-in-out infinite}.fc-cookie small{font-weight:700}.fc-cookie:hover{border-color:var(--accent,#C8902A)}
+@keyframes fcWob{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-12deg)}90%{transform:rotate(10deg)}95%{transform:rotate(-6deg)}}
+.fc-crack{position:relative;height:56px}.fc-crack span{position:absolute;left:50%;top:0;font-size:44px;clip-path:inset(0 50% 0 0)}.fc-crack .r{clip-path:inset(0 0 0 50%)}
+.fc-crack .l{animation:fcL .6s ease-out forwards}.fc-crack .r{animation:fcR .6s ease-out forwards}
+@keyframes fcL{from{transform:translateX(-50%)}to{transform:translateX(-90%) rotate(-25deg);opacity:.55}}@keyframes fcR{from{transform:translateX(-50%)}to{transform:translateX(-10%) rotate(25deg);opacity:.55}}
+.fc-slip{background:#FFFDF5;color:#3A2A14;border:1px solid #E8DCC0;border-radius:4px;padding:10px 14px;font-family:Georgia,serif;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.12);text-align:center}
+.fc-slip.open{animation:fcSlip .7s .25s both cubic-bezier(.2,1.4,.4,1)}@keyframes fcSlip{from{transform:scaleX(.1);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.fc-cookie span,.fc-crack span,.fc-slip.open{animation:none}}
+.cap-ta{width:100%;min-height:96px;resize:vertical;font:inherit}.cap-ideas{font-size:14px}
+.cap-locked{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.cap-locked small{display:block;color:var(--muted)}.cap-ic{font-size:34px}.cap-locked .btn{margin-left:auto}
+.cap-note{background:#FFFDF5;color:#3A2A14;border:1px solid #E8DCC0;border-radius:6px;padding:14px 16px;font-family:Georgia,serif;font-size:17px;line-height:1.5}
 .pace{margin:-6px 0 16px}.pace-in{position:relative;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 40px 12px 14px}
 .pace-in>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.pace-in small{font-size:13px;color:var(--muted)}.pace-n{color:var(--accent,#6D28D9);font-size:1.15em}
 .pace-bar{display:block;height:6px;margin:3px 0}.pace-wait{font-weight:600}.pace-ring{position:relative;flex:none;width:52px;height:52px}.pace-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px}.pace-ring.hit b{color:#16A34A}
@@ -4825,7 +4837,7 @@ const MODES = {
   escape:{icon:"🔐", name:"Escape Room", c:"#2F6E5E", desc:"A new room every Monday: crack five locks (a keypad, a password, a sequence, wiring and a lever) as fast as you can. Hints cost 60 seconds."},
   rare:{icon:"💎", name:"Rare Find", c:"#5B3FD6", desc:"7 prompts, 20 seconds each. Type any right answer: the rarer it is, the deeper you dig. New round every Monday and Thursday."},
   who:{icon:"🕵️", name:"Who Am I?", c:"#5E35B1", desc:"A daily riddle: one famous name from your GCSE. Clues get easier one by one; guess early for more Squeaks Bucks. Share your result."},
-  pinata:{icon:"🪅", name:"Friday Piñata", c:"#FF7043", desc:"Fridays only! Every right answer is a whack: 10 whacks and it bursts with sweets and a prize."},
+  pinata:{icon:"🎊", name:"Friday Piñata", c:"#FF7043", desc:"Fridays only! Every right answer is a whack: 10 whacks and it bursts with sweets and a prize."},
   psychle:{icon:"🔤", name:"Psychle", c:"#1C8A5E", desc:"Today's mystery key term. Six guesses, Wordle-style, with a clue after three. Same word for everyone. Share your result."},
   swipe:{icon:"👉", name:"Swipe Sort", c:"#9A6324", hot:"2× XP", desc:"Theory or study? Strength or weakness? Nature or nurture? AO1 or AO3? S or C? Swipe as many as you can in 45 seconds."},
   which:{icon:"🕵️", name:"Which Study?", c:"#9A6324", hot:"2× XP", desc:"Clues appear one at a time. Name the study as early as you can: 5 points on the first clue, 1 on the last."},
@@ -4887,7 +4899,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=66046ce822"); add("extras.js?v=efa9fca8ec", true); }
+  add("content-extra.js?v=66046ce822"); add("extras.js?v=41f7cdeba2", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }
@@ -6942,7 +6954,7 @@ function renderTrophies(){
       <div class="tile"><b>${G.st.focus||0}</b><span>Focus sessions</span></div></div></details>`,
     pet: `${petBoxHTML()}
     ${DEN_OPEN?denHTML():""}
-    ${diaryHTML()}${pcAlbumHTML()}`,
+    ${diaryHTML()}${capsuleHTML()}${pcAlbumHTML()}`,
     weak: weakHTML()+explainListHTML(),
     badges:`<div class="box"><h3>Badges <small>${got} of ${BADGES.length} unlocked</small></h3>
       <div class="xpbar" style="margin:0 0 12px"><i style="width:${got/BADGES.length*100}%"></i></div>
@@ -7541,7 +7553,7 @@ function paceMilestone(pct){ const hit=PACE_MILES.filter(m=>pct>=m).pop()||0; if
   setTimeout(()=>{ toast("🏁",`${msg[0]} +50 Squeaks Bucks`, msg[1], true); confetti(hit===100?260:150); sfx("lvl"); },700); }
 function renderPace(){
   const el=$("#pace"); if(!el) return;
-  const t=today(); if(!paceOn() || (G.paceHide===t)){ el.hidden=true; return; }
+  const t=today(); if(!paceOn()){ el.hidden=true; return; }
   const N=DATA.length, k=paceKnown();
   if(!G.pace || G.pace.d!==t){ G.pace={d:t, k0:k}; save(); }
   const k0=Math.min(G.pace.k0,k), done=Math.max(0,k-G.pace.k0), pct=Math.floor(k/N*100);
@@ -7570,10 +7582,9 @@ function renderPace(){
       <small class="pace-wait">${hit?(wait<need?`✅ You're ahead: tomorrow it drops to ${wait} a day.`:`✅ Same again tomorrow: ${wait} new cards.`):later}</small></div>
       ${hit?"":`<button class="btn pace-go" id="paceGo" type="button">Learn cards</button>`}`;
   }
-  el.innerHTML=`<div class="pace-in">${body}<button class="linkbtn pace-x" id="paceX" type="button" aria-label="Hide this until tomorrow" title="Hide until tomorrow">✕</button></div>`;
+  el.innerHTML=`<div class="pace-in">${body}</div>`;
   el.hidden=false;
   const g=$("#paceGo"); if(g) g.onclick=()=>{ const tp=paceTopic(); if(tp){ selectTopics([tp.k]); } goTab("cards"); setFilter("notknown"); const a=$("#cardArea"); if(a) a.scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); };
-  $("#paceX").onclick=()=>{ G.paceHide=t; save(); el.hidden=true; };
   const sh=$("#paceShaky"); if(sh) sh.onclick=()=>{ selectTopics(TOPICS.map(x=>x.key)); goTab("cards"); setFilter("learning"); deck=deck.slice(0,20); pos=0; renderCard(); const a=$("#cardArea"); if(a) a.scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); };
 }
 /** Projector: questions the whole class answered this week and last week (totals only, from the stats sheet). */
@@ -8467,6 +8478,21 @@ function weekHomeOpen(){ const txt=weekSummary(), el=document.createElement("div
   const c=el.querySelector("#wkCopy"); c.onclick=()=>{ navigator.clipboard && navigator.clipboard.writeText(txt).then(()=>{ c.textContent="Copied ✓"; track("week_home","copy"); }).catch(()=>{}); };
   const sh=el.querySelector("#wkShare"); if(sh) sh.onclick=()=>{ navigator.share({text:txt}).then(()=>track("week_home","share")).catch(()=>{}); }; }
 document.addEventListener("click", e=>{ if(e.target.closest && e.target.closest("#wkHome")) weekHomeOpen(); });
+/* ---- Time capsule: a note to future you, locked on this device until results day ---- */
+const CAP_MAX = 600;
+const capOpenDay = () => YR==="y11" ? "2027-08-19" : "2028-08-17";
+function capsuleHTML(){ if(TEACHER) return ""; const C=G.capsule, od=capOpenDay(), t=today(), left=dayNum(od)-dayNum(t), ready=left<=0 || DEMO;
+  if(!C || !C.note) return `<div class="box cap"><h3>⏳ Time capsule <small>optional</small></h3><p class="muted">Write a note to future you. It gets sealed and stays locked until results day (${niceDate(od)}). Only you will ever read it: it stays on this device.</p>
+    <p class="muted cap-ideas">Ideas: how you feel about the exams right now · what you're hoping for · what you'll do this summer · a message to cheer yourself on</p>
+    <textarea class="search cap-ta" id="capTa" maxlength="${CAP_MAX}" rows="4" placeholder="Dear future me…"></textarea><p><button class="btn" id="capSeal">🔒 Seal the capsule</button></p></div>`;
+  if(C.open) return `<div class="box cap"><h3>⏳ Your time capsule <small>sealed ${niceDate(C.d)}</small></h3><div class="cap-note">${esc(C.note).replace(/\n/g,"<br>")}</div></div>`;
+  return `<div class="box cap"><h3>⏳ Time capsule <small>sealed ${niceDate(C.d)}</small></h3><div class="cap-locked"><span class="cap-ic" aria-hidden="true">🔒</span><span>${ready?"<b>It's results day! Your capsule is ready.</b>":`<b>Locked until results day</b><small>${left} day${left===1?"":"s"} to go</small>`}</span>${ready?`<button class="btn" id="capOpen">🎉 Open it</button>`:""}</div></div>`; }
+document.addEventListener("click", e=>{ const t=e.target.closest && e.target.closest("#capSeal,#capOpen"); if(!t) return;
+  if(t.id==="capSeal"){ const v=($("#capTa").value||"").trim().slice(0,CAP_MAX); if(v.length<3){ $("#capTa").focus(); return; }
+    G.capsule={note:v, d:today()}; save(); sfx("badge"); toast("⏳","Time capsule sealed",`See you on results day, ${niceDate(capOpenDay())}.`); }
+  else { G.capsule.open=1; save(); confetti(220); sfx("lvl"); }
+  const box=t.closest(".cap"); if(box) box.outerHTML=capsuleHTML(); });
+
 
 /* ---- 📶 Offline: say clearly that nothing is lost (everything is saved on this device) ---- */
 addEventListener("offline", ()=>{ const mock=document.querySelector(".mock-bar");

@@ -61,7 +61,9 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
     const s = await open(browser, { store: student() });
     for (const tab of ["cards", "quiz", "arcade", "browse", "trophies"]) { await s.page.evaluate(t => goTab(t), tab); await s.page.waitForTimeout(250); }
     for (const tp of ["progress", "pet", "badges", "looks", "scrolls", "weak", "save"]) { await s.page.evaluate(t => goTab("trophies", t), tp); await s.page.waitForTimeout(250); }
-    const r = noErrors(s.errors); await s.ctx.close(); return r;
+    await s.page.evaluate(() => goTab("trophies", "pet")); await s.page.fill("#capTa", "Dear future me, well done."); await s.page.click("#capSeal");
+    const sealed = await s.page.evaluate(() => !!(G.capsule && G.capsule.note) && !!document.querySelector(".cap-locked") && !document.querySelector("#capOpen"));
+    const r = noErrors(s.errors) || (sealed ? "" : "the time capsule didn't seal"); await s.ctx.close(); return r;
   });
 
   console.log("\nGames");
@@ -76,7 +78,11 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
       await s.page.waitForTimeout(150);
     }
     const done = await s.page.evaluate(() => !!(G.daily[today()] && G.daily[today()].log && G.daily[today()].log.length));
-    const r = noErrors(s.errors) || (done ? "" : "The Daily 10 didn't record any answers"); await s.ctx.close(); return r;
+    await s.page.evaluate(() => { document.querySelectorAll(".overlay").forEach(o => o.remove()); startArc("daily"); });   // reopening a started Daily 10 shows its done screen
+    await s.page.evaluate(() => document.querySelectorAll(".overlay").forEach(o => o.remove()));
+    const cookie = await s.page.isVisible("#fcGo"); if (cookie) await s.page.evaluate(() => { document.querySelectorAll(".overlay").forEach(o => o.remove()); document.querySelector("#fcGo").click(); });
+    const slip = cookie && (await s.page.locator(".fc-slip").count()) === 1;
+    const r = noErrors(s.errors) || (done ? "" : "The Daily 10 didn't record any answers") || (slip ? "" : "no fortune cookie after the Daily 10"); await s.ctx.close(); return r;
   });
 
   await check("Higher or Lower, Fill the Gap and Squeaks' Maze can be played to the end", async () => {

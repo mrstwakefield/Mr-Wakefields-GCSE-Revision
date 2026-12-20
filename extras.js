@@ -139,7 +139,7 @@ function renderArcade(){
   if(arc.mode==="daily"){
     const dd=G.daily[today()];
     head=`<p class="score">${dd.score}/10</p><p class="muted">Daily 10 #${dailyNo()} · ${fmtTime(dd.time)}</p>`;
-    extra=`<div class="share" id="shareTxt">${esc(shareText())}</div><br>${boxReady()?'<button class="btn" id="boxGo">🎁 Open your mystery box</button> ':""}<button class="btn ghost" id="copyShare">Copy result</button> ${navigator.share?'<button class="btn ghost" id="nativeShare">Share…</button> ':""}`;
+    extra=`<div class="share" id="shareTxt">${esc(shareText())}</div><br>${boxReady()?'<button class="btn" id="boxGo">🎁 Open your mystery box</button> ':""}<button class="btn ghost" id="copyShare">Copy result</button> ${navigator.share?'<button class="btn ghost" id="nativeShare">Share…</button> ':""}${fortuneHTML()}`;
   }
   if(arc.mode==="boss"){ const B=BOSSES[arc.boss], win=arc.hp<=0;
     head = win ? `<div class="boss-ico big">${B.icon}</div><p class="score" style="font-size:48px">Victory!</p><p class="muted">You defeated ${esc(B.name)}${arc.hard?" on 🔥 hard mode":""}${arc.lives===3?" without losing a life 👑":` with ${arc.lives} li${arc.lives>1?"ves":"fe"} left`}.</p>`
@@ -157,7 +157,57 @@ function renderArcade(){
   const dc=$("#duelCopy"); if(dc) dc.onclick=()=>{ navigator.clipboard && navigator.clipboard.writeText($("#shareTxt").textContent).then(()=>{ dc.textContent="Copied ✓"; }).catch(()=>{}); };
   const ds=$("#duelShare"); if(ds) ds.onclick=()=>{ navigator.share({text:$("#shareTxt").textContent}).catch(()=>{}); };
   const rm=$("#arcRemind"); if(rm) rm.onclick=()=>openReminder();
+  const fc=$("#fcGo"); if(fc) fc.onclick=fortuneCrack;
 }
+/** Fortune cookie after the Daily 10: one psychology-flavoured fortune a day. Just for fun: no XP. */
+const FORTUNES = [
+  "A cue you didn't expect will unlock a memory you thought was gone.",
+  "Your short-term memory holds about 7 things. Today, one of them will be the right answer.",
+  "Rehearse it once, and it fades. Rehearse it often, and it moves in for good.",
+  "Someone near you is about to conform. Be the one who doesn't.",
+  "Your frontal lobe is planning great things. Let it.",
+  "Expectation shapes what you see. Expect to do well.",
+  "The first and last things you revise tonight will stick best. Choose them wisely.",
+  "A growth mindset is about to pay off. Keep going.",
+  "Neurons that fire together wire together. Fire a few more tonight.",
+  "Context is everything: revise where you'll need to remember it.",
+  "A small step today becomes a big leap in May.",
+  "Your brain is plastic. Today it gets a little bit cleverer.",
+  "Sleep is when memories are saved. Hit 'save' early tonight.",
+  "You will spot an illusion today, and you'll know exactly why it fooled you.",
+  "Spaced practice beats cramming. Future you says thanks.",
+  "A bystander does nothing. Be the helper instead.",
+  "Your lucky numbers are 7, plus or minus 2.",
+  "Something you got wrong today will be right next time. That's how learning works.",
+  "Chunk it. Big lists are just small lists in disguise.",
+  "Retrieval is the workout. You just did ten reps.",
+  "A friend could use a quiz. Challenge them, and you both win.",
+  "Your confidence will grow faster than your to-do list shrinks.",
+  "Fear of failing shrinks every time you have a go.",
+  "Interference is real: take a short break before the next topic.",
+  "The answer was on the tip of your tongue. Tomorrow it'll be on the page.",
+  "Explain it to someone else and you'll understand it twice.",
+  "Today's effort is tomorrow's easy question.",
+  "Your memory is reconstructive. Make sure what you rebuild is accurate: check the card.",
+  "Mistakes are just data. Collect them, then fix them.",
+  "Write the study, the finding and one evaluation. That's a strong answer in three lines.",
+  "You notice more than you think. Trust your first reading of the question.",
+  "Little and often is the secret. You've just done the 'often'.",
+  "A good night's sleep tonight will tidy up everything you learned today.",
+  "Squeaks believes in you, and he's a very wise rat.",
+  "The best time to start was yesterday. The second best was just now. Well done.",
+  "Read the command word first. It tells you what the examiner wants.",
+  "Ten today, ten tomorrow: that's how mountains get climbed.",
+  "Your brain loves a story. Turn a study into one and it'll stick.",
+  "Something you revised weeks ago is about to come back stronger.",
+  "Calm is a skill. Breathe in for four, out for six, then turn the page."
+];
+const fortuneOf = d => FORTUNES[((dayNum(d)%FORTUNES.length)+FORTUNES.length)%FORTUNES.length];
+const fortuneHTML = () => { const t=today(), got=(G.fortune||{})[t];
+  return `<div class="fc" id="fc">${got?`<div class="fc-slip">🥠 ${esc(fortuneOf(t))}</div>`:`<button class="fc-cookie" id="fcGo" aria-label="Crack your fortune cookie"><span>🥠</span><small>Crack your fortune cookie</small></button>`}</div>`; };
+function fortuneCrack(){ const t=today(); G.fortune={[t]:1}; save(); sfx("badge");
+  const box=$("#fc"); if(!box) return; box.innerHTML=`<div class="fc-crack"><span class="l">🥠</span><span class="r">🥠</span></div><div class="fc-slip open">${esc(fortuneOf(t))}</div>`; }
+
 /* ---------- 🗣️ Command Words: what each exam command word is asking for (own wording) ---------- */
 const CMD = [
   ["Identify","Pick out one thing and say what it is, briefly: a word or phrase is often enough","short"],
@@ -282,10 +332,10 @@ function whoGuess(name, el){ const s=whoSt(), w=whoToday(); if(s.done || s.g.inc
   else { sfx("no"); if(s.clue>=4){ s.done=true; track("who","stumped"); } else s.clue++; }
   save(); whoRender(); }
 
-/* ---------- 🪅 Friday piñata: 10 right answers burst it. First burst each Friday wins a prize. ---------- */
+/* ---------- 🎊 Friday piñata: 10 right answers burst it. First burst each Friday wins a prize. ---------- */
 const PIN_HITS = 10;
 const isFriday = () => DEMO || new Date().getDay()===5;
-function pinStart(){ if(!isFriday()){ toast("🪅","The piñata only comes out on Fridays","See you on Friday!",true); return; }
+function pinStart(){ if(!isFriday()){ toast("🎊","The piñata only comes out on Fridays","See you on Friday!",true); return; }
   anPlay("pinata"); clearInterval(arc.timer); arc.phase="pinata"; arc.mode="pinata";
   const ok=unlockedNow(); arc.base=shuffle(pool().filter(gameOK)); if(!arc.base.length) arc.base=shuffle(DATA.filter(d=>d.id<5000 && gameOK(d) && ok(d)));
   Object.assign(arc,{pin:{hits:0, miss:0, sel:null, q:null, fx:"", burst:false}, bi:0, xp:0}); resetCombo(); pinNext(); arcToTop(); }
@@ -298,7 +348,7 @@ function pinArt(){ const P=arc.pin, h=P.hits, burst=!!P.burst, cracks=Math.min(5
     <path d="M10 52l-14 6 14 4" fill="#4FC3F7"/>${Array.from({length:cracks},(_,i)=>`<path d="M${24+i*15} 42l5 10-6 8 7 10" stroke="#3E2723" stroke-width="2" fill="none"/>`).join("")}</g></svg>`}
     <div class="pin-pet">${sqPet(burst?"ecstatic":P.sel!=null&&P.sel!==P.q.c.correct?"missed":"happy",80)}</div></div>`; }
 function pinRender(){ const P=arc.pin, d=P.q.d, c=P.q.c, sel=P.sel, burst=!!P.burst, t=TMAP[d.t]||{c:"#888",name:d.t}, prize=G.pin&&G.pin.d===today()?G.pin:null;
-  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🪅 Friday Piñata</span><span class="spacer"></span><span class="big">💥 ${Math.min(P.hits,PIN_HITS)}/${PIN_HITS}</span></div>
+  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🎊 Friday Piñata</span><span class="spacer"></span><span class="big">💥 ${Math.min(P.hits,PIN_HITS)}/${PIN_HITS}</span></div>
     <div class="progressline"><i style="width:${Math.min(1,P.hits/PIN_HITS)*100}%"></i></div>
     ${P.hits||sel!=null?"":`<p class="arc-note" style="margin:0 0 8px">Every right answer is a whack. ${PIN_HITS} whacks and it bursts! Wrong answers just swing and miss.</p>`}
     ${pinArt()}
