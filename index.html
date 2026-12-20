@@ -673,11 +673,22 @@ body[data-starter="2"] #tab-pet{animation:stPulse 1.4s ease-in-out infinite;bord
 .st-tp{border:2px solid var(--c,var(--line));border-left-width:8px;background:var(--card);color:var(--ink);border-radius:12px;padding:12px;font:inherit;font-weight:700;text-align:left;cursor:pointer}.st-tp:hover,.st-tp:focus-visible{background:var(--soft)}.st-tp.all{border-color:var(--ink);border-left-width:2px;text-align:center}
 .st-pick{max-width:560px;max-height:calc(100dvh - 32px);overflow:auto}
 @media (max-width:480px){.st-step{flex-wrap:wrap}.st-step .btn{width:100%}}
+html[data-easy]{font-size:112%}html[data-easy] body{line-height:1.75;letter-spacing:.025em;word-spacing:.12em}html[data-easy] .q,html[data-easy] .a,html[data-easy] .opt{line-height:1.6}
+.say-btn{margin-left:6px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:1px 8px;font-size:14px;cursor:pointer;line-height:1.4;vertical-align:middle}.say-btn.on{background:#DCFCE7;border-color:#16A34A}
+#printCards{display:none}
+@media print{@page prcards{size:A4 portrait;margin:10mm}body.printing-cards{display:block!important;margin:0!important;padding:0!important;max-width:none!important;background:#fff!important;zoom:1}body.printing-cards > *:not(#printCards){display:none!important}body.printing-cards #printCards{display:block;width:190mm;margin:0;page:prcards}
+ #printCards .prc{display:grid;grid-template-columns:1fr 1fr;width:190mm;height:44mm;box-sizing:border-box;border:1px dashed #888;border-top:0;page-break-inside:avoid;break-inside:avoid;font:11pt/1.35 Arial,sans-serif;color:#000}
+ #printCards .prc:nth-child(6n+1){border-top:1px dashed #888}#printCards .prc:nth-child(6n){page-break-after:always;break-after:page}
+ #printCards .prc>div{padding:4mm 5mm;overflow:hidden;display:flex;flex-direction:column;gap:2mm}#printCards .prc-q{border-right:1px dotted #bbb}
+ #printCards small{font-size:8pt;text-transform:uppercase;letter-spacing:.05em;font-weight:700}#printCards .prc-a small{color:#666}}
 .pace{margin:-6px 0 16px}.pace-in{position:relative;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 40px 12px 14px}
 .pace-in>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.pace-in small{font-size:13px;color:var(--muted)}.pace-n{color:var(--accent,#6D28D9);font-size:1.15em}
 .pace-bar{display:block;height:6px;margin:3px 0}.pace-wait{font-weight:600}.pace-ring{position:relative;flex:none;width:52px;height:52px}.pace-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px}.pace-ring.hit b{color:#16A34A}
 .pace-big{font-size:34px;flex:none}.pace-wk i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin:0 1px;vertical-align:0}.pace-wk i.on{background:#16A34A}.pace-go{flex:none;white-space:nowrap}.pace-x{position:absolute;top:6px;right:8px;font-size:14px;color:var(--muted)}
 @media (max-width:560px){.pace-in{flex-wrap:wrap}.pace-go{width:100%}}
+.ps-conf{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0;font-size:clamp(18px,2vw,28px)}.ps-conf span{display:flex;gap:clamp(16px,4vw,60px)}.ps-conf i{font-style:normal;font-size:clamp(36px,min(5vw,8vh),72px);display:flex;flex-direction:column;align-items:center}.ps-conf small{font-size:clamp(14px,1.3vw,18px);font-weight:700}
+.pc-slide{text-align:center;max-width:1000px;margin:0 auto;padding:10px 16px}.pc-lab{font-size:clamp(20px,2.4vw,34px);margin:4px 0}.pc-big{font-family:var(--display);font-weight:800;font-size:clamp(70px,13vw,190px);line-height:1;margin:6px 0;color:var(--accent,#6D28D9)}
+.pc-yrs{display:flex;justify-content:center;gap:clamp(16px,4vw,60px);margin:18px 0}.pc-yrs div{display:flex;flex-direction:column}.pc-yrs b{font-size:clamp(28px,3.4vw,48px);font-family:var(--display)}.pc-yrs small{font-size:clamp(14px,1.3vw,18px);color:var(--muted)}.pc-note{font-size:clamp(18px,2vw,28px);font-weight:700}
 .ps-slide{max-width:1150px;margin:0 auto;padding:6px 16px 24px}.ps-sub{font-size:clamp(15px,1.5vw,20px);margin:4px 0 10px}
 .ps-list{margin:0;padding-left:1.6em;display:flex;flex-direction:column;gap:clamp(6px,1.4vh,14px);font-size:clamp(18px,min(2.1vw,3.4vh),32px);font-weight:700}
 .ps-list li{padding-left:6px}.ps-list li::marker{color:var(--accent,#6D28D9);font-family:var(--display)}.ps-q{display:block}.ps-a{display:block;font-weight:500;color:#15803D;font-size:.8em;margin-top:2px}
@@ -2487,6 +2498,7 @@ html[data-calm] #calmBtn{background:var(--good-bg);box-shadow:inset 0 0 0 2px va
     <button class="hud-stat" id="hudGoal" aria-label="Today's goal. Open progress"><svg class="goalring" viewBox="0 0 30 30"><circle class="ring-bg" cx="15" cy="15" r="12" style="stroke-width:4"/><circle class="ring-fg" id="hudGoalRing" cx="15" cy="15" r="12" style="stroke-width:4" stroke-dasharray="75.4" stroke-dashoffset="75.4"/></svg><span><span id="hudGoalN">0/30</span><span class="lab">today</span></span></button>
     <div class="combo" id="combo" aria-live="polite"></div>
     <button class="iconbtn focusbtn" id="focusBtn" aria-label="Start a 25-minute focus session" title="Focus timer: 25 minutes">🎯</button>
+    <button class="iconbtn" id="easyBtn" aria-pressed="false" aria-label="Easier reading: bigger text and more spacing" title="Easier reading">Aa</button>
     <button class="iconbtn" id="calmBtn" aria-pressed="false" aria-label="Calm mode: fewer animations, sounds and pop-ups" title="Calm mode">🌿</button>
     <button class="iconbtn" id="soundBtn" aria-label="Mute sounds">🔊</button>
   </div>
@@ -2533,7 +2545,7 @@ html[data-calm] #calmBtn{background:var(--good-bg);box-shadow:inset 0 0 0 2px va
       </div>
       <span class="spacer"></span>
       <div class="seg" role="group" aria-label="Card mode"><button aria-pressed="true" data-cm="mc">🔘 Multiple choice</button><button aria-pressed="false" data-cm="gap">🔤 Gap fill <span class="x2">2× XP</span></button><button aria-pressed="false" data-cm="flip">✍️ Type it <span class="x2">2× XP</span></button></div>
-      <button class="btn ghost" id="shuffleBtn" style="padding:8px 14px">Shuffle a new deck</button>
+      <button class="btn ghost" id="shuffleBtn" style="padding:8px 14px">Shuffle a new deck</button><button class="btn ghost" id="printBtn" style="padding:8px 14px" title="Print paper flashcards">🖨️ Print cards</button>
     </div>
     <div id="cardArea"></div>
   </section>
@@ -3914,7 +3926,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified,
   if(gold && ok){ sfx("gold"); confetti(70); } else sfx(ok?"ok":"no");
   addXP(xp, el, "+"+xp+" XP"+(mult>1?"  ×"+mult:"")+(tired<1?" 😴":""));
   if(!ok && xp) floater("+"+xp+" XP for honesty", el, "meh");
-  try{ crackerCheck(ok && !unverified); pmNote({combo, quiz:mode==="quiz"}); lightCheck(); mrevCheck(); fsCheck(); }catch(e){}
+  try{ crackerCheck(ok && !unverified); pmNote({combo, quiz:mode==="quiz"}); lightCheck(); mrevCheck(); fsCheck(); ebCheck(); }catch(e){}
   bumpCombo(ok);
   if(G.hist[t]>=G.goal && G.last!==t) goalMet();
   checkBadges(); save(); renderHud();
@@ -4515,6 +4527,7 @@ setTimeout(fxSync,0);
 function applySkin(){ if(G.trial && Date.now()>=G.trial.until){ if(G.skin===G.trial.k){ G.skin=G.trial.prev||""; setTimeout(()=>toast("🎨","Your 24-hour theme has ended","Open tomorrow's mystery box for another prize!",true),1500); } delete G.trial; save(); }
   const k=G.skin||""; const th=THEMES.find(t=>t.k===k); if(k && th && themeOpen(th) && !G.calm) document.documentElement.dataset.skin=k; else delete document.documentElement.dataset.skin;
   if(G.calm) document.documentElement.dataset.calm="1"; else delete document.documentElement.dataset.calm;
+  if(G.easy) document.documentElement.dataset.easy="1"; else delete document.documentElement.dataset.easy;
   try{ cdStrip(); }catch(e){} try{ mjSync(); }catch(e){} }
 // some themes are checked by functions defined further down the page, so if that fails here, apply the theme again once everything has loaded
 try{ applySkin(); }catch(e){ setTimeout(()=>{ try{ applySkin(); fxSync(); }catch(_){} },0); }
@@ -4546,6 +4559,53 @@ function calmSync(){ const b=$("#calmBtn"); if(b){ b.setAttribute("aria-pressed"
 $("#calmBtn").onclick=()=>{ G.calm=!G.calm; save(); track("calm", G.calm?"on":"off"); applySkin(); try{ fxSync(); }catch(e){} calmSync(); renderHud(); try{ renderPlan(); }catch(e){}
   toast("🌿", G.calm?"Calm mode on":"Calm mode off", G.calm?"No animations, sounds or pop-ups, plain colours and a simpler home page. Tap 🌿 again to switch it off.":"Animations, sounds and themes are back.", true); };
 calmSync();
+function easySync(){ const b=$("#easyBtn"); if(b){ b.setAttribute("aria-pressed", G.easy?"true":"false"); b.title=G.easy?"Easier reading is on. Tap to switch it off":"Easier reading"; } }
+$("#easyBtn").onclick=()=>{ G.easy=!G.easy; save(); track("easy", G.easy?"on":"off"); applySkin(); easySync(); toast("Aa", G.easy?"Easier reading is on":"Easier reading is off", G.easy?"Bigger text and more space between lines and words. Tap Aa again to switch it off.":"", true); };
+easySync();
+{ const pb=$("#printBtn"); if(pb) pb.onclick=()=>printCardsOpen(); }
+
+/* ---- 🔊 Read aloud: a speaker on every card and quiz question, using the browser's own voice (works offline, nothing is sent) ---- */
+const SAY_OK = "speechSynthesis" in window && typeof SpeechSynthesisUtterance==="function";
+function sayText(box){ const out=[]; box.querySelectorAll(".sc, .q, .q-small, .a, .opt").forEach(el=>{ if(el.closest("[aria-hidden=true]")) return;
+    let t=el.textContent; if(el.classList.contains("opt")){ const k=el.querySelector(".k"); t=(k?"Option "+k.textContent+": ":"")+t.replace(k?k.textContent:"","").trim(); } out.push(t.trim()); });
+  return out.filter(Boolean).map(t=>/[.?!:]$/.test(t)?t:t+".").join(" "); }
+let sayBtnOn=null;
+function say(txt, btn){ try{ const S=speechSynthesis; const again=sayBtnOn===btn && S.speaking; S.cancel(); if(sayBtnOn) sayBtnOn.classList.remove("on"); sayBtnOn=null; if(again || !txt) return;
+  const u=new SpeechSynthesisUtterance(txt), v=S.getVoices(); u.lang="en-GB"; u.rate=.95; u.voice=v.find(x=>/en-GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null;
+  u.onend=u.onerror=()=>{ if(btn) btn.classList.remove("on"); if(sayBtnOn===btn) sayBtnOn=null; }; if(btn){ btn.classList.add("on"); sayBtnOn=btn; } S.speak(u); track("read_aloud"); }catch(e){} }
+function sayAdd(root){ if(!SAY_OK || !root) return; root.querySelectorAll(".face, .quiz-q").forEach(box=>{ const tag=box.querySelector(".tag"); if(!tag || tag.querySelector(".say-btn")) return;
+  tag.insertAdjacentHTML("beforeend", `<button class="say-btn" type="button" aria-label="Read this aloud" title="Read aloud">🔊</button>`); }); }
+if(SAY_OK){
+  ["#cardArea","#quizArea"].forEach(id=>{ const el=$(id); if(el){ new MutationObserver(()=>sayAdd(el)).observe(el,{childList:true, subtree:true}); sayAdd(el); } });
+  // capture phase: the speaker never flips the card or picks an answer
+  document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest(".say-btn"); if(!b) return; e.stopPropagation(); e.preventDefault(); say(sayText(b.closest(".face, .quiz-q")), b); }, true);
+  document.addEventListener("keydown", e=>{ if(e.target.closest && e.target.closest(".say-btn") && (e.key==="Enter"||e.key===" ")){ e.stopPropagation(); e.preventDefault(); e.target.click(); } }, true);
+}
+
+/* ---- 🖨️ Print my cards: fold-over paper flashcards (question one side, answer the other) ---- */
+const PRINT_MAX = 36;
+function printCardsOpen(){
+  const topics=store.sel.length?store.sel:TOPICS.map(t=>t.key), inT=d=>topics.includes(d.t) && d.id<5000 && d.q.length<260 && d.a.length<320;
+  const sets={learning:["Still learning",d=>status(d.id)==="l"], notknown:["Not known yet",d=>status(d.id)!=="k"], mistakes:["My mistakes",d=>G.mistakes && G.mistakes[d.id]!==undefined]};
+  const cnt=k=>DATA.filter(d=>inT(d) && sets[k][1](d)).length;
+  let pick=cnt("learning")?"learning":"notknown";
+  const el=document.createElement("div"); el.className="rep-ov";
+  const draw=()=>{ el.innerHTML=`<div class="rep-sheet" role="dialog" aria-modal="true" aria-labelledby="prH"><h3 id="prH">🖨️ Print my cards</h3>
+    <p class="muted" style="margin:0 0 8px;font-size:14px">Paper flashcards for revising without a screen. Cut along the dashed lines, fold each strip in half down the middle, and you've got the question on one side and the answer on the other.</p>
+    <p style="margin:0 0 6px;font-size:14px"><b>Topics:</b> ${topics.length===TOPICS.length?"all topics":esc(topics.map(k=>(TMAP[k]||{}).name).join(", "))} <span class="muted">(change them with the topic buttons)</span></p>
+    <div class="seg" role="group" aria-label="Which cards">${Object.entries(sets).map(([k,[l]])=>`<button aria-pressed="${pick===k}" data-prs="${k}">${l} · ${cnt(k)}</button>`).join("")}</div>
+    <p class="muted" style="font-size:13px;margin:8px 0 0">${cnt(pick)>PRINT_MAX?`The first ${PRINT_MAX} cards print (6 pages). Print again once you know them.`:`${cnt(pick)} card${cnt(pick)===1?"":"s"} · ${Math.ceil(cnt(pick)/6)||0} page${Math.ceil(cnt(pick)/6)===1?"":"s"}`}</p>
+    <div class="rep-foot"><button class="btn ghost" id="prX">Close</button><button class="btn" id="prGo" ${cnt(pick)?"":"disabled"}>🖨️ Print</button></div></div>`;
+    el.querySelectorAll("[data-prs]").forEach(b=>b.onclick=()=>{ pick=b.dataset.prs; draw(); });
+    el.querySelector("#prX").onclick=()=>el.remove();
+    el.querySelector("#prGo").onclick=()=>{ const list=DATA.filter(d=>inT(d) && sets[pick][1](d)).sort((a,b)=>a.t.localeCompare(b.t)||a.id-b.id).slice(0,PRINT_MAX);
+      let pr=$("#printCards"); if(!pr){ pr=document.createElement("div"); pr.id="printCards"; document.body.appendChild(pr); }
+      pr.innerHTML=list.map(d=>{ const t=TMAP[d.t]||{}; return `<div class="prc"><div class="prc-q"><small style="color:${t.c||"#555"}">${esc(t.name||d.t)}</small><b>${d.sc?esc(d.sc)+" ":""}${esc(d.q)}</b></div><div class="prc-a"><small>Answer</small><span>${esc(d.a)}</span></div></div>`; }).join("");
+      track("print_cards", pick+" "+list.length); document.body.classList.add("printing-cards"); el.remove();
+      setTimeout(()=>{ window.print(); setTimeout(()=>document.body.classList.remove("printing-cards"),500); },60); };
+  };
+  draw(); document.body.appendChild(el); el.onclick=e=>{ if(e.target===el) el.remove(); };
+}
 $("#hudLvl").onclick=()=>goTab("trophies","progress");
 $("#hudGoal").onclick=()=>goTab("trophies","progress");
 
@@ -4971,6 +5031,7 @@ const DEN_ITEMS = [
   {id:"diyas", slot:"floorL", name:"Diya lamps", price:0, prize:1, e:"🕯️"},
   {id:"lantern", slot:"corner", name:"Lantern", price:0, prize:1, e:"🏮"},
   {id:"goalboard", slot:"wall", name:"Goal board", price:0, prize:1, poster:["🎯","Goals","Fresh start"]},
+{id:"bootcamp", slot:"wall", name:"Bootcamp medal", price:0, prize:1, poster:["🏅","Bootcamp","Easter"]},
   // more study posters
   {id:"pAinsworth", slot:"wall", name:"Poster: Strange Situation", price:30, poster:["🚪","Ainsworth","Strange Situation"]},
   {id:"pBandura", slot:"wall", name:"Poster: Bobo doll study", price:30, poster:["🤸","Bandura","Bobo doll"]},
@@ -6208,6 +6269,37 @@ function fsCardHTML(){ const f=fsInfo(); if(!f) return ""; const st=G.fs&&G.fs.y
     : f.cur<0 ? "The challenge has finished." : `Revise on ${FS_DAYS} days this week (${FS_ANS}+ answers a day). 20 Squeaks Bucks a week; all four wins a goal board for the den.`;
   return `<div class="nudge-card nc-fs"><span class="nc-ic">🌱</span><span><b>Fresh start challenge${st.done?" ✓":""}</b><span class="mrev-row fs-row">${weekTxt}</span><small>${sub}</small></span></div>`; }
 
+/* ---- 🏅 Easter bootcamp: one task a day over the Easter holiday. Any 10 days wins a medal for the den. ---- */
+const EB_NEED = 10;
+const EB_TASKS = [
+  {t:"Hit your pace number (the 🎯 card)", f:()=>[(G.paceHits||{})[today()]?1:0, 1]},
+  {t:"Finish today's Daily 10", f:()=>[(G.daily[today()]||{}).done?1:0, 1]},
+  {t:"Answer 30 questions", f:()=>[Math.min(30, G.hist[today()]||0), 30]},
+  {t:"Do 10 cards on your weakest topic", f:()=>{ const w=ebWeak(); return [Math.min(10, pmTday()[w]||0), 10]; }},
+  {t:"Do 10 cards on 2 different topics", f:()=>[Math.min(2, Object.values(pmTday()).filter(n=>n>=10).length), 2]},
+  {t:"Answer 5 Exam skills questions", f:()=>[Math.min(5, pmTday()["Exam skills"]||0), 5]},
+  {t:"Answer 50 questions", f:()=>[Math.min(50, G.hist[today()]||0), 50]},
+  {t:"Write a 9-mark answer (Quiz tab)", f:()=>[Object.values((G.ext||{}).done||{}).some(x=>x.d===today()) ? 1 : 0, 1]},
+  {t:"Do 10 cards on 3 different topics", f:()=>[Math.min(3, Object.values(pmTday()).filter(n=>n>=10).length), 3]},
+  {t:"Finish the Daily 10 and answer 40 questions", f:()=>[((G.daily[today()]||{}).done?1:0)+((G.hist[today()]||0)>=40?1:0), 2]},
+];
+const ebWin = () => { const t=today(); return HOLIDAYS.find(([a,b])=>a.slice(5,7)>="03" && a.slice(5,7)<="04" && t>=a && t<=b); };
+const ebOn = () => !DEMO && !TEACHER && !!ebWin();
+function ebState(){ const w=ebWin(), y=w?w[0]:""; if(!G.eb || G.eb.y!==y) G.eb={y, done:{}}; return G.eb; }
+function ebWeak(){ const s=ebState(); if(s.wd!==today()){ s.wd=today(); s.weak=weakestTopic(); } return s.weak; }
+const ebTask = () => EB_TASKS[Math.min(EB_NEED-1, Object.keys(ebState().done).length)];
+function ebCheck(){ if(!ebOn()) return; const s=ebState(), t=today(); if(s.done[t] || s.fin) return;
+  const [cur,need]=ebTask().f(); if(cur<need) return;
+  s.done[t]=1; addCoins(20); const n=Object.keys(s.done).length;
+  if(n>=EB_NEED){ s.fin=t; const den=denInit(); if(!den.own.includes("bootcamp")) den.own.push("bootcamp"); addCoins(100); track("bootcamp_done"); }
+  save();
+  setTimeout(()=>{ toast("🏅", n>=EB_NEED?"Bootcamp complete!":`Bootcamp day ${n} of ${EB_NEED}: done!`, n>=EB_NEED?`A bootcamp medal for ${G.pet.name}'s den and +100 Squeaks Bucks. Legendary.`:"+20 Squeaks Bucks. Come back tomorrow for the next one."); confetti(n>=EB_NEED?240:100); sfx("badge"); renderPlan(); }, 700); }
+function ebCardHTML(){ if(!ebOn()) return ""; const s=ebState(), n=Object.keys(s.done).length, today_=!!s.done[today()], [cur,need]=ebTask().f();
+  const row=Array.from({length:EB_NEED},(_,i)=>`<i class="${i<n?"on":i===n&&!s.fin?"now":""}">${i<n?"🏅":""}</i>`).join("");
+  const w=ebWin(), left=dayNum(w[1])-dayNum(today())+1;
+  return `<div class="nudge-card nc-pm nc-eb"><span class="nc-ic">🏅</span><span><b>Easter bootcamp${s.fin?" ✓":`: day ${Math.min(n+(today_?0:1),EB_NEED)} of ${EB_NEED}`}</b>
+    <small>${s.fin?`Done! The medal is in ${esc(G.pet.name)}'s den.`:today_?"✅ Today's done. Come back tomorrow.":`${esc(ebTask().t)} (${cur}/${need}) · +20 Squeaks Bucks`}${s.fin?"":` · any ${EB_NEED} days of the holiday wins a den medal (${left} day${left===1?"":"s"} left)`}</small><span class="pm-row" aria-label="${n} of ${EB_NEED} days done">${row}</span></span></div>`; }
+
 /* ---- "Explain it to Squeaks": after a wrong answer, put the right answer into your own words (the self-explanation effect) ---- */
 const EX_MAX = 300, EX_XP = 3, EX_XP_DAY = 10;
 const exNorm = s => String(s||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
@@ -7091,7 +7183,7 @@ const projCol = i => `hsl(${i*57+200} 62% 42%)`;
 function projSetup(){
   clearInterval(P.timer); clearInterval(P.bombT); document.querySelectorAll(".proj-boom,.proj-boxpick").forEach(x=>x.remove());
   const tp=$("#teacherApp"), turnKeys=PTURN.has(P.mode);
-  tp.innerHTML=`<div class="proj"><div class="proj-bar"><b>📽️ Projector mode</b><span class="spacer"></span><button class="btn ghost" id="pStarter">🚀 Lesson starter</button><button class="btn ghost" id="pPace">📅 Start-now slide</button><button class="btn ghost" id="pFull">⛶ Full screen</button><button class="btn ghost" id="pExit">Exit</button></div>
+  tp.innerHTML=`<div class="proj"><div class="proj-bar"><b>📽️ Projector mode</b><span class="spacer"></span><button class="btn ghost" id="pStarter">🚀 Lesson starter</button><button class="btn ghost" id="pExit3">🎟️ Exit ticket</button><button class="btn ghost" id="pClass">🏆 Class total</button><button class="btn ghost" id="pPace">📅 Start-now slide</button><button class="btn ghost" id="pFull">⛶ Full screen</button><button class="btn ghost" id="pExit">Exit</button></div>
     <div class="proj-setup">
       <div class="box"><h3>Topics <small><button class="linkbtn" id="pMock">Mock topics</button><button class="linkbtn" id="pY10">Year 10 topics</button><button class="linkbtn" id="pAll">All</button></small></h3>
         <div class="chips">${TOPICS.map(t=>`<button class="chip" style="--c:${t.c}" aria-pressed="${P.sel.includes(t.key)}" data-k="${esc(t.key)}"><span class="row"><span class="dot"></span>${esc(t.name)}</span></button>`).join("")}</div></div>
@@ -7120,7 +7212,7 @@ function projSetup(){
   tp.querySelectorAll("[data-pmode]").forEach(b=>b.onclick=()=>{ P.mode=b.dataset.pmode; if(["race","lives","bomb"].includes(P.mode) && P.n<20) P.n=20; projSetup(); });
   tp.querySelectorAll("[data-secs]").forEach(b=>b.onclick=()=>{ P.secs=+b.dataset.secs; projSetup(); });
   tp.querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>{ P.auto=b.dataset.auto==="1"; projSetup(); });
-  $("#pPace").onclick=projPace; $("#pStarter").onclick=()=>projStarter(); $("#pFull").onclick=projFull; $("#pExit").onclick=()=>{ clearInterval(P.timer); clearInterval(P.bombT); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); projBack(); };
+  $("#pPace").onclick=projPace; $("#pStarter").onclick=()=>projStarter(); $("#pExit3").onclick=()=>projStarter(false,"exit"); $("#pClass").onclick=projClass; $("#pFull").onclick=projFull; $("#pExit").onclick=()=>{ clearInterval(P.timer); clearInterval(P.bombT); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); projBack(); };
   $("#pGo").onclick=projStart;
 }
 function projStart(){
@@ -7430,13 +7522,16 @@ function renderPace(){
   paceMilestone(pct);
   let body;
   if(k>=N) body=`<span class="pace-big" aria-hidden="true">🏆</span><div><b>You know all ${N.toLocaleString()} cards!</b><small>Keep them fresh with the Daily 10 and a few games each day.</small></div>`;
-  else if(t>PACE_BY) body=`<span class="pace-big" aria-hidden="true">📚</span><div><b>${(N-k).toLocaleString()} cards still to learn</b><small>You know ${k.toLocaleString()} of ${N.toLocaleString()} (${pct}%). Every card you learn now is a mark you could pick up in the exam.</small></div>`;
+  else if(t>PACE_BY){ const ex=EXAMS.filter(x=>!x.mock && x.year==="y11" && x.d>=t)[0], dl=ex?dayNum(ex.d)-dayNum(t):0, shaky=DATA.filter(d=>status(d.id)==="l").length;
+    body=`<span class="pace-big" aria-hidden="true">📝</span><div><b>Exam season${ex?`: ${esc(ex.name)} ${dl===0?"is today":dl===1?"is tomorrow":`in ${dl} days`}`:""}</b>
+      <small>No new cards now: keep what you know fresh. Every day, do the Daily 10 and your shakiest cards (the ones still learning, from every topic).</small>
+      <small>You know ${k.toLocaleString()} of ${N.toLocaleString()} (${pct}%) · ${shaky} still learning</small></div>${shaky?`<button class="btn pace-go" id="paceShaky" type="button">🎯 My 20 shakiest</button>`:""}`; }
   else {
     const need=Math.max(1,pacePer(N-k0, t)), hit=done>=need, wait=pacePer(N-k, plusDays(t,1));
     // the cost of waiting: the shortest delay that makes the daily number go up
     const gap=[[1,"until tomorrow"],[2,"2 days"],[3,"3 days"],[7,"a week"],[14,"2 weeks"],[21,"3 weeks"],[28,"4 weeks"],[42,"6 weeks"]].find(([n])=>pacePer(N-k0, plusDays(t,n))>need && plusDays(t,n)<=PACE_BY);
     const later=gap ? `⏳ Put it off ${gap[1]} and it goes up to ${pacePer(N-k0, plusDays(t,gap[0]))} a day.` : "⏳ Every day you wait adds to the days that are left.";
-    if(hit && G.pace.hit!==t){ G.pace.hit=t; G.paceHits=G.paceHits||{}; G.paceHits[t]=1; save();
+    if(hit && G.pace.hit!==t){ G.pace.hit=t; G.paceHits=G.paceHits||{}; G.paceHits[t]=1; save(); try{ ebCheck(); }catch(e){}
       const pw=paceWeeks(); if(pw.now===PACE_WEEK){ addCoins(30); setTimeout(()=>{ toast("📅","Pace week! +30 Squeaks Bucks",`${PACE_WEEK} days on pace this week.${pw.run>1?` That's ${pw.run} weeks in a row!`:""}`,true); confetti(120); },3400); }
       setTimeout(()=>{ toast("🎯","Today's new cards: done!",`${done} learnt today. ${wait<need?`Tomorrow it drops to ${wait} a day.`:"Same again tomorrow!"}`); confetti(90); sfx("badge"); },300); }
     const r=16, c=2*Math.PI*r, f=Math.min(1,done/need), pw=paceWeeks(), tp=paceTopic();
@@ -7453,21 +7548,40 @@ function renderPace(){
   el.hidden=false;
   const g=$("#paceGo"); if(g) g.onclick=()=>{ const tp=paceTopic(); if(tp){ selectTopics([tp.k]); } goTab("cards"); setFilter("notknown"); const a=$("#cardArea"); if(a) a.scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); };
   $("#paceX").onclick=()=>{ G.paceHide=t; save(); el.hidden=true; };
+  const sh=$("#paceShaky"); if(sh) sh.onclick=()=>{ selectTopics(TOPICS.map(x=>x.key)); goTab("cards"); setFilter("learning"); deck=deck.slice(0,20); pos=0; renderCard(); const a=$("#cardArea"); if(a) a.scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); };
+}
+/** Projector: questions the whole class answered this week and last week (totals only, from the stats sheet). */
+function projClass(){
+  clearInterval(P.timer); clearInterval(P.bombT);
+  const tp=$("#teacherApp"), shell=inner=>{ tp.innerHTML=`<div class="proj"><div class="proj-bar"><b>🏆 Class total</b><span class="spacer"></span><button class="btn ghost" id="pFull">⛶ Full screen</button><button class="btn ghost" id="pBack">← Back</button></div><div class="pc-slide">${inner}</div></div>`;
+    $("#pFull").onclick=projFull; $("#pBack").onclick=projSetup; };
+  if(!ANALYTICS_URL){ shell(`<p class="muted">The stats sheet isn't connected.</p>`); return; }
+  shell(`<p class="muted">Loading the class total…</p>`);
+  fetch(ANALYTICS_URL+(ANALYTICS_URL.includes("?")?"&":"?")+"stats=1").then(r=>r.json()).then(d=>{
+    if(!d || !d.ok) throw 0; const w=d.week||{}, l=d.last||{}, n=x=>(x||0).toLocaleString();
+    const up=l.all ? Math.round((w.all-l.all)/l.all*100) : null;
+    shell(`<p class="pc-lab">This week, together, you answered</p><p class="pc-big">${n(w.all)}</p><p class="pc-lab">questions</p>
+      <div class="pc-yrs">${[["y11","Year 11"],["y10","Year 10"]].filter(([k])=>w[k]||l[k]).map(([k,lab])=>`<div><b>${n(w[k])}</b><small>${lab}</small></div>`).join("")}<div><b>${n(l.all)}</b><small>Last week, everyone</small></div></div>
+      <p class="pc-note">${up===null?"Every answer counts. Can we beat it next week?":up>=0?`📈 That's ${up}% more than last week!`:`Last week was higher: can we beat ${n(l.all)} by Sunday?`}</p>
+      <p class="muted" style="font-size:14px">Totals only, counted from Monday. Nothing about any one student.</p>`); })
+  .catch(()=>shell(`<p class="muted">Couldn't reach the stats sheet just now. Check the internet connection and try again.</p>`));
 }
 /** Projector lesson starter: 5 questions on the topics ticked in setup, plus 1 "blast from the past" from another topic. */
-function projStarter(show){
+function projStarter(show, kind){
+  kind=kind||P.stKind||"start"; P.stKind=kind; const exit=kind==="exit";
   clearInterval(P.timer); clearInterval(P.bombT);
   const ok=d=>d.id<5000 && !d.sc && d.q.length<160 && d.a.length<220, sel=new Set(P.sel.length?P.sel:TOPICS.map(t=>t.key));
   if(!show || !P.starter){ const cur=shuffle(DATA.filter(d=>ok(d) && sel.has(d.t))), old=shuffle(DATA.filter(d=>ok(d) && !sel.has(d.t)));
-    P.starter = old.length ? cur.slice(0,5).concat(old.slice(0,1)) : cur.slice(0,6); }
+    P.starter = exit ? cur.slice(0,3) : old.length ? cur.slice(0,5).concat(old.slice(0,1)) : cur.slice(0,6); }
   const Q=P.starter, names=[...sel].map(k=>(TMAP[k]||{}).name).filter(Boolean);
-  $("#teacherApp").innerHTML=`<div class="proj"><div class="proj-bar"><b>🚀 Lesson starter</b><span class="spacer"></span><button class="btn ghost" id="psNew">🔀 New questions</button><button class="btn ghost" id="pFull">⛶ Full screen</button><button class="btn ghost" id="pBack">← Back</button></div>
+  $("#teacherApp").innerHTML=`<div class="proj"><div class="proj-bar"><b>${exit?"🎟️ Exit ticket":"🚀 Lesson starter"}</b><span class="spacer"></span><button class="btn ghost" id="psNew">🔀 New questions</button><button class="btn ghost" id="pFull">⛶ Full screen</button><button class="btn ghost" id="pBack">← Back</button></div>
     <div class="ps-slide"><p class="muted ps-sub">${names.length>3?`${names.length} topics`:esc(names.join(", "))} · answer in your book, no notes</p>
     <ol class="ps-list">${Q.map((d,i)=>{ const past=i===5 && !sel.has(d.t);
       return `<li class="${past?"past":""}"><span class="ps-q">${past?`<span class="ps-tag">⏪ Blast from the past: ${esc(TMAP[d.t].name)}</span>`:""}${esc(d.q)}</span>${show?`<span class="ps-a">${esc(d.a)}</span>`:""}</li>`; }).join("")}</ol>
+    ${exit&&show?`<div class="ps-conf"><b>How confident are you on today's lesson? Show me:</b><span><i>👍<small>Got it</small></i><i>👌<small>Mostly</small></i><i>👎<small>Not yet</small></i></span></div>`:""}
     <p style="text-align:center"><button class="btn proj-go" id="psShow">${show?"🙈 Hide answers":"👀 Show answers"}</button></p></div></div>`;
-  $("#psShow").onclick=()=>projStarter(!show); $("#psNew").onclick=()=>{ P.starter=null; projStarter(false); };
-  $("#pFull").onclick=projFull; $("#pBack").onclick=()=>{ P.starter=null; projSetup(); };
+  $("#psShow").onclick=()=>projStarter(!show, kind); $("#psNew").onclick=()=>{ P.starter=null; projStarter(false, kind); };
+  $("#pFull").onclick=projFull; $("#pBack").onclick=()=>{ P.starter=null; P.stKind=null; projSetup(); };
 }
 /** Projector slide: how many cards a day it takes, depending on the day you start. */
 function projPace(){
@@ -7833,7 +7947,7 @@ function renderPlan(){
     ${(()=>{ const wd=weekDays(), wa=weekActive(), fd=fadingTopic(), out=[luckHTML()];
       { const pc=pcToday(); if(pc) out.push(`<button class="nudge-card nc-pc" data-pc="${pc.k}"><span class="nc-ic">✉️</span><span><b>A postcard from ${esc(G.pet.name)}!</b><small>${(G.pc.seen||{})[today()]?"Read it again":"From "+esc(pc.place)}</small></span></button>`); }
       if(gradRecent()) out.push(`<button class="nudge-card nc-grad"><span class="nc-ic">🎓</span><span><b>Graduation day!</b><small>Your certificate is ready, and ${esc(G.pet.name)} has a cap and gown</small></span></button>`);
-      out.push(wmhdCardHTML(), rmNewCardHTML(), mrevCardHTML(), advCardHTML(), pmCardHTML(), lightsCardHTML(), eggCardHTML(), nyCardHTML(), fsCardHTML());
+      out.push(wmhdCardHTML(), rmNewCardHTML(), mrevCardHTML(), advCardHTML(), pmCardHTML(), ebCardHTML(), lightsCardHTML(), eggCardHTML(), nyCardHTML(), fsCardHTML());
       { const nx=ttNext(); out.push(`<button class="nudge-card" id="planTTMake"><span class="nc-ic">📅</span><span><b>${G.tt&&G.tt.d>today()?"Your revision timetable":"Make a revision timetable"}</b><small>${G.tt&&G.tt.d>today()?(nx?`Next: ${nx[0]===today()?"today":niceDate(nx[0])}, ${ttNames(nx[1])}`:"No more sessions planned"):"Pick your exam and free evenings for a spaced plan"}</small></span></button>`); }
       out.push(`<div class="nudge-card"><span class="nc-ic">🗓️</span><span><b>This week: ${wa} day${wa===1?"":"s"}</b> ${wd.map(x=>`<i class="wk-dot ${(G.hist||{})[x]>0?"on":""} ${x===today()?"now":""}" title="${x}"></i>`).join("")}<small>${wa>=7?"Perfect week! 🌟":wa>=4?`4-day bonus earned ✓ · 7 days for +250 XP`:`${4-wa} more day${4-wa===1?"":"s"} for +100 XP`}</small></span></div>`);
       if(boxReady()) out.push(`<button class="nudge-card nc-box" id="planBox"><span class="nc-ic">🎁</span><span><b>Mystery box ready!</b><small>You did the Daily 10, so open today's box</small></span></button>`);
