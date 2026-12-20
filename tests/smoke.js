@@ -123,6 +123,19 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
     const r = noErrors(s.errors) || (listed === "maze,post,cafe,askno,catch,dash,snack,launch,heist,sleep,hide" ? "" : "Squeaks Arcade lists " + listed) || bad.join(", ");
     await s.ctx.close(); return r;
   });
+  await check("the pace card counts today's new cards and the start-now slide opens", async () => {
+    const s = await open(browser, { store: student() }); const p = s.page;
+    await p.evaluate(() => { DATA.slice(0, 50).forEach(d => store.p[d.id] = "k"); G.pace = null; renderPlan(); });
+    const need = await p.evaluate(() => +($("#pace .pace-n") || {}).textContent);
+    await p.evaluate(n => { DATA.slice(50, 50 + n).forEach(d => store.p[d.id] = "k"); renderPlan(); }, need);
+    const hit = await p.evaluate(() => !!document.querySelector("#pace .pace-ring.hit"));
+    await s.ctx.close();
+    const q = await open(browser, { query: "?projector" });
+    await q.page.click("#pPace"); const rows = await q.page.locator(".pp-row").count(); await q.page.click("#pBack");
+    const back = await q.page.isVisible("#pGo");
+    const r = noErrors(s.errors) || noErrors(q.errors) || (need > 0 ? "" : "no daily number on the pace card") || (hit ? "" : "learning today's cards didn't tick the pace card") || (rows > 3 && back ? "" : "start-now slide: " + rows + " rows, back " + back);
+    await q.ctx.close(); return r;
+  });
   await check("Team Battle on the projector", async () => {
     const s = await open(browser, { query: "?projector" });
     await s.page.click("[data-pmode=battle]"); await s.page.click('[data-auto="0"]'); await s.page.click("#pGo"); await s.page.waitForTimeout(200);
