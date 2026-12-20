@@ -676,8 +676,12 @@ body[data-starter="2"] #tab-pet{animation:stPulse 1.4s ease-in-out infinite;bord
 .pace{margin:-6px 0 16px}.pace-in{position:relative;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 40px 12px 14px}
 .pace-in>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.pace-in small{font-size:13px;color:var(--muted)}.pace-n{color:var(--accent,#6D28D9);font-size:1.15em}
 .pace-bar{display:block;height:6px;margin:3px 0}.pace-wait{font-weight:600}.pace-ring{position:relative;flex:none;width:52px;height:52px}.pace-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px}.pace-ring.hit b{color:#16A34A}
-.pace-big{font-size:34px;flex:none}.pace-go{flex:none;white-space:nowrap}.pace-x{position:absolute;top:6px;right:8px;font-size:14px;color:var(--muted)}
+.pace-big{font-size:34px;flex:none}.pace-wk i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin:0 1px;vertical-align:0}.pace-wk i.on{background:#16A34A}.pace-go{flex:none;white-space:nowrap}.pace-x{position:absolute;top:6px;right:8px;font-size:14px;color:var(--muted)}
 @media (max-width:560px){.pace-in{flex-wrap:wrap}.pace-go{width:100%}}
+.ps-slide{max-width:1150px;margin:0 auto;padding:6px 16px 24px}.ps-sub{font-size:clamp(15px,1.5vw,20px);margin:4px 0 10px}
+.ps-list{margin:0;padding-left:1.6em;display:flex;flex-direction:column;gap:clamp(6px,1.4vh,14px);font-size:clamp(18px,min(2.1vw,3.4vh),32px);font-weight:700}
+.ps-list li{padding-left:6px}.ps-list li::marker{color:var(--accent,#6D28D9);font-family:var(--display)}.ps-q{display:block}.ps-a{display:block;font-weight:500;color:#15803D;font-size:.8em;margin-top:2px}
+.ps-tag{display:inline-block;font-size:.6em;background:#FEF3C7;color:#92400E;border-radius:99px;padding:2px 10px;margin:0 8px 4px 0;vertical-align:middle}
 .pp-slide{max-width:1100px;margin:0 auto;padding:10px 16px 30px}.pp-slide h2{font-size:clamp(24px,min(3.4vw,5vh),44px);margin:4px 0}.pp-slide>p{font-size:clamp(15px,min(1.6vw,2.6vh),22px);margin:4px 0}
 .pp-rows{display:flex;flex-direction:column;gap:2px;margin:10px 0}.pp-row{display:grid;grid-template-columns:minmax(110px,16%) 1fr 56px;align-items:center;gap:12px;height:max(22px,calc((100vh - 390px)/var(--rows)));font-size:clamp(13px,min(1.5vw,calc((100vh - 390px)/var(--rows)*.55)),21px)}
 .pp-row b{font-size:1.25em;text-align:right}.pp-track{height:min(60%,22px);background:var(--line);border-radius:99px;overflow:hidden}.pp-track i{display:block;height:100%;border-radius:99px;background:hsl(var(--h) 70% 45%)}
@@ -6976,7 +6980,7 @@ function tMain(){
   let remembered=null; try{ remembered=localStorage.getItem(TKEY); }catch(e){}
   $("#teacherApp").innerHTML=`<div class="t-wrap">
     <div class="t-top"><h1 class="t-h">🎓 Teacher tools</h1><span class="spacer"></span>
-      <button class="btn" id="tProj">📽️ Projector mode</button><button class="btn ghost" id="tDoNow">🎯 Do now</button><a class="btn ghost" href="./?demo" target="_blank" rel="noopener" id="tDemo">🎓 Demo (all unlocked)</a><a class="btn ghost" href="./?play" target="_blank" rel="noopener" id="tPlay">🍎 Play (not tracked)</a><button class="btn ghost" id="tPrint">🖨️ Print</button><button class="btn ghost" id="tLockBtn">🔒 Lock</button></div>
+      <button class="btn" id="tProj">📽️ Projector mode</button><button class="btn ghost" id="tDoNow">🎯 Do now</button><a class="btn ghost" href="linkcards.html" target="_blank" rel="noopener" id="tCards">🖨️ Link cards</a><a class="btn ghost" href="./?demo" target="_blank" rel="noopener" id="tDemo">🎓 Demo (all unlocked)</a><a class="btn ghost" href="./?play" target="_blank" rel="noopener" id="tPlay">🍎 Play (not tracked)</a><button class="btn ghost" id="tPrint">🖨️ Print</button><button class="btn ghost" id="tLockBtn">🔒 Lock</button></div>
     <div class="box t-noprint"><h3>Paste progress codes <small>Students copy theirs from the Save tab</small></h3>
       <textarea id="tIn" placeholder="Paste one or many codes here. They can be mixed in with other text, e.g. copied from a Google Classroom thread."></textarea>
       <div class="card-actions"><button class="btn" id="tAdd">Add codes</button><button class="btn ghost" id="tClear">Clear all</button>
@@ -7087,7 +7091,7 @@ const projCol = i => `hsl(${i*57+200} 62% 42%)`;
 function projSetup(){
   clearInterval(P.timer); clearInterval(P.bombT); document.querySelectorAll(".proj-boom,.proj-boxpick").forEach(x=>x.remove());
   const tp=$("#teacherApp"), turnKeys=PTURN.has(P.mode);
-  tp.innerHTML=`<div class="proj"><div class="proj-bar"><b>📽️ Projector mode</b><span class="spacer"></span><button class="btn ghost" id="pPace">📅 Start-now slide</button><button class="btn ghost" id="pFull">⛶ Full screen</button><button class="btn ghost" id="pExit">Exit</button></div>
+  tp.innerHTML=`<div class="proj"><div class="proj-bar"><b>📽️ Projector mode</b><span class="spacer"></span><button class="btn ghost" id="pStarter">🚀 Lesson starter</button><button class="btn ghost" id="pPace">📅 Start-now slide</button><button class="btn ghost" id="pFull">⛶ Full screen</button><button class="btn ghost" id="pExit">Exit</button></div>
     <div class="proj-setup">
       <div class="box"><h3>Topics <small><button class="linkbtn" id="pMock">Mock topics</button><button class="linkbtn" id="pY10">Year 10 topics</button><button class="linkbtn" id="pAll">All</button></small></h3>
         <div class="chips">${TOPICS.map(t=>`<button class="chip" style="--c:${t.c}" aria-pressed="${P.sel.includes(t.key)}" data-k="${esc(t.key)}"><span class="row"><span class="dot"></span>${esc(t.name)}</span></button>`).join("")}</div></div>
@@ -7116,7 +7120,7 @@ function projSetup(){
   tp.querySelectorAll("[data-pmode]").forEach(b=>b.onclick=()=>{ P.mode=b.dataset.pmode; if(["race","lives","bomb"].includes(P.mode) && P.n<20) P.n=20; projSetup(); });
   tp.querySelectorAll("[data-secs]").forEach(b=>b.onclick=()=>{ P.secs=+b.dataset.secs; projSetup(); });
   tp.querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>{ P.auto=b.dataset.auto==="1"; projSetup(); });
-  $("#pPace").onclick=projPace; $("#pFull").onclick=projFull; $("#pExit").onclick=()=>{ clearInterval(P.timer); clearInterval(P.bombT); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); projBack(); };
+  $("#pPace").onclick=projPace; $("#pStarter").onclick=()=>projStarter(); $("#pFull").onclick=projFull; $("#pExit").onclick=()=>{ clearInterval(P.timer); clearInterval(P.bombT); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); projBack(); };
   $("#pGo").onclick=projStart;
 }
 function projStart(){
@@ -7400,12 +7404,30 @@ const paceDays = from => Math.max(1, dayNum(PACE_BY)-dayNum(from)+1);        // 
 const pacePer = (left, from) => Math.ceil(Math.max(0,left)/paceDays(from));
 const paceKnown = () => DATA.filter(d=>store.p[d.id]==="k").length;
 const paceOn = () => !TEACHER && YR==="y11" && today()<=(EXAMS.filter(x=>!x.mock && x.year==="y11").map(x=>x.d).pop()||PACE_BY);
+const paceMon = d => { const x=new Date(d+"T12:00:00"); x.setDate(x.getDate()-(x.getDay()+6)%7); return ymd(x); };
+const PACE_WEEK = 5;   // days hitting the pace number that make a "pace week"
+function paceWeeks(){ const H=G.paceHits||{}, by={}; Object.keys(H).forEach(d=>{ const w=paceMon(d); by[w]=(by[w]||0)+1; });
+  const thisW=paceMon(today()); let run=0, w=by[thisW]>=PACE_WEEK ? thisW : plusDays(thisW,-7);
+  while((by[w]||0)>=PACE_WEEK || HOLIDAYS.some(([a,b])=>w>=a && plusDays(w,6)<=b && (by[w]||0)===0 && run>0)){ if((by[w]||0)>=PACE_WEEK) run++; w=plusDays(w,-7); }
+  return {now:by[thisW]||0, total:Object.values(by).filter(n=>n>=PACE_WEEK).length, run}; }
+/** Where "Learn cards" starts: the next topic on the mock fix-list, otherwise the topic you know least. */
+function paceTopic(){
+  const m=G.mrev && !G.mrev.fin && typeof mrevOn==="function" && mrevOn() ? mrevList().find(x=>x.n<x.goal) : null;
+  if(m) return {k:m.k, why:"from your mock fix-list"};
+  const L=stageInfo().locked, ts=TOPICS.map(t=>t.key).filter(k=>!L.has(k) && DATA.some(d=>d.t===k));
+  const pc=k=>{ const c=DATA.filter(d=>d.t===k); return c.filter(d=>store.p[d.id]==="k").length/c.length; };
+  const k=ts.sort((a,b)=>pc(a)-pc(b))[0]; return k ? {k, why:"the topic you know least"} : null; }
+const PACE_MILES = [25,50,75,100];
+function paceMilestone(pct){ const hit=PACE_MILES.filter(m=>pct>=m).pop()||0; if(hit<=(G.paceMile||0)) return; G.paceMile=hit; addCoins(50); save();
+  const msg={25:["A quarter of the way there!","You know 25% of the cards."],50:["Halfway!","You know half of all the cards. The second half is easier now the basics are in."],75:["Three quarters done!","Only a quarter left to learn."],100:["Every card known!","You know all of them. Keep them fresh with the Daily 10."]}[hit];
+  setTimeout(()=>{ toast("🏁",`${msg[0]} +50 Squeaks Bucks`, msg[1], true); confetti(hit===100?260:150); sfx("lvl"); },700); }
 function renderPace(){
   const el=$("#pace"); if(!el) return;
   const t=today(); if(!paceOn() || (G.paceHide===t)){ el.hidden=true; return; }
   const N=DATA.length, k=paceKnown();
   if(!G.pace || G.pace.d!==t){ G.pace={d:t, k0:k}; save(); }
   const k0=Math.min(G.pace.k0,k), done=Math.max(0,k-G.pace.k0), pct=Math.floor(k/N*100);
+  paceMilestone(pct);
   let body;
   if(k>=N) body=`<span class="pace-big" aria-hidden="true">🏆</span><div><b>You know all ${N.toLocaleString()} cards!</b><small>Keep them fresh with the Daily 10 and a few games each day.</small></div>`;
   else if(t>PACE_BY) body=`<span class="pace-big" aria-hidden="true">📚</span><div><b>${(N-k).toLocaleString()} cards still to learn</b><small>You know ${k.toLocaleString()} of ${N.toLocaleString()} (${pct}%). Every card you learn now is a mark you could pick up in the exam.</small></div>`;
@@ -7414,19 +7436,38 @@ function renderPace(){
     // the cost of waiting: the shortest delay that makes the daily number go up
     const gap=[[1,"until tomorrow"],[2,"2 days"],[3,"3 days"],[7,"a week"],[14,"2 weeks"],[21,"3 weeks"],[28,"4 weeks"],[42,"6 weeks"]].find(([n])=>pacePer(N-k0, plusDays(t,n))>need && plusDays(t,n)<=PACE_BY);
     const later=gap ? `⏳ Put it off ${gap[1]} and it goes up to ${pacePer(N-k0, plusDays(t,gap[0]))} a day.` : "⏳ Every day you wait adds to the days that are left.";
-    if(hit && G.pace.hit!==t){ G.pace.hit=t; save(); setTimeout(()=>{ toast("🎯","Today's new cards: done!",`${done} learnt today. ${wait<need?`Tomorrow it drops to ${wait} a day.`:"Same again tomorrow!"}`); confetti(90); sfx("badge"); },300); }
-    const r=16, c=2*Math.PI*r, f=Math.min(1,done/need);
+    if(hit && G.pace.hit!==t){ G.pace.hit=t; G.paceHits=G.paceHits||{}; G.paceHits[t]=1; save();
+      const pw=paceWeeks(); if(pw.now===PACE_WEEK){ addCoins(30); setTimeout(()=>{ toast("📅","Pace week! +30 Squeaks Bucks",`${PACE_WEEK} days on pace this week.${pw.run>1?` That's ${pw.run} weeks in a row!`:""}`,true); confetti(120); },3400); }
+      setTimeout(()=>{ toast("🎯","Today's new cards: done!",`${done} learnt today. ${wait<need?`Tomorrow it drops to ${wait} a day.`:"Same again tomorrow!"}`); confetti(90); sfx("badge"); },300); }
+    const r=16, c=2*Math.PI*r, f=Math.min(1,done/need), pw=paceWeeks(), tp=paceTopic();
     body=`<span class="pace-ring ${hit?"hit":""}" role="img" aria-label="${Math.min(done,need)} of ${need} new cards learnt today"><svg viewBox="0 0 40 40" width="52" height="52"><circle cx="20" cy="20" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="20" cy="20" r="${r}" fill="none" stroke="${hit?"#16A34A":"var(--accent,#6D28D9)"}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-f)).toFixed(1)}" transform="rotate(-90 20 20)"/></svg><b>${hit?"✓":Math.min(done,need)}</b></span>
       <div><b>${hit?`Today's ${need} new cards: done! 🎉`:`Today: learn <span class="pace-n">${need}</span> new cards`}</b> <small class="muted">${Math.min(done,need)}/${need}</small>
       <small>You know ${k.toLocaleString()} of ${N.toLocaleString()} (${pct}%). ${need} a day gets you to all of them by ${niceDate(PACE_BY)}.</small>
       <span class="xpbar pace-bar"><i style="width:${k/N*100}%"></i></span>
+      <small class="pace-wk" aria-label="${Math.min(pw.now,PACE_WEEK)} of ${PACE_WEEK} days on pace this week">📅 This week: ${Array.from({length:PACE_WEEK},(_,i)=>`<i class="${i<pw.now?"on":""}"></i>`).join("")} ${pw.now>=PACE_WEEK?"pace week ✓":`${pw.now}/${PACE_WEEK} days for a pace week`}${pw.run>1?` · 🔥 ${pw.run} weeks in a row`:pw.total?` · ${pw.total} pace week${pw.total===1?"":"s"} so far`:""}</small>
+      ${!hit&&tp?`<small>👉 Start with <b>${esc(TMAP[tp.k].name)}</b>, ${tp.why}.</small>`:""}
       <small class="pace-wait">${hit?(wait<need?`✅ You're ahead: tomorrow it drops to ${wait} a day.`:`✅ Same again tomorrow: ${wait} new cards.`):later}</small></div>
       ${hit?"":`<button class="btn pace-go" id="paceGo" type="button">Learn cards</button>`}`;
   }
   el.innerHTML=`<div class="pace-in">${body}<button class="linkbtn pace-x" id="paceX" type="button" aria-label="Hide this until tomorrow" title="Hide until tomorrow">✕</button></div>`;
   el.hidden=false;
-  const g=$("#paceGo"); if(g) g.onclick=()=>{ goTab("cards"); const a=$("#cardArea"); if(a) a.scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); };
+  const g=$("#paceGo"); if(g) g.onclick=()=>{ const tp=paceTopic(); if(tp){ selectTopics([tp.k]); } goTab("cards"); setFilter("notknown"); const a=$("#cardArea"); if(a) a.scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); };
   $("#paceX").onclick=()=>{ G.paceHide=t; save(); el.hidden=true; };
+}
+/** Projector lesson starter: 5 questions on the topics ticked in setup, plus 1 "blast from the past" from another topic. */
+function projStarter(show){
+  clearInterval(P.timer); clearInterval(P.bombT);
+  const ok=d=>d.id<5000 && !d.sc && d.q.length<160 && d.a.length<220, sel=new Set(P.sel.length?P.sel:TOPICS.map(t=>t.key));
+  if(!show || !P.starter){ const cur=shuffle(DATA.filter(d=>ok(d) && sel.has(d.t))), old=shuffle(DATA.filter(d=>ok(d) && !sel.has(d.t)));
+    P.starter = old.length ? cur.slice(0,5).concat(old.slice(0,1)) : cur.slice(0,6); }
+  const Q=P.starter, names=[...sel].map(k=>(TMAP[k]||{}).name).filter(Boolean);
+  $("#teacherApp").innerHTML=`<div class="proj"><div class="proj-bar"><b>🚀 Lesson starter</b><span class="spacer"></span><button class="btn ghost" id="psNew">🔀 New questions</button><button class="btn ghost" id="pFull">⛶ Full screen</button><button class="btn ghost" id="pBack">← Back</button></div>
+    <div class="ps-slide"><p class="muted ps-sub">${names.length>3?`${names.length} topics`:esc(names.join(", "))} · answer in your book, no notes</p>
+    <ol class="ps-list">${Q.map((d,i)=>{ const past=i===5 && !sel.has(d.t);
+      return `<li class="${past?"past":""}"><span class="ps-q">${past?`<span class="ps-tag">⏪ Blast from the past: ${esc(TMAP[d.t].name)}</span>`:""}${esc(d.q)}</span>${show?`<span class="ps-a">${esc(d.a)}</span>`:""}</li>`; }).join("")}</ol>
+    <p style="text-align:center"><button class="btn proj-go" id="psShow">${show?"🙈 Hide answers":"👀 Show answers"}</button></p></div></div>`;
+  $("#psShow").onclick=()=>projStarter(!show); $("#psNew").onclick=()=>{ P.starter=null; projStarter(false); };
+  $("#pFull").onclick=projFull; $("#pBack").onclick=()=>{ P.starter=null; projSetup(); };
 }
 /** Projector slide: how many cards a day it takes, depending on the day you start. */
 function projPace(){

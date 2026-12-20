@@ -132,7 +132,9 @@ const noErrors = errors => errors.length ? "Errors: " + [...new Set(errors)].sli
     await s.ctx.close();
     const q = await open(browser, { query: "?projector" });
     await q.page.click("#pPace"); const rows = await q.page.locator(".pp-row").count(); await q.page.click("#pBack");
-    const back = await q.page.isVisible("#pGo");
+    await q.page.click("#pStarter"); const sq = await q.page.locator(".ps-list li").count(); await q.page.click("#psShow");
+    const sa = await q.page.locator(".ps-a").count(); await q.page.click("#pBack");
+    const back = await q.page.isVisible("#pGo") && sq === 6 && sa === 6;
     const r = noErrors(s.errors) || noErrors(q.errors) || (need > 0 ? "" : "no daily number on the pace card") || (hit ? "" : "learning today's cards didn't tick the pace card") || (rows > 3 && back ? "" : "start-now slide: " + rows + " rows, back " + back);
     await q.ctx.close(); return r;
   });
