@@ -1728,8 +1728,8 @@ function hidePeek(k){ const h=sq.hd; if(h.phase!=="peek" || h.looked[k]) return;
 /* ---------- 🧀 Squeaks' Snack Attack (from the A-level site): drag (or tap) the right answer into your pet's mouth as its own food. Its cheeks puff up with every one; wrong ones get spat out ---------- */
 const SN_MAX=10, SN_LIVES=3;
 // where each pet's mouth is, in its own drawing (x, y, and, if it's drawn side-on so only one cheek shows, how far back that cheek sits)
-const SN_FACE={rat:[60,67], bee:[51,73], teddy:[80,66], goat:[51,70], finch:[57,60], owl:[80,74], alien:[80,72], rabbit:[70,70], goldfish:[52,80,6], sheep:[59,72], nim:[60,67], kanzi:[60,68], hans:[30,55,15], snake:[123,65]};
-const SN_FUR={rat:"#C9CCD6", bee:"#FFD54F", teddy:"#C48A55", goat:"#EFE6D8", finch:"#C9A27A", owl:"#B08968", alien:"#9CCC65", rabbit:"#EEE6DC", goldfish:"#FFA726", sheep:"#FBFAF6", nim:"#D7B49E", kanzi:"#8D6E63", hans:"#A0673A", snake:"#8BC34A"};
+const SN_FACE={ghost:[80,66], kanizsa:[80,76], rat:[60,67], bee:[51,73], teddy:[80,66], goat:[51,70], finch:[57,60], owl:[80,74], alien:[80,72], rabbit:[70,70], goldfish:[52,80,6], sheep:[59,72], nim:[60,67], kanzi:[60,68], hans:[30,55,15], snake:[123,65]};
+const SN_FUR={ghost:"#F7F8FD", kanizsa:"#FFFFFF", rat:"#C9CCD6", bee:"#FFD54F", teddy:"#C48A55", goat:"#EFE6D8", finch:"#C9A27A", owl:"#B08968", alien:"#9CCC65", rabbit:"#EEE6DC", goldfish:"#FFA726", sheep:"#FBFAF6", nim:"#D7B49E", kanzi:"#8D6E63", hans:"#A0673A", snake:"#8BC34A"};
 const SN_YUM=["Mmmf!","*munch munch*","Mmm, tasty.","More please!","*chomp*","Mmf mmf!","Delicious.","*crunch*"], SN_FULL=["Mmmmph…","*very muffled munching*","Mmf… mmmf… (full-ish)"];
 const SN_SPIT=["Pfft!","Ptooey!","Bleurgh!","Nope, that one's off!","*spits it across the room*"];
 const snPick1 = a => a[Math.floor(Math.random()*a.length)];
