@@ -19,6 +19,7 @@ function bestLabel(k){
     : k==="psychle" ? (G.psychle&&G.psychle[today()]&&G.psychle[today()].done ? (G.psychle[today()].won?`Done today: ${G.psychle[today()].g.length}/6 ✓`:"Done today: X/6") : `Psychle #${psyNo()} is ready`)
     : k==="swipe" ? (Object.keys(G.st.swipe||{}).length?`Best: ${Math.max(...Object.values(G.st.swipe))}`:"No score yet")
     : k==="which" ? (G.st.whichBest?`Best: ${G.st.whichBest}/40`:"No score yet")
+    : k==="diag" ? (G.st.dgBest?`Best: ${G.st.dgBest}%`:"New! 🏷️")
     : k==="match" ? ((st.mtBest||{}).mixed?`Mixed fastest: ${st.mtBest.mixed}s`:st.matchBest?`Fastest: ${st.matchBest}s`:"No time yet")
     : k==="flaw" ? (st.flawBest?`Best: ${st.flawBest}/16`:"No score yet")
     : k==="order" ? (st.orderBest?`Best: ${st.orderBest}/18`:"No score yet")
@@ -47,13 +48,13 @@ function modeCard(k, m, dd, n){
   return `<button class="mode ${k==="exam"?"featured":""} ${g?"gotd":""}" style="--c:${m.c}" data-mode="${k}" ${dis?"disabled":""}>${tag}<span class="mi${m.art?" sq-mi":""}">${m.art?m.art(124):m.icon}</span><h3>${m.name}</h3><p>${lockMsg?"🔒 "+esc(lockMsg):m.desc}</p><span class="best">${lockMsg?"":bestLabel(k)}</span></button>`; }
 // the arcade's sections (like the A-level site): [icon, name, id, games]. Anything not listed lands in "More"
 const ARC_GROUPS=[["🎉","Festival specials","fest",["sleigh"]],["📰","Daily and weekly","daily",["who","pinata","psychle","escape","rare","exam"]],
-  ["⚡","Quick play","quick",["blitz","surv","terms","swipe","odd","hilo","gap","match"]],["🕵️","Study skills","study",["which","truths","lab","flaw","order","maths","fix"]],
+  ["⚡","Quick play","quick",["blitz","surv","terms","swipe","odd","hilo","gap","match"]],["🕵️","Study skills","study",["which","diag","truths","lab","flaw","order","maths","fix"]],
   ["✍️","Exam technique","examt",["cmd","examiner","tdee","synoptic"]],["🐉","Challenges","chal",["duel","boss","gaunt"]]];
 // which sections are open: remembered on this device only (a convenience, so it's fine if it can't be saved)
 function arcOpen(){ try{ return JSON.parse(localStorage.getItem("fount-arc-open")||"{}")||{}; }catch(e){ return {}; } }
 function renderArcade(){ try{ lastLife(); }catch(e){}
   const area=$("#arcArea");
-  if(["sq","sqdone","maze","mazedone","who","pinata"].includes(arc.phase)) return;   // these games keep their own screen when you switch tabs
+  if(["sq","sqdone","maze","mazedone","who","pinata","diagmenu","diag","dgdone"].includes(arc.phase)) return;   // these games keep their own screen when you switch tabs
   if(arc.phase==="menu"){
     const dd=G.daily[today()], n=pool().length;
     const gm0=MODES[gotd()];
@@ -410,6 +411,7 @@ function startArc(mode){ anPlay("arcade:"+mode); try{ pmNote({game:mode}); }catc
   if(SQ_START[mode]) return SQ_START[mode]();
   if(mode==="swipe") return swStart();
   if(mode==="which") return wsStart();
+  if(mode==="diag") return dgMenu();
   if(mode==="psychle") return psyStart();
   if(mode==="who") return whoStart();
   if(mode==="pinata") return pinStart();
@@ -1064,6 +1066,229 @@ function wsFinish(){
     <button class="btn" id="arcAgain">Play again</button> <button class="btn ghost" id="arcMenu">Arcade menu</button>
     ${missed.length?`<ul class="results" style="margin-top:22px"><li style="padding-left:14px;background:none;border:0"><b>Learn from these:</b></li>${missed.map(x=>`<li class="no"><b>${esc(x.s[0])}</b><div class="ans">${esc(x.s[1].join(" "))}</div></li>`).join("")}</ul>`:""}</div>`;
   $("#arcAgain").onclick=wsStart; $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); };
+}
+
+/* ================= LABEL THE DIAGRAM: drag (or tap) labels onto original drawings ================= */
+// every drawing here is original to this site. viewBox is 420 × 260; pts are [x, y, label] for the numbered markers
+const dgB=(x,y,w,h,t,f)=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="9" fill="${f||"#fff"}" stroke="#1d2330" stroke-width="2"/>`+(t?`<text x="${x}" y="${y+5}" text-anchor="middle" class="dg-t">${t}</text>`:"");
+const dgA=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1d2330" stroke-width="2.5" marker-end="url(#dgArr)"/>`;
+const dgL=(x1,y1,x2,y2,c,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c||"#1d2330"}" stroke-width="${w||2}" stroke-linecap="round"/>`;
+const dgTxt=(x,y,t,cls)=>`<text x="${x}" y="${y}" text-anchor="middle" class="${cls||"dg-s"}">${t}</text>`;
+const dgTree=(x,y,s,c)=>`<rect x="${x-3*s}" y="${y-4*s}" width="${6*s}" height="${18*s}" fill="#8B5A2B"/><circle cx="${x}" cy="${y-12*s}" r="${14*s}" fill="${c||"#3F9A2E"}"/>`;
+const dgPerson=(x,y,c,s=1)=>`<g stroke="#1d2330" stroke-width="${2.5*s}" stroke-linecap="round" fill="none"><circle cx="${x}" cy="${y}" r="${9*s}" fill="${c||"#F6C7A8"}"/><line x1="${x}" y1="${y+9*s}" x2="${x}" y2="${y+40*s}"/><line x1="${x}" y1="${y+18*s}" x2="${x-14*s}" y2="${y+32*s}"/><line x1="${x}" y1="${y+18*s}" x2="${x+14*s}" y2="${y+32*s}"/><line x1="${x}" y1="${y+40*s}" x2="${x-11*s}" y2="${y+60*s}"/><line x1="${x}" y1="${y+40*s}" x2="${x+11*s}" y2="${y+60*s}"/></g>`;
+const dgAxes=(x0,y0,x1,y1)=>dgL(x0,y1,x1,y1,"#1d2330",2.5)+dgL(x0,y0,x0,y1,"#1d2330",2.5);
+const dgPanel=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#F7F8FB" stroke="#C9CED8"/>`;
+const DG_BRAIN = `<clipPath id="dgBrainClip"><path d="M70 150 C55 90 110 35 200 32 C290 28 355 70 360 130 C364 170 345 190 320 195 L250 198 C235 215 205 222 175 210 C140 205 95 200 70 150 Z"/></clipPath>`;
+const DG_BRAIN_OUT = `<path d="M232 196 L236 250 L258 250 L256 196 Z" fill="#E8D5C4" stroke="#1d2330" stroke-width="2"/><ellipse cx="305" cy="212" rx="40" ry="24" fill="#E9C9B3" stroke="#1d2330" stroke-width="2"/><path d="M272 205 Q305 198 340 207 M270 216 Q305 210 343 218 M276 227 Q305 222 336 229" stroke="#B5845F" fill="none" stroke-width="1.5"/>`;
+const DG_BRAIN_LINE = `<path d="M70 150 C55 90 110 35 200 32 C290 28 355 70 360 130 C364 170 345 190 320 195 L250 198 C235 215 205 222 175 210 C140 205 95 200 70 150 Z" fill="none" stroke="#1d2330" stroke-width="2.5"/><path d="M215 31 Q205 95 185 150 M110 165 Q170 140 255 165 M300 42 Q290 100 305 150" fill="none" stroke="#7a6a5a" stroke-width="2"/>`;
+
+const DIAGRAMS = [
+ {k:"msm", t:"Memory", n:"The multi-store model", d:["Episodic memory"],
+  svg:dgA(4,130,20,130)+dgB(70,130,96,56)+dgB(210,130,96,56)+dgB(350,130,96,56)+dgA(120,130,160,130)+dgA(260,118,300,118)+dgA(300,145,260,145)
+   +`<path d="M188 102 C176 58 244 58 232 102" fill="none" stroke="#1d2330" stroke-width="2.5" marker-end="url(#dgArr)"/>`+dgTxt(20,118,"input")
+   +dgL(70,158,70,190,"#999")+dgTxt(70,205,"forgotten")+dgL(210,158,210,190,"#999")+dgTxt(210,205,"forgotten"),
+  pts:[[70,130,"Sensory register"],[210,130,"Short-term memory"],[350,130,"Long-term memory"],[140,114,"Attention"],[210,52,"Maintenance rehearsal"],[280,164,"Retrieval"]]},
+ {k:"spc", t:"Memory", n:"The serial position curve", d:["Displacement"],
+  svg:dgAxes(50,30,395,220)+`<path d="M70 60 C110 150 140 175 200 178 C260 180 300 170 330 120 C345 90 360 60 375 50" fill="none" stroke="#3B7DD8" stroke-width="4"/>`
+   +dgTxt(62,236,"first")+dgTxt(380,236,"last"),
+  pts:[[92,100,"Primacy effect"],[352,72,"Recency effect"],[220,244,"Position of the word in the list"],[28,125,"Percentage recalled"]]},
+ {k:"ltm", t:"Memory", n:"Types of long-term memory", d:["Sensory register"],
+  svg:dgB(210,32,150,38,"Long-term memory","#EAF1FB")+dgL(210,51,80,111)+dgL(210,51,210,111)+dgL(210,51,340,111)+dgB(80,130,112,38)+dgB(210,130,112,38)+dgB(340,130,112,38)
+   +`<rect x="58" y="178" width="44" height="26" rx="4" fill="#F7B6C8" stroke="#1d2330" stroke-width="2"/><rect x="54" y="200" width="52" height="8" rx="3" fill="#E9C9B3" stroke="#1d2330" stroke-width="2"/>${[66,80,94].map(x=>`<line x1="${x}" y1="178" x2="${x}" y2="166" stroke="#3B7DD8" stroke-width="3"/><circle cx="${x}" cy="162" r="3" fill="#F2A51B"/>`).join("")}`
+   +`<path d="M182 172 L208 178 L234 172 L234 206 L208 212 L182 206 Z" fill="#fff" stroke="#1d2330" stroke-width="2"/><line x1="208" y1="178" x2="208" y2="212" stroke="#1d2330" stroke-width="2"/>`
+   +`<g fill="none" stroke="#1d2330" stroke-width="2.5"><circle cx="318" cy="198" r="14"/><circle cx="362" cy="198" r="14"/><path d="M318 198 L334 176 L352 176 L362 198 M334 176 L340 198 L318 198 M340 198 L352 176 M332 170 L340 170"/></g>`
+   +dgTxt(80,236,"your 10th birthday")+dgTxt(210,236,"Paris is in France")+dgTxt(340,236,"riding a bike"),
+  pts:[[80,130,"Episodic memory"],[210,130,"Semantic memory"],[340,130,"Procedural memory"]]},
+ {k:"cliff", t:"Perception", n:"The visual cliff", d:["Shock generator"],
+  svg:`<line x1="0" y1="242" x2="420" y2="242" stroke="#1d2330" stroke-width="2"/><rect x="40" y="110" width="160" height="12" fill="url(#dgChk)"/><rect x="40" y="122" width="160" height="120" fill="#EDE7DD"/>`
+   +`<rect x="210" y="230" width="164" height="12" fill="url(#dgChk)"/><rect x="34" y="104" width="346" height="6" fill="#BDE3F5" stroke="#5FA8CF" stroke-width="1.5" opacity=".9"/>`
+   +`<rect x="374" y="110" width="6" height="132" fill="#8B5A2B"/><rect x="194" y="90" width="26" height="14" fill="#8B5A2B"/>`
+   +`<ellipse cx="212" cy="80" rx="13" ry="8" fill="#F6C7A8" stroke="#1d2330" stroke-width="2"/><circle cx="198" cy="72" r="8" fill="#F6C7A8" stroke="#1d2330" stroke-width="2"/>`
+   +dgPerson(400,150,"#F6C7A8")+`<path d="M210 126 L210 222" stroke="#999" stroke-dasharray="4 4"/>`,
+  pts:[[110,134,"Shallow side"],[292,212,"Deep side"],[300,90,"Glass sheet"],[207,118,"Centre board"],[400,126,"Mother calling the baby"]]},
+ {k:"illus", t:"Perception", n:"Name the illusion", d:["Ames room"],
+  svg:dgPanel(8,6,124,118)+dgPanel(148,6,124,118)+dgPanel(288,6,124,118)+dgPanel(78,136,124,118)+dgPanel(218,136,124,118)
+   +`<g stroke="#1d2330" stroke-width="3" stroke-linecap="round" fill="none"><path d="M40 40 L100 40 M40 40 L28 28 M40 40 L28 52 M100 40 L112 28 M100 40 L112 52"/><path d="M40 86 L100 86 M40 86 L52 74 M40 86 L52 98 M100 86 L88 74 M100 86 L88 98"/>`
+   +`<path d="M178 112 L203 16 M242 112 L217 16" stroke-width="2"/><path d="M196 38 L224 38 M196 92 L224 92" stroke="#E0533D" stroke-width="5"/>`
+   +`<path d="M245 165 L285 165 L285 205 L245 205 Z M263 147 L303 147 L303 187 L263 187 Z M245 165 L263 147 M285 165 L303 147 M285 205 L303 187 M245 205 L263 187" stroke-width="2.5"/></g>`
+   +`<rect x="306" y="14" width="88" height="96" fill="#1d2330"/><path d="M328 18 L372 18 C370 32 360 38 360 48 C360 58 374 64 374 78 C374 92 362 102 356 108 L344 108 C338 102 326 92 326 78 C326 64 340 58 340 48 C340 38 330 32 328 18 Z" fill="#fff"/>`
+   +`<circle cx="112" cy="222" r="15" fill="#1d2330"/><circle cx="168" cy="222" r="15" fill="#1d2330"/><circle cx="140" cy="174" r="15" fill="#1d2330"/><polygon points="112,222 168,222 140,174" fill="#F7F8FB"/>`,
+  pts:[[20,116,"Müller-Lyer illusion"],[160,116,"Ponzo illusion"],[300,116,"Rubin's vase"],[90,246,"Kanizsa triangle"],[230,246,"Necker cube"]]},
+ {k:"mono", t:"Perception", n:"Depth cues in a picture", d:["Retinal disparity"],
+  svg:`<rect width="420" height="110" fill="#DDEFFC"/><rect y="110" width="420" height="150" fill="#BFE3A6"/><polygon points="140,260 280,260 214,110 206,110" fill="#9AA0A8"/><path d="M210 250 L210 230 M210 210 L210 192 M210 175 L210 162 M210 150 L210 141 M210 132 L210 126" stroke="#fff" stroke-width="3"/>`
+   +dgTree(110,222,1.5)+dgTree(160,168,.8)+dgTree(186,136,.4)+dgTree(310,222,1.5)+dgTree(262,168,.8)+dgTree(236,136,.4)
+   +`<rect x="320" y="112" width="58" height="40" fill="#F2D39B" stroke="#1d2330" stroke-width="2"/><polygon points="314,112 384,112 349,88" fill="#C2573A" stroke="#1d2330" stroke-width="2"/>`+dgTree(338,150,.9,"#2F7A22")
+   +[[250,22],[226,13],[204,7],[188,4]].map(([y,g])=>Array.from({length:Math.floor(140/g)},(_,i)=>`<circle cx="${292+i*g}" cy="${y}" r="${g/7+.6}" fill="#6FA552"/>`).join("")).join("")
+   +`<g fill="#fff" stroke="#1d2330" stroke-width="1.5"><ellipse cx="50" cy="236" rx="16" ry="10"/><circle cx="36" cy="230" r="6"/><ellipse cx="62" cy="128" rx="7" ry="4.5"/><circle cx="56" cy="125" r="3"/></g>`,
+  pts:[[214,200,"Linear perspective"],[150,140,"Relative size"],[372,132,"Occlusion (overlap)"],[396,204,"Texture gradient"],[62,108,"Height in plane"]]},
+ {k:"hudson", t:"Perception", n:"Hudson's picture", d:["Lion"],
+  svg:`<rect width="420" height="260" fill="#FBF6EA"/><path d="M0 150 Q120 110 240 120 Q320 90 420 115" fill="none" stroke="#1d2330" stroke-width="2"/><path d="M190 125 Q230 70 280 108" fill="#EADFC6" stroke="#1d2330" stroke-width="2"/>`
+   +dgPerson(70,150,"#C9915E")+dgL(52,170,150,150,"#5a3b1f",3)+`<path d="M150 150 L140 147 L143 156 Z" fill="#5a3b1f"/>`
+   +`<g fill="#D9A866" stroke="#1d2330" stroke-width="2"><ellipse cx="225" cy="200" rx="26" ry="12"/><path d="M206 205 L204 226 M214 207 L213 226 M236 207 L237 226 M244 205 L246 226" fill="none"/><circle cx="252" cy="190" r="8"/><path d="M252 183 L248 166 M256 183 L262 167" fill="none"/></g>`
+   +`<g fill="#9AA0A8" stroke="#1d2330" stroke-width="1.5"><ellipse cx="236" cy="92" rx="13" ry="8"/><circle cx="248" cy="88" r="6"/><path d="M253 91 Q258 98 254 102" fill="none"/><path d="M228 98 L228 104 M244 98 L244 104" fill="none"/></g>`,
+  pts:[[70,128,"Hunter"],[225,176,"Antelope"],[236,70,"Elephant"],[110,150,"Spear"]]},
+ {k:"piaget", t:"Development", n:"Piaget's stages", d:["Egocentrism"],
+  svg:dgA(20,160,412,160)+[[40,"0"],[120,"2"],[220,"7"],[310,"11"]].map(([x,a])=>dgL(x,152,x,168)+dgTxt(x,188,a+" yrs")).join("")+dgTxt(380,188,"adult")
+   +dgB(80,108,78,52,"","#FDE9C8")+dgB(170,108,92,52,"","#E3F2D3")+dgB(265,108,86,52,"","#DCEBFA")+dgB(360,108,86,52,"","#EFE3FA")
+   +dgTxt(80,226,"🧸")+dgTxt(170,226,"🔍")+dgTxt(265,226,"🧮")+dgTxt(360,226,"💭"),
+  pts:[[80,108,"Sensorimotor"],[170,108,"Pre-operational"],[265,108,"Concrete operational"],[360,108,"Formal operational"]]},
+ {k:"mount", t:"Development", n:"The three mountains task", d:["Policeman doll"],
+  svg:`<polygon points="40,170 380,170 410,240 10,240" fill="#E9DCC3" stroke="#1d2330" stroke-width="2"/>`
+   +`<polygon points="70,190 150,60 230,190" fill="#9CC97A" stroke="#1d2330" stroke-width="2"/><polygon points="126,98 150,60 174,98 162,92 150,100 138,92" fill="#fff" stroke="#1d2330" stroke-width="1.5"/>`
+   +`<polygon points="180,195 240,100 300,195" fill="#7DB35A" stroke="#1d2330" stroke-width="2"/><rect x="232" y="132" width="18" height="14" fill="#C2573A" stroke="#1d2330"/><polygon points="229,132 241,122 253,132" fill="#8B3A22"/>`
+   +`<polygon points="270,195 320,120 370,195" fill="#A9D18A" stroke="#1d2330" stroke-width="2"/><path d="M320 132 L320 150 M313 140 L327 140" stroke="#E0533D" stroke-width="4"/>`
+   +dgPerson(210,206,"#F6C7A8",.7)+`<g transform="translate(392 120)"><circle r="7" fill="#F7B6C8" stroke="#1d2330" stroke-width="2"/><rect x="-6" y="7" width="12" height="20" rx="4" fill="#F7B6C8" stroke="#1d2330" stroke-width="2"/></g>`,
+  pts:[[150,40,"Mountain with snow on top"],[241,110,"Mountain with a hut"],[340,104,"Mountain with a red cross"],[392,92,"The doll"],[180,236,"The child"]]},
+ {k:"hughes", t:"Development", n:"Hughes' policeman doll study", d:["Three mountains"],
+  svg:`<rect x="20" y="10" width="380" height="240" rx="14" fill="#F2EDE2" stroke="#C9CED8"/><rect x="200" y="20" width="20" height="220" fill="#B9A48A" stroke="#1d2330" stroke-width="2"/><rect x="40" y="120" width="340" height="20" fill="#B9A48A" stroke="#1d2330" stroke-width="2"/>`
+   +[[90,60],[330,200]].map(([x,y])=>`<g transform="translate(${x} ${y})"><circle r="12" fill="#3B5BA8" stroke="#1d2330" stroke-width="2"/><rect x="-10" y="-18" width="20" height="8" rx="2" fill="#1d2330"/></g>`).join("")
+   +`<circle cx="300" cy="64" r="10" fill="#F2C94C" stroke="#1d2330" stroke-width="2"/><path d="M90 60 L180 60 M90 60 L90 108 M330 200 L240 200 M330 200 L330 152" stroke="#3B5BA8" stroke-dasharray="5 5" stroke-width="2"/>`,
+  pts:[[90,92,"Policeman doll"],[300,40,"Boy doll hiding"],[124,130,"Walls"],[262,100,"Out of sight of both policemen"]]},
+ {k:"normal", t:"RM", n:"The normal distribution", d:["Skewed distribution"],
+  svg:dgAxes(40,25,400,220)+`<path d="M44 218 C130 218 150 40 210 40 C270 40 290 218 396 218" fill="#DCEBFA" stroke="#2596B0" stroke-width="4"/><line x1="210" y1="40" x2="210" y2="220" stroke="#1d2330" stroke-width="2" stroke-dasharray="6 5"/>`,
+  pts:[[210,20,"Mean, median and mode"],[355,200,"Few extreme scores"],[20,125,"Frequency"],[300,244,"Score"]]},
+ {k:"corr", t:"RM", n:"Types of correlation", d:["Normal distribution"],
+  svg:[20,150,280].map(x=>dgPanel(x,20,120,180)+dgAxes(x+14,34,x+110,186)).join("")
+   +[[40,170],[52,160],[60,150],[72,140],[80,128],[92,120],[100,104],[110,96],[120,80],[126,66]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#2596B0"/>`).join("")
+   +[[170,66],[182,80],[190,92],[202,104],[210,118],[222,128],[230,140],[240,152],[250,160],[256,172]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#E0533D"/>`).join("")
+   +[[300,90],[312,160],[320,60],[332,130],[340,100],[352,170],[360,74],[372,140],[380,110],[386,58]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#7B5BE0"/>`).join(""),
+  pts:[[80,226,"Positive correlation"],[210,226,"Negative correlation"],[340,226,"No correlation"]]},
+ {k:"graphs", t:"RM", n:"Types of graph", d:["Pie chart"],
+  svg:[20,150,280].map(x=>dgPanel(x,20,120,180)+dgAxes(x+14,34,x+110,186)).join("")
+   +[[40,90],[66,60],[92,120]].map(([x,y])=>`<rect x="${x}" y="${y}" width="18" height="${186-y}" fill="#3B7DD8"/>`).join("")
+   +[[166,140],[184,100],[202,60],[220,84],[238,130]].map(([x,y])=>`<rect x="${x}" y="${y}" width="18" height="${186-y}" fill="#2596B0" stroke="#fff"/>`).join("")
+   +[[300,150],[312,120],[322,132],[336,96],[346,110],[360,72],[372,84],[382,56]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#1d2330"/>`).join("")
+   +dgTxt(80,250,"categories, gaps")+dgTxt(210,250,"continuous, no gaps")+dgTxt(340,250,"two co-variables"),
+  pts:[[80,226,"Bar chart"],[210,226,"Histogram"],[340,226,"Scatter diagram"]]},
+ {k:"milgram", t:"Social influence", n:"Milgram's set-up", d:["Observer"],
+  svg:`<rect x="10" y="20" width="400" height="220" fill="#F7F8FB" stroke="#C9CED8"/><rect x="262" y="20" width="12" height="220" fill="#B9A48A" stroke="#1d2330" stroke-width="2"/>`
+   +dgPerson(70,110,"#F6C7A8")+`<path d="M58 128 L54 175 L86 175 L82 128 Z" fill="#fff" stroke="#1d2330" stroke-width="2"/>`
+   +dgPerson(190,120,"#F6C7A8")+`<rect x="120" y="150" width="56" height="34" rx="4" fill="#5C6577" stroke="#1d2330" stroke-width="2"/>${[0,1,2,3,4,5].map(i=>`<rect x="${125+i*8}" y="158" width="5" height="10" fill="${i>3?"#E0533D":"#F2C94C"}"/>`).join("")}`
+   +`<rect x="320" y="150" width="50" height="60" rx="6" fill="#8B5A2B" stroke="#1d2330" stroke-width="2"/>`+dgPerson(345,118,"#F6C7A8")+`<path d="M335 150 L330 162 M355 150 L360 162" stroke="#F2A51B" stroke-width="3"/>`,
+  pts:[[70,88,"Experimenter"],[214,112,"Teacher (the real participant)"],[148,206,"Shock generator"],[374,100,"Learner (a confederate)"],[268,44,"Wall between the rooms"]]},
+ {k:"asch", t:"Social influence", n:"Asch's line study", d:["Learner"],
+  svg:dgPanel(60,10,300,110)+dgL(120,30,120,100,"#1d2330",5)+[[230,30,94,"A"],[270,30,100,"B"],[310,30,78,"C"]].map(([x,y1,y2,l])=>dgL(x,y1,x,y2,"#1d2330",5)+dgTxt(x,114,l,"dg-t")).join("")
+   +`<rect x="40" y="180" width="340" height="26" rx="12" fill="#C2A27A" stroke="#1d2330" stroke-width="2"/>`
+   +[60,105,150,195,240,285,330].map((x,i)=>`<circle cx="${x}" cy="166" r="13" fill="${i===5?"#F2C94C":"#B9C3D3"}" stroke="#1d2330" stroke-width="2"/>`).join(""),
+  pts:[[96,64,"The standard line"],[270,138,"Comparison lines"],[285,232,"The real participant"],[105,232,"Confederates"]]},
+ {k:"bees", t:"Language, thought & communication", n:"The waggle dance", d:["Round dance"],
+  svg:`<rect x="0" y="0" width="230" height="260" fill="#EAF5FD"/><circle cx="60" cy="40" r="20" fill="#F2C94C" stroke="#E0A800" stroke-width="3"/>`
+   +`<rect x="44" y="200" width="32" height="40" rx="6" fill="#E3B04B" stroke="#1d2330" stroke-width="2"/><path d="M60 200 L60 60" stroke="#999" stroke-width="2" stroke-dasharray="6 5"/><path d="M60 200 L190 110" stroke="#1d2330" stroke-width="2.5"/>`
+   +`<path d="M60 150 Q82 145 101 172" fill="none" stroke="#E0533D" stroke-width="3"/><circle cx="196" cy="104" r="8" fill="#D6478F"/>${[0,72,144,216,288].map(a=>`<ellipse cx="${196+11*Math.cos(a*Math.PI/180)}" cy="${104+11*Math.sin(a*Math.PI/180)}" rx="6" ry="4" fill="#F7B6C8" transform="rotate(${a} ${196+11*Math.cos(a*Math.PI/180)} ${104+11*Math.sin(a*Math.PI/180)})"/>`).join("")}`
+   +`<rect x="245" y="20" width="165" height="225" rx="10" fill="#F6D98B" stroke="#1d2330" stroke-width="2"/>`
+   +`<g transform="rotate(55 327 132)"><path d="M327 92 C292 92 292 172 327 172 C362 172 362 92 327 92" fill="none" stroke="#1d2330" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M327 172 L321 164 L333 156 L321 148 L333 140 L321 132 L333 124 L321 116 L333 108 L327 92" fill="none" stroke="#E0533D" stroke-width="3"/></g>`,
+  pts:[[60,226,"The hive"],[96,40,"The sun"],[210,130,"Food source"],[92,146,"Angle to the sun"],[352,166,"Waggle run"]]},
+ {k:"neuron", t:"Brain & neuropsychology", n:"A neuron", d:["Synaptic gap"],
+  svg:`<g stroke="#B5653E" stroke-width="3" fill="none" stroke-linecap="round"><path d="M70 105 L45 75 L30 70 M45 75 L42 55 M62 120 L30 112 L15 100 M30 112 L14 124 M66 152 L38 174 L24 170 M38 174 L36 194 M90 98 L92 60 L80 45 M92 60 L106 48"/></g>`
+   +`<line x1="120" y1="130" x2="342" y2="130" stroke="#B5653E" stroke-width="6"/>${[150,200,250,300].map(x=>`<rect x="${x}" y="120" width="38" height="20" rx="10" fill="#FFF3C4" stroke="#C9A23A" stroke-width="2"/>`).join("")}`
+   +`<g stroke="#B5653E" stroke-width="3" fill="none"><path d="M340 130 L378 98 M340 130 L388 130 M340 130 L378 162"/></g>${[[380,96],[390,130],[380,164]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#F6C7A8" stroke="#B5653E" stroke-width="2"/>`).join("")}`
+   +`<ellipse cx="90" cy="130" rx="34" ry="30" fill="#F6C7A8" stroke="#B5653E" stroke-width="3"/><circle cx="90" cy="130" r="11" fill="#8E4A2B"/>`,
+  pts:[[40,44,"Dendrites"],[74,168,"Cell body"],[112,112,"Nucleus"],[243,150,"Axon"],[269,104,"Myelin sheath"],[396,184,"Axon terminal"]]},
+ {k:"synapse", t:"Brain & neuropsychology", n:"The synapse", d:["Myelin sheath"],
+  svg:`<path d="M120 0 L120 40 Q120 120 210 120 Q300 120 300 40 L300 0 Z" fill="#DCD3FA" stroke="#7B5BE0" stroke-width="3"/>`
+   +[[170,68,14],[215,52,14],[256,76,14],[208,94,12]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#7B5BE0" stroke-width="2"/>${[[-4,-3],[4,-2],[0,4]].map(([a,b])=>`<circle cx="${x+a}" cy="${y+b}" r="2.5" fill="#E0533D"/>`).join("")}`).join("")
+   +[[190,134],[205,145],[222,131],[236,147],[251,137],[176,146]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#E0533D"/>`).join("")
+   +`<path d="M80 260 L80 166 Q210 150 340 166 L340 260 Z" fill="#CDEBF0" stroke="#2596B0" stroke-width="3"/>`
+   +[160,200,240,280].map(x=>`<path d="M${x-8} 151 L${x-8} 158 Q${x} 166 ${x+8} 158 L${x+8} 151" fill="none" stroke="#1C8A5E" stroke-width="3.5"/>`).join(""),
+  pts:[[150,30,"Presynaptic neuron"],[256,76,"Vesicle"],[252,118,"Neurotransmitter"],[140,140,"Synapse (the gap)"],[280,174,"Receptor"],[150,226,"Postsynaptic neuron"]]},
+ {k:"ns", t:"Brain & neuropsychology", n:"The nervous system", d:["Endocrine system"],
+  svg:dgB(210,22,150,32,"Nervous system","#EFE3FA")+dgL(210,38,80,64)+dgL(210,38,290,64)+dgB(80,80,96,32)+dgB(290,80,96,32)
+   +dgL(80,96,40,134)+dgL(80,96,120,134)+dgB(40,150,70,30,"Brain","#F7F8FB")+dgB(120,150,78,30,"Spinal cord","#F7F8FB")
+   +dgL(290,96,220,134)+dgL(290,96,350,134)+dgB(220,150,96,32)+dgB(350,150,96,32)+dgL(350,166,286,204)+dgL(350,166,376,204)+dgB(286,222,80,32)+dgB(376,222,80,32,"","#fff"),
+  pts:[[80,80,"Central nervous system"],[290,80,"Peripheral nervous system"],[220,150,"Somatic nervous system"],[350,150,"Autonomic nervous system"],[286,222,"Sympathetic"],[376,222,"Parasympathetic"]]},
+ {k:"reflex", t:"Brain & neuropsychology", n:"Sensory, relay and motor neurons", d:["Hormone"],
+  svg:`<rect x="170" y="24" width="84" height="212" rx="30" fill="#EFE3FA" stroke="#7B5BE0" stroke-width="2.5"/>`+dgTxt(212,18,"spinal cord")
+   +`<path d="M40 200 C60 150 120 84 178 84" fill="none" stroke="#3B7DD8" stroke-width="4"/><circle cx="104" cy="118" r="8" fill="#3B7DD8"/><path d="M104 118 L96 108" stroke="#3B7DD8" stroke-width="3"/>`
+   +`<path d="M182 88 L232 150" stroke="#1C8A5E" stroke-width="4"/><circle cx="206" cy="118" r="7" fill="#1C8A5E"/>`
+   +`<circle cx="238" cy="160" r="9" fill="#E0533D"/><path d="M247 162 C300 172 330 190 356 198" fill="none" stroke="#E0533D" stroke-width="4"/>`
+   +`<g fill="#F2C94C" stroke="#1d2330" stroke-width="2"><circle cx="38" cy="206" r="12"/></g><path d="M38 186 L38 176 M22 194 L14 186 M54 194 L62 186" stroke="#F2A51B" stroke-width="3"/>`
+   +`<ellipse cx="384" cy="202" rx="30" ry="17" fill="#F2B6B6" stroke="#1d2330" stroke-width="2"/><path d="M362 196 Q384 188 406 196 M362 208 Q384 216 406 208" stroke="#C96D6D" fill="none"/>`,
+  pts:[[38,232,"Receptor"],[84,148,"Sensory neuron"],[232,108,"Relay neuron"],[304,198,"Motor neuron"],[384,232,"Effector"]]},
+ {k:"lobes", t:"Brain & neuropsychology", n:"The lobes of the brain", d:["Hippocampus"],
+  svg:DG_BRAIN+DG_BRAIN_OUT+`<g clip-path="url(#dgBrainClip)"><polygon points="0,0 215,0 205,95 185,150 110,165 0,200" fill="#F7D9A8"/><polygon points="215,0 300,0 300,42 290,100 305,150 255,165 185,150 205,95" fill="#CFE6B5"/><polygon points="300,0 420,0 420,260 305,260 305,150 290,100 300,42" fill="#BFD8F2"/><polygon points="110,165 185,150 255,165 305,150 305,260 0,260 0,200" fill="#F2C2D6"/></g>`+DG_BRAIN_LINE,
+  pts:[[120,100,"Frontal lobe"],[250,72,"Parietal lobe"],[334,122,"Occipital lobe"],[200,186,"Temporal lobe"],[318,214,"Cerebellum"],[247,236,"Brain stem"]]},
+ {k:"areas", t:"Brain & neuropsychology", n:"Areas of the brain", d:["Hypothalamus"],
+  svg:DG_BRAIN+DG_BRAIN_OUT+`<g clip-path="url(#dgBrainClip)"><rect width="420" height="260" fill="#F4EBE1"/><polygon points="201,31 213,31 203,95 183,151 171,151 191,95" fill="#E0533D" opacity=".8"/><polygon points="216,31 229,32 219,95 199,153 187,151 207,95" fill="#3B7DD8" opacity=".8"/><ellipse cx="345" cy="135" rx="16" ry="24" fill="#D98E0F" opacity=".85"/><ellipse cx="216" cy="176" rx="26" ry="9" fill="#1C8A5E" opacity=".85"/><ellipse cx="132" cy="152" rx="18" ry="12" fill="#7B5BE0" opacity=".85"/><ellipse cx="270" cy="172" rx="18" ry="11" fill="#D6478F" opacity=".85"/></g>`+DG_BRAIN_LINE,
+  pts:[[180,56,"Motor area"],[240,56,"Somatosensory area"],[345,108,"Visual area"],[214,196,"Auditory area"],[120,176,"Broca's area"],[284,150,"Wernicke's area"]]},
+ {k:"jl", t:"Brain & neuropsychology", n:"The James-Lange theory", d:["Rehearsal"],
+  svg:dgB(50,130,86,70,"","#FBF6EA")+dgTxt(50,122,"Event","dg-t")+dgTxt(50,144,"e.g. a growl")+dgA(94,130,111,130)+dgB(155,130,86,70)+dgA(199,130,217,130)+dgB(262,130,86,70)+dgA(306,130,324,130)+dgB(368,130,86,70,"","#FDE2E2"),
+  pts:[[155,130,"Physiological arousal"],[262,130,"Interpretation of the arousal"],[368,130,"Emotion"]]},
+ {k:"fof", t:"Brain & neuropsychology", n:"Fight or flight", d:["More saliva"],
+  svg:`<g fill="#F6E1D2" stroke="#1d2330" stroke-width="2.5"><circle cx="210" cy="40" r="28"/><path d="M168 76 Q210 64 252 76 L262 170 Q210 186 158 170 Z"/><path d="M168 80 L132 150 M252 80 L288 150" fill="none" stroke-width="14" stroke="#F6E1D2"/><path d="M180 175 L172 250 M240 175 L248 250" fill="none" stroke-width="16" stroke="#F6E1D2"/></g>`
+   +`<circle cx="199" cy="38" r="5" fill="#1d2330"/><circle cx="221" cy="38" r="5" fill="#1d2330"/><path d="M196 100 C188 90 176 100 196 116 C216 100 204 90 196 100" fill="#E0533D"/>`
+   +`<ellipse cx="228" cy="100" rx="10" ry="16" fill="#F7B6C8"/><ellipse cx="244" cy="100" rx="7" ry="14" fill="#F7B6C8"/><ellipse cx="208" cy="140" rx="16" ry="10" fill="#F2C94C"/><path d="M182 152 l8 -6 l8 6 Z M222 152 l8 -6 l8 6 Z" fill="#7B5BE0"/>`,
+  pts:[[150,30,"Pupils dilate"],[176,104,"Heart rate increases"],[272,96,"Breathing rate increases"],[238,150,"Digestion slows down"],[150,160,"Adrenaline released"]]},
+ {k:"triad", t:"Psychological problems", n:"Beck's negative triad", d:["Positive view of others"],
+  svg:`<polygon points="210,48 70,210 350,210" fill="#EAF1FB" stroke="#4A58B8" stroke-width="3"/>`+dgTxt(210,160,"depression","dg-t")+dgB(210,48,150,40)+dgB(80,212,140,40)+dgB(340,212,140,40),
+  pts:[[210,48,"Negative view of the self"],[80,212,"Negative view of the world"],[340,212,"Negative view of the future"]]},
+];
+const DG_DEFS = `<defs><marker id="dgArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1d2330"/></marker><pattern id="dgChk" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#fff"/><rect width="6" height="6" fill="#333"/><rect x="6" y="6" width="6" height="6" fill="#333"/></pattern></defs>`;
+const dg = {list:[], i:0, sel:null, slot:null, done:{}, tries:{}, score:0, max:0, xp:0, log:[], one:false};
+const dgEligible = () => DIAGRAMS.filter(x=>taught(x.t));
+function dgMenu(){ anPlay("diagram");
+  clearInterval(arc.timer); arc.phase="diagmenu"; arc.mode="diag";
+  const el=dgEligible(), by={}; el.forEach(x=>(by[x.t]=by[x.t]||[]).push(x));
+  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🏷️ Label the Diagram</span></div>
+    <p class="muted" style="margin:8px 0 14px">Pick a label, then tap the numbered gap it belongs in. Or tap a gap first. 1 point for each label you get right first time.</p>
+    <div class="card-actions" style="justify-content:flex-start"><button class="btn" id="dgGo">▶ Play 5 random diagrams</button><button class="btn ghost" id="arcMenu">Arcade menu</button></div>
+    ${Object.entries(by).map(([t,xs])=>`<h4 class="dg-h" style="--c:${TMAP[t].c}">${esc(TMAP[t].name)}</h4><div class="dg-pick">${xs.map(x=>`<button class="btn ghost" data-dg="${x.k}">${esc(x.n)}${G.st.dgSeen&&G.st.dgSeen[x.k]?' <span title="Done before">✓</span>':""}</button>`).join("")}</div>`).join("")}
+    ${el.length<DIAGRAMS.length?`<p class="muted" style="margin-top:14px">More diagrams join as you're taught more topics.</p>`:""}`;
+  $("#dgGo").onclick=()=>dgStart(shuffle(el.slice()).slice(0,5), false);
+  $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); };
+  document.querySelectorAll("[data-dg]").forEach(b=>b.onclick=()=>dgStart([DIAGRAMS.find(x=>x.k===b.dataset.dg)], true));
+  arcToTop();
+}
+function dgStart(list, one){
+  arc.phase="diag"; Object.assign(dg,{list, i:0, score:0, xp:0, log:[], one, max:list.reduce((s,x)=>s+x.pts.length,0)}); resetCombo(); dgNew(); arcToTop();
+}
+function dgNew(){ const x=dg.list[dg.i]; dg.sel=null; dg.slot=null; dg.done={}; dg.tries={}; dg.right=0;
+  dg.chips=shuffle(x.pts.map(p=>p[2]).concat(x.d||[])); dgRender(); }
+function dgRender(){
+  const x=dg.list[dg.i], t=TMAP[x.t], n=x.pts.length;
+  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🏷️ Label the Diagram</span><span class="spacer"></span><span>Points</span><span class="big" id="dgScore">${dg.score}</span><span class="big">${dg.i+1}/${dg.list.length}</span></div>
+    <div class="progressline"><i style="width:${dg.i/dg.list.length*100}%"></i></div>
+    <div class="quiz-q" style="--c:${t.c}"><div class="tag">${esc(t.name)} <span class="muted">${esc(x.n)}</span></div>
+      <div class="dg-wrap"><svg class="dg-svg" viewBox="0 0 420 260" role="img" aria-label="Diagram: ${esc(x.n)}, with ${n} numbered gaps">${DG_DEFS}${x.svg}
+        ${x.pts.map((p,i)=>{ const ok=dg.done[i]; return `<g class="dg-mk ${ok?"ok":""} ${dg.slot===i?"on":""}" data-mk="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="12"/><text x="${p[0]}" y="${p[1]+5}" text-anchor="middle">${ok?"✓":i+1}</text></g>`; }).join("")}</svg></div>
+      <div class="dg-slots">${x.pts.map((p,i)=>{ const ok=dg.done[i]; return `<button class="dg-slot ${ok?"ok":""} ${dg.slot===i?"on":""}" data-slot="${i}" ${ok?"disabled":""} aria-label="Gap ${i+1}${ok?": "+esc(p[2]):dg.slot===i?", selected":", empty"}"><b>${i+1}</b><span>${ok?esc(p[2]):"…"}</span></button>`; }).join("")}</div>
+      <p class="muted dg-tip">${dg.right>=n?"":dg.sel!==null?`Now tap the gap for <b>${esc(dg.chips[dg.sel])}</b>.`:dg.slot!==null?`Now pick the label for gap ${dg.slot+1}.`:"Pick a label, then a gap."}</p>
+      <div class="dg-chips">${dg.chips.map((c,j)=>c===null?"":`<button class="dg-chip ${dg.sel===j?"on":""}" data-chip="${j}" aria-pressed="${dg.sel===j}">${esc(c)}</button>`).join("")}</div>
+      <div id="dgFb" class="gapfb" aria-live="polite"></div></div>
+    <p style="text-align:right;margin-top:10px"><button class="linkbtn" id="arcQuit">End game</button></p>`;
+  document.querySelectorAll("[data-chip]").forEach(b=>b.onclick=()=>{ const j=+b.dataset.chip; if(dg.slot!==null) return dgTry(dg.slot, j); dg.sel=dg.sel===j?null:j; sfx("tick"); dgRender(); const nb=document.querySelector(`[data-chip="${j}"]`); if(nb) nb.focus({preventScroll:true}); });
+  const pickSlot=i=>{ if(dg.done[i]) return; if(dg.sel!==null) return dgTry(i, dg.sel); dg.slot=dg.slot===i?null:i; sfx("tick"); dgRender(); const nb=document.querySelector(`[data-slot="${i}"]`); if(nb) nb.focus({preventScroll:true}); };
+  document.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>pickSlot(+b.dataset.slot));
+  document.querySelectorAll("[data-mk]").forEach(g=>g.onclick=()=>pickSlot(+g.dataset.mk));
+  $("#arcQuit").onclick=()=>{ dg.quit=true; dgFinish(); };
+  if(dg.right>=n) dgDoneOne();
+}
+function dgTry(i, j){
+  const x=dg.list[dg.i], want=x.pts[i][2], got=dg.chips[j], ok=got===want, first=!dg.tries[i];
+  dg.tries[i]=(dg.tries[i]||0)+1;
+  const slotEl=document.querySelector(`[data-slot="${i}"]`);
+  dg.xp+=answer({ok, el:slotEl, mode:"arcade", topic:x.t});
+  if(ok){ dg.done[i]=1; dg.right++; dg.chips[j]=null; if(first){ dg.score++; } dg.sel=null; dg.slot=null; dgRender();
+    const s=document.querySelector(`[data-slot="${i}"]`); if(s){ s.classList.add("pop"); } const nxt=document.querySelector("[data-chip]"); if(nxt) nxt.focus({preventScroll:true}); }
+  else { dg.log.push({x, want, got}); dg.sel=null; dg.slot=null; dgRender();
+    const s=document.querySelector(`[data-slot="${i}"]`); if(s){ s.classList.add("bad"); }
+    $("#dgFb").innerHTML=`<span style="color:var(--warn)">${esc(got)} isn't gap ${i+1}. Try another.</span>`; }
+}
+function dgDoneOne(){
+  const x=dg.list[dg.i], firsts=x.pts.filter((p,i)=>dg.tries[i]===1).length;
+  G.st.dgSeen=G.st.dgSeen||{}; G.st.dgSeen[x.k]=1; save();
+  $("#dgFb").innerHTML=`<b style="color:var(--good)">✓ Diagram done: ${firsts}/${x.pts.length} first time.</b> <button class="btn" id="dgNext" style="margin-left:8px">${dg.i+1>=dg.list.length?"See results":"Next diagram →"}</button>`;
+  const b=$("#dgNext"); b.focus({preventScroll:true}); b.onclick=()=>{ dg.i++; if(dg.i>=dg.list.length) dgFinish(); else { dgNew(); arcToTop(); } };
+}
+function dgFinish(){
+  if(arc.phase!=="diag") return; arc.phase="dgdone"; track("game_finish", `diagram: ${dg.score}/${dg.max}${dg.quit?" (ended early)":""}`);
+  const pct=dg.max?Math.round(dg.score/dg.max*100):0, best=!dg.one && pct>(G.st.dgBest||0); if(best) G.st.dgBest=pct;
+  const fin=!dg.quit && dg.score>0; dg.quit=false; const bonus=((fin?10:0)+dg.score*2)*gotdMult(); dg.xp+=bonus; addXP(bonus,false); if(best&&dg.score>0) sfx("lvl");
+  checkBadges(); save();
+  const seen=new Set(), miss=dg.log.filter(l=>{ const k=l.x.k+l.want; if(seen.has(k)) return false; seen.add(k); return true; });
+  $("#arcArea").innerHTML=`<div class="empty">${best&&dg.score>0?'<div class="newbest">🏆 NEW PERSONAL BEST</div>':""}<h3>🏷️ Label the Diagram over</h3><p class="score">${dg.score}/${dg.max}</p><p class="muted">+${dg.xp} XP</p>
+    <button class="btn" id="arcAgain">Choose diagrams</button> <button class="btn ghost" id="arcMenu">Arcade menu</button>
+    ${miss.length?`<ul class="results" style="margin-top:22px"><li style="padding-left:14px;background:none;border:0"><b>Labels that tripped you up:</b></li>${miss.map(l=>`<li class="no"><b>${esc(l.x.n)}: ${esc(l.want)}</b><div class="ans">You tried “${esc(l.got)}” there first.</div></li>`).join("")}</ul>`:""}</div>`;
+  $("#arcAgain").onclick=dgMenu; $("#arcMenu").onclick=()=>{ arc.phase="menu"; renderArcade(); };
 }
 
 /* ================= NEW GAMES: Two Truths and a Lie, Odd One Out, Be the Examiner, TDEE Builder, Synoptic Links ================= */
@@ -3515,6 +3740,7 @@ function modeLock(k){
   if(k==="maths" && rmPartial()) return `RM maths joins your games on ${niceDate(RM_Y10_UNTIL)}, once you've been taught it.`;
   if(k==="flaw" && FLAWS.length<4) return "Needs a few more research methods first.";
   if(k==="match" && STUDY_FACTS.length<5) return "Needs a few more studies first."+when;
+  if(k==="diag" && dgEligible().length<2) return "Needs a few more topics first."+when;
   if(k==="which" && CLUESETS.length<4) return "Needs a few more studies first."+when;
   if(k==="order" && ORDERS.length<3) return "Needs a few more topics first."+when;
   if(k==="swipe" && !SWIPE.some(d=>d[3].length>=SWIPE_MIN)) return "Needs a few more topics first."+when;

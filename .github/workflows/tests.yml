@@ -22,9 +22,13 @@ jobs:
         run: |
           pip install emoji==2.16.0
           python tests/check_emoji.py
+      - name: Study facts agree everywhere
+        run: python tests/check_facts.py
       - name: Install the test browser
         run: |
           npm install --no-save --no-package-lock playwright@1.49.1
           npx playwright install --with-deps chromium
       - name: Click through the site
         run: node tests/smoke.js
+      - name: Play every arcade game once (on a phone-sized screen)
+        run: node tests/games.js

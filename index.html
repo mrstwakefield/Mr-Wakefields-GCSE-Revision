@@ -223,7 +223,7 @@ textarea:focus{border-color:var(--c);outline:none}
 .size-pick button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
 
 /* browse */
-.search{flex:1 1 260px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;font-size:16px}
+.search{flex:1 1 260px;min-width:0;max-width:100%;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;font-size:16px}
 .search:focus{border-color:var(--ink);outline:none}
 .list{display:grid;gap:8px}
 .item{--c:#888;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px}
@@ -768,6 +768,56 @@ body.lastlife:has(#p-arcade:not([hidden]))::after{content:"";position:fixed;inse
 @keyframes flLens{0%{left:-70px;opacity:0}12%{opacity:1}45%{left:45%;top:35%}80%{left:calc(100% - 70px);top:65%;opacity:1}100%{left:calc(100% + 10px);opacity:0}}
 .fl-hl{background:linear-gradient(transparent 55%,rgba(239,68,68,.45) 55%);color:inherit;padding:0 2px;border-radius:2px;animation:flHl .7s ease-out both}@keyframes flHl{from{background-size:0 100%}to{background-size:100% 100%}}.fl-hl{background-repeat:no-repeat}
 @media (prefers-reduced-motion:reduce){.fl-lens{display:none}.fl-hl{animation:none}}
+/* my cards */
+.own-seg{margin-bottom:14px}
+.own-form label{display:block;font-weight:700;margin:10px 0 4px}
+.own-form textarea,.own-form select{width:100%;box-sizing:border-box;font:16px var(--body);padding:10px 12px;border-radius:12px;border:2px solid color-mix(in srgb,var(--ink) 22%,transparent);background:var(--card);color:var(--ink);resize:vertical}
+.own-list{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.own-list li{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:12px;padding:10px 14px;border-left:5px solid var(--c)}
+.own-list li div{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}.own-list small{color:var(--muted)}
+.own-card{display:grid;gap:12px;width:100%;min-height:220px;text-align:left;background:var(--card);color:var(--ink);border:0;border-top:6px solid var(--c);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.08));cursor:pointer;font:inherit;align-content:start}
+.own-card .tag{font-weight:800;color:var(--c);font-size:14px}.own-card .q{font:800 clamp(20px,3vw,26px)/1.3 var(--display);overflow-wrap:anywhere}
+.own-card .a{font-size:18px;line-height:1.5;border-top:2px dashed color-mix(in srgb,var(--ink) 15%,transparent);padding-top:12px;overflow-wrap:anywhere;white-space:pre-wrap}.own-card .hint{color:var(--muted)}
+.own-card.flipped{cursor:default}
+/* glossary */
+.gl-az{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 14px}
+.gl-az a,.gl-az span{display:grid;place-items:center;min-width:30px;height:32px;border-radius:8px;font:800 14px var(--display);text-decoration:none}
+.gl-az a{background:var(--card);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}.gl-az a:hover,.gl-az a:focus-visible{background:var(--ink);color:var(--card)}
+.gl-az span{color:color-mix(in srgb,var(--ink) 28%,transparent)}
+.gl-L{font:800 26px var(--display);margin:18px 0 6px;color:var(--ink)}
+.gl-dl{margin:0;display:grid;gap:8px}
+.gl-it{background:var(--card);border-radius:12px;padding:10px 14px;border-left:5px solid var(--c)}
+.gl-it dt{font-weight:800;font-size:17px}.gl-it dd{margin:4px 0 0;line-height:1.45}
+.gl-tp{font-size:12px;font-weight:700;color:var(--c);margin-left:6px;white-space:nowrap}
+.gl-print{display:none}
+@media print{
+  body.printing-gl > *:not(.gl-print){display:none!important}
+  body.printing-gl .gl-print{display:block;color:#000;font:11pt/1.35 Georgia,serif;columns:2;column-gap:24px}
+  .gl-print h1{column-span:all;font:800 20pt var(--display);margin:0}.gl-print .gl-pn{column-span:all;margin:0 0 10px;color:#555}
+  .gl-print .gl-L{font-size:15pt;margin:8px 0 2px;break-after:avoid}
+  .gl-print .gl-it{background:none;border-left:3px solid #999;padding:2px 0 2px 8px;break-inside:avoid;border-radius:0}
+  .gl-print .gl-it dt{font-size:11pt}.gl-print .gl-tp{color:#666;font-size:8pt}
+}
+/* label the diagram */
+.dg-wrap{background:#fff;border-radius:14px;border:1px solid #D6DAE3;padding:6px;margin:6px 0 12px}
+.dg-svg{display:block;width:100%;height:auto;font-family:var(--body)}
+.dg-t{font:700 13px var(--body);fill:#1d2330}.dg-s{font:600 11px var(--body);fill:#4a5263}
+.dg-mk{cursor:pointer}.dg-mk circle{fill:#1d2330;stroke:#fff;stroke-width:2.5}.dg-mk text{fill:#fff;font:800 13px var(--body);pointer-events:none}
+.dg-mk.on circle{fill:var(--c);r:15}.dg-mk.ok circle{fill:#1C8A5E}
+.dg-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+@media (max-width:560px){.dg-slot{font-size:14px;padding:6px 8px}.dg-chip{font-size:14px;padding:7px 12px}}
+.dg-slot{display:flex;gap:10px;align-items:center;text-align:left;border:2px dashed color-mix(in srgb,var(--ink) 30%,transparent);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 10px;font:600 15px var(--body);cursor:pointer;min-height:44px}
+.dg-slot b{display:grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--card);font-size:13px}
+.dg-slot.on{border-style:solid;border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.dg-slot.ok{border-style:solid;border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--card));cursor:default}.dg-slot.ok b{background:var(--good)}
+.dg-slot.pop{animation:dgPop .35s ease-out}.dg-slot.bad{animation:dgShake .4s}
+@keyframes dgPop{50%{transform:scale(1.05)}}@keyframes dgShake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.dg-tip{margin:10px 0 8px;font-size:15px}
+.dg-chips{display:flex;flex-wrap:wrap;gap:8px}
+.dg-chip{border:2px solid var(--c);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:700 15px var(--body);cursor:pointer;min-height:40px}
+.dg-chip.on{background:var(--c);color:#fff}
+.dg-h{margin:16px 0 8px;color:var(--c)}.dg-pick{display:flex;flex-wrap:wrap;gap:8px}.dg-pick .btn{padding:8px 14px}
+@media (prefers-reduced-motion:reduce){.dg-slot.pop,.dg-slot.bad{animation:none}}
 /* examiner's red pen */
 .opt{position:relative}
 .opt .pen{position:absolute;right:10px;top:50%;width:52px;height:36px;margin-top:-18px;fill:none;stroke:#d22;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;overflow:visible}
@@ -837,7 +887,7 @@ body.lastlife:has(#p-arcade:not([hidden]))::after{content:"";position:fixed;inse
 .esc-clock{font:700 18px var(--display);font-variant-numeric:tabular-nums;margin-right:8px}
 .esc-lock{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .esc-q{font-family:var(--display);font-weight:700;font-size:20px;margin:6px 0 12px;line-height:1.3}
-.esc-pad{display:flex;gap:10px;flex-wrap:wrap}.esc-pad input{flex:1 1 200px;font-size:22px;letter-spacing:.15em;font-variant-numeric:tabular-nums}
+.esc-pad{display:flex;gap:10px;flex-wrap:wrap}.esc-pad input{flex:1 1 200px;min-width:0;font-size:22px;letter-spacing:.15em;font-variant-numeric:tabular-nums}
 .esc-clues{margin:0 0 12px;padding-left:22px;display:grid;gap:4px}.esc-clues li::marker{font-weight:800;color:var(--good)}
 .esc-picked{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;min-height:32px}.esc-picked span{background:var(--good-bg);border-radius:999px;padding:5px 12px;font-size:14px}
 .esc-opts{display:grid;gap:8px}
@@ -2665,6 +2715,7 @@ html[data-calm] #calmBtn{background:var(--good-bg);box-shadow:inset 0 0 0 2px va
         <button aria-pressed="false" data-filter="learning">Still learning</button>
         <button aria-pressed="false" data-filter="due">📅 Due today <span id="dueN"></span></button>
         <button aria-pressed="false" data-filter="mistakes">🔧 Mistakes <span id="mistN"></span></button>
+        <button aria-pressed="false" data-filter="mine">✍️ My cards <span id="mineN"></span></button>
       </div>
       <span class="spacer"></span>
       <div class="seg" role="group" aria-label="Card mode"><button aria-pressed="true" data-cm="mc">🔘 Multiple choice</button><button aria-pressed="false" data-cm="gap">🔤 Gap fill <span class="x2">2× XP</span></button><button aria-pressed="false" data-cm="flip">✍️ Type it <span class="x2">2× XP</span></button></div>
@@ -2697,9 +2748,12 @@ html[data-calm] #calmBtn{background:var(--good-bg);box-shadow:inset 0 0 0 2px va
   <!-- BROWSE -->
   <section class="panel" id="p-browse" role="tabpanel" aria-labelledby="tab-browse" hidden>
     <div class="bar-row">
+      <div class="seg" role="group" aria-label="What to browse"><button aria-pressed="true" data-bv="q">Questions</button><button aria-pressed="false" data-bv="g">📖 Glossary A–Z</button></div>
       <input class="search" id="search" type="search" placeholder="Search questions and answers, e.g. Milgram" aria-label="Search questions and answers">
       <span class="muted" id="browseCount"></span>
+      <button class="btn ghost" id="glPrint" style="padding:8px 14px" hidden>🖨️ Print glossary</button>
     </div>
+    <nav class="gl-az" id="glAz" aria-label="Jump to a letter" hidden></nav>
     <div class="list" id="list"></div>
     <p class="muted" id="moreWrap" style="text-align:center"></p>
   </section>
@@ -3386,7 +3440,7 @@ function cgDone(ok){
   nx.onclick=go; if(ok) setTimeout(()=>{ if($("#cgNext")===nx) go(); },1200);
   else { const id=deck[pos], again=learnAgain(id); openLearn([BY_ID[id]], ()=>{ if($("#cgNext")===nx) go(); }, {again}); }
 }
-function newDeck(){ MC_DONE={};
+function newDeck(){ MC_DONE={}; if(filter==="mine"){ deck=[]; pos=0; return renderMine(); }
   let p = pool();
   if(filter==="notknown") p=p.filter(d=>status(d.id)!=="k");
   if(filter==="learning") p=p.filter(d=>status(d.id)==="l");
@@ -3396,7 +3450,61 @@ function newDeck(){ MC_DONE={};
   deck=shuffle(p).map(d=>d.id); pos=0; flipped=false; sessionRes={}; deckXP=0; deckBest=0; deckCombo=0;
   golds=new Set(deck.filter(()=>Math.random()<0.07*goldMult())); renderCard();
 }
+/* ---------- my cards: flashcards students write themselves (kept in this browser, no XP) ---------- */
+const OWN_MAX=300, OWN_GAP=[1,3,7,14,30];
+const ownList = () => (G.own=G.own||[]);
+const ownDue = () => ownList().filter(c=>!c.due || c.due<=today());
+function addDays(n){ const d=new Date(); d.setDate(d.getDate()+n); return ymd(d); }
+function ownBadge(){ const n=ownDue().length, el=$("#mineN"); if(el) el.textContent = ownList().length ? (n?`(${n} due)`:"") : ""; }
+let own={view:"review", q:[], i:0, flip:false, edit:null};
+function renderMine(){
+  const area=$("#cardArea"), L=ownList(); ownBadge();
+  if(own.view==="review" && !L.length) own.view="make";
+  const tabs=`<div class="seg own-seg" role="group" aria-label="My cards"><button aria-pressed="${own.view==="review"}" data-ov="review">Review${ownDue().length?` (${ownDue().length})`:""}</button><button aria-pressed="${own.view==="make"}" data-ov="make">Write and edit (${L.length})</button></div>`;
+  if(own.view==="make"){
+    const ed=own.edit!==null ? L.find(c=>c.id===own.edit) : null;
+    area.innerHTML=tabs+`<div class="quiz-q own-form"><div class="tag">${ed?"Edit card":"Write a new card"}</div>
+      <label for="ownQ">Question (front)</label><textarea id="ownQ" maxlength="200" rows="2" placeholder="e.g. What did my teacher say is the best way to remember the MSM?">${ed?esc(ed.q):""}</textarea>
+      <label for="ownA">Answer (back)</label><textarea id="ownA" maxlength="400" rows="3" placeholder="Your answer, in your own words">${ed?esc(ed.a):""}</textarea>
+      <label for="ownT">Topic</label><select id="ownT"><option value="">No topic</option>${TOPICS.map(t=>`<option value="${esc(t.key)}" ${ed&&ed.t===t.key?"selected":""}>${esc(t.name)}</option>`).join("")}</select>
+      <div class="card-actions" style="justify-content:flex-start"><button class="btn" id="ownSave">${ed?"Save changes":"Add card"}</button>${ed?'<button class="btn ghost" id="ownCancel">Cancel</button>':""}<span class="muted" id="ownMsg" aria-live="polite"></span></div>
+      <p class="muted" style="font-size:13px;margin:6px 0 0">Your cards stay in this browser (and in your backups). They don't earn XP, but they come back for review on a spaced timetable, like the site's own cards.</p></div>
+      ${L.length?`<ul class="own-list">${L.slice().reverse().map(c=>`<li style="--c:${c.t&&TMAP[c.t]?TMAP[c.t].c:"#7A8295"}"><div><b>${esc(c.q)}</b><span>${esc(c.a)}</span><small>${c.t&&TMAP[c.t]?esc(TMAP[c.t].name)+" · ":""}${!c.due||c.due<=today()?"due now":"next review "+niceDate(c.due)}</small></div><button class="linkbtn" data-oe="${c.id}">Edit</button><button class="linkbtn" data-od="${c.id}" aria-label="Delete card: ${esc(c.q)}">Delete</button></li>`).join("")}</ul>`:`<div class="empty" style="padding:18px"><p>No cards yet. Write questions you keep forgetting, or things your teacher said in class.</p></div>`}`;
+    const saveCard=()=>{ const q=$("#ownQ").value.trim(), a=$("#ownA").value.trim(), t=$("#ownT").value;
+      if(!q||!a){ $("#ownMsg").textContent="Write a question and an answer."; ( !q?$("#ownQ"):$("#ownA") ).focus(); return; }
+      if(ed){ Object.assign(ed,{q,a,t}); own.edit=null; }
+      else { if(L.length>=OWN_MAX){ $("#ownMsg").textContent=`That's the limit of ${OWN_MAX} cards. Delete some old ones first.`; return; }
+        L.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), q, a, t, box:0, due:today(), made:today()}); track("own_card_add", String(L.length)); }
+      save(); renderMine(); const m=$("#ownMsg"); if(m) m.textContent=ed?"Saved.":"Added. Write another?"; $("#ownQ")?.focus(); };
+    $("#ownSave").onclick=saveCard; $("#ownA").onkeydown=e=>{ if(e.key==="Enter" && (e.ctrlKey||e.metaKey)){ e.preventDefault(); saveCard(); } };
+    const cc=$("#ownCancel"); if(cc) cc.onclick=()=>{ own.edit=null; renderMine(); };
+    area.querySelectorAll("[data-oe]").forEach(b=>b.onclick=()=>{ own.edit=b.dataset.oe; renderMine(); $("#ownQ").focus(); });
+    area.querySelectorAll("[data-od]").forEach(b=>b.onclick=()=>{ const c=L.find(x=>x.id===b.dataset.od); if(!c || !confirm("Delete this card?\n\n"+c.q)) return; G.own=L.filter(x=>x!==c); if(own.edit===c.id) own.edit=null; save(); renderMine(); });
+  } else {
+    if(!own.q.length){ own.q=shuffle(ownDue().map(c=>c.id)); own.i=0; own.flip=false; }
+    const c=L.find(x=>x.id===own.q[own.i]);
+    if(!c){ const nxt=L.map(x=>x.due).filter(Boolean).sort()[0];
+      area.innerHTML=tabs+`<div class="empty"><h3>${own.q.length?"All done for today ✓":"Nothing due today"}</h3><p>${nxt&&nxt>today()?`Your next card comes back ${niceDate(nxt)}.`:""} You have ${L.length} card${L.length===1?"":"s"}.</p><button class="btn ghost" id="ownAll">Review all ${L.length} anyway</button> <button class="btn ghost" id="ownMake">Write more</button></div>`;
+      $("#ownAll").onclick=()=>{ own.q=shuffle(L.map(x=>x.id)); own.i=0; own.flip=false; renderMine(); }; $("#ownMake").onclick=()=>{ own.view="make"; renderMine(); };
+    } else {
+      const t=c.t&&TMAP[c.t];
+      area.innerHTML=tabs+`<div class="progressline"><i style="width:${own.i/own.q.length*100}%"></i></div>
+        <button class="own-card ${own.flip?"flipped":""}" id="ownCard" style="--c:${t?t.c:"#7A8295"}" aria-label="${own.flip?"Answer showing":"Press to show the answer"}">
+          <span class="tag">${t?esc(t.name):"My card"} <span class="muted">${own.i+1} of ${own.q.length}</span></span>
+          <span class="q">${esc(c.q)}</span>${own.flip?`<span class="a">${esc(c.a)}</span>`:`<span class="hint">Say or write your answer, then press to check.</span>`}</button>
+        <div class="card-actions">${own.flip?`<button class="btn ghost" id="ownNo">Still learning</button><button class="btn" id="ownYes">Got it</button>`:`<button class="btn" id="ownShow">Show answer <kbd>Space</kbd></button>`}</div>`;
+      const show=()=>{ own.flip=true; renderMine(); $("#ownYes")?.focus(); };
+      $("#ownCard").onclick=()=>{ if(!own.flip) show(); }; const sb=$("#ownShow"); if(sb){ sb.onclick=show; sb.focus({preventScroll:true}); }
+      const rateOwn=ok=>{ c.box = ok ? Math.min(OWN_GAP.length-1, (c.box||0)+(c.due&&c.due<=today()?1:0)) : 0; c.due=addDays(ok?OWN_GAP[c.box]:1); c.seen=(c.seen||0)+1; save(); own.i++; own.flip=false; renderMine(); };
+      const y=$("#ownYes"), n=$("#ownNo"); if(y){ y.onclick=()=>rateOwn(true); n.onclick=()=>rateOwn(false); }
+    }
+  }
+  area.querySelectorAll("[data-ov]").forEach(b=>b.onclick=()=>{ own.view=b.dataset.ov; own.edit=null; own.q=[]; renderMine(); });
+}
+document.addEventListener("keydown",e=>{ if(tab!=="cards" || filter!=="mine" || own.view!=="review" || e.target.matches("input,textarea,select") || e.metaKey||e.ctrlKey||e.altKey) return;
+  if(e.key===" " && $("#ownShow")){ e.preventDefault(); $("#ownShow").click(); } });
 function renderCard(){
+  if(filter==="mine") return renderMine();
   const area=$("#cardArea");
   if(!store.sel.length){ area.innerHTML=`<div class="empty"><h3>Pick a topic to start</h3><p>Tap one or more topics above and your flashcards will appear here.</p></div>`; return; }
   if(!deck.length){
@@ -3618,7 +3726,30 @@ function quizDone(){ const score=quiz.marks.filter(Boolean).length, n=quiz.items
 let bLimit=60;
 $("#search").addEventListener("input",()=>{bLimit=60;renderBrowse();});
 function hl(text,q){ const e=esc(text); if(!q) return e; const re=new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"); return e.replace(re,"<mark>$1</mark>"); }
+let bView="q";
+document.querySelectorAll("[data-bv]").forEach(b=>b.onclick=()=>{ bView=b.dataset.bv; document.querySelectorAll("[data-bv]").forEach(x=>x.setAttribute("aria-pressed", x===b)); bLimit=60;
+  $("#search").placeholder = bView==="g" ? "Search key terms, e.g. obedience" : "Search questions and answers, e.g. Milgram"; $("#search").setAttribute("aria-label", bView==="g"?"Search key terms":"Search questions and answers"); renderBrowse(); });
+const glKey = t => t.replace(/^(the|an?)\s+/i,"").replace(/^['"]/,"");
+function glItems(){ const ids=new Set(pool().map(d=>d.id)), ql=$("#search").value.trim().toLowerCase();
+  const one={}; TERMS.filter(x=>ids.has(x.id)).forEach(x=>{ const k=x.term.toLowerCase().replace(/s$/,""); if(!one[k] || x.a.length>one[k].a.length) one[k]=x; });   // "dispositional factor" and "Dispositional factors" are one entry
+  return Object.values(one).filter(x=>!ql || x.term.toLowerCase().includes(ql) || x.a.toLowerCase().includes(ql)).sort((a,b)=>glKey(a.term).localeCompare(glKey(b.term),"en",{sensitivity:"base"})); }
+function glHTML(items, q){ const groups={}; items.forEach(x=>{ const L=/[a-z]/i.test(glKey(x.term)[0]) ? glKey(x.term)[0].toUpperCase() : "#"; (groups[L]=groups[L]||[]).push(x); });
+  return Object.entries(groups).map(([L,xs])=>`<section class="gl-sec" id="gl-${L}"><h3 class="gl-L">${L}</h3><dl class="gl-dl">${xs.map(x=>`<div class="gl-it" style="--c:${TMAP[x.t].c}"><dt>${hl(x.term.charAt(0).toUpperCase()+x.term.slice(1),q)} <span class="gl-tp">${esc(TMAP[x.t].name)}</span></dt><dd>${hl(x.a,q)}</dd></div>`).join("")}</dl></section>`).join(""); }
+function renderGlossary(){
+  const q=$("#search").value.trim(), items=glItems(), letters=new Set(items.map(x=>{ const c=glKey(x.term)[0]; return /[a-z]/i.test(c)?c.toUpperCase():"#"; }));
+  $("#browseCount").textContent = items.length+" key term"+(items.length===1?"":"s"); $("#glPrint").hidden=!items.length;
+  const az=$("#glAz"); az.hidden=!items.length; az.innerHTML="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(L=>letters.has(L)?`<a href="#gl-${L}" data-gl="${L}">${L}</a>`:`<span aria-hidden="true">${L}</span>`).join("");
+  $("#list").innerHTML = items.length ? glHTML(items, q) : `<div class="empty"><h3>No key terms match</h3><p>${store.sel.length?"Try a different word, or select more topics above.":"Pick at least one topic above to see its key terms."}</p></div>`;
+  $("#moreWrap").innerHTML="";
+}
+$("#glAz").addEventListener("click",e=>{ const a=e.target.closest("[data-gl]"); if(!a) return; e.preventDefault(); const sec=$("#gl-"+a.dataset.gl); if(!sec) return;
+  const hud=($("#hud")||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom; scrollTo({top:scrollY+sec.getBoundingClientRect().top-hud-56, behavior:reduced()?"auto":"smooth"}); });
+$("#glPrint").onclick=()=>{ const items=glItems(); if(!items.length) return; track("glossary_print", String(items.length));
+  const el=document.createElement("div"); el.className="gl-print"; el.innerHTML=`<h1>Psychology key terms</h1><p class="gl-pn">${esc(store.sel.map(k=>TMAP[k].name).join(" · "))} · ${items.length} terms</p>`+glHTML(items, "");
+  document.body.appendChild(el); document.body.classList.add("printing-gl"); window.print(); setTimeout(()=>{ document.body.classList.remove("printing-gl"); el.remove(); },500); };
 function renderBrowse(){
+  const isG=bView==="g"; $("#glAz").hidden=true; $("#glPrint").hidden=true;
+  if(isG) return renderGlossary();
   const q=$("#search").value.trim(); const ql=q.toLowerCase();
   const items=pool().filter(d=>!ql || d.q.toLowerCase().includes(ql) || d.a.toLowerCase().includes(ql) || (d.sc||"").toLowerCase().includes(ql));
   $("#browseCount").textContent = items.length+" question"+(items.length===1?"":"s");
@@ -4331,7 +4462,7 @@ document.addEventListener("pointerdown", e=>{ PF.lx=e.clientX; PF.ly=e.clientY; 
    on top of the page drop behind it, so nothing covers the flashcards; background effects carry on as normal.
    Things that pile up at the bottom (the vegetables) also stop once the title is scrolled off screen. */
 const FXQ={until:0, on:false};
-const FX_GAME_PHASES=["sq","maze","game","swipe","which","nx","match","lab","psychle","play","boss","rare","escape","sleigh"];
+const FX_GAME_PHASES=["sq","maze","game","swipe","which","diag","nx","match","lab","psychle","play","boss","rare","escape","sleigh"];
 function fxStudy(){ FXQ.until=Date.now()+60000; fxQuietSync(); }
 function fxQuietSync(){
   const ph=(typeof arc!=="undefined" && arc && arc.phase)||"";
@@ -4932,6 +5063,7 @@ const MODES = {
   pinata:{icon:"🎊", name:"Friday Piñata", c:"#FF7043", desc:"Fridays only! Every right answer is a whack: 10 whacks and it bursts with sweets and a prize."},
   psychle:{icon:"🔤", name:"Psychle", c:"#1C8A5E", desc:"Today's mystery key term. Six guesses, Wordle-style, with a clue after three. Same word for everyone. Share your result."},
   swipe:{icon:"👉", name:"Swipe Sort", c:"#9A6324", hot:"2× XP", desc:"Theory or study? Strength or weakness? Nature or nurture? AO1 or AO3? S or C? Swipe as many as you can in 45 seconds."},
+  diag:{icon:"🏷️", name:"Label the Diagram", c:"#7B5BE0", desc:"25 drawings to label: neurons, the brain, the multi-store model, the visual cliff, Milgram, graphs and more. Play 5 at random or pick one to practise."},
   which:{icon:"🕵️", name:"Which Study?", c:"#9A6324", hot:"2× XP", desc:"Clues appear one at a time. Name the study as early as you can: 5 points on the first clue, 1 on the last."},
   match:{icon:"🔗", name:"Study Matcher", c:"#9A6324", hot:"2× XP", desc:"Match each study to its aim, procedure, finding or conclusion, against the clock. Pick a round type or play them all mixed."},
   lab:{icon:"🧪", name:"Psych Lab", c:"#0F766E", desc:"Be the participant! Mini versions of classic studies (Murdock, chunking, Müller-Lyer, B or 13?) with your own results explained."},
@@ -4991,7 +5123,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=66046ce822"); add("extras.js?v=a38e8a88c5", true); }
+  add("content-extra.js?v=66046ce822"); add("extras.js?v=d59b3990df", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }
@@ -9061,7 +9193,7 @@ function tplayBar(){ const bar=$("#demobar"); if(!bar) return; bar.hidden=false;
   $("#tpReset").onclick=()=>{ if(!confirm("Wipe your teacher-play progress and start again from level 1?")) return; window.FOUNT_NOSAVE=1; try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); }; }
 if(TEACHER){ startTeacher(); }
 else { if(DEMO) demoFill(); if(TPLAY) tplayBar(); if(G.cardMode==="gap"||G.cardMode==="flip"){ cardMode=G.cardMode; document.querySelectorAll("[data-cm]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.cm===cardMode)); }
-  dateEggs(); checkStreak(); try{ streakRepair(); }catch(e){} checkBadges(); save(); renderMeter(); renderChips(); newDeck(); renderQuiz(); renderHud(); renderArcade(); renderPlan(); renderEvents(); }
+  dateEggs(); checkStreak(); try{ streakRepair(); }catch(e){} checkBadges(); save(); renderMeter(); renderChips(); try{ ownBadge(); }catch(e){} newDeck(); renderQuiz(); renderHud(); renderArcade(); renderPlan(); renderEvents(); }
   if(/(^|[?&#])daily\b/i.test(location.search+location.hash)){ track("reminder_open",""); setTimeout(()=>{ try{ document.querySelectorAll(".overlay").forEach(o=>o.remove()); goTab("arcade"); startArc("daily"); }catch(e){} }, 400); }
 
 $("#focusBtn").onclick=focusClick; if(G.focus && G.focus.end){ if(Date.now()>=G.focus.end) focusEnd(true); else { focusTimer=setInterval(focusTick,1000); focusBtnRender(); } }
