@@ -1843,14 +1843,45 @@ const MG_HOLES = [
   ["The Volcano", [58,50], "The volcano burped it straight back out!", `<path d="M126 128L148 78H172L194 128Z" fill="#8D6E63"/><ellipse cx="160" cy="78" rx="12" ry="4" fill="#FF7043"/><path d="M152 80l-4 14M166 80l5 12" stroke="#FF7043" stroke-width="3" stroke-linecap="round"/><g fill="#CFD8DC" opacity=".9"><circle cx="162" cy="64" r="6"/><circle cx="170" cy="54" r="8"/><circle cx="160" cy="42" r="9"/></g>`],
   ["The Giant Brain", [50,56], "It got lost in the folds of the cortex.", `<path d="M126 108c-4-18 10-30 22-26 4-12 26-12 30 0 14-4 24 10 18 24 6 10-2 22-14 20-6 8-22 8-28 0-14 4-30-6-28-18z" fill="#F8BBD0" stroke="#EC407A" stroke-width="2"/><g stroke="#EC407A" stroke-width="1.6" fill="none"><path d="M140 96q6 -6 12 0t12 0"/><path d="M146 112q8 -6 14 0t14 0"/><path d="M162 88q6 4 4 10"/><path d="M178 100q6 4 2 12"/></g>`],
 ];
+/* Each hole's winning putt follows its own trick path past the obstacle (viewBox units, 320×180). */
+const mgV = ([x,y]) => [x*3.2, y*1.8], mgP = ([x,y]) => [x/3.2, y/1.8];
+function mgSeg(out, a, b, c){ const L=Math.hypot(b[0]-a[0],b[1]-a[1])+Math.hypot(c[0]-b[0],c[1]-b[1]), n=Math.max(4,Math.round(L/5));
+  for(let i=1;i<=n;i++){ const t=i/n, u=1-t; out.push([u*u*a[0]+2*u*t*b[0]+t*t*c[0], u*u*a[1]+2*u*t*b[1]+t*t*c[1]]); } return c; }
+const mgLine = (out,a,c) => mgSeg(out, a, [(a[0]+c[0])/2,(a[1]+c[1])/2], c);
+const MG_TRICK = [
+  [[128,116], (o,p)=>mgLine(o,p,[194,116])],                                                     // through the windmill door
+  [[126,124], (o,p)=>{ p=mgLine(o,p,[192,84]); return mgSeg(o,p,[226,10],[252,104]); }],       // up the cheese ramp and launch
+  [[116,112], (o,p)=>mgSeg(o,p,[160,0],[206,112])],                                            // leap over the cat
+  [[112,112], (o,p)=>{ [[124,92,138],[150,98,162],[174,104,186]].forEach(([cx,cy,x])=>{ p=mgSeg(o,p,[cx,cy],[x,112]); }); return mgLine(o,p,[206,112]); }],   // skim the pond
+  [[124,110], (o,p)=>{ p=mgLine(o,p,[160,110]); for(let i=1;i<=48;i++){ const f=i/48*Math.PI*2; o.push([160+18*Math.sin(f), 92+18*Math.cos(f)]); } return mgLine(o,[160,110],[198,110]); }],   // round the loop!
+  [[112,116], (o,p)=>mgSeg(o,p,[160,4],[210,116])],                                            // vault the sand castle
+  [[124,104], (o,p)=>mgSeg(o,p,[160,70],[196,104])],                                           // over the bridge
+  [[126,124], (o,p)=>{ p=mgLine(o,p,[152,82]); p=mgLine(o,p,[160,86]); p=mgLine(o,p,[160,78]); return mgSeg(o,p,[196,-34],[236,104]); }],   // into the volcano… and out!
+  [[122,106], (o,p)=>{ for(let i=1;i<=30;i++){ const x=126+i*2.4; o.push([x, 88-7*Math.sin(i/30*Math.PI*3)]); } return mgLine(o,o[o.length-1],[202,108]); }],   // along the brain's folds
+];
+function mgPath(from, to, holed){ const o=[], f=mgV(from), cup=mgV(MG_CUP);
+  if(holed){ const [entry, trick]=MG_TRICK[sq.h], go=f[0]<entry[0];
+    let p=f; if(go){ p=mgSeg(o, f, [(f[0]+entry[0])/2, Math.min(f[1],entry[1])-6], entry); p=trick(o, p); }
+    mgSeg(o, p, [(p[0]+cup[0])/2+10, Math.max(p[1],cup[1])+4], cup); }
+  else { const t=mgV(to), hit=[Math.max(t[0]+30,118), t[1]-4]; const p=mgLine(o, f, hit); mgSeg(o, p, [(p[0]+t[0])/2, p[1]-24], t); }   // runs into the obstacle and bounces back
+  return o; }
+function mgAnimate(ball, from, to, holed){ const pts=mgPath(from, to, holed).map(mgP), ms=Math.min(2800, Math.max(1100, pts.length*26));
+  const frames=[{left:from[0]+"%", top:from[1]+"%"}].concat(pts.map(([x,y])=>({left:x+"%", top:y+"%"})));
+  const course=ball.parentNode, trail=[1,2,3].map(k=>{ const g=document.createElement("i"); g.className="mg-ball mg-ghost"; g.style.opacity=(.42-k*.11).toFixed(2); g.style.left=from[0]+"%"; g.style.top=from[1]+"%"; course.insertBefore(g, ball); g.animate(frames,{duration:ms, delay:k*45, easing:"ease-out", fill:"forwards"}).onfinish=()=>g.remove(); return g; });
+  ball.classList.add("rolling"); const an=ball.animate(frames,{duration:ms, easing:"ease-out", fill:"forwards"});
+  an.onfinish=()=>{ ball.style.left=to[0]+"%"; ball.style.top=to[1]+"%"; ball.classList.remove("rolling");
+    if(holed){ ball.classList.add("sink"); course.classList.add("mg-holed"); const r=document.createElement("i"); r.className="mg-ripple"; r.style.left=MG_CUP[0]+"%"; r.style.top=MG_CUP[1]+"%"; course.appendChild(r);
+      if(sq.tries===1){ const t=document.createElement("b"); t.className="mg-hio"; t.textContent="HOLE IN ONE!"; course.appendChild(t); confetti(90); } }
+    else { const s=course.querySelector(".mg-splash"); if(s) s.classList.add("go"); } };
+  return an; }
 function golfStart(){ sqBegin("golf"); Object.assign(sq, {h:0, tries:0, cards:[], sel:null, fb:"", pos:MG_TEE, from:MG_TEE, sunk:false}); mgQ(); }
 function mgQ(){ sq.sel=null; sq.fb=""; sqNextQ(false, (d,c)=>c.opts.every(o=>o.length<=110)); mgRender(); }
 function mgCourse(){ const H=MG_HOLES[sq.h], [x0,y0]=sq.from;
   return `<div class="mg-course"><svg viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true"><rect width="320" height="180" fill="#6DBE45"/><g fill="#79C850">${[0,1,2,3,4,5].map(i=>`<rect x="${i*60-10}" y="0" width="30" height="180"/>`).join("")}</g>
     <path d="M30 112Q160 ${sq.h%2?84:132} 290 100" stroke="#9BDB72" stroke-width="44" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="110" rx="12" ry="5" fill="#5BA83A"/>
-    ${H[3]}<ellipse cx="288" cy="100" rx="8" ry="3.5" fill="#263238"/><path d="M288 100V52" stroke="#5D4037" stroke-width="2"/><path d="M288 52l20 7-20 7z" fill="#E53935"/><text x="294" y="63" font-size="8" font-weight="800" fill="#fff" font-family="sans-serif">${sq.h+1}</text></svg>
+    ${H[3]}<ellipse cx="288" cy="100" rx="8" ry="3.5" fill="#263238"/><path d="M288 100V52" stroke="#5D4037" stroke-width="2"/><g class="mg-flag"><path d="M288 52l20 7-20 7z" fill="#E53935"/><text x="294" y="63" font-size="8" font-weight="800" fill="#fff" font-family="sans-serif">${sq.h+1}</text></g></svg>
     <div class="mg-pet">${sqPet(sq.sel==null?"happy":sq.sunk?"ecstatic":"missed",64)}</div>
-    <i class="mg-ball${sq.sunk?" sink":""}" id="mgBall" style="left:${x0}%;top:${y0}%"></i>${sq.splash?`<span class="mg-splash" style="left:${sq.pos[0]}%;top:${sq.pos[1]}%">${sq.splash}</span>`:""}</div>`; }
+    <i class="mg-ball${sq.sunk&&sq.from===sq.pos?" gone":""}" id="mgBall" style="left:${x0}%;top:${y0}%"></i>${sq.splash?`<span class="mg-splash" style="left:${sq.pos[0]}%;top:${sq.pos[1]}%">${sq.splash}</span>`:""}</div>`; }
 function mgCard(){ const par=sq.cards.reduce((n,c)=>n+c,0)-2*sq.cards.length;
   return `<div class="mg-card" aria-label="Scorecard">${MG_HOLES.map((_,i)=>{ const c=sq.cards[i]; return `<span class="${c===1?"ace":c===2?"par":c?"bogey":i===sq.h?"now":""}"><small>${i+1}</small>${c||""}</span>`; }).join("")}<b>${sq.cards.length?(par===0?"Level par":par<0?`${-par} under par`:`${par} over par`):"Par 18"}</b></div>`; }
 function mgRender(){ const H=MG_HOLES[sq.h], sel=sq.sel, strokes=sq.cards.reduce((n,c)=>n+c,0);
@@ -1858,14 +1889,16 @@ function mgRender(){ const H=MG_HOLES[sq.h], sel=sq.sel, strokes=sq.cards.reduce
     ${sq.h||sq.tries||sel!=null?"":`<p class="arc-note" style="margin:0 0 8px">Nine holes, par 2 each. A right answer is a perfect putt, so get it first time for a hole in one! A wrong answer and the obstacle gets you: try again from where the ball lands.</p>`}
     <p class="mg-name"><b>Hole ${sq.h+1}: ${esc(H[0])}</b> <span class="muted">· par 2</span></p>${mgCourse()}${mgCard()}
     ${sqQHTML()}${sqQuit}`;
-  const b=$("#mgBall"); if(b && (sq.pos[0]!==sq.from[0] || sq.pos[1]!==sq.from[1])) requestAnimationFrame(()=>requestAnimationFrame(()=>{ b.style.left=sq.pos[0]+"%"; b.style.top=sq.pos[1]+"%"; sq.from=sq.pos; }));
+  const b=$("#mgBall"); if(b && sq.pos!==sq.from){ const from=sq.from, to=sq.pos; sq.from=sq.pos;
+    if(reduced() || !b.animate){ b.style.left=to[0]+"%"; b.style.top=to[1]+"%"; if(sq.sunk) b.classList.add("gone"); const s=document.querySelector(".mg-splash"); if(s) s.classList.add("go"); }
+    else mgAnimate(b, from, to, sq.sunk); }
   if(sel!=null){ sqPaint(sel); const done=sq.h>=MG_HOLES.length-1 && sq.holed; sqNextBtn(done?"See your scorecard ›":sq.holed?"Next hole ›":"Putt again ›", ()=>{ if(done) return mgEnd(); if(sq.holed){ sq.h++; sq.tries=0; sq.holed=false; sq.sunk=false; sq.pos=sq.from=MG_TEE; sq.splash=""; } mgQ(); }, sq.fb); }
   else sqWire(i=>mgPick(i));
   const q=$("#arcQuit"); if(q) q.onclick=()=>mgEnd(true); }
 function mgPick(i){ if(sq.sel!=null || arc.phase!=="sq") return; sq.sel=i; const ok=i===sq.cur.correct, H=MG_HOLES[sq.h], nm=esc(petShort());
   sqMark(sq.d, ok, document.querySelector(`[data-sq="${i}"]`)); sq.tries++; sq.splash="";
   if(ok){ sq.pos=MG_CUP; sq.sunk=true; sq.holed=true; sq.cards[sq.h]=sq.tries; const ace=sq.tries===1;
-    sq.fb=`<p><b>${ace?"⛳ HOLE IN ONE!":"⛳ In the hole!"}</b> ${ace?`${nm} does a little victory dance.`:"Par. Nice recovery!"}</p>`; if(ace){ confetti(70); sq.score++; } }
+    sq.fb=`<p><b>${ace?"⛳ HOLE IN ONE!":"⛳ In the hole!"}</b> ${ace?`${nm} does a little victory dance.`:"Par. Nice recovery!"}</p>`; if(ace){ sq.score++; if(reduced()) confetti(70); } }
   else if(sq.tries>=2){ sq.pos=MG_CUP; sq.sunk=true; sq.holed=true; sq.cards[sq.h]=3;
     sq.fb=`<p><b>🙈 Bogey.</b> ${nm} picks the ball up and drops it in when nobody's looking. That's 3. It was: ${esc(sq.cur.opts[sq.cur.correct])}</p>`+sqWhy(i); }
   else { sq.pos=H[1]; sq.splash=/Splash/.test(H[2])?"💦":/burped/.test(H[2])?"💨":"💥";
