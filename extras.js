@@ -367,7 +367,7 @@ function pinRender(){ const P=arc.pin, d=P.q.d, c=P.q.c, sel=P.sel, burst=!!P.bu
   const q=$("#arcQuit"); if(q) q.onclick=()=>{ arc.phase="menu"; renderArcade(); };
   const m=$("#arcMenu"); if(m) m.onclick=()=>{ arc.phase="menu"; renderArcade(); arcToTop(); }; }
 function pinPick(i, el){ const P=arc.pin; if(P.sel!=null) return; P.sel=i; const d=P.q.d, ok=i===P.q.c.correct;
-  mark(d.id, ok?"k":"l"); trackMistake(d.id, ok); arc.xp+=answer({ok, el, mode:"arcade", topic:d.t})||0;
+  mark(d.id, ok?"k":"l"); trackMistake(d.id, ok, P.q.c.opts&&P.q.c.opts[i]); arc.xp+=answer({ok, el, mode:"arcade", topic:d.t})||0;
   if(ok){ P.hits++; P.fx="whack"; } else { P.miss++; P.fx="swing"; }
   pinRender(); }
 function pinBurst(){ const P=arc.pin, t=today(); let got=""; if(P.burst) return; P.burst=true;
@@ -511,9 +511,9 @@ function arcTick(){
   if(arc.mode==="blitz" && left<=0) return arcFinish();
   if((arc.mode==="surv"||arc.mode==="boss") && left<=0 && !arc.locked) arcPick(-1);
 }
-function logResult(d, ok, el){
+function logResult(d, ok, el, picked){
   arc.log.push({item:d, ok});
-  if(d.id) trackMistake(d.id, ok);
+  if(d.id) trackMistake(d.id, ok, picked);
   if(arc.mode==="daily"){ const dd=G.daily[today()]; if(dd){ dd.log=arc.items.map((x,j)=>arc.log[j]?arc.log[j].ok:false); dd.score=dd.log.filter(Boolean).length; dd.time=Date.now()-arc.t0; } }
   if(ok && d.kind==="maths") G.st.maths++;
   if(ok && d.t==="Exam skills") G.st.examR++;
@@ -526,7 +526,7 @@ function arcPick(i){
   arc.locked=true;
   const d=arc.items[arc.i], ok=i===arc.cur.correct, btns=[...document.querySelectorAll("#arcArea .opt")];
   btns.forEach((b,j)=>{ b.disabled=true; if(j===arc.cur.correct) b.classList.add("right"); else if(j===i) b.classList.add("wrong"); else b.classList.add("dim"); });
-  logResult(d, ok, btns[i]||btns[arc.cur.correct]);
+  logResult(d, ok, btns[i]||btns[arc.cur.correct], arc.cur.opts&&arc.cur.opts[i]);
   let mvShown=false; try{ mvShown=arc.mode!=="blitz" && mvReveal(); }catch(e){}
   if(arc.mode==="exam"||arc.mode==="cmd"||arc.mode==="maths") try{ redPen(btns, i, arc.cur.correct, ok); }catch(e){}
   if(ok && arc.mode==="boss"){ const dmg=comboMult()>1?2:1; arc.hp=Math.max(0,arc.hp-dmg); const f=$("#hpFill"), tx=$("#hpTxt"), ic=$("#bossIco"); if(f) f.style.width=(arc.hp/bossMax()*100)+"%"; if(tx) tx.textContent=`${arc.hp}/${bossMax()} HP${arc.hard?" · 🔥 HARD MODE":""}`; if(ic){ ic.classList.remove("hit"); void ic.offsetWidth; ic.classList.add("hit"); bossDmg(ic, dmg); } const gh=$("#hpGhost"); if(gh) gh.style.width=(arc.hp/bossMax()*100)+"%"; const bb=$("#bossBar"); if(bb) bb.classList.toggle("angry", arc.hp>0 && arc.hp/bossMax()<=.34); }
@@ -1649,7 +1649,7 @@ function mzPlace(cell){ const r=$("#mzRat"); if(!r) return; const [l,t]=mzPos(ce
 function mzPick(i, btn){ if(mz.locked || arc.phase!=="maze") return; mz.locked=true;
   const d=mz.d, ok=i===mz.cur.correct, btns=[...document.querySelectorAll("[data-mz]")];
   btns.forEach((b,j)=>{ b.disabled=true; b.classList.add(j===mz.cur.correct?"right":j===i?"wrong":"dim"); });
-  trackMistake(d.id, ok); mz.xp+=answer({ok, el:btn, mode:"arcade", topic:d.t}); if(!ok && status(d.id)!=="k") mark(d.id,"l");
+  trackMistake(d.id, ok, mz.cur.opts&&mz.cur.opts[i]); mz.xp+=answer({ok, el:btn, mode:"arcade", topic:d.t}); if(!ok && status(d.id)!=="k") mark(d.id,"l");
   mz.log.push({item:d, ok});
   const rat=$("#mzRat");
   if(ok){ mz.right++; const to=mz.stops[mz.at]; mz.at++; sfx("ok");

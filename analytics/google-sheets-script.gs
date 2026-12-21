@@ -11,7 +11,7 @@
  * (it sets up every tab, the Summary and the Charts tab).
  *
  * The revision site only ever sends totals: games started, right/wrong per
- * mode and per card, the date, the year group, and two one-off flags
+ * mode and per card, which wrong option was picked on a card (class totals), the date, the year group, and two one-off flags
  * ("first time this device has sent anything", "first time today").
  * It also sends a list of actions (game finished, tab opened, level up...)
  * for the Events tab, tagged with two random codes: a visit code (new each
@@ -28,6 +28,7 @@ const TABS = {
   "Modes": ["Mode", "Right", "Wrong", "Answers", "% right"],
   "Cards": ["Card #", "Topic", "Question", "Right", "Wrong", "Answers", "% right", "AO"],
   "Events": ["Time", "Visit", "Device", "Event", "Detail", "Year", "Seconds"],
+  "Wrong picks": ["Card #", "Wrong answer", "Times picked"],
 };
 const TEXT_COLS = ["Topic", "Question", "Last played", "AO"];
 const EVENT_ROWS_READ = 20000;   // the Summary looks at this many of the newest Events rows
@@ -82,6 +83,12 @@ function hardCards_() {
   const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues();
   out.cards = rows.map(r => { const right = Number(r[3]) || 0, n = right + (Number(r[4]) || 0); return [Number(r[0]) || 0, n, n ? Math.round(right / n * 100) : 0]; })
     .filter(c => c[0] && c[1] >= 8).sort((a, b) => a[2] - b[2] || b[1] - a[1]).slice(0, 60);
+  // the two most-picked wrong answers for each of those cards: {card #: [[answer, times], ...]}
+  const wp = SpreadsheetApp.getActive().getSheetByName("Wrong picks"), want = new Set(out.cards.map(c => c[0])), w = {};
+  if (wp && wp.getLastRow() > 1) wp.getRange(2, 1, wp.getLastRow() - 1, 3).getValues().forEach(r => {
+    const id = Number(r[0]) || 0, n = Number(r[2]) || 0; if (!want.has(id) || n < 2) return; (w[id] = w[id] || []).push([String(r[1]), n]); });
+  Object.keys(w).forEach(id => { w[id] = w[id].sort((a, b) => b[1] - a[1]).slice(0, 2); });
+  out.wrong = w;
   return out;
 }
 
@@ -129,6 +136,12 @@ function doPost(e) {
     upsert_("Cards", 1, cards.map(c => ({ key: [Math.floor(Number(c[0]) || 0)], add: [num(c[1]), num(c[2])], topic: clean_(c[3], 40), q: clean_(c[4], 120), ao: clean_(c[5], 20) }))
       .filter(c => c.key[0] > 0),
       (row, a, c) => { row[1] = c.topic || row[1]; row[2] = c.q || row[2]; row[3] += a[0]; row[4] += a[1]; row[5] = row[3] + row[4]; row[6] = pct_(row[3], row[5]); row[7] = c.ao || row[7]; });
+
+    // which wrong option was picked for a card: class totals only, the text of the option and a count
+    const wrong = (Array.isArray(p.wrong) ? p.wrong : []).slice(0, 400);
+    upsert_("Wrong picks", 2, wrong.filter(w => Array.isArray(w) && Math.floor(Number(w[0]) || 0) > 0 && String(w[1] || "").trim())
+      .map(w => ({ key: [Math.floor(Number(w[0])), clean_(w[1], 80)], add: [Math.min(20, num(w[2]))] })),
+      (row, a) => { row[2] += a[0]; });
 
     // Events: one new row per action, written in one go
     const evs = (Array.isArray(p.ev) ? p.ev : []).slice(-150), now = Date.now(), tz = Session.getScriptTimeZone(), visit = clean_(p.s, 12), device = clean_(p.dv, 16);

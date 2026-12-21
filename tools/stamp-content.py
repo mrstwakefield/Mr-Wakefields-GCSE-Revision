@@ -1,6 +1,6 @@
 """Keeps index.html pointing at the current versions of its script files.
 
-index.html loads content.js (question cards), content-extra.js (exam-skills material and card
+index.html loads styles.css, content.js (question cards), card-data.js (card explanations and extra cards), content-extra.js (exam-skills material and card
 explanations) and extras.js (games, 9-mark practice, mocks, parent mode) with ?v=<hash>.
 After any change to one of those files run:
 
@@ -14,7 +14,7 @@ import hashlib, pathlib, re
 root = pathlib.Path(__file__).resolve().parent.parent
 index = root / "index.html"
 html = index.read_text(encoding="utf8")
-for name in ["content.js", "content-extra.js", "extras.js"]:
+for name in ["styles.css", "content.js", "card-data.js", "content-extra.js", "extras.js"]:
     h = hashlib.sha256((root / name).read_bytes()).hexdigest()[:10]
     html, n = re.subn(re.escape(name) + r'\?v=[0-9A-Za-z_]*', f'{name}?v={h}', html)
     assert n == 1, f"{name} not found in index.html"

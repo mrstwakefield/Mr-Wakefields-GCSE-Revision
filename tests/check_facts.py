@@ -16,7 +16,7 @@ import json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FILES = ["content.js", "content-extra.js", "extras.js", "index.html"]
+FILES = ["content.js", "card-data.js", "content-extra.js", "extras.js", "index.html"]
 
 # (study name as written, regex with one number group, allowed values)
 FACTS = [

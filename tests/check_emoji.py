@@ -3,7 +3,7 @@ Run with:  pip install emoji && python tests/check_emoji.py"""
 import sys, pathlib, emoji
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FILES = ["index.html", "extras.js", "content.js", "content-extra.js", "guide.html"]
+FILES = ["index.html", "styles.css", "extras.js", "content.js", "card-data.js", "content-extra.js", "guide.html"]
 # Old emoji that are only there so saves from older versions get switched to the safe ones.
 ALLOWED = {"🩺", "🪔"}
 
