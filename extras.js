@@ -51,7 +51,7 @@ const ARC_GROUPS=[["🎉","Festival specials","fest",["sleigh"]],["📰","Daily 
   ["✍️","Exam technique","examt",["cmd","examiner","tdee","synoptic"]],["🐉","Challenges","chal",["duel","boss","gaunt"]]];
 // which sections are open: remembered on this device only (a convenience, so it's fine if it can't be saved)
 function arcOpen(){ try{ return JSON.parse(localStorage.getItem("fount-arc-open")||"{}")||{}; }catch(e){ return {}; } }
-function renderArcade(){
+function renderArcade(){ try{ lastLife(); }catch(e){}
   const area=$("#arcArea");
   if(["sq","sqdone","maze","mazedone","who","pinata"].includes(arc.phase)) return;   // these games keep their own screen when you switch tabs
   if(arc.phase==="menu"){
@@ -96,12 +96,12 @@ function renderArcade(){
   if(arc.phase==="play"){
     const d=arc.items[arc.i], t=TMAP[d.t]||TMAP.RM, m=MODES[arc.mode];
     const right = arc.mode==="blitz" ? `<span>Score</span><span class="big" id="arcScore">${arc.score.toLocaleString()}</span>`
-      : arc.mode==="surv" ? `<span class="hearts" aria-label="${arc.lives} lives left">${"❤️".repeat(arc.lives)}${"🖤".repeat(3-arc.lives)}</span><span class="big">${arc.right}</span>`
+      : arc.mode==="surv" ? `<span class="hearts" aria-label="${arc.lives} lives left">${heartsHTML(arc.lives)}</span><span class="big">${arc.right}</span>`
       : arc.mode==="terms" ? `<span>Points</span><span class="big">${arc.score}</span><span class="big">${arc.i+1}/10</span>`
       : `<span>Question</span><span class="big">${arc.i+1}/10</span>`;
     const timed = arc.mode==="blitz"||arc.mode==="surv"||arc.mode==="boss";
     const B=BOSSES[arc.boss], bt=TMAP[arc.boss];
-    const top = arc.mode==="boss" ? `<div class="bossbar" style="--c:${bt?bt.c:"#B91C1C"}"><div class="boss-ico" id="bossIco">${B.icon}</div><div class="boss-info"><b>${esc(B.name)}</b><div class="hp"><i id="hpFill" style="width:${arc.hp/bossMax()*100}%"></i></div><span class="muted" id="hpTxt">${arc.hp}/${bossMax()} HP${arc.hard?' · <b style="color:#E0533D">🔥 HARD MODE</b>':""}</span><div class="boss-say" id="bossSay"></div></div><div class="boss-side"><span class="hearts" aria-label="${arc.lives} lives left">${"❤️".repeat(arc.lives)}${"🖤".repeat(3-arc.lives)}</span><span class="big" id="arcTime"></span></div></div><div class="timebar" id="tb"><i id="tbFill"></i></div>`
+    const top = arc.mode==="boss" ? `<div class="bossbar ${arc.hp/bossMax()<=.34?"angry":""}" id="bossBar" style="--c:${bt?bt.c:"#B91C1C"}"><div class="boss-ico" id="bossIco">${B.icon}</div><div class="boss-info"><b>${esc(B.name)}</b><div class="hp" style="--seg:${(100/bossMax()).toFixed(3)}%"><i class="hp-ghost" id="hpGhost" style="width:${arc.hp/bossMax()*100}%"></i><i id="hpFill" style="width:${arc.hp/bossMax()*100}%"></i></div><span class="muted" id="hpTxt">${arc.hp}/${bossMax()} HP${arc.hard?' · <b style="color:#E0533D">🔥 HARD MODE</b>':""}</span><div class="boss-say" id="bossSay"></div></div><div class="boss-side"><span class="hearts" aria-label="${arc.lives} lives left">${heartsHTML(arc.lives)}</span><span class="big" id="arcTime"></span></div></div><div class="timebar" id="tb"><i id="tbFill"></i></div>`
       : `<div class="arc-top"><span class="big">${m.icon} ${m.name}</span><span class="spacer"></span>${right}${timed?`<span class="big" id="arcTime" style="min-width:2.2em;text-align:right"></span>`:""}</div>
       ${timed?`<div class="timebar" id="tb"><i id="tbFill"></i></div>`:`<div class="progressline"><i style="width:${arc.i*10}%"></i></div>`}`;
     const quit=`<p style="text-align:right;margin-top:10px"><button class="linkbtn" id="arcQuit">${arc.mode==="daily"?"Stop (counts as your go)":"End game"}</button></p>`;
@@ -115,11 +115,13 @@ function renderArcade(){
         <div class="card-actions" id="gapActs"><button class="btn ghost" id="gapHint">Hint<kbd>?</kbd></button><button class="btn ghost" id="gapSkip">I don't know</button><button class="btn" id="gapGo">Check<kbd>Enter</kbd></button></div><div class="rep-row">${repBtnHTML(d.id,4)}</div></div>`+quit;
       const inp=$("#gapIn"); inp.focus({preventScroll:true});
       inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); gapCheck(); } else if(e.key==="?"){ e.preventDefault(); gapHint(); } };
+      inp.oninput=gapTyped;
       $("#gapGo").onclick=gapCheck; $("#gapHint").onclick=gapHint; $("#gapSkip").onclick=()=>gapDone(false);
     } else {
       area.innerHTML=top+`<div class="quiz-q" style="--c:${t.c}"><div class="tag">${esc(t.name)}${d.t==="Exam skills"&&arc.mode!=="exam"?' <span class="goldtag">Bonus: exam skills</span>':""}</div>${scHTML(d)}<div class="q ${d.sc?"has-sc":""}">${esc(d.q)}</div>
         <div class="opts">${arc.cur.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${"ABCDEF"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div><div class="rep-row">${repBtnHTML(d.id,3)}</div></div>`+quit;
       area.querySelectorAll(".opt").forEach(b=>b.onclick=()=>arcPick(+b.dataset.i));
+      try{ mvMount(d); }catch(e){}
     }
     $("#arcQuit").onclick=()=>{ arc.quit=true; arcFinish(); };
     arcTick();
@@ -142,7 +144,7 @@ function renderArcade(){
     extra=`<div class="share" id="shareTxt">${esc(shareText())}</div><br>${boxReady()?'<button class="btn" id="boxGo">🎁 Open your mystery box</button> ':""}<button class="btn ghost" id="copyShare">Copy result</button> ${navigator.share?'<button class="btn ghost" id="nativeShare">Share…</button> ':""}${fortuneHTML()}`;
   }
   if(arc.mode==="boss"){ const B=BOSSES[arc.boss], win=arc.hp<=0;
-    head = win ? `<div class="boss-ico big">${B.icon}</div><p class="score" style="font-size:48px">Victory!</p><p class="muted">You defeated ${esc(B.name)}${arc.hard?" on 🔥 hard mode":""}${arc.lives===3?" without losing a life 👑":` with ${arc.lives} li${arc.lives>1?"ves":"fe"} left`}.</p>`
+    head = win ? `<div class="boss-ko"><div class="boss-ico big ko">${B.icon}</div><span class="ko-stars" aria-hidden="true">💫⭐💫</span></div><p class="score" style="font-size:48px">Victory!</p><p class="muted">You defeated ${esc(B.name)}${arc.hard?" on 🔥 hard mode":""}${arc.lives===3?" without losing a life 👑":` with ${arc.lives} li${arc.lives>1?"ves":"fe"} left`}.</p>`
       : `<div class="boss-ico big" style="filter:grayscale(.2)">${B.icon}</div><p class="score" style="font-size:48px">Defeated</p><p class="muted">${esc(B.name)} survived with ${arc.hp}/${bossMax()} HP${arc.hard?" on hard mode":""}. “${esc(bossLine(B))}”</p>`; }
   area.innerHTML=`<div class="empty">${arc.best?`<div class="newbest">${arc.mode==="boss"?(arc.hard?"🔥 HARD MODE CLEARED":"⚔️ BOSS DEFEATED"):"🏆 NEW PERSONAL BEST"}</div>`:""}${arc.mode==="boss"?"":`<h3>${m.icon} ${m.name} over</h3>`}${head}
     <p style="margin-top:10px">+${arc.xp} XP earned${arc.mode==="daily"?". Next Daily 10 in "+untilMidnight()+".":""}</p>${extra}${arc.mode==="daily"&&!G.remind&&!TEACHER?`<p><button class="btn ghost" id="arcRemind">⏰ Remind me to do this every day</button></p>`:""}
@@ -460,12 +462,50 @@ function arcNewQ(){
   if(arc.mode==="surv") arc.qEnd=Date.now()+12000;
   if(arc.mode==="boss") arc.qEnd=Date.now()+bossSecs();
 }
+/* ---- game juice helpers ---- */
+const heartsHTML = n => [0,1,2].map(i=>`<i class="hrt ${i<n?"":"gone"}">${i<n?"❤️":"🖤"}</i>`).join("");
+function bump(el, cls){ if(!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function heartBreak(n){ document.querySelectorAll("#arcArea .hearts").forEach(h=>{ const i=h.querySelectorAll(".hrt")[Math.max(0,n)]; if(!i) return; h.setAttribute("aria-label", Math.max(0,n)+" lives left");
+  i.classList.add("breaking"); i.innerHTML=`<span class="hb l">❤️</span><span class="hb r">❤️</span>`; setTimeout(()=>{ i.classList.remove("breaking"); i.classList.add("gone"); i.textContent="🖤"; }, 800); }); }
+function lastLife(){ document.body.classList.toggle("lastlife", arc.phase==="play" && (arc.mode==="surv"||arc.mode==="boss") && arc.lives===1); }
+function bossDmg(ic, dmg){ const bb=ic.closest(".bossbar"); if(!bb) return; const d=document.createElement("b"); d.className="boss-dmg"+(dmg>1?" crit":""); d.textContent=dmg>1?"−2 CRIT!":"−1";
+  d.style.left=(ic.offsetLeft+ic.offsetWidth/2)+"px"; d.style.top=(ic.offsetTop)+"px"; bb.appendChild(d); setTimeout(()=>d.remove(), 1100); }
+/* ---- RM Maths: the numbers as tiles + a dot plot; after answering, the working plays out ---- */
+function mvData(d){ if(!d || d.kind!=="maths") return null; const k=/\bmean\b/i.test(d.q)?"mean":/\bmedian\b/i.test(d.q)?"median":/\bmode\b/i.test(d.q)?"mode":/\brange\b/i.test(d.q)?"range":null; if(!k) return null;
+  const m=/were: ([\d, .]+?)\.(\s|$)/.exec(d.sc||""); if(!m) return null; const xs=m[1].split(",").map(x=>+x.trim()).filter(x=>x===x); return xs.length>=3 ? {k, xs} : null; }
+function mvMount(d){ const D=mvData(d), q=document.querySelector("#arcArea .quiz-q .q"); if(!D || !q) return; arc.mv=D;
+  const lo=Math.min(...D.xs), hi=Math.max(...D.xs), X=v=>20+(v-lo)/((hi-lo)||1)*260, stack={};
+  const dots=D.xs.map(v=>{ const h=stack[v]=(stack[v]||0)+1; return `<circle class="mv-dot" data-v="${v}" cx="${X(v).toFixed(1)}" cy="${54-(h-1)*11}" r="5"/>`; }).join("");
+  const labs=[...new Set(D.xs)].sort((a,b)=>a-b).filter((v,i,a)=>i===0||i===a.length-1||(X(v)-X(a[i-1])>16 && X(a[i+1])-X(v)>16)).map(v=>`<text x="${X(v).toFixed(1)}" y="76" text-anchor="middle">${v}</text>`).join("");
+  q.insertAdjacentHTML("afterend", `<div class="mv" id="mv"><div class="mv-tiles" id="mvTiles">${D.xs.map((v,i)=>`<b data-v="${v}" data-i="${i}">${v}</b>`).join("")}</div>
+    <svg class="mv-plot" viewBox="0 0 300 80" aria-hidden="true"><path d="M12 62H288" class="mv-axis"/>${dots}${labs}<g id="mvMark"></g></svg><div class="mv-cap" id="mvCap" aria-live="polite"></div></div>`); }
+function mvReveal(){ const D=arc.mv, box=$("#mv"); if(!D || !box || box.dataset.done) return false; box.dataset.done=1; arc.mv=null;
+  const xs=D.xs, n=xs.length, so=xs.slice().sort((a,b)=>a-b), lo=so[0], hi=so[n-1], X=v=>20+(v-lo)/((hi-lo)||1)*260, mark=$("#mvMark"), cap=$("#mvCap"), tiles=[...box.querySelectorAll("#mvTiles b")];
+  const fmt=v=>Math.round(v*10)/10;
+  if(D.k==="median"){ const first=tiles.map(t=>t.getBoundingClientRect().left), wrap=$("#mvTiles");
+    tiles.slice().sort((a,b)=>a.dataset.v-b.dataset.v || a.dataset.i-b.dataset.i).forEach(t=>wrap.appendChild(t));
+    tiles.forEach((t,i)=>{ const dx=first[i]-t.getBoundingClientRect().left; t.animate([{transform:`translateX(${dx}px)`},{transform:"none"}],{duration:reduced()?0:700, easing:"cubic-bezier(.3,.8,.3,1)"}); });
+    const sorted=[...wrap.children], mid=n%2?[sorted[(n-1)/2]]:[sorted[n/2-1],sorted[n/2]], med=n%2?so[(n-1)/2]:(so[n/2-1]+so[n/2])/2;
+    setTimeout(()=>mid.forEach(t=>t.classList.add("hot")), 650);
+    mark.innerHTML=`<path class="mv-line" d="M${X(med)} 16V64"/><text class="mv-lab" x="${X(med)}" y="11" text-anchor="middle">median ${fmt(med)}</text>`;
+    cap.textContent=`In order: ${so.join(", ")}. The middle ${n%2?"value is":"two are averaged to"} ${fmt(med)}.`; }
+  else if(D.k==="mean"){ const sum=xs.reduce((a,b)=>a+b,0), m=sum/n;
+    mark.innerHTML=`<path class="mv-line drop" d="M${X(m)} 16V64"/><text class="mv-lab" x="${X(m)}" y="11" text-anchor="middle">mean ${fmt(m)}</text>`;
+    cap.textContent=`Add them up: ${xs.join(" + ")} = ${sum}. Divide by ${n}: ${sum} ÷ ${n} = ${fmt(m)}. It's the balance point of the dots.`; }
+  else if(D.k==="mode"){ const c={}; xs.forEach(v=>c[v]=(c[v]||0)+1); const md=+Object.keys(c).sort((a,b)=>c[b]-c[a])[0];
+    box.querySelectorAll(`.mv-dot[data-v="${md}"]`).forEach(e=>e.classList.add("hot")); tiles.filter(t=>+t.dataset.v===md).forEach(t=>t.classList.add("hot"));
+    cap.textContent=`${md} appears ${c[md]} times: the tallest stack of dots. That's the mode.`; }
+  else { mark.innerHTML=`<path class="mv-brk" d="M${X(lo)} 24V16H${X(hi)}V24"/><text class="mv-lab" x="${(X(lo)+X(hi))/2}" y="11" text-anchor="middle">range ${hi-lo}</text>`;
+    tiles.filter(t=>+t.dataset.v===lo||+t.dataset.v===hi).forEach(t=>t.classList.add("hot"));
+    cap.textContent=`Highest ${hi} − lowest ${lo} = ${hi-lo}.`; }
+  box.classList.add("shown"); return true; }
 function arcTick(){
   if(arc.phase!=="play" || !(arc.mode==="blitz"||arc.mode==="surv"||arc.mode==="boss")) return;
   const now=Date.now(), left = arc.mode==="blitz" ? arc.end-now : arc.qEnd-now, total = arc.mode==="blitz"?60000:arc.mode==="boss"?bossSecs():12000;
   const f=$("#tbFill"), tm=$("#arcTime"), tb=$("#tb");
   if(f && !arc.locked){ f.style.width=Math.max(0,left/total*100)+"%"; tb.classList.toggle("low", left<(arc.mode==="blitz"?10000:4000)); }
-  if(tm && !arc.locked) tm.textContent=Math.max(0,Math.ceil(left/1000))+"s";
+  if(tm && !arc.locked){ const sec=Math.max(0,Math.ceil(left/1000)); tm.textContent=sec+"s"; const hurry=arc.mode==="blitz" && sec<=10 && sec>0; tm.classList.toggle("hurry", hurry);
+    if(hurry && arc.tickSec!==sec){ arc.tickSec=sec; sfx("tick"); bump(tm,"beat"); } }
   if(arc.mode==="blitz" && left<=0) return arcFinish();
   if((arc.mode==="surv"||arc.mode==="boss") && left<=0 && !arc.locked) arcPick(-1);
 }
@@ -482,21 +522,32 @@ function logResult(d, ok, el){
 function arcPick(i){
   if(arc.locked || arc.phase!=="play") return;
   arc.locked=true;
-  const d=arc.items[arc.i], ok=i===arc.cur.correct, btns=[...document.querySelectorAll(".opt")];
+  const d=arc.items[arc.i], ok=i===arc.cur.correct, btns=[...document.querySelectorAll("#arcArea .opt")];
   btns.forEach((b,j)=>{ b.disabled=true; if(j===arc.cur.correct) b.classList.add("right"); else if(j===i) b.classList.add("wrong"); else b.classList.add("dim"); });
   logResult(d, ok, btns[i]||btns[arc.cur.correct]);
-  if(ok && arc.mode==="boss"){ const dmg=comboMult()>1?2:1; arc.hp=Math.max(0,arc.hp-dmg); const f=$("#hpFill"), tx=$("#hpTxt"), ic=$("#bossIco"); if(f) f.style.width=(arc.hp/bossMax()*100)+"%"; if(tx) tx.textContent=`${arc.hp}/${bossMax()} HP${arc.hard?" · 🔥 HARD MODE":""}`; if(ic){ ic.classList.remove("hit"); void ic.offsetWidth; ic.classList.add("hit"); } floater(dmg>1?"CRITICAL! −2 HP":"−1 HP", ic, dmg>1?"big":""); }
-  if(ok){ if(arc.mode==="blitz"){ arc.score+=Math.round(100*comboMult()); const s=$("#arcScore"); if(s) s.textContent=arc.score.toLocaleString(); } }
+  let mvShown=false; try{ mvShown=arc.mode!=="blitz" && mvReveal(); }catch(e){}
+  if(arc.mode==="exam"||arc.mode==="cmd"||arc.mode==="maths") try{ redPen(btns, i, arc.cur.correct, ok); }catch(e){}
+  if(ok && arc.mode==="boss"){ const dmg=comboMult()>1?2:1; arc.hp=Math.max(0,arc.hp-dmg); const f=$("#hpFill"), tx=$("#hpTxt"), ic=$("#bossIco"); if(f) f.style.width=(arc.hp/bossMax()*100)+"%"; if(tx) tx.textContent=`${arc.hp}/${bossMax()} HP${arc.hard?" · 🔥 HARD MODE":""}`; if(ic){ ic.classList.remove("hit"); void ic.offsetWidth; ic.classList.add("hit"); bossDmg(ic, dmg); } const gh=$("#hpGhost"); if(gh) gh.style.width=(arc.hp/bossMax()*100)+"%"; const bb=$("#bossBar"); if(bb) bb.classList.toggle("angry", arc.hp>0 && arc.hp/bossMax()<=.34); }
+  if(ok){ if(arc.mode==="blitz"){ arc.score+=Math.round(100*comboMult()); const s=$("#arcScore"); if(s){ s.textContent=arc.score.toLocaleString(); bump(s,"bump"); } } }
   else {
-    if(arc.mode==="blitz"){ arc.end-=3000; floater("−3s", $("#arcTime"), "meh"); }
-    if(arc.mode==="surv"||arc.mode==="boss") arc.lives--;
-    if(arc.mode==="boss"){ const say=$("#bossSay"); if(say) say.textContent=`“${bossLine(BOSSES[arc.boss])}”`; const a=$("#arcArea"); a.classList.remove("hurt"); void a.offsetWidth; a.classList.add("hurt"); const hs=document.querySelector(".bossbar .hearts"); if(hs) hs.textContent="❤️".repeat(Math.max(0,arc.lives))+"🖤".repeat(3-Math.max(0,arc.lives)); }
+    if(arc.mode==="blitz"){ arc.end-=3000; floater("−3s", $("#arcTime"), "meh"); bump($("#arcTime"),"zap"); }
+    if(arc.mode==="surv"||arc.mode==="boss"){ arc.lives--; heartBreak(arc.lives); lastLife(); }
+    if(arc.mode==="boss") bump($("#bossIco"),"lunge");
+    if(arc.mode==="boss"){ const say=$("#bossSay"); if(say) say.textContent=`“${bossLine(BOSSES[arc.boss])}”`; const a=$("#arcArea"); a.classList.remove("hurt"); void a.offsetWidth; a.classList.add("hurt"); }
     if(i===-1) floater("Time's up!", btns[arc.cur.correct], "meh");
   }
   const full=BY_ID[d.id]; if(!ok){ const qq=document.querySelector("#arcArea .quiz-q"); if(qq) qq.insertAdjacentHTML("beforeend", full ? mcExplainHTML(full, i>=0 ? arc.cur.opts[i] : "") : `<div class="why" style="background:var(--good-bg)"><b>✓ Answer:</b> ${esc(arc.cur.opts[arc.cur.correct])}</div>`); }
   if(ok && full && full.why && arc.mode!=="blitz"){ const qq=document.querySelector("#arcArea .quiz-q"); if(qq) qq.insertAdjacentHTML("beforeend", whyHTML(full)); }   // explain right answers too (not in Blitz: the clock is running)
   const wait = ok ? (full && full.why && arc.mode!=="blitz" ? 1800 : 380) : arc.mode==="blitz" ? 1600 : 2800;   // time to read the explanation (Blitz keeps it short: the clock is running)
-  setTimeout(arcAdvance, wait);
+  setTimeout(arcAdvance, mvShown ? Math.max(wait, ok?2800:3400) : wait);
+}
+/* examiner's red pen: a hand-drawn tick or cross, and a mark in the margin */
+const PEN_TICK='<svg class="pen" viewBox="0 0 60 40" aria-hidden="true"><path pathLength="1" d="M6 22 C10 25 15 30 20 35 C28 22 40 10 56 4"/></svg>';
+const PEN_CROSS='<svg class="pen" viewBox="0 0 60 40" aria-hidden="true"><path pathLength="1" d="M14 6 C24 16 36 26 46 35"/><path pathLength="1" class="p2" d="M46 5 C36 15 24 26 13 36"/></svg>';
+function redPen(btns, i, c, ok){
+  if(btns[c]) btns[c].insertAdjacentHTML("beforeend", PEN_TICK.replace('class="pen"', `class="pen${ok?"":" small"}"`));
+  if(!ok && btns[i]) btns[i].insertAdjacentHTML("beforeend", PEN_CROSS);
+  const q=document.querySelector("#arcArea .quiz-q"); if(q) q.insertAdjacentHTML("afterbegin", `<span class="pen-mark ${ok?"":"zero"}" aria-hidden="true">${ok?1:0}<small>/1</small></span>`);
 }
 function arcAdvance(){
   if(arc.phase!=="play") return;
@@ -506,8 +557,13 @@ function arcAdvance(){
   arcNewQ(); renderArcade();
 }
 /* gap-fill handlers */
-function blanksHTML(d){ let li=0; return d.term.split("").map(ch=>{ if(/\s/.test(ch)) return '<span class="gapsp"></span>'; if(!/[a-z0-9]/i.test(ch)) return `<span class="gapch">${esc(ch)}</span>`; const show=li++<arc.hints; return `<span class="gapbox ${show?"on":""}">${show?esc(ch.toUpperCase()):""}</span>`; }).join(""); }
-function gapHint(){ if(arc.locked) return; const d=arc.items[arc.i], letters=d.term.replace(/[^a-z0-9]/gi,"").length; if(arc.hints>=letters-1) return; arc.hints++; $("#blanks").innerHTML=blanksHTML(d); $("#gapIn").focus(); sfx("tick"); }
+function blanksHTML(d, o={}){ let li=0; const step=Math.min(55, 650/Math.max(1,d.term.replace(/[^a-z0-9]/gi,"").length)), typed=(o.typed||"").replace(/[^a-z0-9]/gi,"").toUpperCase();
+  return d.term.split("").map(ch=>{ if(/\s/.test(ch)) return '<span class="gapsp"></span>'; if(!/[a-z0-9]/i.test(ch)) return `<span class="gapch">${esc(ch)}</span>`;
+    const n=li++, show=n<arc.hints, ty=!show && !o.fin && typed[n];
+    const cls=[show?"on":"", ty?"ty":"", o.flip===n?"flip":"", o.fin?("fin "+(o.fin==="ok"?"ok":"no")):""].join(" ");
+    return `<span class="gapbox ${cls}" style="--d:${Math.round(n*step)}ms">${show?esc(ch.toUpperCase()):ty?esc(ty):""}</span>`; }).join(""); }
+function gapTyped(){ const d=arc.items[arc.i], b=$("#blanks"), inp=$("#gapIn"); if(!b||!inp||arc.locked) return; b.innerHTML=blanksHTML(d,{typed:inp.value}); }
+function gapHint(){ if(arc.locked) return; const d=arc.items[arc.i], letters=d.term.replace(/[^a-z0-9]/gi,"").length; if(arc.hints>=letters-1) return; arc.hints++; $("#blanks").innerHTML=blanksHTML(d,{flip:arc.hints-1, typed:$("#gapIn").value}); $("#gapIn").focus(); sfx("tick"); }
 function gapCheck(){
   if(arc.locked) return; const inp=$("#gapIn"), d=arc.items[arc.i];
   if(!inp.value.trim()){ inp.focus(); return; }
@@ -522,7 +578,7 @@ function gapDone(ok){
   if(arc.locked) return; arc.locked=true;
   const d=arc.items[arc.i], pts = ok ? Math.max(1,3-arc.hints) : 0;
   arc.score+=pts;
-  arc.hints=99; $("#blanks").innerHTML=blanksHTML(d);
+  arc.hints=99; $("#blanks").innerHTML=blanksHTML(d,{fin:ok?"ok":"no"});
   $("#gapIn").disabled=true;
   $("#gapFb").innerHTML = ok ? `<b style="color:var(--good)">✓ ${esc(d.term)}</b> · +${pts} point${pts>1?"s":""}` : `<b style="color:var(--warn)">The answer is: ${esc(d.term)}</b>`;
   logResult(d, ok, $("#gapGo"));
@@ -644,13 +700,18 @@ function gmStart(kind){ anPlay(kind);
   resetCombo(); gmRender(); arcToTop();
 }
 function gmTop(){ const m=MODES[gm.kind]; return `<div class="arc-top"><span class="big">${m.icon} ${m.name}</span><span class="spacer"></span><span>Points</span><span class="big">${gm.score}</span><span class="big">${gm.i+1}/${gm.items.length}</span></div><div class="progressline"><i style="width:${gm.i/gm.items.length*100}%"></i></div>`; }
+/* Spot the Flaw: the exact phrase that holds the flaw in each study (lit up once you find it) */
+const FLAW_HL = ["8 friends from her own Year 11 class", "Silence was always first", "volunteers from a chess club", "'Don't you agree that phones are bad for teenagers?'", "wrote their names", "anything she thought counted as 'aggressive behaviour'", "at 4 pm and the silent condition at 9 am", "who knew the hypothesis", "went without food for 24 hours", "She concluded gaming causes low grades", "They were never told", "All the students were psychology students", "didn't say how it would be measured", "slightly different instructions", "memory gets worse with age for everyone", "students who downloaded it", "nodding and smiling", "a cramped noisy room", "only men from one American university in the 1950s", "They were not told the truth afterwards", "only on their favourite colour", "concluded that gaming improves reactions", "the same question twice", "including the lead researcher and his wife", "guess how much they slept last month", "Participants knew whether their drink had caffeine in it", "ended up with very different totals", "students chose for themselves", "wrote their names on it and handed it to their form tutor", "one condition was tested at 9am and the other at 3pm", "concluded that video games cause aggression", "secretly watched shoppers in a private changing room", "several participants said the instructions were confusing", "told they had to finish every task before they could leave", "only 3 in the 'no sleep' group", "almost everyone scored 5 out of 5", "while smiling and nodding", "only tested 5 people", "the same word list was used in both conditions", "used only yes/no questions", "without asking parents", "testing it only on top-set students", "each observer defined aggression differently", "a different room with comfy chairs", "in the week after exams finished", "'I expect people who chew gum to remember more'", "so the researcher said ice cream causes sunburn"];
+function flawSc(f, lit){ const ph=[...FLAW_HL].sort((a,b)=>b.length-a.length).find(p=>f[0].includes(p)); let h=esc(f[0]);
+  if(lit && ph){ const e=esc(ph); h=h.replace(e, `<mark class="fl-hl">${e}</mark>`); }
+  return `<div class="sc fl-sc ${lit?"lit":"scan"}">${h}${lit?"":'<i class="fl-lens" aria-hidden="true"></i>'}</div>`; }
 function gmRender(){
   const area=$("#arcArea"), quit=`<p style="text-align:right;margin-top:10px"><button class="linkbtn" id="arcQuit">End game</button></p>`;
   if(gm.i>=gm.items.length) return gmFinish();
   const it=gm.items[gm.i];
   if(gm.kind==="flaw"){
     const f=it.f, opts=gm.step===0?it.o1:it.o2;
-    area.innerHTML=gmTop()+`<div class="quiz-q" style="--c:#9A6324"><div class="tag">🔍 Spot the flaw <span class="muted">Step ${gm.step+1} of 2</span></div><div class="sc">${esc(f[0])}</div>
+    area.innerHTML=gmTop()+`<div class="quiz-q" style="--c:#9A6324"><div class="tag">🔍 Spot the flaw <span class="muted">Step ${gm.step+1} of 2</span></div>${flawSc(f, gm.step===1)}
       <div class="q has-sc">${gm.step===0?"What is the main flaw in this study?":`Flaw: <i>${esc(f[1])}</i>. What is the best fix?`}</div>
       <div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${"ABCDEF"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div><div id="gmFb" class="gapfb" aria-live="polite"></div></div>`+quit;
     area.querySelectorAll(".opt").forEach(b=>b.onclick=()=>gmPick(+b.dataset.i));
@@ -672,13 +733,14 @@ function gmRender(){
 }
 function gmPick(i){
   if(gm.locked) return; gm.locked=true;
-  const it=gm.items[gm.i], f=it.f, opts=gm.step===0?it.o1:it.o2, right=gm.step===0?f[1]:f[3], ok=opts[i]===right, btns=[...document.querySelectorAll(".opt")];
+  const it=gm.items[gm.i], f=it.f, opts=gm.step===0?it.o1:it.o2, right=gm.step===0?f[1]:f[3], ok=opts[i]===right, btns=[...document.querySelectorAll("#arcArea .opt")];
   btns.forEach((b,j)=>{ b.disabled=true; if(opts[j]===right) b.classList.add("right"); else if(j===i) b.classList.add("wrong"); else b.classList.add("dim"); });
+  if(gm.step===0){ const sc=document.querySelector(".fl-sc"); if(sc) sc.outerHTML=flawSc(f, true); }
   if(ok) gm.score++;
   gm.xp+=answer({ok, el:btns[i], mode:"arcade", topic:"Exam skills"});
   if(gm.step===1){ $("#gmFb").innerHTML=`<span class="muted">💡 ${esc(f[5])}</span>`; gm.log.push({t:f[0], ok:ok&&gm.stepOk, ans:`${f[1]} → ${f[3]}`}); }
   gm.stepOk = gm.step===0 ? ok : gm.stepOk;
-  setTimeout(()=>{ gm.locked=false; if(gm.step===0){ gm.step=1; } else { gm.step=0; gm.i++; } gmRender(); }, gm.step===1 ? (ok?1600:2600) : (ok?500:1300));
+  setTimeout(()=>{ gm.locked=false; if(gm.step===0){ gm.step=1; } else { gm.step=0; gm.i++; } gmRender(); }, gm.step===1 ? (ok?1600:2600) : (ok?1300:2000));
 }
 function gmOrder(s, btn){
   if(gm.locked) return;
@@ -964,16 +1026,18 @@ function wsStart(){ anPlay("which-study");
   clearInterval(arc.timer); arc.phase="which"; arc.mode="which";
   Object.assign(ws,{items:freshTake("which",CLUESETS,8,s=>s[0]), i:0, clue:0, score:0, xp:0, locked:false, log:[]}); resetCombo(); wsNew(); arcToTop();
 }
-function wsNew(){ const s=ws.items[ws.i]; ws.clue=0; ws.locked=false; ws.opts=shuffle([s[0],...shuffle(CLUESETS.filter(x=>x!==s)).slice(0,5).map(x=>x[0])]); wsRender(); }
+const WS_TILT=[-2.5,1.8,-1.2,2.4,-1.8];
+function wsNew(){ const s=ws.items[ws.i]; ws.clue=0; ws.locked=false; ws.cleared=[]; ws.fresh=0; ws.opts=shuffle([s[0],...shuffle(CLUESETS.filter(x=>x!==s)).slice(0,5).map(x=>x[0])]); wsRender(); }
 function wsRender(){
   const s=ws.items[ws.i], pts=5-ws.clue;
   $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🕵️ Which Study?</span><span class="spacer"></span><span>Points</span><span class="big">${ws.score}</span><span class="big">${ws.i+1}/8</span></div>
     <div class="progressline"><i style="width:${ws.i/8*100}%"></i></div>
     <div class="quiz-q" style="--c:#9A6324"><div class="tag">Clue ${ws.clue+1} of 5 <span class="muted">· worth ${pts} point${pts===1?"":"s"}</span></div>
-      <ol class="ws-clues">${s[1].slice(0,ws.clue+1).map(c=>`<li>${esc(c)}</li>`).join("")}</ol>
-      <div class="opts ws-opts">${ws.opts.map((o,i)=>`<button class="opt" data-ws="${i}"><span class="k">${"ABCDEF"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+      <div class="ws-board" id="wsBoard"><span class="ws-file">CASE FILE #${String(ws.i+1).padStart(3,"0")}</span><ol class="ws-clues">${s[1].slice(0,ws.clue+1).map((c,k)=>`<li class="${k===ws.clue&&ws.fresh!==ws.clue+1?"pin-in":""}" style="--r:${WS_TILT[k]}deg"><i class="ws-pin" aria-hidden="true"></i><small>Clue ${k+1}</small>${esc(c)}</li>`).join("")}</ol></div>
+      <p class="ws-sus">Suspects</p><div class="opts ws-opts">${ws.opts.map((o,i)=>{ const cl=ws.cleared.includes(i); return `<button class="opt ${cl?"cleared":""}" data-ws="${i}" ${cl?"disabled":""}><span class="k">${"ABCDEF"[i]}</span><span>${esc(o)}</span></button>`; }).join("")}</div>
       <div class="card-actions"><button class="btn ghost" id="wsMore" ${ws.clue>=4?"disabled":""}>Another clue (−1 point)</button></div><div id="wsFb" class="gapfb" aria-live="polite"></div></div>
     <p style="text-align:right;margin-top:10px"><button class="linkbtn" id="arcQuit">End game</button></p>`;
+  ws.fresh=ws.clue+1;
   $("#wsMore").onclick=()=>{ if(ws.clue<4){ ws.clue++; sfx("tick"); wsRender(); } };
   document.querySelectorAll("[data-ws]").forEach(b=>b.onclick=()=>wsPick(+b.dataset.ws, b));
   $("#arcQuit").onclick=()=>{ ws.quit=true; wsFinish(); };
@@ -981,13 +1045,14 @@ function wsRender(){
 function wsPick(i, btn){
   if(ws.locked) return;
   const s=ws.items[ws.i], ok=ws.opts[i]===s[0];
-  if(!ok && ws.clue<4){ btn.disabled=true; btn.classList.add("wrong"); ws.clue++; sfx("no"); $("#wsFb").innerHTML=`<span style="color:var(--warn)">Not ${esc(ws.opts[i])}. Here's another clue…</span>`;
+  if(!ok && ws.clue<4){ btn.disabled=true; btn.classList.add("wrong","cleared"); ws.cleared.push(i); ws.clue++; sfx("no"); $("#wsFb").innerHTML=`<span style="color:var(--warn)">Not ${esc(ws.opts[i])}. Here's another clue…</span>`;
     setTimeout(()=>{ if(!ws.locked) wsRender(); },900); return; }
   ws.locked=true; const pts=ok?5-ws.clue:0; ws.score+=pts; ws.log.push({s, ok, pts});
   document.querySelectorAll("[data-ws]").forEach((b,j)=>{ b.disabled=true; if(ws.opts[j]===s[0]) b.classList.add("right"); else if(j===i) b.classList.add("wrong"); });
   ws.xp+=answer({ok, el:btn, mode:"arcade", topic:"Exam skills"});
   $("#wsFb").innerHTML = ok ? `<b style="color:var(--good)">✓ ${esc(s[0])} · +${pts}</b>` : `<b style="color:var(--warn)">It was ${esc(s[0])}</b>`;
-  setTimeout(()=>{ ws.i++; if(ws.i>=8) wsFinish(); else wsNew(); }, ok?1100:1900);
+  const bd=$("#wsBoard"); if(bd) bd.insertAdjacentHTML("beforeend", `<b class="ws-stamp ${ok?"":"cold"}">${ok?"CASE CLOSED":"UNSOLVED"}</b>`);
+  setTimeout(()=>{ ws.i++; if(ws.i>=8) wsFinish(); else wsNew(); }, ok?1700:2300);
 }
 function wsFinish(){
   if(arc.phase!=="which") return; arc.phase="wdone"; track("game_finish", `which-study: ${ws.score}${ws.quit?" (ended early)":""}`);
@@ -1108,7 +1173,7 @@ function nxPick(i, btn){
     nx.log.push({t:k==="odd"?it.prompt:it.l[1], ok, ans:k==="odd"?it.why:`${it.l[3]}: ${it.l[4]}`}); }
   else if(k==="hilo"){ ok=i===it.correct; pts=ok?1:0; topic=it.f[0]; why=it.f[5];
     btns.forEach((b,j)=>{ b.disabled=true; b.classList.add(j===it.correct?"right":j===i?"wrong":"dim"); });
-    nx.log.push({t:it.f[1], ok, ans:it.f[5]}); }
+    nx.log.push({t:it.f[1], ok, ans:it.f[5]}); try{ hiloRoll(it, ok); }catch(e){} }
   else if(k==="examiner"){ const real=it[5], d=Math.abs(i-real); pts=d===0?3:d===1?1:0; ok=d===0;
     btns.forEach((b,m)=>{ b.disabled=true; if(m===real) b.classList.add("good"); else if(m===i) b.classList.add("warn-b"); });
     why=`<b>The examiner gave ${real}/${it[2]}.</b> ${esc(it[6])}`; nx.log.push({t:it[1], ok, ans:`${real}/${it[2]}: ${it[6]}`}); }
@@ -1268,6 +1333,18 @@ function hiloRender(it){
   return `<div class="quiz-q" style="--c:${TMAP[t].c}"><div class="tag">📊 Higher or lower <span class="muted">${esc(TMAP[t].name)}</span></div>
     <div class="q">${esc(q)}</div><p class="hilo-vs">Higher or lower than <b>${esc(hiloFmt(fmt, it.x))}</b>?</p>
     <div class="opts hilo-opts"><button class="opt" data-nx="0"><span class="k">A</span><span>⬆️ Higher</span></button><button class="opt" data-nx="1"><span class="k">B</span><span>⬇️ Lower</span></button></div><div id="nxFb" class="gapfb" aria-live="polite"></div></div>`; }
+/** Slot-machine roll from the cut-off number up (or down) to the real answer. */
+function hiloRoll(it, ok){
+  const vs=document.querySelector(".hilo-vs"); if(!vs) return;
+  const [ , , lo, hi, fmt]=it.f, real=lo===hi ? hiloFmt(fmt, lo) : fmt.replace("#", `${lo>=1000?lo.toLocaleString("en-GB"):lo}–${hi>=1000?hi.toLocaleString("en-GB"):hi}`);
+  vs.insertAdjacentHTML("afterend", `<p class="hilo-roll ${ok?"ok":"no"}"><span class="muted">${it.up?"⬆️":"⬇️"} Real answer:</span> <b id="hrNum">${esc(hiloFmt(fmt, it.x))}</b></p>`);
+  const el=$("#hrNum"), target=(lo+hi)/2, from=it.x, steps=reduced()?1:18; let n=0;
+  const tick=()=>{ n++; if(!el.isConnected) return;
+    if(n>=steps){ el.textContent=real; el.classList.add("land"); return; }
+    const e=1-Math.pow(1-n/steps,3), v=from+(target-from)*e, r=Math.round(v);
+    el.textContent=hiloFmt(fmt, r); el.classList.remove("spin"); void el.offsetWidth; el.classList.add("spin");
+    if(n%3===0) sfx("tick"); setTimeout(tick, 25+n*n*.6); };
+  tick(); }
 function gapRender(it){
   return `<div class="quiz-q" style="--c:${TMAP[it.t].c}"><div class="tag">✍️ Fill the gap <span class="muted" id="gapPts">${esc(TMAP[it.t].name)} · ${it.pts} point${it.pts===1?"":"s"} left</span></div>
     <p class="gap-text">${it.parts.map(p=>p.txt!==undefined ? esc(p.txt) : `<input class="gap-in" data-b="${p.b}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:${Math.max(5, Math.min(18, it.blanks[p.b][0].length+2))}ch" aria-label="Gap ${p.b+1}">`).join("")}</p>
@@ -1952,7 +2029,16 @@ function gtPick(i){ if(sq.sel!=null || sq.gone.includes(i) || arc.phase!=="sq") 
   sqMark(sq.d, ok, document.querySelector(`[data-sq="${i<0?sq.cur.correct:i}"]`));
   if(ok){ sq.fl++; sq.score=sq.fl; sq.fb=`<p><b>✅ Floor ${sq.fl} cleared!</b> ${sq.fl>=N?"That was the top floor!":`${N-sq.fl} to go.`}</p>`; if(sq.fl>=N) confetti(160); }
   else sq.fb=`<p><b>${i<0?"⏰ Time's up":"💥 Out"} on floor ${sq.fl+1}!</b> So close. Here's the answer:</p>`+sqWhy(i<0?sq.cur.correct:i);
-  gtRender(); }
+  const me0=document.querySelector(".gt-me"), r0=me0 && me0.getBoundingClientRect();
+  gtRender(); gtMove(ok, r0); }
+/* the pet hops up to the next floor, or tumbles down the tower */
+function gtMove(ok, r0){ const me=document.querySelector(".gt-me"), tw=document.querySelector(".gt-tower"); if(!me || !tw || reduced() || !me.animate) return;
+  const r1=me.getBoundingClientRect();
+  if(ok && r0){ const dx=r0.left-r1.left, dy=r0.top-r1.top; if(Math.abs(dx)+Math.abs(dy)<2) return;
+    me.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx*.4}px,${dy*.4-30}px) rotate(-12deg) scale(1.15)`,offset:.5},{transform:"translateY(-6px) scaleY(.85)",offset:.85},{transform:"none"}],{duration:700, easing:"ease-out"}); }
+  else if(!ok){ const drop=Math.max(0, tw.getBoundingClientRect().bottom-r1.bottom-6);
+    me.animate([{transform:"none"},{transform:"translateY(-16px) rotate(-25deg)",offset:.18},{transform:`translateY(${drop}px) rotate(560deg)`}],{duration:950, easing:"cubic-bezier(.55,0,.9,.55)", fill:"forwards"});
+    setTimeout(()=>{ const base=tw.querySelector(".gt-base"); if(base) base.insertAdjacentHTML("afterbegin",'<span class="gt-bump" aria-hidden="true">💫 </span>'); }, 900); } }
 function gtEnd(quit){ if(arc.phase!=="sq") return; const N=sq.floors.length, top=sq.fl>=N;
   const first = top && !quit && !(G.flags&&G.flags.dungeon);
   if(top && !quit){ G.st.gauntWins=(G.st.gauntWins||0)+1; themeEarn("dungeon"); }
