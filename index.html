@@ -46,7 +46,7 @@ if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link")
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap"></noscript>
-<link rel="stylesheet" href="styles.css?v=96673e1024">
+<link rel="stylesheet" href="styles.css?v=8a3f9d3229">
 </head>
 <body>
 <a class="hub-link" href="https://arodker.github.io/history-revision/">← Revision hub</a>
@@ -2537,6 +2537,12 @@ const MODES = {
   sleigh:{icon:"🛷", name:"Santa's Sleigh", c:"#B91C1C", dec:1, desc:"December only! Fly over the rooftops and drop each present down the chimney with the right answer. 60 seconds: how many can you deliver?"},
   escape:{icon:"🔐", name:"Escape Room", c:"#2F6E5E", desc:"A new room every Monday: crack five locks (a keypad, a password, a sequence, wiring and a lever) as fast as you can. Hints cost 60 seconds."},
   rare:{icon:"💎", name:"Rare Find", c:"#5B3FD6", desc:"7 prompts, 20 seconds each. Type any right answer: the rarer it is, the deeper you dig. New round every Monday and Thursday."},
+  casefile:{icon:"📁", name:"The Case Files", c:"#3E2C1C", desc:"A new mystery every week. Each day you answer 10 questions unlocks a clue, and every clue hides some psychology. Name the culprit on Friday!"},
+  news:{icon:"🗞️", name:"Psych in the News", c:"#2B2B2B", desc:"Today's front page of The Daily Squeak: 5 made-up stories. Which psychology concept explains each headline? A new paper every day."},
+  crossword:{icon:"✏️", name:"Weekly Crossword", c:"#1F6FB2", desc:"Every answer is an official key term and every clue is its definition. A new grid every Monday, with 30 Squeaks Bucks for finishing it."},
+  showdown:{icon:"🃏", name:"Study Showdown", c:"#B23A48", desc:"Every study is a card with stats: year, sample size, ethics and real-life rating. Pick the stat that beats Squeaks' hidden card. 8 rounds."},
+  trial:{icon:"⚖️", name:"Study on Trial", c:"#6D4C2F", hot:"2× XP", desc:"A study is in the dock. Argue for the defence (strengths) or the prosecution (weaknesses), and don't hand the other side any evidence! 5 cases."},
+  jigsaw:{icon:"🧩", name:"Diagram Jigsaw", c:"#2E7D6B", desc:"A diagram is hidden under puzzle pieces. Each right answer turns one over, then label the whole picture."},
   who:{icon:"🕵️", name:"Who Am I?", c:"#5E35B1", desc:"A daily riddle: one famous name from your GCSE. Clues get easier one by one; guess early for more Squeaks Bucks. Share your result."},
   pinata:{icon:"🎊", name:"Friday Piñata", c:"#FF7043", desc:"Fridays only! Every right answer is a whack: 10 whacks and it bursts with sweets and a prize."},
   psychle:{icon:"🔤", name:"Psychle", c:"#1C8A5E", desc:"Today's mystery key term. Six guesses, Wordle-style, with a clue after three. Same word for everyone. Share your result."},
@@ -2601,7 +2607,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=efeba885ad"); add("extras.js?v=32c80c7ee4", true); }
+  add("content-extra.js?v=efeba885ad"); add("extras.js?v=319350b79f", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }
@@ -4940,9 +4946,13 @@ const PMODES = {
   wheel:["🎡 Spin for points", ()=>"Each question spins the wheel first: it's worth 1, 2, 3 or 5 points. Every team that gets it right wins that many. Most points wins."],
   boxes:["🎁 Mystery boxes", ()=>"Teams take turns. Get it right and pick a mystery box: points, a steal, or a gift for everyone! Get it wrong and the other teams can steal it for 1 point."],
   bomb:["💣 Pass the bomb", ()=>"The bomb starts with the first team, and its fuse is secret. Answer right to pass it on; answer wrong and you keep it for another question. BOOM costs that team one of their 3 lives. Last team standing wins."],
+  tug:["💪 Tug of War", ()=>`Two teams, one rope. Every right answer is a heave towards your side; if both teams get it right, the rope just wobbles. Pull the flag ${TUG_WIN} heaves into your half to win (or be ahead when the questions run out). Referee: Squeaks.`],
   land:["🗺️ Claim the board", ()=>"Teams take turns to pick a square on the board and answer a question on its topic. Right: the square is theirs. Wrong: the other teams can steal it. Most squares when the board is full wins."],
 };
 const PTURN = new Set(["battle","boxes","bomb","land"]);
+const TUG_WIN = 5;
+function projTug(){ const d=Math.max(-TUG_WIN,Math.min(TUG_WIN,(P.scores[0]||0)-(P.scores[1]||0))), x=50-d/TUG_WIN*42;
+  return `<div class="tug" style="--x:${x}%;--c0:${projCol(0)};--c1:${projCol(1)}"><div class="tug-end l"><b>${esc(P.teams[0])}</b><span>💪💪💪</span></div><div class="tug-pit"><div class="tug-mid"></div><div class="tug-rope ${P.tugFx||""}"></div><span class="tug-flag ${P.tugFx||""}">🚩</span><div class="tug-ref">🐀</div></div><div class="tug-end r"><b>${esc(P.teams[1]||"")}</b><span>💪💪💪</span></div></div>`; }
 const projLives = () => P.mode==="lives" || P.mode==="bomb";
 const projAlive = i => !projLives() || P.lives[i]>0;
 const projNextTurn = t => { const n=P.teams.length; for(let k=1;k<=n;k++){ const j=(t+k)%n; if(projAlive(j)) return j; } return t; };
@@ -4951,7 +4961,7 @@ const projCol = i => `hsl(${i*57+200} 62% 42%)`;
 function projSetup(){
   clearInterval(P.timer); clearInterval(P.bombT); document.querySelectorAll(".proj-boom,.proj-boxpick").forEach(x=>x.remove());
   const tp=$("#teacherApp"), turnKeys=PTURN.has(P.mode);
-  tp.innerHTML=`<div class="proj"><div class="proj-bar"><b>📽️ Projector mode</b><span class="spacer"></span><button class="btn ghost" id="pStarter">🚀 Lesson starter</button><button class="btn ghost" id="pExit3">🎟️ Exit ticket</button><button class="btn ghost" id="pBingo">🎱 Psych Bingo</button><button class="btn ghost" id="pClass">🏆 Class total</button><button class="btn ghost" id="pPace">📅 Start-now slide</button><button class="btn ghost" id="pFull">⛶ Full screen</button><button class="btn ghost" id="pExit">Exit</button></div>
+  tp.innerHTML=`<div class="proj"><div class="proj-bar"><b>📽️ Projector mode</b><span class="spacer"></span><button class="btn ghost" id="pStarter">🚀 Lesson starter</button><button class="btn ghost" id="pExit3">🎟️ Exit ticket</button><button class="btn ghost" id="pBingo">🎱 Psych Bingo</button><button class="btn ghost" id="pAuction">🔨 Answer Auction</button><button class="btn ghost" id="pClass">🏆 Class total</button><button class="btn ghost" id="pPace">📅 Start-now slide</button><button class="btn ghost" id="pFull">⛶ Full screen</button><button class="btn ghost" id="pExit">Exit</button></div>
     <div class="proj-setup">
       <div class="box"><h3>Topics <small><button class="linkbtn" id="pMock">Mock topics</button><button class="linkbtn" id="pY10">Year 10 topics</button><button class="linkbtn" id="pAll">All</button></small></h3>
         <div class="chips">${TOPICS.map(t=>`<button class="chip" style="--c:${t.c}" aria-pressed="${P.sel.includes(t.key)}" data-k="${esc(t.key)}"><span class="row"><span class="dot"></span>${esc(t.name)}</span></button>`).join("")}</div></div>
@@ -4974,16 +4984,18 @@ function projSetup(){
   $("#pMock").onclick=()=>{ P.sel=[...MOCK_TOPICS]; projSetup(); };
   $("#pAll").onclick=()=>{ P.sel=TOPICS.map(t=>t.key); projSetup(); };
   $("#pY10").onclick=()=>{ P.sel=TOPICS.map(t=>t.key).filter(k=>k!=="Exam skills" && taughtFor("y10",k)); projSetup(); };
-  tp.querySelectorAll("[data-teams]").forEach(b=>b.onclick=()=>{ const n=+b.dataset.teams; while(P.teams.length<n) P.teams.push("Team "+(P.teams.length+1)); P.teams=P.teams.slice(0,n); projSetup(); });
+  tp.querySelectorAll("[data-teams]").forEach(b=>b.onclick=()=>{ const n=P.mode==="tug"?2:+b.dataset.teams; while(P.teams.length<n) P.teams.push("Team "+(P.teams.length+1)); P.teams=P.teams.slice(0,n); projSetup(); });
   tp.querySelectorAll("[data-team]").forEach(inp=>inp.oninput=()=>{ P.teams[+inp.dataset.team]=inp.value||("Team "+(+inp.dataset.team+1)); });
   tp.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ P.n=+b.dataset.n; projSetup(); });
-  tp.querySelectorAll("[data-pmode]").forEach(b=>b.onclick=()=>{ P.mode=b.dataset.pmode; if(["race","lives","bomb"].includes(P.mode) && P.n<20) P.n=20; projSetup(); });
+  tp.querySelectorAll("[data-pmode]").forEach(b=>b.onclick=()=>{ P.mode=b.dataset.pmode; if(P.mode==="tug"){ P.teams=P.teams.slice(0,2); while(P.teams.length<2) P.teams.push("Team "+(P.teams.length+1)); } if(["race","lives","bomb"].includes(P.mode) && P.n<20) P.n=20; projSetup(); });
   tp.querySelectorAll("[data-secs]").forEach(b=>b.onclick=()=>{ P.secs=+b.dataset.secs; projSetup(); });
   tp.querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>{ P.auto=b.dataset.auto==="1"; projSetup(); });
-  $("#pPace").onclick=projPace; $("#pStarter").onclick=()=>projStarter(); $("#pExit3").onclick=()=>projStarter(false,"exit"); $("#pBingo").onclick=()=>projBingo(); $("#pClass").onclick=projClass; $("#pFull").onclick=projFull; $("#pExit").onclick=()=>{ clearInterval(P.timer); clearInterval(P.bombT); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); projBack(); };
+  $("#pPace").onclick=projPace; $("#pStarter").onclick=()=>projStarter(); $("#pExit3").onclick=()=>projStarter(false,"exit"); $("#pBingo").onclick=()=>projBingo(); $("#pAuction").onclick=()=>projAuction(); $("#pClass").onclick=projClass; $("#pFull").onclick=projFull; $("#pExit").onclick=()=>{ clearInterval(P.timer); clearInterval(P.bombT); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); projBack(); };
   $("#pGo").onclick=projStart;
 }
 function projStart(){
+  if(P.mode==="tug"){ P.teams=P.teams.slice(0,2); while(P.teams.length<2) P.teams.push("Team "+(P.teams.length+1)); }
+  P.auction=false;
   const s=new Set(P.sel); P.items=shuffle(DATA.filter(d=>s.has(d.t) && (!P.auto || d.wrong))); if(P.mode!=="land") P.items=P.items.slice(0,P.n);
   P.i=0; P.turn=0; P.used=new Set(); P.cell=-1; P.pass=false; P.booming=false;
   P.scores=P.teams.map(()=>0); P.pos=P.teams.map(()=>0); P.bit=P.teams.map(()=>[]); P.streak=P.teams.map(()=>0); P.lives=P.teams.map(()=>3);
@@ -5004,7 +5016,7 @@ function projScore(){ if(P.mode==="race") return projTrack();
   if(PTURN.has(P.mode)){ const turn=P.turn, tag=P.mode==="bomb"?"💣 Has the bomb":P.mode==="land"?"🗺️ Their square":"🎯 Their turn";
     return `<div class="proj-scores">${P.teams.map((t,i)=>{ const steal=P.steal && !P.revealed && i!==turn && projAlive(i) && !(P.auto && P.opts);
       return `<button class="proj-team ${i===turn?"turn":""} ${steal?"can-steal":""} ${P.awarded.has(i)?"won":""} ${projAlive(i)?"":"out"}" data-award="${i}" ${steal?"":"disabled"}><span class="k">${i+1}</span><b>${esc(t)}</b>${projPts(i)}${i===turn?`<span class="proj-turn-tag">${tag}</span>`:""}</button>`; }).join("")}</div>`; }
-  return `<div class="proj-scores">${P.teams.map((t,i)=>`<button class="proj-team ${P.awarded.has(i)?"won":""} ${projAlive(i)?"":"out"}" data-award="${i}" ${P.revealed && projAlive(i)?"":"disabled"}><span class="k">${i+1}</span><b>${esc(t)}</b>${projPts(i)}</button>`).join("")}</div>`; }
+  return `<div class="proj-scores">${P.mode==="tug"?projTug():""}${P.teams.map((t,i)=>`<button class="proj-team ${P.awarded.has(i)?"won":""} ${projAlive(i)?"":"out"}" data-award="${i}" ${P.revealed && projAlive(i)?"":"disabled"}><span class="k">${i+1}</span><b>${esc(t)}</b>${projPts(i)}</button>`).join("")}</div>`; }
 function projBanner(){ const tn=esc(P.teams[P.turn]||"");
   if(P.mode==="battle") return `⚔️ <b>${tn}</b>, it's your turn!`;
   if(P.mode==="boxes") return `🎁 <b>${tn}</b>, get it right to open a mystery box!`;
@@ -5140,7 +5152,7 @@ function projRaceStep(i){ P.awarded.add(i); P.prev[i]={pos:P.pos[i], bit:[...P.b
   P.pos[i]=Math.max(0,Math.min(RACE_LEN,n+fx)); sfx(fx<0?"no":"ok"); confetti(fx>0?60:30); }
 function projAwardPts(i){
   if(P.mode==="race"){ projRaceStep(i); P.scores=P.pos.slice(); }
-  else { P.awarded.add(i); P.scores[i]+=projVal(i); sfx("ok"); confetti(40); }
+  else { P.awarded.add(i); P.scores[i]+=projVal(i); sfx("ok"); if(P.mode==="tug"){ P.tugFx=P.awarded.size>1?"wobble":(i?"pull-r":"pull-l"); if(P.awarded.size>1) projSay("🐀 Both teams heave… the rope wobbles but doesn't move!"); else if(Math.random()<.2) projSay(`🐀 Squeaks: \"${esc(P.teams[1-i])} slipped in the mud!\"`); } else confetti(40); }
   const sc=document.querySelector(".proj-scores"); if(sc){ sc.outerHTML=projScore(); wireProj(); } }
 /* ---- Mystery boxes ---- */
 function projBoxes(){ return shuffle([1,1,2,2,2,3,3,5,"steal","gift","double",4]).map(v=>({v, open:-1})); }
@@ -5194,14 +5206,15 @@ function projNext(){
   P.pass=false; P.i++;
   if(P.mode==="land"){ if(P.board.every(c=>c.own>=0)) projEnd(); else projBoard(); return; }
   const alive=P.teams.filter((_,i)=>projAlive(i)).length;
-  if(P.i>=P.items.length || (P.mode==="race" && P.pos.some(x=>x>=RACE_LEN)) || (projLives() && alive<=1)) projEnd(); else projQ();
+  P.tugFx="";
+  if(P.i>=P.items.length || (P.mode==="race" && P.pos.some(x=>x>=RACE_LEN)) || (P.mode==="tug" && Math.abs(P.scores[0]-P.scores[1])>=TUG_WIN) || (projLives() && alive<=1)) projEnd(); else projQ();
 }
 function projEnd(){
   clearInterval(P.timer); clearInterval(P.bombT); P.booming=false; P.boxing=false; document.querySelectorAll(".proj-boom,.proj-boxpick").forEach(x=>x.remove());
   const order=P.teams.map((t,i)=>({t,s:P.scores[i]})).sort((a,b)=>b.s-a.s);
   const top=order[0]?order[0].s:0, winners=order.filter(o=>o.s===top);
   const pod=[order[1],order[0],order[2]];
-  const unit=o=> P.mode==="race" ? (o.s>=RACE_LEN?"🏁 Finished":"Square "+o.s) : projLives() ? (o.s>0?projHearts(o.s):"Out") : P.mode==="land" ? `${o.s} square${o.s===1?"":"s"}` : `${o.s} pt${o.s===1?"":"s"}`;
+  const unit=o=> P.auction ? `£${o.s}` : P.mode==="race" ? (o.s>=RACE_LEN?"🏁 Finished":"Square "+o.s) : projLives() ? (o.s>0?projHearts(o.s):"Out") : P.mode==="land" ? `${o.s} square${o.s===1?"":"s"}` : `${o.s} pt${o.s===1?"":"s"}`;
   $("#teacherApp").innerHTML=`<div class="proj"><div class="proj-bar"><b>📽️ Final scores</b><span class="spacer"></span><button class="btn ghost" id="pFull">⛶</button></div>
     <h2 class="proj-win">${winners.length>1?"It's a draw! 🤝":"🏆 "+esc(winners[0].t)+" wins!"}</h2>
     <div class="podium">${pod.map((o,j)=>o?`<div class="pod p${[2,1,3][j]}"><b>${esc(o.t)}</b><span>${unit(o)}</span><div class="block">${[2,1,3][j]}</div></div>`:"<div></div>").join("")}</div>
@@ -5349,6 +5362,31 @@ function projStarter(show, kind){
     <p style="text-align:center"><button class="btn proj-go" id="psShow">${show?"🙈 Hide answers":"👀 Show answers"}</button></p></div></div>`;
   $("#psShow").onclick=()=>projStarter(!show, kind); $("#psNew").onclick=()=>{ P.starter=null; projStarter(false, kind); };
   $("#pFull").onclick=projFull; $("#pBack").onclick=()=>{ P.starter=null; P.stKind=null; projSetup(); };
+}
+/** 🔨 Answer Auction: each team bids pretend money on whether the answer shown is right. Bid big on a wrong one and you lose it! */
+const AUC_ROUNDS=8, AUC_START=100;
+function projAuction(stage){
+  clearInterval(P.timer); clearInterval(P.bombT);
+  if(!stage){ const sel=new Set(P.sel.length?P.sel:TOPICS.map(t=>t.key)), pool=shuffle(DATA.filter(d=>d.id<5000 && d.wrong && d.wrong.length && sel.has(d.t) && (d.opt||d.a).length<120));
+    P.auc={items:pool.slice(0,AUC_ROUNDS).map((d,j)=>{ const truth=j%2===0?Math.random()<.6:Math.random()<.4; return {d, truth, shown: truth ? (d.opt||d.a) : d.wrong[Math.floor(Math.random()*Math.min(3,d.wrong.length))]}; }),
+      i:0, cash:P.teams.map(()=>AUC_START), bids:P.teams.map(()=>({tf:null, amt:0})), revealed:false}; }
+  const A=P.auc, it=A.items[A.i], t=TMAP[it.d.t]||{c:"#333",name:it.d.t};
+  const row=(tm,k)=>{ const b=A.bids[k], c=A.cash[k], res=A.revealed&&b.tf!==null ? (b.tf===it.truth?`<b class="au-win">+£${b.amt}</b>`:`<b class="au-lose">−£${b.amt}</b>`) : "";
+    return `<div class="au-row ${c<=0?"broke":""}"><span class="k">${k+1}</span><b class="au-name">${esc(tm)}</b><span class="au-cash">£${c}</span>
+      ${A.revealed?`<span class="au-bid">${b.tf===null?"No bid":(b.tf?"✅ Right":"❌ Wrong")+" · £"+b.amt}</span>${res}`:`<span class="seg">${[[true,"✅ Right"],[false,"❌ Wrong"]].map(([v,l])=>`<button aria-pressed="${b.tf===v}" data-autf="${k},${v?1:0}" ${c<=0?"disabled":""}>${l}</button>`).join("")}</span>
+      <span class="seg">${[10,25,50,"All"].map(v=>`<button aria-pressed="${b.amt===(v==="All"?c:v)&&b.amt>0}" data-auamt="${k},${v}" ${c<=0||(v!=="All"&&v>c)?"disabled":""}>${v==="All"?"All in":"£"+v}</button>`).join("")}</span>`}</div>`; };
+  $("#teacherApp").innerHTML=`<div class="proj au"><div class="proj-bar"><b>🔨 Answer Auction</b><span class="spacer"></span><span class="pill">Lot ${A.i+1} of ${A.items.length}</span><button class="btn ghost" id="pFull">⛶ Full screen</button><button class="btn ghost" id="pBack">← Back</button></div>
+    <div class="au-lot" style="--c:${t.c}"><div class="tag">${esc(t.name)}</div><div class="au-q">${esc(it.d.q)}</div><div class="au-ans">Answer: <b>${esc(it.shown)}</b></div>
+      <p class="muted">${A.revealed?(it.truth?"✅ That answer was <b>right</b>!":`❌ That answer was <b>wrong</b>. The right answer: <b>${esc(it.d.opt||it.d.a)}</b>`):"Is this answer right? Each team chooses ✅ or ❌ and how much of their money to bid. Tell your teacher your bid."}</p>
+      ${A.revealed?"":`<div class="au-hammer">🔨</div>`}</div>
+    <div class="au-rows">${P.teams.map(row).join("")}</div>
+    <div class="proj-actions"><button class="btn proj-go" id="auGo">${A.revealed?(A.i+1>=A.items.length?"🏆 Final scores":"Next lot →"):"🔨 Going, going… GONE! (reveal)"}</button></div></div>`;
+  $("#pFull").onclick=projFull; $("#pBack").onclick=()=>{ P.auc=null; projSetup(); };
+  document.querySelectorAll("[data-autf]").forEach(b=>b.onclick=()=>{ const [k,v]=b.dataset.autf.split(","); A.bids[+k].tf=v==="1"; if(!A.bids[+k].amt) A.bids[+k].amt=Math.min(10,A.cash[+k]); projAuction(1); });
+  document.querySelectorAll("[data-auamt]").forEach(b=>b.onclick=()=>{ const [k,v]=b.dataset.auamt.split(","); A.bids[+k].amt=v==="All"?A.cash[+k]:Math.min(+v,A.cash[+k]); projAuction(1); });
+  $("#auGo").onclick=()=>{ if(!A.revealed){ A.revealed=true; let any=false; A.bids.forEach((b,k)=>{ if(b.tf===null) return; if(b.tf===it.truth){ A.cash[k]+=b.amt; any=true; } else A.cash[k]=Math.max(0,A.cash[k]-b.amt); }); sfx(any?"ok":"no"); projAuction(1); return; }
+    A.i++; A.revealed=false; A.bids=P.teams.map(()=>({tf:null, amt:0}));
+    if(A.i>=A.items.length || A.cash.every(c=>c<=0)){ P.auction=true; P.scores=A.cash.slice(); P.auc=null; projEnd(); P.auction=false; } else projAuction(1); };
 }
 /** Projector Psych Bingo: students copy 9 of 16 key terms into a 3×3 grid, then the teacher reads clues one at a time. */
 function projBingo(stage){
@@ -6147,7 +6185,7 @@ function themesHTML(){
     ${sealed.length?`<div class="box"><h3>🔒 Sealed secret themes <small>You found these in secret scrolls. Break the seal to unlock them</small></h3><div class="themes">${sealed.map(themeCard).join("")}</div></div>`:""}
     ${next.length?`<div class="box"><h3>⬆️ Coming up next <small>Level up, keep a daily streak going, or look out for festivals</small></h3><div class="themes">${next.map(themeCard).join("")}</div></div>`:""}
     <p style="text-align:right;margin:0">${faceBtn(2)}</p>
-    ${(G.flags||{}).missjones?"":`<p class="muted" style="text-align:center;font-size:15px">🔒 Secret: make a tpyo... I mean typo 😉 Misspell any word when you type.</p>`}
+    ${(G.flags||{}).missjones || DEMO || TEACHER ?"":`<p class="muted" style="text-align:center;font-size:15px">🔒 One secret theme, ✏️ Miss Jones, is found by making a tpyo... I mean typo 😉 Misspell any word when you type. The other secret themes are found in other ways.</p>`}
     ${(n=>n?`<p class="muted" style="text-align:center;font-size:15px">🤫 ${n} bonus theme${n===1?" is":"s are"} still hidden: one for every topic, and a couple for everyone. Keep revising to find them…</p>`:"")(THEMES.filter(th=>th.bonus && !themeOpen(th)).length)}
     ${hiddenSecrets?`<p class="muted" style="text-align:center;font-size:15px">✨ ${hiddenSecrets} more secret theme${hiddenSecrets===1?" is":"s are"} hidden in the 📜 Secret scrolls…</p>`:""}`;
 }

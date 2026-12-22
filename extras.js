@@ -47,14 +47,14 @@ function modeCard(k, m, dd, n){
   const tag = g ? `<span class="new gotd-tag">🌟 Game of the day · ${m.hot?"4× XP":"2× XP"}</span>` : k==="daily"&&!(dd&&dd.done) ? '<span class="new">NEW</span>' : m.hot ? `<span class="new" style="background:#9A6324">${m.hot}</span>` : "";
   return `<button class="mode ${k==="exam"?"featured":""} ${g?"gotd":""}" style="--c:${m.c}" data-mode="${k}" ${dis?"disabled":""}>${tag}<span class="mi${m.art?" sq-mi":""}">${m.art?m.art(124):m.icon}</span><h3>${m.name}</h3><p>${lockMsg?"🔒 "+esc(lockMsg):m.desc}</p><span class="best">${lockMsg?"":bestLabel(k)}</span></button>`; }
 // the arcade's sections (like the A-level site): [icon, name, id, games]. Anything not listed lands in "More"
-const ARC_GROUPS=[["🎉","Festival specials","fest",["sleigh"]],["📰","Daily and weekly","daily",["who","pinata","psychle","escape","rare","exam"]],
-  ["⚡","Quick play","quick",["blitz","surv","terms","swipe","odd","hilo","gap","match"]],["🕵️","Study skills","study",["which","diag","truths","lab","flaw","order","maths","fix"]],
+const ARC_GROUPS=[["🎉","Festival specials","fest",["sleigh"]],["📰","Daily and weekly","daily",["casefile","news","crossword","who","pinata","psychle","escape","rare","exam"]],
+  ["⚡","Quick play","quick",["blitz","surv","terms","swipe","odd","hilo","gap","match"]],["🕵️","Study skills","study",["showdown","trial","jigsaw","which","diag","truths","lab","flaw","order","maths","fix"]],
   ["✍️","Exam technique","examt",["cmd","examiner","tdee","synoptic"]],["🐉","Challenges","chal",["duel","boss","gaunt"]]];
 // which sections are open: remembered on this device only (a convenience, so it's fine if it can't be saved)
 function arcOpen(){ try{ return JSON.parse(localStorage.getItem("fount-arc-open")||"{}")||{}; }catch(e){ return {}; } }
 function renderArcade(){ try{ lastLife(); }catch(e){}
   const area=$("#arcArea");
-  if(["sq","sqdone","maze","mazedone","who","pinata","diagmenu","diag","dgdone"].includes(arc.phase)) return;   // these games keep their own screen when you switch tabs
+  if(["sq","sqdone","maze","mazedone","who","pinata","diagmenu","diag","dgdone","sd","sddone","cw","cwdone","trial","trialdone","news","newsdone","jig","jigdone","case","casedone"].includes(arc.phase)) return;   // these games keep their own screen when you switch tabs
   if(arc.phase==="menu"){
     const dd=G.daily[today()], n=pool().length;
     const gm0=MODES[gotd()];
@@ -417,6 +417,12 @@ function startArc(mode){ anPlay("arcade:"+mode); try{ pmNote({game:mode}); }catc
   if(mode==="pinata") return pinStart();
   if(mode==="rare") return rareStart();
   if(mode==="escape") return escStart();
+  if(mode==="showdown") return sdStart();
+  if(mode==="crossword") return cwStart();
+  if(mode==="trial") return trStart();
+  if(mode==="news") return nwStart();
+  if(mode==="jigsaw") return jgStart();
+  if(mode==="casefile") return caseStart();
   if(mode==="sleigh") return isDecember() ? sleighStart() : undefined;
   if(mode==="duel" && !arc.duelGo){ duelOpen(); return; }
   if(mode==="boss"){ clearInterval(arc.timer); arc.phase="bossmenu"; arc.mode="boss"; renderArcade(); arcToTop(); return; }
@@ -3944,3 +3950,336 @@ function frPrint(x){
   document.body.appendChild(el); document.body.classList.add("printing-fr"); track("frame_print", x.id);
   window.print(); setTimeout(()=>{ document.body.classList.remove("printing-fr"); el.remove(); },500);
 }
+
+/* =====================================================================================
+   NEW FUN: Study Showdown, Weekly Crossword, Study on Trial, Psych in the News,
+   Diagram Jigsaw and The Case Files. All content written for this site.
+   ===================================================================================== */
+const funMenu = () => { arc.phase="menu"; renderArcade(); arcToTop(); };
+const funQuit = (label="Back to the arcade") => `<p style="text-align:right;margin-top:10px"><button class="linkbtn" id="arcQuit">${label}</button></p>`;
+const funWireQuit = fn => { const q=$("#arcQuit"); if(q) q.onclick=fn||funMenu; const m=$("#arcMenu"); if(m) m.onclick=funMenu; };
+const weekKey = (d=today()) => { const x=new Date(d+"T12:00:00"); x.setDate(x.getDate()-((x.getDay()+6)%7)); return ymd(x); };   // the Monday of this week
+
+/* ---------- 🃏 Study Showdown: pick a stat, beat Squeaks' card ----------
+   [study, topic, year, sample (people), ethics /10, real life /10, one-line fact]. Ethics and real-life scores are Squeaks' own ratings. */
+const SD_CARDS = [
+ ["Bartlett","Memory",1932,20,9,6,"Students retold a Native American folk tale; it got shorter and more 'English' each time."],
+ ["Godden and Baddeley","Memory",1975,18,7,5,"Divers recalled more words when they learned and recalled in the same place (land or underwater)."],
+ ["Loftus and Pickrell","Memory",1995,24,4,6,"25% came to 'remember' a false story about being lost in a shopping mall."],
+ ["Bahrick et al.","Memory",1975,400,9,9,"People recognised old classmates' faces 90% of the time within 15 years of leaving school."],
+ ["Bruner and Minturn","Perception",1955,24,9,2,"An ambiguous figure looked like a B after letters, and 13 after numbers."],
+ ["McGinnies","Perception",1949,16,4,2,"Students took longer to recognise taboo words, and their skin response rose."],
+ ["Gilchrist and Nesberg","Perception",1952,26,5,3,"Hungry participants saw pictures of food as brighter."],
+ ["Gibson and Walk","Perception",1960,36,6,4,"Most babies would not crawl over the 'drop' of the visual cliff."],
+ ["Hughes","Development",1975,30,8,8,"90% of children aged 3½–5 could hide a doll from two policemen."],
+ ["McGarrigle and Donaldson","Development",1974,80,8,7,"62% conserved when naughty teddy messed up the row, but only 16% when an adult did."],
+ ["Milgram","Social influence",1963,40,1,3,"65% of men gave what they thought was a 450-volt shock when told to."],
+ ["Piliavin","Social influence",1969,4450,3,10,"On a New York subway, a victim with a cane was helped 95% of the time."],
+ ["Latané","Social influence",1979,84,9,3,"Students shouted less loudly per person as the group got bigger (social loafing)."],
+ ["Yuki","Language, thought & communication",2007,213,9,4,"Japanese students judged emoticons by the eyes, American students by the mouth."],
+ ["Penfield","Brain & neuropsychology",1963,1000,5,2,"Stimulating the temporal lobe during surgery brought back vivid memories in about 8% of patients."],
+ ["Tulving","Brain & neuropsychology",1989,6,4,2,"PET scans showed episodic memories at the front of the brain and semantic ones at the back."],
+ ["Wiles et al.","Psychological problems",2013,469,8,9,"Adding CBT to antidepressants more than doubled the number who got much better."],
+ ["Kaij","Psychological problems",1960,348,7,8,"MZ twins had much higher concordance for alcohol abuse (54.2%) than DZ twins (28.3%)."],
+];
+const SD_STATS = [["year","📅 Year","the newer study wins",2],["n","👥 Sample size","the bigger sample wins",3],["eth","⚖️ Ethics","Squeaks' ethics rating out of 10",4],["real","🌍 Real life","Squeaks' rating for how like real life it is, out of 10",5]];
+const sd = {deck:[], cpu:[], i:0, win:0, lose:0, draw:0, pick:null};
+function sdStart(){ anPlay("showdown"); clearInterval(arc.timer); arc.phase="sd"; arc.mode="showdown";
+  const ok=SD_CARDS.filter(c=>taught(c[1])), all=shuffle(ok.length>=10?ok:SD_CARDS.slice());
+  Object.assign(sd,{deck:all.slice(0,8), cpu:shuffle(SD_CARDS.slice()).filter(c=>!all.slice(0,8).includes(c)).concat(shuffle(all)).slice(0,8), i:0, win:0, lose:0, draw:0, pick:null});
+  // Squeaks' cards are dealt from the rest of the pack, so you meet studies you haven't got
+  sdRender(); arcToTop(); }
+function sdCard(c, hide, pick, cls){ const t=TMAP[c[1]]||{c:"#666",name:c[1]};
+  return `<div class="sd-card ${cls||""} ${hide?"back":""}" style="--c:${t.c}">${hide?`<div class="sd-backface">🐀<b>?</b></div>`:`
+    <div class="sd-head"><b>${esc(c[0])}</b><span>${esc(shortName(c[1]))}</span></div>
+    <p class="sd-fact">${esc(c[6])}</p>
+    <div class="sd-stats">${SD_STATS.map(([k,l,,ix])=>`<button class="sd-stat ${pick===k?"on":""}" data-sd="${k}" ${pick?"disabled":""}><span>${l}</span><b>${ix===3?c[ix].toLocaleString("en-GB"):c[ix]}${ix>=4?"/10":""}</b></button>`).join("")}</div>`}</div>`; }
+function sdRender(){
+  if(sd.i>=sd.deck.length) return sdEnd();
+  const me=sd.deck[sd.i], cpu=sd.cpu[sd.i];
+  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🃏 Study Showdown</span><span class="spacer"></span><span>You <b class="big">${sd.win}</b></span><span>Squeaks <b class="big">${sd.lose}</b></span><span class="big">${sd.i+1}/${sd.deck.length}</span></div>
+    <p class="arc-note" style="margin:0 0 8px">Pick the stat you think beats Squeaks' hidden card. Newer year, bigger sample, higher ethics or more like real life wins.</p>
+    <div class="sd-table">${sdCard(me,false,sd.pick,"mine")}<div class="sd-vs">VS</div>${sdCard(cpu,!sd.pick,sd.pick,"cpu "+(sd.pick?"flip":""))}</div>
+    <div id="sdFb" class="gapfb" aria-live="polite"></div>${funQuit("End game")}`;
+  document.querySelectorAll(".mine [data-sd]").forEach(b=>b.onclick=()=>sdPick(b.dataset.sd, b));
+  funWireQuit(()=>sdEnd(true)); }
+function sdPick(k, el){ if(sd.pick) return; sd.pick=k;
+  const me=sd.deck[sd.i], cpu=sd.cpu[sd.i], st=SD_STATS.find(s=>s[0]===k), a=me[st[3]], b=cpu[st[3]];
+  const res=a>b?1:a<b?-1:0; if(res>0) sd.win++; else if(res<0) sd.lose++; else sd.draw++;
+  answer({ok:res>=0, el, mode:"arcade", topic:me[1]}); sdRender();
+  const f=v=>st[3]===3?v.toLocaleString("en-GB"):v+(st[3]>=4?"/10":"");
+  $("#sdFb").innerHTML=`<b style="color:${res>0?"var(--good)":res<0?"var(--warn)":"inherit"}">${res>0?"🏆 You win the round!":res<0?"🐀 Squeaks wins this one.":"🤝 A draw!"}</b> <span class="muted">${esc(me[0])}: ${f(a)} vs ${esc(cpu[0])}: ${f(b)} (${esc(st[2])}).</span>
+    <div class="card-actions" style="margin-top:8px"><button class="btn" id="sdNext">${sd.i+1>=sd.deck.length?"See results":"Next round →"}</button></div>`;
+  if(res>0) sfx("ok"); else if(res<0) sfx("no");
+  $("#sdNext").onclick=()=>{ sd.i++; sd.pick=null; sdRender(); }; $("#sdNext").focus({preventScroll:true}); }
+function sdEnd(quit){ if(arc.phase!=="sd") return; arc.phase="sddone"; track("game_finish",`showdown: ${sd.win}-${sd.lose}`);
+  const best=sd.win>(G.st.sdBest||0); if(best) G.st.sdBest=sd.win; const xp=(quit?0:10)+sd.win*3; addXP(xp,false); if(!quit && sd.win>sd.lose) addCoins(5); save();
+  $("#arcArea").innerHTML=`<div class="empty">${best&&sd.win?'<div class="newbest">🏆 NEW PERSONAL BEST</div>':""}<h3>🃏 ${sd.win>sd.lose?"You beat Squeaks!":sd.win<sd.lose?"Squeaks wins the showdown":"A draw!"}</h3><p class="score">${sd.win}–${sd.lose}</p><p class="muted">+${xp} XP${!quit&&sd.win>sd.lose?" · +5 Squeaks Bucks":""}</p>
+    <button class="btn" id="arcAgain">Play again</button> <button class="btn ghost" id="arcMenu">Arcade menu</button></div>`;
+  $("#arcAgain").onclick=sdStart; funWireQuit(); }
+
+/* ---------- 🧩 Weekly Crossword: built from the official key terms, a new grid every Monday ---------- */
+const cw = {g:null};
+function cwWords(){ const seen=new Set();
+  return TERMS.filter(x=>/^[A-Za-z]{4,11}$/.test(x.term) && BY_ID[x.id] && /^Key term: /.test(BY_ID[x.id].q))
+    .filter(x=>{ const k=x.term.toUpperCase(); if(seen.has(k)) return false; seen.add(k); return true; }); }
+function cwBuild(seed){ const rng=rngFrom("cw-"+seed), words=shuffleR(cwWords(), rng), N=15, G2=Array.from({length:N},()=>Array(N).fill("")), placed=[];
+  const inb=(r,c)=>r>=0&&c>=0&&r<N&&c<N, get=(r,c)=>inb(r,c)?G2[r][c]:"";
+  const fits=(w,r,c,d)=>{ const dr=d?1:0, dc=d?0:1;
+    if(get(r-dr,c-dc) || get(r+dr*w.length,c+dc*w.length)) return false;
+    let cross=0; for(let i=0;i<w.length;i++){ const rr=r+dr*i, cc=c+dc*i; if(!inb(rr,cc)) return false; const v=G2[rr][cc];
+      if(v){ if(v!==w[i]) return false; cross++; } else if(get(rr+dc,cc+dr) || get(rr-dc,cc-dr)) return false; }
+    return placed.length===0 || (cross>0 && cross<w.length); };
+  const put=(x,w,r,c,d)=>{ for(let i=0;i<w.length;i++) G2[r+(d?i:0)][c+(d?0:i)]=w[i]; placed.push({x,w,r,c,d}); };
+  for(const x of words){ if(placed.length>=10) break; const w=x.term.toUpperCase(); if(w.length>N) continue;
+    if(!placed.length){ put(x,w,7,Math.floor((N-w.length)/2),0); continue; }
+    const tries=[]; placed.forEach(p=>{ for(let i=0;i<p.w.length;i++) for(let j=0;j<w.length;j++) if(p.w[i]===w[j]){ const d=p.d?0:1, r=p.r+(p.d?i:0)-(d?j:0), c=p.c+(p.d?0:i)-(d?0:j); tries.push([r,c,d]); } });
+    const ok=shuffleR(tries,rng).find(([r,c,d])=>fits(w,r,c,d)); if(ok) put(x,w,...ok); }
+  let r0=N,c0=N,r1=0,c1=0; placed.forEach(p=>{ r0=Math.min(r0,p.r); c0=Math.min(c0,p.c); r1=Math.max(r1,p.r+(p.d?p.w.length-1:0)); c1=Math.max(c1,p.c+(p.d?0:p.w.length-1)); });
+  placed.forEach(p=>{ p.r-=r0; p.c-=c0; });
+  const rows=r1-r0+1, cols=c1-c0+1, num={}; let n=0;
+  placed.slice().sort((a,b)=>a.r-b.r||a.c-b.c).forEach(p=>{ const k=p.r+","+p.c; if(!num[k]) num[k]=++n; p.n=num[k]; });
+  const sol=Array.from({length:rows},(_,r)=>Array.from({length:cols},(_,c)=>G2[r+r0][c+c0]));
+  return {rows, cols, sol, words:placed, num}; }
+function cwState(){ const wk=weekKey(); G.cw=G.cw&&G.cw.wk===wk?G.cw:{wk, f:{}, done:false, hints:0}; return G.cw; }
+function cwStart(){ anPlay("crossword"); clearInterval(arc.timer); arc.phase="cw"; arc.mode="crossword"; cw.g=cwBuild(weekKey()); cw.dir=0; cw.cur=null; cwRender(); arcToTop(); }
+function cwRender(){ const g=cw.g, S=cwState(), cell=Math.max(22,Math.min(36,Math.floor((Math.min(window.innerWidth,760)-60)/g.cols)));
+  const clue=d=>g.words.filter(p=>p.d===d).sort((a,b)=>a.n-b.n).map(p=>`<li data-cwc="${p.r},${p.c},${p.d}" class="${cwSolved(p)?"ok":""}"><b>${p.n}</b> ${esc(p.x.def.replace(/\.$/,""))} <span class="muted">(${p.w.length})</span></li>`).join("");
+  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🧩 Weekly Crossword</span><span class="spacer"></span><span class="pill">${S.done?"✅ Solved":"Week of "+esc(niceDate(S.wk))}</span></div>
+    <p class="arc-note" style="margin:0 0 8px">Every answer is an official key term. Tap a square and type. A new crossword every Monday${S.done?"":"; finish it for 30 Squeaks Bucks"}.</p>
+    <div class="cw-wrap"><div class="cw-grid" style="--n:${g.cols};--cs:${cell}px">${g.sol.map((row,r)=>row.map((v,c)=>v?`<label class="cw-cell"><input data-cw="${r},${c}" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="Row ${r+1}, column ${c+1}" value="${esc(S.f[r+","+c]||"")}" ${S.done?"disabled":""}>${g.num[r+","+c]?`<i>${g.num[r+","+c]}</i>`:""}</label>`:`<span class="cw-x"></span>`).join("")).join("")}</div>
+      <div class="cw-clues"><h4>Across</h4><ol>${clue(0)}</ol><h4>Down</h4><ol>${clue(1)}</ol></div></div>
+    ${S.done?`<div class="who-end"><p class="score" style="font-size:28px">✅ Crossword solved!</p><p class="muted">Come back on Monday for a new one.</p><button class="btn" id="arcMenu">Arcade menu</button></div>`
+      :`<div class="card-actions"><button class="btn ghost" id="cwCheck">✔️ Check</button><button class="btn ghost" id="cwHint">💡 Reveal a letter</button><button class="btn ghost" id="cwGive">🏳️ Show the answers</button></div><div id="cwFb" class="gapfb" aria-live="polite"></div>`}
+    ${funQuit()}`;
+  document.querySelectorAll("[data-cw]").forEach(inp=>{
+    inp.onfocus=()=>{ const [r,c]=inp.dataset.cw.split(",").map(Number); if(cw.cur && cw.cur[0]===r && cw.cur[1]===c) {} else { cw.cur=[r,c]; const a=cwHas(r,c,0), d=cwHas(r,c,1); if(!(cw.dir?d:a)) cw.dir=a?0:1; } cwHi(); };
+    inp.onclick=()=>{ const [r,c]=inp.dataset.cw.split(",").map(Number); if(cwHas(r,c,0)&&cwHas(r,c,1)&&cw.cur&&cw.cur[0]===r&&cw.cur[1]===c){ cw.dir=1-cw.dir; cwHi(); } };
+    inp.oninput=()=>{ const v=(inp.value||"").replace(/[^a-z]/gi,"").slice(-1).toUpperCase(); inp.value=v; S.f[inp.dataset.cw]=v; inp.classList.remove("bad"); save(); if(v) cwMove(1); cwDone(); };
+    inp.onkeydown=e=>{ if(e.key==="Backspace" && !inp.value){ cwMove(-1); e.preventDefault(); } else if(/^Arrow/.test(e.key)){ const [r,c]=cw.cur||[0,0], m={ArrowRight:[0,1],ArrowLeft:[0,-1],ArrowDown:[1,0],ArrowUp:[-1,0]}[e.key]; cw.dir=m[0]?1:0; cwFocus(r+m[0],c+m[1]); e.preventDefault(); } };
+  });
+  document.querySelectorAll("[data-cwc]").forEach(li=>li.onclick=()=>{ const [r,c,d]=li.dataset.cwc.split(",").map(Number); cw.dir=d; cwFocus(r,c); });
+  const ck=$("#cwCheck"); if(ck) ck.onclick=()=>{ let bad=0; document.querySelectorAll("[data-cw]").forEach(i=>{ const [r,c]=i.dataset.cw.split(",").map(Number); if(i.value && i.value!==g.sol[r][c]){ i.classList.add("bad"); bad++; } }); $("#cwFb").innerHTML=bad?`<span style="color:var(--warn)">${bad} letter${bad===1?" is":"s are"} wrong (in red).</span>`:`<span style="color:var(--good)">No wrong letters so far ✓</span>`; };
+  const hn=$("#cwHint"); if(hn) hn.onclick=()=>{ const empty=[...document.querySelectorAll("[data-cw]")].filter(i=>{ const [r,c]=i.dataset.cw.split(",").map(Number); return i.value!==g.sol[r][c]; });
+    const pick=(cw.cur && empty.find(i=>i.dataset.cw===cw.cur.join(",")))||empty[0]; if(!pick) return; const [r,c]=pick.dataset.cw.split(",").map(Number); pick.value=g.sol[r][c]; S.f[pick.dataset.cw]=g.sol[r][c]; S.hints++; pick.classList.add("hinted"); save(); cwDone(); };
+  const gv=$("#cwGive"); if(gv) gv.onclick=()=>{ g.sol.forEach((row,r)=>row.forEach((v,c)=>{ if(v) S.f[r+","+c]=v; })); S.done=true; S.gave=true; save(); arc.phase="cwdone"; cwRender(); };
+  funWireQuit(); }
+function cwHas(r,c,d){ return cw.g.words.some(p=>p.d===d && (d? p.c===c && r>=p.r && r<p.r+p.w.length : p.r===r && c>=p.c && c<p.c+p.w.length)); }
+function cwFocus(r,c){ const i=document.querySelector(`[data-cw="${r},${c}"]`); if(i){ cw.cur=[r,c]; i.focus(); i.select&&i.select(); cwHi(); } }
+function cwMove(s){ if(!cw.cur) return; const [r,c]=cw.cur; cwFocus(r+(cw.dir?s:0), c+(cw.dir?0:s)); }
+function cwHi(){ document.querySelectorAll(".cw-cell.hi").forEach(x=>x.classList.remove("hi")); if(!cw.cur) return; const [r,c]=cw.cur;
+  const p=cw.g.words.find(p=>p.d===cw.dir && (cw.dir? p.c===c && r>=p.r && r<p.r+p.w.length : p.r===r && c>=p.c && c<p.c+p.w.length)); if(!p) return;
+  for(let i=0;i<p.w.length;i++){ const x=document.querySelector(`[data-cw="${p.r+(p.d?i:0)},${p.c+(p.d?0:i)}"]`); if(x) x.parentNode.classList.add("hi"); }
+  document.querySelectorAll("[data-cwc]").forEach(li=>li.classList.toggle("on", li.dataset.cwc===`${p.r},${p.c},${p.d}`)); }
+function cwSolved(p){ const S=cwState(); for(let i=0;i<p.w.length;i++) if((S.f[(p.r+(p.d?i:0))+","+(p.c+(p.d?0:i))]||"")!==p.w[i]) return false; return true; }
+function cwDone(){ const S=cwState(); document.querySelectorAll("[data-cwc]").forEach(li=>{ const [r,c,d]=li.dataset.cwc.split(",").map(Number); li.classList.toggle("ok", cwSolved(cw.g.words.find(p=>p.r===r&&p.c===c&&p.d===d))); });
+  if(S.done || !cw.g.words.every(cwSolved)) return; S.done=true; arc.phase="cwdone"; addCoins(30); addXP(40,false); G.st.cwDone=(G.st.cwDone||0)+1; save(); sfx("lvl"); track("game_finish","crossword solved"); cwRender(); toast("🧩","Crossword solved! +30 Squeaks Bucks","A new one appears every Monday.",true); }
+
+/* ---------- ⚖️ Study on Trial: argue for (strengths) or against (weaknesses) a study ---------- */
+const TR_KEYS=["Milgram","Asch","Piliavin","Latané","Bartlett","Godden","Loftus","McGeoch","Bruner","McGinnies","Gilchrist","Hudson","Hughes","McGarrigle","Piaget","Dweck","Willingham","von Frisch","Yuki","Penfield","Tulving","Gibson"];
+const TR_NAME={Godden:"Godden and Baddeley",Loftus:"Loftus and Pickrell",McGeoch:"McGeoch and McDonald",Bruner:"Bruner and Minturn",Gilchrist:"Gilchrist and Nesberg",McGarrigle:"McGarrigle and Donaldson",Gibson:"Gibson's direct theory",Piaget:"Piaget's theory",Dweck:"Dweck's mindset theory",Willingham:"Willingham's ideas",Latané:"Latané's research"};
+let TR_CASES=null;
+function trCases(){ if(TR_CASES) return TR_CASES; TR_CASES=[];
+  for(const k of TR_KEYS){ const has=c=>c.id<5000 && c.q.includes(k);
+    const S=DATA.filter(c=>has(c)&&/^Give (a|one) strength/i.test(c.q)), W=DATA.filter(c=>has(c)&&/^(Give (a|an|one) (weakness|ethical issue)|Why (might|is|does) .*(lack|not|biased|problem|criticis|unreliable|reductionist|too rigid|ethnocentric))/i.test(c.q)),
+      D=DATA.filter(c=>has(c)&&/^(Describe|What did|What was the aim)/i.test(c.q));
+    if(S.length && W.length && D.length) TR_CASES.push({k, name:TR_NAME[k]||k, t:(S[0]||W[0]).t, S:S.map(c=>c.a), W:W.map(c=>c.a), D:D.map(c=>c.a)}); }
+  return TR_CASES; }
+const tr={list:[], i:0, side:0, ev:[], sel:new Set(), done:false, score:0, max:0, won:0};
+function trStart(){ anPlay("trial"); clearInterval(arc.timer); arc.phase="trial"; arc.mode="trial";
+  const ok=trCases().filter(c=>taught(c.t)); Object.assign(tr,{list:shuffle(ok.length>=3?ok:trCases()).slice(0,5), i:0, score:0, max:0, won:0}); trNew(); arcToTop(); }
+function trNew(){ const c=tr.list[tr.i]; tr.side=c.S.length>c.W.length?0:c.W.length>c.S.length?1:Math.random()<.5?0:1;
+  const mine=shuffle(tr.side?c.W:c.S).slice(0,3), theirs=shuffle(tr.side?c.S:c.W).slice(0,2), desc=shuffle(c.D).slice(0,1);
+  tr.ev=shuffle([...mine.map(a=>({a,k:"mine"})), ...theirs.map(a=>({a,k:"theirs"})), ...desc.map(a=>({a,k:"desc"}))]); tr.sel=new Set(); tr.done=false; trRender(); }
+function trRender(){ const c=tr.list[tr.i], t=TMAP[c.t]||{c:"#666",name:c.t}, side=tr.side?"the prosecution":"the defence";
+  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">⚖️ Study on Trial</span><span class="spacer"></span><span>Points</span><span class="big">${tr.score}</span><span class="big">${tr.i+1}/${tr.list.length}</span></div>
+    <div class="quiz-q tr-court" style="--c:${t.c}"><div class="tag">${esc(t.name)} <span class="muted">Judge Squeaks presiding</span></div>
+      <div class="tr-dock"><span class="tr-gavel ${tr.done?"bang":""}">🔨</span><div><div class="q">The court will now hear the case of <b>${esc(c.name)}</b>.</div>
+      <p class="tr-brief">You are <b class="${tr.side?"tr-pros":"tr-def"}">${tr.side?"⚔️ for the prosecution":"🛡️ for the defence"}</b>. Pick every piece of evidence that ${tr.side?"<b>attacks</b> the study (weaknesses)":"<b>supports</b> the study (strengths)"}. Watch out: evidence that just <i>describes</i> the study doesn't count, and evidence for the other side will be used against you!</p></div></div>
+      <div class="tr-ev">${tr.ev.map((e,j)=>{ const on=tr.sel.has(j), res=tr.done?(e.k==="mine"?(on?"ok":"missed"):(on?"bad":"fine")):""; return `<button class="tr-card ${on?"on":""} ${res}" data-tr="${j}" aria-pressed="${on}" ${tr.done?"disabled":""}><span class="tr-tag">${tr.done?(e.k==="mine"?(tr.side?"Weakness":"Strength"):e.k==="theirs"?(tr.side?"Strength":"Weakness"):"Just describes"):"Exhibit "+"ABCDEF"[j]}</span>${esc(e.a)}</button>`; }).join("")}</div>
+      <div id="trFb" class="gapfb" aria-live="polite"></div>
+      ${tr.done?"":`<div class="card-actions"><button class="btn" id="trRest">🔨 I rest my case</button></div>`}</div>${funQuit("End game")}`;
+  document.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{ const j=+b.dataset.tr; tr.sel.has(j)?tr.sel.delete(j):tr.sel.add(j); sfx("tick"); trRender(); });
+  const r=$("#trRest"); if(r) r.onclick=trRest; funWireQuit(()=>trEnd(true)); }
+function trRest(){ if(tr.done) return; tr.done=true; const c=tr.list[tr.i];
+  const right=tr.ev.filter((e,j)=>e.k==="mine"&&tr.sel.has(j)).length, wrong=tr.ev.filter((e,j)=>e.k!=="mine"&&tr.sel.has(j)).length, need=tr.ev.filter(e=>e.k==="mine").length;
+  const pts=Math.max(0,right-wrong), win=right===need&&!wrong; tr.score+=pts; tr.max+=need; if(win) tr.won++;
+  answer({ok:win, el:$("#trRest"), mode:"arcade", topic:"Exam skills"}); sfx(win?"badge":pts?"ok":"no"); trRender();
+  $("#trFb").innerHTML=`<p class="tr-verdict ${win?"won":""}">${win?`🔨 <b>Case won!</b> The jury agrees with ${tr.side?"the prosecution":"the defence"}.`:pts?`🔨 <b>Hung jury.</b> Some good evidence, but ${wrong?"you handed the other side some ammunition":"you missed some"}.`:`🔨 <b>Case lost!</b>`} <span class="muted">${right}/${need} right${wrong?`, ${wrong} for the wrong side`:""}: +${pts}</span></p>
+    <p class="muted" style="margin:6px 0 0">Remember: in the exam, a description of a study (AO1) never counts as evaluation (AO3).</p>
+    <div class="card-actions" style="margin-top:8px"><button class="btn" id="trNext">${tr.i+1>=tr.list.length?"See results":"Next case →"}</button></div>`;
+  $("#trNext").onclick=()=>{ tr.i++; if(tr.i>=tr.list.length) trEnd(); else trNew(); }; $("#trNext").focus({preventScroll:true}); }
+function trEnd(quit){ if(arc.phase!=="trial") return; arc.phase="trialdone"; track("game_finish",`trial: ${tr.score}/${tr.max}`);
+  const best=tr.score>(G.st.trialBest||0); if(best) G.st.trialBest=tr.score; const xp=((quit?0:10)+tr.score*3)*2; addXP(xp,false); save();
+  $("#arcArea").innerHTML=`<div class="empty">${best&&tr.score?'<div class="newbest">🏆 NEW PERSONAL BEST</div>':""}<h3>⚖️ Court is adjourned</h3><p class="score">${tr.won}/${tr.list.length} cases won</p><p class="muted">${tr.score} points · +${xp} XP (evaluation practice earns double)</p>
+    <button class="btn" id="arcAgain">More cases</button> <button class="btn ghost" id="arcMenu">Arcade menu</button></div>`;
+  $("#arcAgain").onclick=trStart; funWireQuit(); }
+
+/* ---------- 🗞️ Psych in the News: a daily front page. Which concept explains each story? ----------
+   [topic, headline, standfirst, answer, [3 wrong], why]. All made up for this site. */
+const NEWS = [
+ ["Memory","DIVER FORGETS SHOPPING LIST ON DRY LAND","Scuba fan remembers every item the moment he's back in the sea","Context-dependent recall",["Retroactive interference","The primacy effect","Maintenance rehearsal"],"He learned the list underwater, so being back in the same context gives him the cues to recall it."],
+ ["Memory","WOMAN WRITES OLD ADDRESS ON EVERY FORM","Three months after moving, the old postcode keeps popping out","Proactive interference",["Retroactive interference","Chunking","Context-dependent recall"],"Old learning (the old address) is getting in the way of new learning: proactive interference."],
+ ["Memory","QUIZ CHAMP REMEMBERS ONLY FIRST AND LAST ROUNDS","'The middle is a total blur,' says the winner","The serial position effect",["Reconstructive memory","Proactive interference","Context-dependent recall"],"The first items reach LTM through rehearsal (primacy) and the last are still in STM (recency)."],
+ ["Memory","'IT WAS DEFINITELY A BOAT,' SAYS STORYTELLER","Folk tale changes a little every time it is passed on","Reconstructive memory",["Context-dependent recall","Proactive interference","The recency effect"],"Each retelling fills gaps with familiar details from our schemas, just as Bartlett found."],
+ ["Memory","PHONE NUMBER SPLIT INTO THREE, NEVER FORGOTTEN","Pupil swears by grouping the digits","Chunking",["Retroactive interference","Semantic encoding","The recency effect"],"Grouping digits into chunks lets more information fit into STM's limited capacity."],
+ ["Perception","HUNGRY SHOPPERS 'SEE' MORE FOOD ADVERTS","Survey finds people walk past the same adverts after lunch","Motivation affecting perceptual set",["Size constancy","Linear perspective","Retinal disparity"],"Being hungry makes us more likely to notice food: motivation shapes perceptual set (Gilchrist and Nesberg)."],
+ ["Perception","ROAD 'SHRINKS' INTO THE DISTANCE, SAY TOURISTS","But nobody thinks it really gets narrower","Linear perspective",["Height in plane","Motion parallax","Occlusion"],"Parallel lines seem to meet in the distance: a monocular depth cue."],
+ ["Perception","FRIEND 'DID NOT SHRINK' WHILE WALKING AWAY","Scientists confirm she was the same size all along","Size constancy",["Linear perspective","Ambiguity","Fiction"],"The image on the retina gets smaller, but we know her real size, so we don't see her shrink."],
+ ["Perception","VASE OR TWO FACES? NEW LOGO SPLITS SCHOOL","Pupils argue over what the picture shows","Ambiguity",["Fiction","Size constancy","Misinterpreted depth cues"],"The same image can be seen in two ways, so the brain flips between them."],
+ ["Perception","'B' OR '13'? SIGN CONFUSES DRIVERS","Drivers who had just passed a row of numbers read it as 13","Expectation affecting perceptual set",["Motivation","Emotion","Culture"],"What we've just seen sets up what we expect, as in Bruner and Minturn's study."],
+ ["Development","TODDLER CALLS EVERY ANIMAL 'DOGGY'","Even the cat. And a cow.","Assimilation",["Accommodation","Conservation","Object permanence"],"New animals are fitted into the existing 'dog' schema: assimilation."],
+ ["Development","BABY LOSES INTEREST WHEN TOY GOES UNDER BLANKET","Parents: 'It's like the toy stopped existing'","No object permanence yet",["Egocentrism","Conservation","Symbolic thinking"],"Before about 8 months, babies don't understand that objects still exist when they're out of sight."],
+ ["Development","FIVE-YEAR-OLD SAYS TALL GLASS HAS 'MORE JUICE'","Same amount was poured from a short, wide glass","Not yet able to conserve",["Object permanence","Hypothetical thinking","Accommodation"],"Pre-operational children judge by how things look, so they can't yet conserve."],
+ ["Development","'I'M JUST NOT A MATHS PERSON,' SAYS PUPIL","Teacher vows to change her mind","A fixed mindset",["A growth mindset","High self-efficacy","Discovery learning"],"Believing your ability can't change is a fixed mindset (Dweck)."],
+ ["Development","PUPILS LEARN ABOUT FLOATING BY... FLOATING THINGS","Science lesson swaps the textbook for a water tray","Discovery learning",["Readiness","Learning styles","Retrieval practice"],"Children finding things out for themselves is Piaget's discovery learning."],
+ ["Social influence","CROWD WALKS PAST MAN WHO FELL","Dozens saw him; nobody stopped","Diffusion of responsibility",["Deindividuation","Social loafing","Obedience"],"The more people there are, the less responsible each one feels to help."],
+ ["Social influence","MATCHING MASKS, MATCHING MISCHIEF","Fans in identical costumes cause chaos at match","Deindividuation",["Conformity","Pluralistic ignorance","Social loafing"],"Being anonymous in a group lowers personal responsibility, so antisocial behaviour rises."],
+ ["Social influence","GROUP PROJECT: ONE PERSON DOES ALL THE WORK","The other four 'were definitely helping'","Social loafing",["Diffusion of responsibility","Obedience","Informational social influence"],"People put in less effort in a group when their own effort can't be identified."],
+ ["Social influence","SHOPPERS OBEY 'GUARD' IN FANCY DRESS","The uniform alone did the trick","A uniform making authority look legitimate",["Social loafing","Proximity to the victim","Locus of control"],"A uniform is a symbol of authority, so obedience goes up."],
+ ["Social influence","NEW GIRL FOLLOWS CROWD TO WRONG CLASSROOM","'I assumed they knew where they were going'","Informational social influence",["Normative social influence","Deindividuation","Obedience"],"She conformed because she thought the group had the right answer."],
+ ["Language, thought & communication","BEES GIVE DIRECTIONS WITH A DANCE","Figure-of-eight wiggle points the way to flowers","Animal communication about food",["Territory","Reproduction","Displacement"],"The waggle dance tells other bees where food is (von Frisch)."],
+ ["Language, thought & communication","VISITOR STANDS 'TOO CLOSE' IN QUEUE","Locals edge away from friendly holidaymaker","Cultural differences in personal space",["Postural echo","Open posture","Eye contact regulating conversation"],"People from contact cultures stand closer than people from non-contact cultures."],
+ ["Language, thought & communication","INTERVIEWER COPIES CANDIDATE'S POSE","'We just clicked,' says the new employee","Postural echo",["Closed posture","Paralinguistics","Displacement"],"Mirroring someone's body position shows liking and builds rapport."],
+ ["Language, thought & communication","SPEAKER LOOKS AWAY, THEN BACK: 'YOUR TURN'","The silent signal that keeps a chat flowing","Eye contact regulating conversation",["Signalling attraction","Expressing emotion","Personal space"],"Looking back at the listener signals it's their turn to speak (Kendon)."],
+ ["Language, thought & communication","SEPARATE WORD FOR LIGHT BLUE 'SHARPENS EYES'","Speakers spot shades of blue faster","The weak version of the Sapir-Whorf hypothesis",["Piaget's theory of language","The strong version of Sapir-Whorf","Elaborated code"],"Having the words makes some thinking easier, without completely limiting it."],
+ ["Brain & neuropsychology","HEARTS RACE IN SPORTS HALL BEFORE EXAM","Dry mouths and sweaty palms all round","Fight or flight (sympathetic nervous system)",["The parasympathetic nervous system","The somatic nervous system","Localisation of function"],"The sympathetic nervous system and adrenaline prepare the body for a threat."],
+ ["Brain & neuropsychology","HAND OFF HOT OVEN 'BEFORE IT HURT'","Cook amazed by own reaction speed","A reflex arc",["The James-Lange theory","The interpretive cortex","Neuronal growth"],"Reflexes go through the spinal cord without waiting for the brain."],
+ ["Brain & neuropsychology","AFTER STROKE, MAN UNDERSTANDS BUT CAN'T SPEAK","'The words are stuck,' says his wife","Damage to Broca's area",["Damage to Wernicke's area","Damage to the occipital lobe","Damage to the cerebellum"],"Broca's area in the left frontal lobe is needed to produce speech."],
+ ["Brain & neuropsychology","GUITARIST'S PRACTICE 'REWIRES BRAIN'","Daily practice makes chords automatic","Hebb's theory of learning",["Localisation of function","Fight or flight","The James-Lange theory"],"Repeated practice strengthens the connections between neurons (cell assemblies)."],
+ ["Brain & neuropsychology","'I'M SCARED BECAUSE MY HEART IS POUNDING'","Woman explains her fear of spiders","The James-Lange theory",["Hebb's theory","Localisation of function","Neuronal growth"],"The arousal comes first, then we interpret it as an emotion."],
+ ["Psychological problems","TEEN STARTS VAPING 'BECAUSE ALL MY FRIENDS DO'","Head teacher warns of copycat habits","Peer influence",["Genetic vulnerability","Aversion therapy","Tolerance"],"We copy what seems normal in our friendship group (social learning and social norms)."],
+ ["Psychological problems","DRINKER NEEDS 'MORE AND MORE' TO FEEL ANYTHING","Doctor explains why the same amount stopped working","Tolerance",["Withdrawal","Peer influence","Behavioural activation"],"Needing more of a substance to get the same effect is tolerance."],
+ ["Psychological problems","'I FAILED ONE TEST, SO I'M USELESS AT EVERYTHING'","Student's thinking tackled in therapy","A negative attributional style",["High self-efficacy","Behavioural activation","Tolerance"],"Internal, stable and global explanations of failure are linked to depression."],
+ ["Psychological problems","THERAPIST PRESCRIBES... A WALK WITH A FRIEND","Planned daily activities help to lift mood","Behavioural activation",["Aversion therapy","Disputing","SSRIs"],"Planning pleasant activities each day is a CBT technique called behavioural activation."],
+ ["Psychological problems","IDENTICAL TWINS MORE ALIKE IN DRINKING HABITS","Researchers point to genes","Genetic vulnerability (twin concordance)",["Peer influence","Tolerance","Behavioural activation"],"Higher concordance in MZ than DZ twins suggests a genetic part, as Kaij found."],
+ ["RM","GYM SURVEY FINDS 'EVERYONE EXERCISES DAILY'","Only people at the gym were asked","A biased opportunity sample",["A random sample","A stratified sample","Inter-observer reliability"],"Asking only people at the gym is an opportunity sample that doesn't represent everyone."],
+ ["RM","PUPILS DO BETTER ON A TEST THEY'D ALREADY SEEN","Researcher used the same students twice","Order effects (practice)",["Participant variables","Observer bias","Social desirability bias"],"In repeated measures, doing a task twice can improve scores through practice."],
+ ["RM","OBSERVERS DISAGREE ABOUT 'AGGRESSIVE' PLAY","Playground study called into question","Low inter-observer reliability",["High ecological validity","A matched pairs design","A natural experiment"],"If observers don't agree on what they recorded, the data aren't reliable."],
+ ["RM","ICE-CREAM SALES AND SUNBURN RISE TOGETHER","But ice cream doesn't cause sunburn","Correlation doesn't show causation",["Independent groups design","The mode","A pilot study"],"Both rise with hot weather: a correlation can't show cause and effect."],
+ ["RM","RESEARCHER REVEALS TRUE AIM AFTER STUDY","Everyone leaves happy and fully informed","Debriefing",["Informed consent","Confidentiality","Right to withdraw"],"Explaining the real aim at the end and checking people are OK is a debrief."],
+];
+const nw={items:[], i:0, score:0, locked:false};
+function nwToday(){ const rng=rngFrom("news-"+today()), ok=NEWS.filter(n=>taught(n[0])); return shuffleR(ok.length>=5?ok:NEWS,rng).slice(0,5).map(n=>{ const opts=shuffleR([n[3],...n[4]],rng); return {n, opts, correct:opts.indexOf(n[3])}; }); }
+function nwStart(){ anPlay("news"); clearInterval(arc.timer); arc.phase="news"; arc.mode="news"; Object.assign(nw,{items:nwToday(), i:0, score:0, locked:false}); nwRender(); arcToTop(); }
+function nwRender(){ if(nw.i>=nw.items.length) return nwEnd(); const it=nw.items[nw.i], n=it.n, t=TMAP[n[0]]||{c:"#333",name:n[0]}, d=new Date(today()+"T12:00:00");
+  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🗞️ Psych in the News</span><span class="spacer"></span><span>Points</span><span class="big">${nw.score}</span><span class="big">${nw.i+1}/${nw.items.length}</span></div>
+    <article class="nw-paper"><header class="nw-mast"><span>No. ${dayNum(today())%1000}</span><b>The Daily Squeak</b><span>${d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</span></header>
+      <div class="nw-kick">${esc(t.name.toUpperCase())}</div><h2 class="nw-head">${esc(n[1])}</h2><p class="nw-stand">${esc(n[2])}</p>
+      <div class="nw-photo" aria-hidden="true">${["📸","🗞️","📰","🔍","🎥"][nw.i%5]}</div>
+      <p class="nw-ask">Squeaks, our science editor, needs the psychology. Which concept explains this story?</p>
+      <div class="opts">${it.opts.map((o,i)=>`<button class="opt" data-nw="${i}"><span class="k">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+      <div id="nwFb" class="gapfb" aria-live="polite"></div></article>${funQuit("End game")}`;
+  document.querySelectorAll("[data-nw]").forEach(b=>b.onclick=()=>nwPick(+b.dataset.nw,b)); funWireQuit(()=>nwEnd(true)); }
+function nwPick(i, el){ if(nw.locked) return; nw.locked=true; const it=nw.items[nw.i], ok=i===it.correct; if(ok) nw.score++;
+  document.querySelectorAll("[data-nw]").forEach((b,j)=>{ b.disabled=true; b.classList.add(j===it.correct?"right":j===i?"wrong":"dim"); });
+  answer({ok, el, mode:"arcade", topic:it.n[0]});
+  $("#nwFb").innerHTML=`${ok?`<b style="color:var(--good)">✓ Hold the front page!</b>`:`<b style="color:var(--warn)">Correction:</b> it's <b>${esc(it.n[3])}</b>.`} <span class="muted">${esc(it.n[5])}</span><div class="card-actions" style="margin-top:8px"><button class="btn" id="nwNext">${nw.i+1>=nw.items.length?"See results":"Next story →"}</button></div>`;
+  $("#nwNext").onclick=()=>{ nw.locked=false; nw.i++; nwRender(); }; $("#nwNext").focus({preventScroll:true}); }
+function nwEnd(quit){ if(arc.phase!=="news") return; arc.phase="newsdone"; G.news=G.news||{}; const first=!quit && !G.news[today()]; if(!quit) G.news[today()]=Math.max(G.news[today()]||0, nw.score);
+  for(const k of Object.keys(G.news)) if(k<plusDays(today(),-30)) delete G.news[k];
+  const xp=(quit?0:10)+nw.score*3; addXP(xp,false); if(first) addCoins(10); track("game_finish",`news: ${nw.score}/5`); save();
+  $("#arcArea").innerHTML=`<div class="empty"><h3>🗞️ That's today's paper</h3><p class="score">${nw.score}/${nw.items.length}</p><p class="muted">+${xp} XP${first?" · +10 Squeaks Bucks (first read today)":""} · a new front page every day</p>
+    <button class="btn" id="arcAgain">Read it again</button> <button class="btn ghost" id="arcMenu">Arcade menu</button></div>`;
+  $("#arcAgain").onclick=nwStart; funWireQuit(); }
+
+/* ---------- 🧩 Diagram Jigsaw: right answers turn the pieces over, then label the picture ---------- */
+const JG_TILES=9;
+const jg={x:null, flipped:[], pool:[], cur:null, asked:0, right:0, stage:"q", li:0, lopts:null, lscore:0, locked:false};
+function jgStart(){ anPlay("jigsaw"); clearInterval(arc.timer); arc.phase="jig"; arc.mode="jigsaw";
+  const ds=DIAGRAMS.filter(d=>taught(d.t)), x=shuffle(ds.length?ds:DIAGRAMS.slice())[0];
+  const pool=shuffle(DATA.filter(d=>d.t===x.t && d.id<5000 && !heldItem(d.t,d.q+" "+d.a)));
+  Object.assign(jg,{x, flipped:[], pool, asked:0, right:0, stage:"q", li:0, lscore:0, locked:false, order:shuffle([...Array(JG_TILES).keys()])}); jgNextQ(); arcToTop(); }
+function jgNextQ(){ const d=jg.pool[jg.asked % Math.max(1,jg.pool.length)]; jg.cur=d?{d, ...mcFor(d)}:null; jg.locked=false;
+  if(!jg.cur || jg.flipped.length>=JG_TILES || jg.asked>=16){ jg.stage="label"; jg.li=0; jgLabelOpts(); } jgRender(); }
+function jgLabelOpts(){ const x=jg.x, p=x.pts[jg.li]; if(!p) return; const others=shuffle(x.pts.map(q=>q[2]).concat(x.d||[]).filter(l=>l!==p[2])).slice(0,3); jg.lopts=shuffle([p[2],...others]); }
+function jgRender(){ const x=jg.x, t=TMAP[x.t], cols=3, w=420/cols, h=260/cols, lab=jg.stage!=="q";
+  const tiles=[...Array(JG_TILES).keys()].map(k=>{ const f=lab||jg.flipped.includes(k), r=Math.floor(k/cols), c=k%cols; return `<g class="jg-tile ${f?"gone":""}" style="transform-origin:${c*w+w/2}px ${r*h+h/2}px"><rect x="${c*w}" y="${r*h}" width="${w}" height="${h}"/><text x="${c*w+w/2}" y="${r*h+h/2+8}" text-anchor="middle">🧩</text></g>`; }).join("");
+  const marks=x.pts.map((p,i)=>`<g class="dg-mk ${lab&&i<jg.li?"ok":""} ${lab&&i===jg.li?"on":""}"><circle cx="${p[0]}" cy="${p[1]}" r="12"/><text x="${p[0]}" y="${p[1]+5}" text-anchor="middle">${lab&&i<jg.li?"✓":i+1}</text></g>`).join("");
+  let body="";
+  if(jg.stage==="q" && jg.cur) body=`<div class="tag">${esc(t.name)} <span class="muted">${jg.flipped.length}/${JG_TILES} pieces turned · every right answer turns one over</span></div><div class="q">${esc(jg.cur.d.q)}</div><div class="opts">${jg.cur.opts.map((o,i)=>`<button class="opt" data-jg="${i}"><span class="k">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
+  else if(jg.stage==="label" && x.pts[jg.li]) body=`<div class="tag">${esc(x.n)} <span class="muted">Now label it: ${jg.li+1} of ${x.pts.length}</span></div><div class="q">What goes at number <b>${jg.li+1}</b>?</div><div class="opts">${jg.lopts.map((o,i)=>`<button class="opt" data-jl="${i}"><span class="k">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
+  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🧩 Diagram Jigsaw</span><span class="spacer"></span><span>Points</span><span class="big">${jg.right+jg.lscore}</span></div>
+    <div class="quiz-q" style="--c:${t.c}"><div class="dg-wrap jg-wrap"><svg class="dg-svg" viewBox="0 0 420 260" role="img" aria-label="${lab?"Diagram: "+esc(x.n):"A hidden diagram, partly uncovered"}">${DG_DEFS}${x.svg}${marks}${tiles}</svg></div>${body}<div id="jgFb" class="gapfb" aria-live="polite"></div></div>${funQuit("End game")}`;
+  document.querySelectorAll("[data-jg]").forEach(b=>b.onclick=()=>jgPick(+b.dataset.jg,b));
+  document.querySelectorAll("[data-jl]").forEach(b=>b.onclick=()=>jgLabel(+b.dataset.jl,b));
+  if(jg.stage==="done") return jgEnd(); funWireQuit(()=>jgEnd(true)); }
+function jgPick(i, el){ if(jg.locked) return; jg.locked=true; const ok=i===jg.cur.correct; jg.asked++;
+  document.querySelectorAll("[data-jg]").forEach((b,j)=>{ b.disabled=true; b.classList.add(j===jg.cur.correct?"right":j===i?"wrong":"dim"); });
+  answer({ok, el, mode:"arcade", topic:jg.x.t});
+  if(ok){ jg.right++; const k=jg.order[jg.flipped.length]; jg.flipped.push(k); const tl=document.querySelectorAll(".jg-tile")[k]; if(tl) tl.classList.add("gone"); }
+  $("#jgFb").innerHTML=`${ok?`<b style="color:var(--good)">✓ A piece turns over!</b>`:`<b style="color:var(--warn)">Not quite:</b> ${esc(jg.cur.opts[jg.cur.correct])}`}<div class="card-actions" style="margin-top:8px"><button class="btn" id="jgNext">${jg.flipped.length>=JG_TILES?"Label the diagram →":"Next →"}</button></div>`;
+  $("#jgNext").onclick=jgNextQ; $("#jgNext").focus({preventScroll:true}); }
+function jgLabel(i, el){ if(jg.locked) return; jg.locked=true; const p=jg.x.pts[jg.li], ok=jg.lopts[i]===p[2]; if(ok) jg.lscore++;
+  document.querySelectorAll("[data-jl]").forEach((b,j)=>{ b.disabled=true; b.classList.add(jg.lopts[j]===p[2]?"right":j===i?"wrong":"dim"); });
+  answer({ok, el, mode:"arcade", topic:jg.x.t}); sfx(ok?"ok":"no");
+  setTimeout(()=>{ jg.locked=false; jg.li++; if(jg.li>=jg.x.pts.length){ jg.stage="done"; } else jgLabelOpts(); jgRender(); }, 900); }
+function jgEnd(quit){ if(arc.phase!=="jig") return; arc.phase="jigdone"; const pts=jg.right+jg.lscore, max=JG_TILES+jg.x.pts.length; track("game_finish",`jigsaw: ${pts}`);
+  const best=pts>(G.st.jigBest||0); if(best) G.st.jigBest=pts; const xp=(quit?0:10)+pts*2; addXP(xp,false); save();
+  $("#arcArea").innerHTML=`<div class="empty">${best&&pts?'<div class="newbest">🏆 NEW PERSONAL BEST</div>':""}<h3>🧩 ${esc(jg.x.n)}</h3><div class="dg-wrap jg-final"><svg class="dg-svg" viewBox="0 0 420 260" role="img" aria-label="${esc(jg.x.n)}">${DG_DEFS}${jg.x.svg}${jg.x.pts.map((p,i)=>`<g class="dg-mk ok"><circle cx="${p[0]}" cy="${p[1]}" r="12"/><text x="${p[0]}" y="${p[1]+5}" text-anchor="middle">${i+1}</text></g>`).join("")}</svg></div>
+    <ol class="jg-key">${jg.x.pts.map(p=>`<li>${esc(p[2])}</li>`).join("")}</ol><p class="score">${pts}/${max}</p><p class="muted">+${xp} XP</p>
+    <button class="btn" id="arcAgain">Another jigsaw</button> <button class="btn ghost" id="arcMenu">Arcade menu</button></div>`;
+  $("#arcAgain").onclick=jgStart; funWireQuit(); }
+
+/* ---------- 🕵️ The Case Files: a week-long mystery. Each day you answer 10 questions unlocks a clue ----------
+   Every clue comes with a psychology question that explains why it matters. Accuse a suspect once all five clues are in, or from Friday. */
+const CASES = [
+ {title:"The Vanishing Cheddar", intro:"The prize cheese for the Cheddar Bay Fair has vanished from a locked store overnight. The door was still locked in the morning.",
+  sus:[["🦡","Barnaby Badger","the night-shift baker"],["🦔","Hettie Hedgehog","the town librarian"],["🦊","Fennel Fox","a stage magician"],["🐭","Mabel Mole","the tunnel engineer"]], who:3,
+  clues:[
+   ["Owl told the constable she saw 'a tall thief in a red cape'. But the constable had asked her: 'Did you see the tall thief in the red cape?'","Why should Squeaks be careful with Owl's description?","The question was leading, so it may have changed her memory",["Owl has a fixed mindset","Owl was social loafing","Owl's long-term memory is full"],"Leading questions can change what a witness remembers (reconstructive memory). The red cape may never have existed, which makes Fennel the magician look guilty for no good reason."],
+   ["Hettie Hedgehog says she 'just knew' it was Barnaby: 'Bakers are always sneaking about at night.'","What is shaping Hettie's story?","Her schema (expectations) about bakers",["Size constancy","Tolerance","Retinal disparity"],"Our schemas and expectations shape what we think we saw. Hettie's evidence is about her beliefs, not facts."],
+   ["Twenty neighbours heard scraping UNDER the floor at midnight. Each one thought somebody else would go and check.","Why did nobody check?","Diffusion of responsibility",["Obedience to authority","Context-dependent recall","Proactive interference"],"With lots of people around, each one feels less responsible to act. But notice where the noise came from: under the floor."],
+   ["Barnaby can't remember when he left work. Back in the bakery, the smell of bread brings it all back: 2am, with the ovens still on. His floury timecard agrees.","Why did Barnaby remember once he was back in the bakery?","Context-dependent recall",["The recency effect","Maintenance rehearsal","Deindividuation"],"Being back in the same place gives cues that help recall. Barnaby has an alibi."],
+   ["There's a fresh hole in the store floor, ringed with neat digging-claw marks. Squeaks measures them with a ruler instead of guessing.","Measuring instead of guessing makes the evidence more…","Objective",["Subjective","Ethnocentric","Reductionist"],"Objective measurements don't depend on anyone's opinion. Those are the marks of a champion digger…"]],
+  end:"Mabel Mole tunnelled up under the floor! The 'red cape' came from a leading question, Hettie's story came from her schema about bakers, and Barnaby's alibi checks out."},
+ {title:"The Swapped Trophy", intro:"The Cheddar Bay Games trophy has been swapped for a painted fake, and nobody noticed for a whole week.",
+  sus:[["🐐","Coach Gertie Goat","the PE coach"],["🦚","Percy Peacock","last year's runner-up"],["🐇","Rosa Rabbit","the team captain"],["🦢","Dr Hugo Heron","the head judge"]], who:1,
+  clues:[
+   ["For a week, everybody walked past the cabinet and 'saw the trophy as usual'. They expected it to be there.","Why didn't anyone spot the fake?","Expectation (perceptual set)",["Social loafing","Tolerance","Neuronal growth"],"We see what we expect to see. Nobody looked closely, so the theft could have happened any time that week."],
+   ["Rosa Rabbit was seen fiddling with the cabinet. She was fixing its wobbly leg because Coach Gertie told her to, and she didn't ask why.","Rosa followed an order without question. Which state was she in?","The agentic state",["The autonomous state","Deindividuation","Bystander apathy"],"Rosa was acting as an agent for an authority figure. She was obeying an instruction, not stealing."],
+   ["Squeaks writes down what he sees under clear headings: colour, size, smell. On the fake's base: flecks of shiny blue-green paint.","Using clear headings like this is like using…","Behavioural categories",["A Likert scale","Counterbalancing","A case study"],"Clear categories make observations more reliable. And who in town is famous for shiny blue-green?"],
+   ["Dr Hugo Heron judged the long jump all afternoon. Two hundred spectators saw him, and they all say the same thing.","Lots of independent witnesses agreeing makes the evidence more…","Reliable",["Biased","Reductionist","Unethical"],"When many separate witnesses agree, the evidence is consistent: reliable. Hugo has an alibi."],
+   ["Coach Gertie was at a hospital appointment all week (the receptionist has the records). When Squeaks asks Percy about the trophy, he folds his arms, crosses his legs and won't look up.","Folded arms and crossed legs are…","A closed posture",["An open posture","Postural echo","Paralinguistics"],"A closed posture can show someone feels defensive or uncomfortable. It's not proof on its own, but with the paint…"]],
+  end:"Percy Peacock swapped the trophy, and the blue-green paint flecks gave him away. Rosa was only obeying Coach Gertie, Gertie was at the hospital, and Hugo had two hundred witnesses."},
+ {title:"The Midnight Bell", intro:"At midnight the school bell rang and rang, waking the whole of Cheddar Bay. Someone set it off on purpose.",
+  sus:[["🐦","Colin Crow","the caretaker"],["🕊️","Pip Pigeon","the class prankster"],["🐦","Mrs Magpie","the head teacher"],["🐙","Otto Octopus","the inventor"]], who:3,
+  clues:[
+   ["Pip Pigeon has played pranks before, so the whole town blamed him straight away, before looking at any evidence.","Blaming Pip because of his reputation is an example of…","Expectations (a schema) shaping our judgement",["Retroactive interference","Motion parallax","Withdrawal"],"A reputation is not evidence. Squeaks needs facts, not schemas. (Pip was later found asleep at his gran's.)"],
+   ["When the bell rang, Mrs Magpie woke with a pounding heart and a dry mouth.","Which part of the nervous system caused her racing heart?","The sympathetic nervous system",["The parasympathetic nervous system","The somatic nervous system","Wernicke's area"],"That's fight or flight: she was fast asleep and got a fright. She didn't ring it."],
+   ["A clock timer was found in the bell tower, carefully wired up. 'Whoever did this planned it step by step,' says Squeaks.","Planning and problem-solving happen mainly in which lobe?","The frontal lobe",["The occipital lobe","The temporal lobe","The cerebellum"],"This was a planned job, not a quick prank. Who in town builds clever gadgets?"],
+   ["Colin Crow was out with thirty friends from his choir, all in matching gowns, singing loudly across town until 1am.","Being in a group in matching outfits can make you lose your sense of identity. This is…","Deindividuation",["Conformity to a minority","Obedience","Social loafing"],"That explains the loud singing, but they were across town. Colin has an alibi."],
+   ["Wet, sucker-shaped prints lead from the harbour to the tower. Squeaks collected and photographed them himself.","Data that a researcher collects first-hand is…","Primary data",["Secondary data","A meta-analysis","A questionnaire"],"He gathered it himself, so he knows how it was collected. Eight sets of prints, a timer and the harbour…"]],
+  end:"Otto Octopus built the timer and rang the bell to test his new invention. The sucker prints led straight from the harbour. Pip's reputation fooled everyone at first."},
+ {title:"The Mystery Broadcast", intro:"Someone hijacked Radio Cheddar at night and played a strange message: 'Meet at the old mill. The cheese was there yesterday at noon.'",
+  sus:[["🦙","Lola Llama","the radio presenter"],["🐿️","Sid Squirrel","the park gardener"],["🦇","Bertie Bat","the night watchman"],["🦎","Nora Newt","the singer"]], who:2,
+  clues:[
+   ["The message talks about yesterday, and a place that isn't here.","Talking about things that aren't here and now is called…","Displacement",["A closed system","Single-channel communication","Pheromones"],"Displacement is a feature of human language. So the culprit really can talk: this wasn't a bird copying sounds."],
+   ["Lola Llama was giving a speech at the theatre that night. Two hundred people watched, and she made lots of eye contact with the audience.","Looking at the audience and then pausing helps…","Regulate the flow of conversation",["Show disagreement","Reduce personal space","Make speech slower"],"Eye contact helps manage turn-taking. And with two hundred witnesses, Lola has an alibi."],
+   ["The recording was made in pitch darkness, and the voice is very high and squeaky.","The pitch and tone of a voice are called…","Paralinguistics",["Postural echo","Displacement","Body language"],"Not the words, but how they're said. A very high voice, in total darkness… who can find their way around without any light?"],
+   ["Nora Newt has a bad cold and has lost her voice. Her doctor checked her symptoms against an official list.","An official, worldwide list used to diagnose conditions is the…","ICD (International Classification of Diseases)",["BDI","F-scale","GSR"],"She couldn't have recorded anything without a voice. Nora is cleared."],
+   ["A park keeper watched Sid Squirrel bury nuts all night at the far end of the park, writing down everything, without Sid knowing. The recorder was found hanging upside down from a beam.","Watching someone without them knowing is a…","Covert observation",["Overt observation","Structured interview","Case study"],"Sid didn't know he was watched, so he behaved naturally: he was busy with his nuts. And who hangs upside down?"]],
+  end:"Bertie Bat recorded the message in the dark and hung the recorder from a beam. The high voice and the darkness pointed to him, and everyone else had an alibi."},
+];
+function caseNow(){ const wk=weekKey(), n=Math.floor(dayNum(wk)/7); return {wk, c:CASES[((n%CASES.length)+CASES.length)%CASES.length]}; }
+function caseState(){ const {wk}=caseNow(); G.cases=G.cases&&G.cases.wk===wk?G.cases:{wk, a:{}, guess:null}; return G.cases; }
+function caseDays(){ const {wk}=caseNow(), H=G.hist||{}; let n=0; for(let i=0;i<7;i++){ const d=plusDays(wk,i); if(d>today()) break; if((H[d]||0)>=10) n++; } return n; }
+function caseOpen(){ return DEMO ? 5 : Math.min(5, caseDays()); }
+function caseCanAccuse(){ const dow=new Date(today()+"T12:00:00").getDay(); return caseOpen()>=5 || dow===5 || dow===6 || dow===0; }
+function caseStart(){ anPlay("casefile"); clearInterval(arc.timer); arc.phase="case"; arc.mode="casefile"; caseRender(); arcToTop(); }
+function caseRender(){ const {c}=caseNow(), S=caseState(), open=caseOpen(), todayN=(G.hist||{})[today()]||0, solved=S.guess!==null;
+  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🕵️ The Case Files</span><span class="spacer"></span><span class="pill">${open}/5 clues</span></div>
+    <div class="cf-file"><div class="cf-stamp">${solved?(S.guess===c.who?"SOLVED":"CLOSED"):"CASE OPEN"}</div><h3>📁 ${esc(c.title)}</h3><p>${esc(c.intro)}</p>
+      <div class="cf-sus">${c.sus.map((s,i)=>`<div class="cf-s ${solved&&i===c.who?"culprit":""}"><span class="cf-face">${s[0]}</span><b>${esc(s[1])}</b><span class="muted">${esc(s[2])}</span></div>`).join("")}</div></div>
+    <p class="arc-note">A new case every Monday. Each day you answer 10 questions (anywhere on the site) unlocks the next clue.${open<5&&!DEMO?` ${todayN>=10?"Today's clue is in! Come back tomorrow for the next.":`Answer ${10-todayN} more today to unlock a clue.`}`:""}</p>
+    <div class="cf-clues">${c.clues.map((cl,i)=>{ if(i>=open) return `<div class="cf-clue locked"><b>Clue ${i+1}</b> 🔒 ${i===open?"Answer 10 questions in a day to unlock it":"Locked"}</div>`;
+      const a=S.a[i]; const opts=shuffleR([cl[2],...cl[3]],rngFrom("case"+S.wk+i));
+      return `<div class="cf-clue"><b>Clue ${i+1}</b><p>${esc(cl[0])}</p><div class="cf-q"><span>🔍 ${esc(cl[1])}</span>${a===undefined?`<div class="opts">${opts.map((o,j)=>`<button class="opt" data-cq="${i}" data-co="${esc(o)}"><span class="k">${"ABCD"[j]}</span><span>${esc(o)}</span></button>`).join("")}</div>`:`<p class="${a?"cf-ok":"cf-no"}">${a?"✓":"✗"} <b>${esc(cl[2])}</b>. ${esc(cl[4])}</p>`}</div></div>`; }).join("")}</div>
+    ${solved?`<div class="cf-end ${S.guess===c.who?"won":""}"><h3>${S.guess===c.who?"🎉 Case solved, detective!":"🐀 Not this time…"}</h3><p>${esc(c.end)}</p><button class="btn" id="arcMenu">Arcade menu</button></div>`
+      : caseCanAccuse()?`<div class="cf-accuse"><h3>👉 Who did it?</h3><p class="muted">You only get one guess per case${open<5?` (you've found ${open} of 5 clues so far)`:""}.</p><div class="cf-sus">${c.sus.map((s,i)=>`<button class="cf-s btn ghost" data-acc="${i}"><span class="cf-face">${s[0]}</span><b>${esc(s[1])}</b></button>`).join("")}</div></div>`
+      : `<p class="muted" style="text-align:center">🔒 You can name the culprit once all 5 clues are in, or from Friday.</p>`}
+    ${funQuit()}`;
+  document.querySelectorAll("[data-cq]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.cq, cl=c.clues[i], ok=b.dataset.co===cl[2]; if(S.a[i]!==undefined) return; S.a[i]=ok; if(ok) addCoins(5); answer({ok, el:b, mode:"arcade", topic:"Exam skills"}); save(); caseRender(); });
+  document.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{ if(S.guess!==null) return; const i=+b.dataset.acc; S.guess=i; const win=i===c.who; if(win){ addCoins(40); addXP(40,false); G.st.cases=(G.st.cases||0)+1; sfx("lvl"); } else sfx("no");
+    track("case", win?"solved":"wrong"); save(); arc.phase="casedone"; caseRender(); arcToTop(); });
+  funWireQuit(); }
