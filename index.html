@@ -5721,7 +5721,11 @@ function wardrobeOpen(){ G.acc=G.acc||{own:[], on:""}; const was=G.acc.on, st=pe
   denSheet(`👕 Wardrobe <small class="muted"><i class=sbk aria-hidden=true></i> ${G.coins} Squeaks Bucks</small>`, body, (el, close)=>{
     el.querySelectorAll("[data-ward]").forEach(b=>b.onclick=()=>{ const w=WARDROBE.find(x=>x.k===b.dataset.ward);
       if(!G.acc.own.includes(w.k)){ if(G.coins<w.p) return; G.coins-=w.p; G.acc.own.push(w.k); sfx("badge"); track("wardrobe_buy", w.k); toast("👕",`${w.n} bought!`,`${G.pet.name} is wearing it now.`,true); }
-      G.acc.on=w.k; save(); try{ petHud(); }catch(e){} close(); }); }); }
+      G.acc.on=w.k; save(); try{ petHud(); }catch(e){} close(); petDressSync(); }); }); }
+/* redraw the pet (and the outfit buttons) everywhere it's on screen, after changing clothes */
+function petDressSync(){ try{ const pa=document.getElementById("petArt"); if(pa) pa.innerHTML=petSVG(petStage(), petMood(), 220);
+  const pn=document.querySelector(".pet-panels .acc-pick"); if(pn && G.acc && G.acc.own.length) pn.innerHTML=`<b>👕 Wearing</b> ${accButtons()}`;
+  if(document.querySelector(".den-box")) denRefresh(); }catch(e){} }
 const ACCS=[["🎩","Top hat"],["👑","Crown"],["🕶️","Sunglasses"],["🎀","Bow"],["🧣","Scarf"],["🎓","Graduation cap"],["🌸","Flower"],["⭐","Gold star"],
   ["🥽","Safety goggles"],["🥼","Lab coat"],["🧪","Test tube"],["🔬","Microscope"],["🧬","DNA helix"],["🧠","Brain badge"],["⚗️","Chemistry flask"],["🎧","Headphones"],["🧲","Magnet (for fMRI!)"],["📋","Clipboard of results"]];
 /* ---- Holidays: during each one, 10 answers unlock a pet accessory (kept for good) and a festive theme (only during the holiday).
