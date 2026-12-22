@@ -46,7 +46,7 @@ if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link")
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap"></noscript>
-<link rel="stylesheet" href="styles.css?v=764abad812">
+<link rel="stylesheet" href="styles.css?v=8dff36ea33">
 </head>
 <body>
 <a class="hub-link" href="https://arodker.github.io/history-revision/">← Revision hub</a>
@@ -88,6 +88,8 @@ if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link")
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="pet" id="tab-pet" aria-controls="p-trophies">🐀 Squeaks</button>
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="weak" id="tab-weak" class="tab-x" aria-controls="p-trophies">🎯 Weak spots</button>
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="badges" id="tab-badges" class="tab-x" aria-controls="p-trophies">🏅 Badges</button>
+    <button role="tab" aria-selected="false" data-tab="trophies" data-tp="bingo" id="tab-bingo" class="tab-x" aria-controls="p-trophies">🎱 Weekly bingo</button>
+    <button role="tab" aria-selected="false" data-tab="trophies" data-tp="cards" id="tab-cards" class="tab-x" aria-controls="p-trophies">🃏 Trading cards</button>
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="scrolls" id="tab-scrolls" class="tab-x" aria-controls="p-trophies">📜 Secret scrolls</button>
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="looks" id="tab-looks" class="tab-x" aria-controls="p-trophies">🎨 Themes</button>
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="save" id="tab-save" aria-controls="p-trophies">💾 Save</button>
@@ -477,7 +479,7 @@ function mark(id, s){ const prev=store.p[id];
     return; }
   const pp=(s==="k"&&prev!=="k")?topicPct(id):0;
   if(s==="k"){ if(prev!=="k") G.srs[id]={b:0,d:addDays(1)}; else if(isDue(id)){ const b=Math.min((G.srs[id].b||0)+1,SRS_INT.length-1); G.srs[id]={b,d:addDays(SRS_INT[b])}; G.st.reviews++; } } else delete G.srs[id];
-  if(s) store.p[id]=s; else delete store.p[id]; if(s==="k"&&prev!=="k") onKnown(id,pp); stageCheck(id); save(); renderMeter(); renderChips(); }
+  if(s) store.p[id]=s; else delete store.p[id]; if(s==="k"&&prev!=="k"){ onKnown(id,pp); try{ bingoTick("known"); bingoSoon(); tcCheck(id); }catch(e){} } stageCheck(id); save(); renderMeter(); renderChips(); }
 function stageCheck(id){ const si=stageInfo(); if(!si.on) return;
   const t=id&&BY_ID[id]&&BY_ID[id].t;
   if(t && si.locked.has(t) && !(G.lockSeen||{})[t+si.stage]){ G.lockSeen=G.lockSeen||{}; G.lockSeen[t+si.stage]=1;
@@ -1269,7 +1271,7 @@ function track(name, detail, secs){ if(!anOn()) return; AN.ev.push([String(name)
 function anSave(){ try{ localStorage.setItem(AN_KEY, JSON.stringify(AN)); }catch(e){} }
 // assessment objective of a card, roughly: scenario/application cards are AO2, strengths and weaknesses AO3, the rest AO1
 function anAO(d){ if(d.t==="Exam skills") return "Exam skills"; if((d.id>=7001 && d.id<7500) || d.sc) return "AO2"; const k=qKind(d.q); return k==="eval" ? "AO3" : k==="apply" ? "AO2" : "AO1"; }
-function anPlay(game){ try{ fxStudy(); G.gp=G.gp||{}; G.gp[game]=(G.gp[game]||0)+1; }catch(e){} if(!anOn()) return; AN.plays[game]=(AN.plays[game]||0)+1; track("game_start", game); }
+function anPlay(game){ try{ bingoTick("play:"+game); bingoSoon(); }catch(e){} try{ fxStudy(); G.gp=G.gp||{}; G.gp[game]=(G.gp[game]||0)+1; }catch(e){} if(!anOn()) return; AN.plays[game]=(AN.plays[game]||0)+1; track("game_start", game); }
 function anAnswer(mode, ok){ if(!anOn()) return; const m=AN.modes[mode||"other"]=AN.modes[mode||"other"]||[0,0]; m[ok?0:1]++; AN.n++; if(AN.n>=25) anFlush(false); else anSave(); }
 function anCard(id, ok){ if(!anOn() || !BY_ID[id] || (id>=5000 && id<6000)) return; const c=AN.cards[id]=AN.cards[id]||[0,0]; c[ok?0:1]++; anSave(); }
 // which wrong option was picked, as a class total per card: just the option's text, nothing about who picked it
@@ -1613,7 +1615,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified,
   if(REPEAT_NOW){ REPEAT_NOW=false; sfx(ok?"ok":"no"); if(el) floater("Done 3× today: no XP for this card", el, "meh");
     if(!G.repTold || G.repTold!==today()){ G.repTold=today(); toast("🔁","You've answered this card 3 times today","It won't earn XP or count towards your goal again until tomorrow. Try some different cards!",true); }
     save(); return 0; }
-  anAnswer(mode, ok); wheelLastAct=Date.now();
+  anAnswer(mode, ok); wheelLastAct=Date.now(); try{ bingoAns(ok, topic); }catch(e){}
   const t=today();
   G.st.cards++; if(ok){ G.st.right++; try{ trickCheck(); }catch(e){} }
   if(!ok && combo===7) G.flags.miller=1;
@@ -1666,6 +1668,8 @@ function onKnown(id, prevPct){
 
 /* ---- badges ---- */
 const BADGES = [
+  ["fullhouse","🎱","Full house","Finish a whole weekly revision bingo card",()=>(G.st.bingoFull||0)>0],
+  ["tc5","🃏","Card collector","Collect 5 psychologist trading cards",()=>{ try{ return TC.filter(c=>tcGot(c[0])).length>=5; }catch(e){ return false; } }],
   ["first","🌱","First steps","Answer your first question",()=>G.st.cards>=1],
   ["c100","📚","Century","Answer 100 questions",()=>G.st.cards>=100],
   ["c1000","🏛️","Thousand club","Answer 1,000 questions",()=>G.st.cards>=1000],
@@ -3701,7 +3705,7 @@ function denWire(){
   const wg=$("#denWishGo"); if(wg) wg.onclick=()=>{ const w=denInit().wish, it=w && DEN_ITEMS.find(x=>x.id===w.id); if(it) denOpen(denSlotFor(it)); };
   const sn=$("#denSnap"); if(sn) sn.onclick=denSnap;
   const tb=$("#denTricksB"), tr=$("#denTricks"); if(tb && tr){ tb.onclick=()=>{ tr.hidden=!tr.hidden; tb.setAttribute("aria-expanded", String(!tr.hidden)); }; tr.querySelectorAll("[data-dtrick]").forEach(b=>b.onclick=()=>denDoTrick(b.dataset.dtrick, true)); }
-  const pw=$("#petWard"); if(pw) pw.onclick=wardrobeOpen;
+  const pw=$("#petWard"); if(pw) pw.onclick=wardrobeOpen; const pd=$("#petDress"); if(pd) pd.onclick=wardrobeOpen;
   const go=$("#denGo"); if(go) go.onclick=()=>{ DEN_OPEN=!DEN_OPEN; const box=document.querySelector(".den-box");
     if(DEN_OPEN && !box){ document.querySelector(".pet-box").insertAdjacentHTML("afterend", denHTML()); denWire(); document.querySelector(".den-box").scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); setTimeout(()=>{ if(DEN_OPEN && Math.random()<.5) denGuestVisit(); }, 4000);
       if(xmasNow() && G.sleighSeen!==today()){ G.sleighSeen=today(); setTimeout(()=>{ if(DEN_OPEN) denSleigh(); }, 2500); } }
@@ -4486,7 +4490,7 @@ function petBoxHTML(){
   const p=petInit(), P=petOf(), st=petStage(), mood=petMood(), n=petAnswers(petKind()), S=petStagesFor(petKind()), next=S[st+1];
   const td=(G.hist||{})[today()]||0, treats=Math.min(3,Math.floor(td/10));
   const hu=HUNGER[hunger()], nAcc=G.acc?G.acc.own.length:0, known=tricksKnown(), nextT=TRICKS.find(t=>!t[5] && (G.st.right||0)<t[0]);
-  return `<div class="box pet-box"><div class="pet-stage"><button class="pet-art" id="petArt" type="button" aria-label="Tap ${esc(p.name)} to make ${P.pr[0]} dance">${petSVG(st,mood,220)}</button><span class="pet-tap">👆 Tap to make ${P.pr[0]} dance</span></div>
+  return `<div class="box pet-box"><div class="pet-stage"><button class="pet-art" id="petArt" type="button" aria-label="Tap ${esc(p.name)} to make ${P.pr[0]} dance">${petSVG(st,mood,220)}</button><span class="pet-tap">👆 Tap to make ${P.pr[0]} dance</span><button class="btn pet-dress" id="petDress" type="button">👕 Dress up ${esc(petShort())}</button></div>
     <div class="pet-info"><h3 style="margin:0">${P.icon} <span id="petName">${esc(p.name)}</span> ${p.kind==="rat"?"":'<button class="linkbtn" id="petRename" style="font-size:14px">Rename</button>'}</h3>
       <p class="muted" style="margin:2px 0 6px;font-size:14px">${esc(P.title)} · ${esc(petStageName(st))}${next?` · ${next[0]-n} answers to ${esc(petStageName(st+1).toLowerCase())}`:" · fully grown legend 🎓"}</p>
       ${next?`<div class="xpbar" style="margin-bottom:10px"><i style="width:${(n-S[st][0])/(next[0]-S[st][0])*100}%"></i></div>`:""}
@@ -4498,7 +4502,7 @@ function petBoxHTML(){
       </div>
       <div class="pet-btns"><button class="btn den-go" id="denGo">${DEN_OPEN?"🏠 Close the den":"🏠 Visit the den"}</button><button class="btn ghost" id="petWard">👕 Wardrobe</button></div></div>
     <div class="pet-panels">
-      <div class="pet-panel acc-pick"><b>👕 Wearing</b> ${nAcc?accButtons():`<span class="muted" style="font-size:13px">Nothing yet: buy outfits in the wardrobe, or win them from the daily 🎁 mystery box.</span>`}</div>
+      <div class="pet-panel acc-pick"><b>👕 Wearing</b> ${nAcc?accButtons():`<span class="muted" style="font-size:13px">Nothing yet: pick an outfit in the 👕 wardrobe, or win one from the daily 🎁 mystery box.</span>`}</div>
       <div class="pet-panel trick-row"><b>🎓 Tricks</b> ${known.map(t=>`<button class="trick-b" data-trick="${t[1]}">${t[3]} ${esc(t[2])}</button>`).join("")}<span class="muted trick-next">${nextT?`🔒 Next: ${esc(nextT[2])} at ${nextT[0]} right (${G.st.right||0} so far)`:"All tricks learned! 🏆"}</span>${PET_TRICK[petKind()] && !petTrickGot(petKind()) ? `<span class="muted trick-next">🔒 ${esc(petShort())}'s own trick: ${esc(PET_TRICK[petKind()][0])} after ${PET_TRICK_N} right together (${petTrickN(petKind())} so far)</span>`:""}</div>
     </div>
     ${petPickerHTML()}</div>`;
@@ -4657,6 +4661,137 @@ function wireSave(){
   $("#saveUp").onchange=e=>{ const f=e.target.files[0]; if(f) f.text().then(loadSave); };
 }
 
+/* ---- 🎱 Weekly revision bingo: a 3 × 3 card of small challenges, new every Monday. A line earns Squeaks Bucks; a full house earns a badge. ---- */
+const bgWeek = (d=today()) => { const x=new Date(d+"T12:00:00"); x.setDate(x.getDate()-((x.getDay()+6)%7)); return ymd(x); };
+const bgDays = () => { const w=bgWeek(), out=[]; for(let i=0;i<7;i++){ const d=plusDays(w,i); if(d>today()) break; out.push(d); } return out; };
+function bgState(){ const wk=bgWeek(); if(!G.bingo || G.bingo.wk!==wk) G.bingo={wk, n:{}, run:0, lines:[], full:false}; return G.bingo; }
+function bingoTick(k, by=1){ if(TEACHER) return; const B=bgState(); B.n[k]=(B.n[k]||0)+by; }
+function bingoAns(ok, topic){ if(TEACHER) return; const B=bgState(); bingoTick("ans"); if(topic) bingoTick("t:"+topic);
+  if(ok){ bingoTick("right"); B.run=(B.run||0)+1; B.n.best=Math.max(B.n.best||0, B.run); } else B.run=0; bingoSoon(); }
+const bgPlays = re => Object.entries(bgState().n).filter(([k])=>k.startsWith("play:") && re.test(k.slice(5))).reduce((s,[,v])=>s+v,0);
+const BG_POOL = [
+  {k:"daily", ic:"📅", t:"Finish the Daily 10 on 2 days", f:()=>[bgDays().filter(d=>G.daily&&G.daily[d]&&G.daily[d].done).length, 2]},
+  {k:"goal", ic:"🎯", t:"Hit your daily goal on 3 days", f:()=>[bgDays().filter(d=>((G.hist||{})[d]||0)>=G.goal).length, 3]},
+  {k:"blitz", ic:"⚡", t:"Play a Blitz round", f:()=>[bgPlays(/^arcade:blitz$/), 1]},
+  {k:"boss", ic:"🐉", t:"Fight a boss", f:()=>[bgPlays(/^arcade:boss$/), 1]},
+  {k:"essay", ic:"✍️", t:"Plan or write a 9-mark answer", f:()=>[bgPlays(/^(9-mark|plan|arcade:tdee)$/), 1]},
+  {k:"run", ic:"🔥", t:"Get 10 right in a row", f:()=>[Math.min(10,bgState().n.best||0), 10]},
+  {k:"right", ic:"✅", t:"Get 60 answers right", f:()=>[bgState().n.right||0, 60]},
+  {k:"known", ic:"🧠", t:"Move 15 cards to Known", f:()=>[bgState().n.known||0, 15]},
+  {k:"sq", ic:"🐀", t:"Play a Squeaks Arcade game", f:()=>[Object.keys(bgState().n).some(k=>/^play:arcade:/.test(k) && (MODES[k.slice(12)]||{}).sq)?1:0, 1]},
+  {k:"news", ic:"🗞️", t:"Read Psych in the News", f:()=>[bgPlays(/^news$/), 1]},
+  {k:"diag", ic:"🧩", t:"Label a diagram or do a jigsaw", f:()=>[bgPlays(/^(diagram|jigsaw)$/), 1]},
+  {k:"terms", ic:"🔤", t:"Play Key Terms", f:()=>[bgPlays(/^arcade:terms$/), 1]},
+  {k:"study", ic:"🕵️", t:"Play Which Study? or Study Showdown", f:()=>[bgPlays(/^(which-study|showdown|arcade:which|arcade:showdown)$/), 1]},
+  {k:"feed", ic:"🧀", t:"Feed your pet in the den", f:()=>[G.feed&&G.feed.last&&G.feed.last>=bgWeek()?1:0, 1]},
+  {k:"trial", ic:"⚖️", t:"Put a study on trial", f:()=>[bgPlays(/^trial$/), 1]},
+];
+function bgCard(){ const B=bgState(), rng=rngFrom("bingo-"+B.wk), tps=shuffleR(TOPICS.map(t=>t.key).filter(t=>taught(t) && t!=="Exam skills"), rng).slice(0,3);
+  const topicSq=tps.map(t=>({k:"t:"+t, ic:BG_TIC[t]||"📚", t:`Answer 10 ${TMAP[t].name} questions`, f:()=>[bgState().n["t:"+t]||0, 10]}));
+  const rest=shuffleR(BG_POOL, rng).slice(0, 8-topicSq.length), sq=shuffleR(topicSq.concat(rest), rng);
+  sq.splice(4, 0, {k:"free", ic:"🐀", t:"Free square from Squeaks", f:()=>[1,1]}); return sq; }
+const BG_TIC={Memory:"🧠",Perception:"👁️",Development:"🧒","Language, thought & communication":"🗣️","Social influence":"👥","Brain & neuropsychology":"⚡","Psychological problems":"💙",RM:"📊"};
+const BG_LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let bgT=0; const bingoSoon = () => { clearTimeout(bgT); bgT=setTimeout(()=>{ try{ bingoCheck(true); }catch(e){} }, 900); };
+function bingoCheck(announce){ if(TEACHER) return; const B=bgState(), card=bgCard(), done=card.map(s=>{ const [h,n]=s.f(); return h>=n; });
+  let newLines=0; BG_LINES.forEach((L,i)=>{ if(L.every(j=>done[j]) && !B.lines.includes(i)){ B.lines.push(i); newLines++; } });
+  if(newLines){ addCoins(15*newLines); if(announce) toast("🎱","Bingo! A line!",`+${15*newLines} Squeaks Bucks. Fill the whole card for a full house.`,true); sfx("badge"); }
+  if(!B.full && done.every(Boolean)){ B.full=true; G.st.bingoFull=(G.st.bingoFull||0)+1; addCoins(100); addXP(150,false); if(announce) toast("🎱","FULL HOUSE!","You finished this week's bingo card: +100 Squeaks Bucks and 150 XP.",true); sfx("lvl"); checkBadges(); }
+  if(newLines || B.full) save(); return done; }
+function bingoHTML(){ const B=bgState(), card=bgCard(), done=bingoCheck(false), left=7-bgDays().length;
+  return `<div class="box bg-box"><h2 style="margin:0 0 4px">🎱 Revision bingo</h2><p class="muted" style="margin:0 0 10px">A new card every Monday. Every line earns 15 Squeaks Bucks; the whole card earns 100 and the Full House badge. ${left?`${left} day${left===1?"":"s"} left this week.`:"Last day of the week!"}</p>
+    <div class="bg-grid">${card.map((s,i)=>{ const [h,n]=s.f(), ok=h>=n; return `<div class="bg-sq ${ok?"done":""} ${s.k==="free"?"free":""} ${BG_LINES.some((L,li)=>B.lines.includes(li)&&L.includes(i))?"line":""}"><span class="bg-ic">${s.ic}</span><span class="bg-t">${esc(s.t)}</span>${s.k==="free"?"":`<span class="bg-p">${ok?"✓ Done":`${Math.min(h,n)}/${n}`}</span>`}${ok?'<i class="bg-dab" aria-hidden="true"></i>':""}</div>`; }).join("")}</div>
+    <p class="bg-sum">${B.full?"🏆 Full house this week!":`${B.lines.length} line${B.lines.length===1?"":"s"} so far · ${done.filter(Boolean).length}/9 squares`}${G.st.bingoFull?` · ${G.st.bingoFull} full house${G.st.bingoFull===1?"":"s"} ever`:""}</p></div>`; }
+
+/* ---- 🃏 Psychologist trading cards: know every card about a researcher to collect theirs ---- */
+const TC=[ // [key, name, pattern, topic, year or "", emoji, special move]
+ ["bartlett","Bartlett",/Bartlett/,"Memory",1932,"👻","War of the Ghosts: memories get reshaped by what we expect."],
+ ["godden","Godden & Baddeley",/Godden|Baddeley/,"Memory",1975,"🌊","Context Diver: learn it where you'll need to remember it."],
+ ["loftus","Loftus & Pickrell",/Loftus/,"Memory",1995,"🛍️","Lost in the Mall: plants a memory that never happened."],
+ ["bahrick","Bahrick",/Bahrick/,"Memory",1975,"🏫","Yearbook Recall: faces from school, decades later."],
+ ["murdock","Murdock",/Murdock/,"Memory","","📝","Serial Position Curve: first and last words stick best."],
+ ["bruner","Bruner & Minturn",/Bruner/,"Perception",1955,"🔤","B or 13?: expectation decides what you see."],
+ ["mcginnies","McGinnies",/McGinnies/,"Perception",1949,"🙈","Taboo Shield: emotional words take longer to spot."],
+ ["gilchrist","Gilchrist & Nesberg",/Gilchrist/,"Perception",1952,"🍔","Hunger Glow: food pictures look brighter when you're hungry."],
+ ["gibsonwalk","Gibson & Walk",/Gibson and Walk/,"Perception",1960,"👶","Visual Cliff: babies won't crawl over the drop."],
+ ["gibson","Gibson",/Gibson(?! and Walk)/,"Perception","","🌄","Direct Hit: perception straight from the senses."],
+ ["gregory","Gregory",/Gregory/,"Perception","","👁️","Best Guess: the brain fills the gaps."],
+ ["hudson","Hudson",/Hudson/,"Perception","","🐘","Culture Clash: depth cues aren't seen the same everywhere."],
+ ["piaget","Piaget",/Piaget/,"Development","","🧒","Four Stages: thinking grows step by step."],
+ ["hughes","Hughes",/Hughes/,"Development",1975,"👮","Policeman Hide: young children can see another view."],
+ ["mcgarrigle","McGarrigle & Donaldson",/McGarrigle/,"Development",1974,"🧸","Naughty Teddy: conservation comes sooner than Piaget said."],
+ ["dweck","Dweck",/Dweck/,"Development","","🌱","Growth Mindset: ability can grow with effort."],
+ ["willingham","Willingham",/Willingham/,"Development","","📚","Myth Buster: learning styles don't boost learning."],
+ ["milgram","Milgram",/Milgram/,"Social influence",1963,"⚡","450 Volts: ordinary people obey authority."],
+ ["asch","Asch",/Asch/,"Social influence","","📏","Line Judge: we conform even when the group is wrong."],
+ ["piliavin","Piliavin",/Piliavin/,"Social influence",1969,"🚇","Subway Rescue: the cane victim gets help."],
+ ["latane","Latané",/Latané/,"Social influence",1979,"📣","Social Loafing: bigger groups, less effort each."],
+ ["adorno","Adorno",/Adorno/,"Social influence","","📋","F-scale: personality and obedience."],
+ ["zimbardo","Zimbardo",/Zimbardo/,"Social influence","","🎭","Hood Up: anonymity and deindividuation."],
+ ["sapir","Sapir & Whorf",/Sapir|Whorf/,"Language, thought & communication","","🗣️","Word Lens: language shapes thought."],
+ ["vonfrisch","von Frisch",/von Frisch/,"Language, thought & communication","","🐝","Waggle Dance: bees share where the food is."],
+ ["yuki","Yuki",/Yuki/,"Language, thought & communication",2007,"🙂","Emoticon Eyes: culture changes how faces are read."],
+ ["darwin","Darwin",/Darwin/,"Language, thought & communication","","🐒","Evolved Expressions: emotions are inborn."],
+ ["penfield","Penfield",/Penfield/,"Brain & neuropsychology",1963,"🧠","Memory Spark: the temporal lobe replays the past."],
+ ["tulving","Tulving",/Tulving/,"Brain & neuropsychology",1989,"🔬","Gold Scan: episodic at the front, semantic at the back."],
+ ["hebb","Hebb",/Hebb/,"Brain & neuropsychology","","🔗","Fire Together, Wire Together: practice builds cell assemblies."],
+ ["jameslange","James & Lange",/James-Lange/,"Brain & neuropsychology","","💓","Body First: arousal, then emotion."],
+ ["wiles","Wiles et al.",/Wiles/,"Psychological problems",2013,"💊","CBT Boost: therapy plus tablets helps more."],
+ ["kaij","Kaij",/Kaij/,"Psychological problems",1960,"👯","Twin Check: genes play a part in addiction."],
+ ["beck","Beck",/Beck/,"Psychological problems","","🧩","Cognitive Triad: negative views of self, world and future."],
+];
+let TC_IDS=null;
+const tcIds = () => TC_IDS || (TC_IDS=Object.fromEntries(TC.map(c=>[c[0], DATA.filter(d=>d.id<5000 && c[2].test(d.q+" "+d.a)).map(d=>d.id)])));
+const tcProg = k => { const ids=tcIds()[k]; return [ids.filter(id=>store.p[id]==="k").length, ids.length]; };
+const tcGot = k => { const [h,n]=tcProg(k); return n>0 && h>=n; };
+const tcRare = n => n>=20 ? ["legend","★★★ Legendary"] : n>=10 ? ["rare","★★ Rare"] : ["common","★ Common"];
+function tcCheck(id){ if(TEACHER) return; const d=BY_ID[id]; if(!d) return; G.tc=G.tc||{};
+  TC.forEach(c=>{ if(!G.tc[c[0]] && c[2].test(d.q+" "+d.a) && tcGot(c[0])){ G.tc[c[0]]=today(); save(); setTimeout(()=>{ toast(c[5],`New trading card: ${c[1]}!`,`You know every card about ${c[1]}. Find it in More → Trading cards.`,true); sfx("badge"); }, 600); } }); }
+function tcPortrait(c){ const col=(TMAP[c[3]]||{c:"#666"}).c; return `<svg viewBox="0 0 100 80" class="tc-face" aria-hidden="true"><rect width="100" height="80" fill="${col}"/><circle cx="50" cy="80" r="44" fill="rgba(255,255,255,.18)"/><circle cx="50" cy="30" r="15" fill="rgba(255,255,255,.9)"/><path d="M22 80 Q24 52 50 50 Q76 52 78 80 Z" fill="rgba(255,255,255,.9)"/><text x="82" y="22" font-size="18" text-anchor="middle">${c[5]}</text></svg>`; }
+function tcHTML(){ G.tc=G.tc||{}; const got=TC.filter(c=>tcGot(c[0])).length;
+  return `<div class="box"><h2 style="margin:0 0 4px">🃏 Psychologist trading cards</h2><p class="muted" style="margin:0 0 10px">Know every flashcard about a researcher to collect their card. ${got}/${TC.length} collected.</p>
+    <div class="tc-grid">${TC.filter(c=>taught(c[3])||tcGot(c[0])).map(c=>{ const [h,n]=tcProg(c[0]), on=n>0&&h>=n, [rk,rl]=tcRare(n), col=(TMAP[c[3]]||{c:"#666"}).c;
+      return on ? `<div class="tc-card tc-${rk}" style="--c:${col}"><div class="tc-top"><b>${esc(c[1])}</b><span>${c[4]||""}</span></div>${tcPortrait(c)}<div class="tc-body"><span class="tc-tp">${esc(shortName(c[3]))}</span><p>${esc(c[6])}</p><span class="tc-rk">${rl}</span></div></div>`
+        : `<div class="tc-card tc-locked" style="--c:${col}"><div class="tc-top"><b>${esc(c[1])}</b></div><div class="tc-q">?</div><div class="tc-body"><span class="tc-tp">${esc(shortName(c[3]))}</span><p>Know all ${n} cards about ${esc(c[1])}.</p><div class="xpbar"><i style="width:${n?h/n*100:0}%"></i></div><span class="tc-rk">${h}/${n} · ${rl}</span></div></div>`; }).join("")}</div></div>`; }
+
+/* ---- ✉️ Mr W's countdown: one line a day in the last 30 days before Paper 1 (Year 11) ---- */
+const MRW_NOTES=[
+ "It's today. Read every question twice, plan your 9-markers, and show them what you know. I'm proud of you already.",
+ "Tomorrow's the day. No cramming tonight: pack your pens, eat something proper and get to bed. You're ready.",
+ "Two days. Flick through the key terms you keep forgetting, then stop. Rest is revision now.",
+ "Three days to go. Do one past-paper section and mark it honestly. Then go outside.",
+ "Four days. Pick your weakest topic and give it twenty minutes. Just twenty.",
+ "Five days. Say a study out loud: aim, method, results, conclusion. If you can say it, you can write it.",
+ "Six days. Check your calculations questions: show your working, every time.",
+ "One week to go. Whatever you've done so far counts. Keep going, little and often.",
+ "Eight days. Plan two 9-mark answers today. Plans only. Bullet points are fine.",
+ "Nine days. Test yourself instead of rereading. If it feels hard, it's working.",
+ "Ten days. Remember TDEE: term, define, evidence, explain. That's your evaluation sorted.",
+ "Eleven days. Mix your topics today. Memory, then RM, then Perception. Your brain likes the challenge.",
+ "Twelve days. Sleep is when your brain files what you learned. Don't skip it.",
+ "Thirteen days. Go back to a card you got wrong last week. I bet you know it now.",
+ "Two weeks. Make a list of the studies on Paper 1 and tick off the ones you can describe.",
+ "Fifteen days. Have a go at a 'Design a study' question. IV, DV, design, sample, procedure.",
+ "Sixteen days. Drink some water. Seriously. Then do the Daily 10.",
+ "Seventeen days. A strong answer uses the scenario. Underline the people and the details.",
+ "Eighteen days. Ask someone at home to quiz you. Teaching it is the best way to learn it.",
+ "Nineteen days. Look at the marks: 2 marks means two clear points, not a paragraph.",
+ "Twenty days. You don't have to be perfect. You have to be a bit better than yesterday.",
+ "Twenty-one days. Three weeks! Pick one topic per day and do a round of Blitz on it.",
+ "Twenty-two days. Command words matter. 'Describe' and 'Evaluate' are different jobs.",
+ "Twenty-three days. Write out the memory models from memory. Then check them.",
+ "Twenty-four days. Take a proper break today too. A tired brain doesn't learn much.",
+ "Twenty-five days. Practise reading graphs and tables. Quote the actual numbers.",
+ "Twenty-six days. If you're worried, that's normal. Turn it into one small task and do it.",
+ "Twenty-seven days. Ethics: consent, deception, protection, withdrawal, debrief, confidentiality. Say them now.",
+ "Twenty-eight days. Four weeks. Make a revision timetable you can actually stick to.",
+ "Twenty-nine days. Start with what you know: easy wins build confidence.",
+ "Thirty days until Paper 1. A month is plenty if you use it. Let's do this together.",
+];
+function mrwNote(){ if(TEACHER || (YR!=="y11" && !DEMO)) return ""; const p1=EXAMS.find(e=>e.year==="y11" && !e.mock && /Paper 1/.test(e.name)); if(!p1) return "";
+  const n=dayNum(p1.d)-dayNum(today()); if(n<0 || n>30) return "";
+  return `<div class="mrw-note"><span class="mrw-tag">✉️ From Mr W · ${n===0?"exam day":n===1?"1 day to go":n+" days to go"}</span><p>${esc(MRW_NOTES[n])}</p><span class="mrw-sig">– Mr W</span></div>`; }
+
 /* ---- trophies ---- */
 const pgOpen=k=>(G.pgo||{})[k]?"open":"";
 function pgWire(){ document.querySelectorAll("[data-pgo]").forEach(d=>d.ontoggle=()=>{ G.pgo=G.pgo||{}; G.pgo[d.dataset.pgo]=d.open?1:0; save(); }); }
@@ -4672,8 +4807,9 @@ function renderTrophies(){
     cells+=`<i class="${l} ${k===t?"today":""}" ${future?'style="visibility:hidden"':""} title="${k}: ${v} answered"></i>`;
   }
   let tp=G.tpage||"progress";
-  if(!["progress","pet","weak","badges","scrolls","looks","save"].includes(tp)) tp=G.tpage="progress";
+  if(!["progress","pet","weak","badges","scrolls","looks","save","bingo","cards"].includes(tp)) tp=G.tpage="progress";
   const pages={
+    bingo: bingoHTML(), cards: tcHTML(),
     progress:`<div class="profile"><div class="bigring"><svg viewBox="0 0 110 110"><circle class="ring-bg" cx="55" cy="55" r="48" style="stroke-width:9"/><circle class="ring-fg" cx="55" cy="55" r="48" style="stroke-width:9" ${ring(48,frac)}/></svg><b>${n}</b></div>
       <div><h2>${esc(rankFor(n))}</h2><p>Level ${n} · ${G.xp.toLocaleString()} XP total · ${n>=MAX_LVL?"max level reached 👑":`${e-G.xp} XP to level ${n+1}`}</p>
       <p>${(()=>{const nx=RANKS.find(r=>r[0]>n); return nx?`Next rank: <b>${esc(nx[1])}</b> at level ${nx[0]}`:"You've reached the top rank. Legend."})()}</p></div></div>
@@ -5860,6 +5996,7 @@ function renderPlan(){
     if(next.mock) count+=`<button class="btn ghost plan-btn" id="planMock">Revise mock topics</button>`;
     if(next.topic && TMAP[next.topic]) count+=`<button class="btn ghost plan-btn" id="planTest" data-t="${esc(next.topic)}">Revise ${esc(TMAP[next.topic].name)}</button>`;
     if(days>0 && TEACHER) count+=`<span class="plan-nudge">💡 ${esc(examNudge(days))}</span>`;
+    count+=mrwNote();
   }
   const dueAll=DATA.filter(d=>isDue(d.id)).length, dd=G.daily[t], weakN=(G.tday&&G.tday.d===t&&G.tday.c[weak])||0;
   const tasks=[
