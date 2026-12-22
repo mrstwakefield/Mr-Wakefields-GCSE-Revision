@@ -1,7 +1,7 @@
 /* Extras for Mr Wakefield's Fount: arcade games, Rare Find, the escape room, 9-mark practice and essay plans,
    exam skills, mock papers and parent mode. Loaded by index.html straight after the home page appears.
    It shares the page's globals (G, DATA, TOPICS, helpers), so it must load after index.html's main script. */
-DATA.forEach(d=>{ const w=(window.FOUNT_WHY||{})[d.id]; if(w && !d.why){ d.why=w; d.whyAuto=1; } });   // explanations for every card (content.js)
+DATA.forEach(d=>{ const w=(window.FOUNT_WHY||{})[d.id]; if(w && !d.why && !d.noWhy){ d.why=w; d.whyAuto=1; } });   // explanations for every card (content.js)
 /* ---- arcade (the modes list, game of the day, arc state and bosses are in index.html) ---- */
 function bestLabel(k){
   const st=G.st, dd=G.daily[today()];

@@ -8,6 +8,7 @@ self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener("fetch", e => {
   const r = e.request; if (r.method !== "GET") return;
   const url = new URL(r.url);
+  if (url.searchParams.has("fresh")) return;   // the card editor always wants the live copy, never a saved one
   if (r.mode === "navigate") {
     e.respondWith(fetch(r).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); } return res; })
       .catch(() => caches.match("./index.html").then(m => m || caches.match("./"))));

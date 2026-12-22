@@ -2419,7 +2419,7 @@ body.fx-tickpad{padding-bottom:32px}
 :root[data-skin="y10sensorimotor"] h1::before{content:"🧸 "}
 :root[data-skin="y10class"]{--paper:#0D2B2E;--card:#133A3E;--ink:#E8F4F2;--muted:#A5C7C2;--line:#225257;--soft:#184549;--good:#5FD3C2;--good-bg:#12433F;--warn:#FFA27A;--warn-bg:#46291E;color-scheme:dark}
 :root[data-skin="y10class"] h1::before{content:"🎓 "}
-:root[data-skin="y10class"] .h1t::after{content:" · 2028";color:#5FD3C2}
+:root[data-skin="y10class"] .h1t::after{content:var(--class-of," · class");color:#5FD3C2}
 :root[data-skin="y10class"] .btn.good{color:#0D2B2E}
 /* Year 11 themes */
 :root[data-skin="y11ltm"]{--paper:#15142E;--card:#1E1C40;--ink:#ECEBFF;--muted:#ABA8D6;--line:#33305E;--soft:#26244D;--good:#6EDCB0;--good-bg:#173A33;--warn:#FFA27A;--warn-bg:#40261E;color-scheme:dark}
@@ -2432,7 +2432,7 @@ body.fx-tickpad{padding-bottom:32px}
 :root[data-skin="y11class"]{--paper:#0F1A33;--card:#16244A;--ink:#F3EEDC;--muted:#BDB6A0;--line:#28396A;--soft:#1C2C58;--good:#E2B53E;--good-bg:#3A3014;--warn:#FF9B7A;--warn-bg:#3E2418;color-scheme:dark}
 :root[data-skin="y11class"] .h1t{background:linear-gradient(180deg,#FFF1C2,#E2B53E 55%,#B08A2A);-webkit-background-clip:text;background-clip:text;color:transparent}
 :root[data-skin="y11class"] h1::before{content:"🎓 "}
-:root[data-skin="y11class"] .h1t::after{content:" · 2027"}
+:root[data-skin="y11class"] .h1t::after{content:var(--class-of," · class")}
 :root[data-skin="y11class"] .btn.good{color:#0F1A33}
 :root[data-skin="gold"]{--paper:#16140F;--card:#211E16;--ink:#F6F0DE;--muted:#C2B796;--line:#3A3424;--soft:#2A261C;--good:#E2B53E;--good-bg:#3A3014;--warn:#FF9B7A;--warn-bg:#3E2418;color-scheme:dark}
 :root[data-skin="gold"] .h1t{background:linear-gradient(180deg,#FFF1C2,#E2B53E 55%,#A9801F);-webkit-background-clip:text;background-clip:text;color:transparent}

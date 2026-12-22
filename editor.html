@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Card editor</title>
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@700;800&display=swap">
+<style>
+/* The card editor: change, add or remove flashcards without touching any code.
+   It never changes the live site by itself. It builds two files (content.js and index.html) to upload to GitHub. */
+:root{--paper:#EEF1F7;--card:#FFFFFF;--ink:#18203A;--muted:#566082;--line:#D3D9E6;--soft:#E3E8F2;--accent:#5B3FC4;--good:#187651;--good-bg:#DDF3E8;--warn:#A24B18;--warn-bg:#FBE7D9;--bad:#B3261E;
+ --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#121829;--card:#1B233B;--ink:#E9EDF7;--muted:#A3ADC8;--line:#2B3557;--soft:#232C49;--accent:#B39BFF;--good:#4CC896;--good-bg:#173A2C;--warn:#F39A63;--warn-bg:#3E2616;--bad:#FF8A80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--body)}
+.page{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,5vw,36px);line-height:1.1;margin:0 0 4px}
+h2{font-family:var(--display);font-size:20px;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 16px}
+a{color:inherit}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.btn{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:12px;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.good{background:var(--good);border-color:var(--good);color:#fff}
+.btn.bad{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.row:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:64px}
+label{display:block;font-weight:700;margin:12px 0 4px}
+label small{font-weight:400;color:var(--muted)}
+.muted{color:var(--muted)}
+.lock{max-width:420px;margin:12vh auto 0}
+.lock form{display:flex;gap:8px;margin-top:10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar input{flex:1 1 240px}.bar select{flex:0 1 230px;width:auto}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+@media (max-width:820px){.layout{grid-template-columns:1fr}}
+.list{max-height:70vh;overflow:auto;padding:4px}
+.row{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 8px;cursor:pointer;border-radius:8px}
+.row:hover{background:var(--soft)}.row.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--accent)}
+.row b{display:block;font-weight:700}.row > span{display:block;color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-right:6px;background:var(--soft);color:var(--muted)}
+.tag.ed{background:var(--warn-bg);color:var(--warn)}.tag.new{background:var(--good-bg);color:var(--good)}.tag.del{background:var(--warn-bg);color:var(--bad)}
+.wrongs{display:grid;gap:6px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.msg{margin-top:10px;font-weight:700}.msg.err{color:var(--bad)}.msg.ok{color:var(--good)}
+.warns{margin:10px 0 0;padding-left:1.2em;color:var(--warn)}
+.changes{position:sticky;top:0;z-index:5;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.changes b{font-size:18px}
+.diff{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0}
+.diff del{color:var(--bad)}.diff ins{color:var(--good);text-decoration:none}
+ol.steps li{margin:6px 0}
+code{background:var(--soft);padding:1px 5px;border-radius:6px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>✏️ Card editor</h1>
+  <p class="sub">Change, add or remove flashcards without touching any code. Nothing changes on the live site until you upload the files this page makes. <a href="./">← Back to the revision site</a></p>
+
+  <section class="box lock" id="lock">
+    <h2>🔒 Teacher passcode</h2>
+    <p class="muted">The same passcode as the teacher page.</p>
+    <form id="lockForm"><input type="password" id="pass" autocomplete="current-password" aria-label="Teacher passcode"><button class="btn">Open</button></form>
+    <p class="msg err" id="lockMsg" role="alert"></p>
+  </section>
+
+  <div id="app" class="hide">
+    <div class="box changes" id="changes" aria-live="polite"></div>
+    <div class="bar">
+      <input type="search" id="q" placeholder="Search questions and answers, or type a card number" aria-label="Search cards">
+      <select id="topic" aria-label="Topic"></select>
+      <select id="show" aria-label="Show"><option value="all">All cards</option><option value="ch">Only cards I've changed</option></select>
+      <button class="btn good" id="add">+ New card</button>
+    </div>
+    <div class="layout">
+      <section class="box"><p class="muted" id="count" style="margin:0 0 6px"></p><div class="list" id="list" role="list"></div></section>
+      <section class="box" id="edit"><p class="muted">Pick a card on the left to change it, or add a new one.</p></section>
+    </div>
+    <section class="box hide" id="publish" style="margin-top:14px"></section>
+  </div>
+</div>
+
+<script>
+/* Always load the newest card files (never an old copy saved for offline use): edits must build on what's live now. */
+const FRESH = "?fresh=" + Date.now();
+const loadScript = src => new Promise(ok => { const s=document.createElement("script"); s.src=src+FRESH; s.onload=ok; s.onerror=ok; document.head.appendChild(s); });
+const READY = loadScript("content.js").then(()=>loadScript("card-data.js")).then(()=>loadScript("content-extra.js"));
+</script>
+<script>
+const TEACHER_HASH = "2a7f7b3fcd3ec6c760f93a9e8beaf0a75bf5c8688d717480e86063916aeb288b";   // same as index.html
+const TOPICS = ["Memory","Perception","Development","RM","Social influence","Language, thought & communication","Brain & neuropsychology","Psychological problems"];
+const TOPIC_NAME = {RM:"Research methods"};
+const DRAFT_KEY = "fount-editor-draft";
+const MAX_ID = 4999;   // card numbers 5000 and up are used for other things
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tName = t => TOPIC_NAME[t] || t;
+
+/* ---- the cards as they are on the site now (filled in once the card files have loaded) ---- */
+let ORIG=[], OWRONG={}, OWHY_EDIT={}, ORETIRED=[], HAND_WHY={}, AUTO_WHY={}, REWRITE={}, FIX={};
+const origWrong = id => OWRONG[id] || REWRITE[id] || FIX[id] || null;   // the wrong options the site shows (null = picked automatically)
+const origWhy = id => OWHY_EDIT[id]!=null ? OWHY_EDIT[id].trim() : (HAND_WHY[id] || AUTO_WHY[id] || "");
+const orig = {};
+function loadCards(){
+  ORIG = window.FOUNT_CARDS || []; OWRONG = window.FOUNT_WRONG || {}; OWHY_EDIT = window.FOUNT_WHY_EDIT || {}; ORETIRED = window.FOUNT_RETIRED || [];
+  HAND_WHY = typeof WHY!=="undefined" ? WHY : {}; AUTO_WHY = window.FOUNT_WHY || {};
+  REWRITE = typeof MC_REWRITE!=="undefined" ? MC_REWRITE : {}; FIX = typeof MC_FIX!=="undefined" ? MC_FIX : {};
+  ORIG.forEach(c => orig[c.id] = {id:c.id, q:c.q, a:c.a, t:c.t, wrong:origWrong(c.id), why:origWhy(c.id)}); }
+
+/* ---- your changes, kept in this browser until you upload them ---- */
+let D = (()=>{ try{ const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null"); if(d && d.ed) return d; }catch(e){} return {ed:{}, del:[]}; })();
+const saveDraft = () => { try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(D)); }catch(e){} };
+const cur = id => D.ed[id] || orig[id];
+const isNew = id => !orig[id];
+const changedIds = () => [...new Set([...Object.keys(D.ed).map(Number), ...D.del])];
+const nextId = () => Math.max(0, ...ORIG.map(c=>c.id), ...ORETIRED, ...Object.keys(D.ed).map(Number)) + 1;
+let sel = null;
+
+/* ---- passcode ---- */
+async function sha256hex(s){ const b=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+function unlock(){ $("#lock").classList.add("hide"); $("#app").classList.remove("hide"); READY.then(()=>{ loadCards(); start(); }); }
+let teacher=false; try{ teacher = sessionStorage.getItem("fount-teacher")==="1"; }catch(e){}
+if(teacher) unlock(); else $("#pass").focus();
+$("#lockForm").onsubmit = async e => { e.preventDefault();
+  let ok=false; try{ ok = await sha256hex($("#pass").value)===TEACHER_HASH; }catch(err){ $("#lockMsg").textContent="This browser can't check the passcode here. Open the editor from the live site."; return; }
+  if(!ok){ $("#lockMsg").textContent="That's not the passcode."; return; }
+  try{ sessionStorage.setItem("fount-teacher","1"); }catch(_){} unlock(); };
+
+/* ---- list ---- */
+function start(){
+  if(!ORIG.length){ $("#edit").innerHTML='<p class="msg err">The cards (content.js) didn\'t load. Open this page from the revision site\'s address.</p>'; return; }
+  $("#topic").innerHTML = '<option value="">Every topic</option>' + TOPICS.map(t=>`<option value="${esc(t)}">${esc(tName(t))}</option>`).join("");
+  ["#q","#topic","#show"].forEach(s => $(s).addEventListener("input", renderList));
+  $("#add").onclick = () => { const id=nextId(); if(id>MAX_ID){ alert("There's no room for more cards."); return; }
+    D.ed[id]={id, q:"", a:"", t:$("#topic").value||"Memory", wrong:null, why:""}; sel=id; renderEdit(true); renderList(); };
+  renderList(); renderChanges();
+}
+function allIds(){ const ids=ORIG.map(c=>c.id); Object.keys(D.ed).map(Number).forEach(id=>{ if(!orig[id]) ids.push(id); }); return ids; }
+function renderList(){
+  const q=$("#q").value.trim().toLowerCase(), t=$("#topic").value, only=$("#show").value==="ch", ch=new Set(changedIds());
+  const ids=allIds().filter(id=>{ const c=cur(id); if(t && c.t!==t) return false; if(only && !ch.has(id)) return false;
+    if(!q) return true; if(/^#?\d+$/.test(q)) return String(id)===q.replace("#",""); return (c.q+" "+c.a).toLowerCase().includes(q); });
+  $("#count").textContent = `${ids.length.toLocaleString()} card${ids.length===1?"":"s"}`;
+  $("#list").innerHTML = ids.slice(0,400).map(id=>{ const c=cur(id), tag=D.del.includes(id)?'<span class="tag del">Removed</span>':isNew(id)?'<span class="tag new">New</span>':D.ed[id]?'<span class="tag ed">Changed</span>':"";
+    return `<button class="row ${sel===id?"on":""}" role="listitem" data-id="${id}"><b>${tag}${esc(c.q||"(new card)")}</b><span>#${id} · ${esc(tName(c.t))} · ${esc(c.a)}</span></button>`; }).join("")
+    + (ids.length>400?`<p class="muted" style="padding:8px">Showing the first 400. Search to find others.</p>`:"");
+  $("#list").querySelectorAll("[data-id]").forEach(b => b.onclick = () => { sel=+b.dataset.id; renderEdit(); renderList(); });
+}
+
+/* ---- editing one card ---- */
+function renderEdit(focus){
+  const id=sel, c=cur(id), removed=D.del.includes(id), w=c.wrong||["","",""];
+  $("#edit").innerHTML = `<h2>${isNew(id)?"New card":"Card"} #${id}</h2>
+    ${removed?`<p class="msg err">This card will be removed when you upload. <button class="btn ghost" id="undel">Keep it</button></p>`:""}
+    <label for="eT">Topic</label><select id="eT">${TOPICS.map(t=>`<option value="${esc(t)}" ${t===c.t?"selected":""}>${esc(tName(t))}</option>`).join("")}</select>
+    <label for="eQ">Question</label><textarea id="eQ" rows="2">${esc(c.q)}</textarea>
+    <label for="eA">Answer</label><textarea id="eA" rows="3">${esc(c.a)}</textarea>
+    <label>Wrong options for multiple choice <small>(all three, or leave all three empty and the site picks them)</small></label>
+    <div class="wrongs">${[0,1,2].map(i=>`<input id="eW${i}" value="${esc(w[i]||"")}" aria-label="Wrong option ${i+1}">`).join("")}</div>
+    <label for="eY">Explanation <small>(shown after answering: why the answer is right. Optional)</small></label><textarea id="eY" rows="2">${esc(c.why)}</textarea>
+    <ul class="warns" id="eWarn"></ul>
+    <div class="acts"><button class="btn" id="eSave">Save change</button>
+      ${D.ed[id] && !isNew(id)?`<button class="btn ghost" id="eUndo">Undo my changes</button>`:""}
+      ${!removed?`<button class="btn bad" id="eDel">${isNew(id)?"Discard new card":"Remove card"}</button>`:""}</div>
+    <p class="msg" id="eMsg" role="status"></p>
+    ${orig[id] && D.ed[id]?`<details style="margin-top:10px"><summary>What I've changed</summary>${diffHTML(orig[id], D.ed[id])}</details>`:""}`;
+  $("#eSave").onclick = saveCard;
+  const u=$("#eUndo"); if(u) u.onclick = () => { delete D.ed[id]; saveDraft(); renderEdit(); renderList(); renderChanges(); };
+  const dl=$("#eDel"); if(dl) dl.onclick = () => {
+    if(isNew(id)){ delete D.ed[id]; sel=null; $("#edit").innerHTML='<p class="muted">New card discarded.</p>'; }
+    else { if(!confirm("Remove this card from the site? Students' progress on it is simply ignored. You can keep it again before uploading.")) return; D.del.push(id); renderEdit(); }
+    saveDraft(); renderList(); renderChanges(); };
+  const ud=$("#undel"); if(ud) ud.onclick = () => { D.del=D.del.filter(x=>x!==id); saveDraft(); renderEdit(); renderList(); renderChanges(); };
+  ["eQ","eA","eW0","eW1","eW2","eY"].forEach(k => $("#"+k).addEventListener("input", () => showWarnings(read())));
+  showWarnings(read());
+  if(focus) $("#eQ").focus();
+}
+const clean = s => String(s||"").replace(/\s+/g," ").trim();
+function read(){ const w=[0,1,2].map(i=>clean($("#eW"+i).value)); return {id:sel, t:$("#eT").value, q:clean($("#eQ").value), a:clean($("#eA").value), wrong:w.some(Boolean)?w:null, why:clean($("#eY").value)}; }
+function problems(c){ const err=[], warn=[];
+  if(!c.q) err.push("Write a question."); if(!c.a) err.push("Write an answer.");
+  if(c.wrong){ if(c.wrong.some(x=>!x)) err.push("Fill in all three wrong options, or leave all three empty.");
+    else { const all=[c.a,...c.wrong].map(x=>x.toLowerCase()); if(new Set(all).size<4) err.push("The wrong options must all be different from each other and from the answer."); }
+    const long=Math.max(...c.wrong.map(x=>x.length)); if(c.a.length > 2*long+25) warn.push("The answer is much longer than the wrong options, which can give it away."); }
+  if(/\p{Extended_Pictographic}/u.test(c.q+c.a+(c.wrong||[]).join("")+c.why)) warn.push("Emoji may show as empty boxes on older school computers. Best left out of cards.");
+  const dup=allIds().find(id=>id!==c.id && !D.del.includes(id) && cur(id).q.toLowerCase()===c.q.toLowerCase());
+  if(c.q && dup) warn.push(`Card #${dup} already asks exactly this question.`);
+  if(c.q && !/[?.]$/.test(c.q)) warn.push("Questions usually end with a question mark or full stop.");
+  return {err, warn}; }
+function showWarnings(c){ const {err,warn}=problems(c); $("#eWarn").innerHTML = [...err.map(x=>`<li style="color:var(--bad)">${esc(x)}</li>`), ...warn.map(x=>`<li>${esc(x)}</li>`)].join(""); }
+function same(a,b){ return a.q===b.q && a.a===b.a && a.t===b.t && a.why===b.why && JSON.stringify(a.wrong)===JSON.stringify(b.wrong); }
+function saveCard(){
+  const c=read(), {err}=problems(c), m=$("#eMsg");
+  if(err.length){ m.className="msg err"; m.textContent=err[0]; return; }
+  if(orig[c.id] && same(c, orig[c.id])) delete D.ed[c.id]; else D.ed[c.id]=c;
+  saveDraft(); renderEdit(); renderList(); renderChanges();
+  const m2=$("#eMsg"); m2.className="msg ok"; m2.textContent="Saved in this browser. Upload when you've finished (see the top of the page).";
+}
+function diffHTML(a,b){ const f=[["Topic",x=>tName(x.t)],["Question",x=>x.q],["Answer",x=>x.a],["Wrong options",x=>x.wrong?x.wrong.join(" · "):"(picked by the site)"],["Explanation",x=>x.why||"(none)"]];
+  return f.filter(([,g])=>g(a)!==g(b)).map(([n,g])=>`<div class="diff"><b>${n}</b><br><del>${esc(g(a))}</del><br><ins>${esc(g(b))}</ins></div>`).join("") || '<p class="muted">No changes.</p>'; }
+
+/* ---- the changes bar and publishing ---- */
+function renderChanges(){
+  const ids=changedIds(), nNew=ids.filter(isNew).length, nDel=D.del.length, nEd=ids.length-nNew-nDel;
+  $("#changes").innerHTML = ids.length
+    ? `<span><b>${ids.length}</b> change${ids.length===1?"":"s"} waiting: ${[nEd&&`${nEd} edited`, nNew&&`${nNew} new`, nDel&&`${nDel} removed`].filter(Boolean).join(", ")}. They're saved in this browser.</span>
+       <button class="btn good" id="pubBtn">Get the files to upload</button><button class="btn ghost" id="clearBtn">Throw away all changes</button>`
+    : `<span class="muted">No changes yet. Edits are kept in this browser until you upload them.</span>`;
+  const p=$("#pubBtn"); if(p) p.onclick = publish;
+  const cl=$("#clearBtn"); if(cl) cl.onclick = () => { if(!confirm("Throw away every change you've made here?")) return; D={ed:{}, del:[]}; saveDraft(); sel=null; $("#edit").innerHTML='<p class="muted">All changes thrown away.</p>'; renderList(); renderChanges(); $("#publish").classList.add("hide"); };
+}
+/** Builds the new content.js exactly as the site expects it. */
+function buildContent(){
+  const del=new Set(D.del), cards=[], wrong={...OWRONG}, whyEdit={...OWHY_EDIT};
+  ORIG.forEach(c=>{ if(del.has(c.id)) return; const e=D.ed[c.id]; cards.push(e ? {q:e.q, a:e.a, t:e.t, id:c.id} : c); });
+  Object.values(D.ed).filter(e=>isNew(e.id) && !del.has(e.id)).sort((a,b)=>a.id-b.id).forEach(e=>cards.push({q:e.q, a:e.a, t:e.t, id:e.id}));
+  Object.values(D.ed).forEach(e=>{ if(del.has(e.id)) return; const o=orig[e.id];
+    if(!o || JSON.stringify(e.wrong)!==JSON.stringify(o.wrong)){ if(e.wrong) wrong[e.id]=e.wrong; else delete wrong[e.id]; }
+    if(!o || e.why!==o.why){ if(e.why) whyEdit[e.id]=e.why; else if(o && o.why) whyEdit[e.id]=" "; } });
+  del.forEach(id=>{ delete wrong[id]; delete whyEdit[id]; });
+  const retired=[...new Set([...ORETIRED, ...D.del])].sort((a,b)=>a-b);
+  let s="// Question cards and checked wrong answers for the revision site (exam skills and explanations are in content-extra.js).\n// Easiest way to change cards: open editor.html on the site (teacher passcode). Editing by hand? Run python3 tools/stamp-content.py afterwards.\n";
+  s+="window.FOUNT_CARDS="+JSON.stringify(cards)+";\nwindow.FOUNT_WRONG="+JSON.stringify(wrong)+";\n";
+  if(Object.keys(whyEdit).length) s+="// explanations changed in the card editor (they replace the usual ones)\nwindow.FOUNT_WHY_EDIT="+JSON.stringify(whyEdit)+";\n";
+  if(retired.length) s+="// card numbers that were removed: never used again, so nobody's old progress lands on a new card\nwindow.FOUNT_RETIRED="+JSON.stringify(retired)+";\n";
+  return s; }
+const download = (name, text, type) => { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); };
+async function publish(){
+  const box=$("#publish"); box.classList.remove("hide");
+  const content=buildContent();
+  let ver=""; try{ ver=(await sha256hex(content)).slice(0,10); }catch(e){ ver=Date.now().toString(36); }
+  let index=null; try{ const r=await fetch("index.html"+FRESH,{cache:"no-store"}); if(r.ok) index=await r.text(); }catch(e){}
+  const stamped = index && /content\.js\?v=[0-9A-Za-z_]*/.test(index) ? index.replace(/content\.js\?v=[0-9A-Za-z_]*/, "content.js?v="+ver) : null;
+  box.innerHTML = `<h2>📤 Put your changes on the site</h2>
+    <ol class="steps">
+      <li><button class="btn" id="dlC">Download content.js</button>${stamped?` <button class="btn" id="dlI">Download index.html</button>`:""}
+        <br><span class="muted">${stamped?"Two files. The new index.html just tells students' browsers to fetch the new cards straight away.":"Open this page from the live site to get index.html too. Without it, students see the new cards from their second visit."}</span></li>
+      <li>Open <a href="https://github.com/mrstwakefield/Mr-Wakefields-GCSE-Revision" target="_blank" rel="noopener">the site's GitHub page</a> and sign in.</li>
+      <li>Click <b>Add file</b>, then <b>Upload files</b>. Drag in the file${stamped?"s":""} you downloaded. GitHub replaces the old ${stamped?"ones":"one"}.</li>
+      <li>Type a short note (for example "Fixed card 412"), keep <b>Commit directly to the main branch</b> ticked and click <b>Commit changes</b>.</li>
+      <li>The site updates by itself within a few minutes. Then click <b>Throw away all changes</b> above, so this browser starts fresh.</li>
+    </ol>
+    <p class="muted">Made a mistake? On GitHub, open the file's <b>History</b> to see or bring back any older version. The site's automatic checks also run on every upload and email you if anything looks wrong.</p>`;
+  $("#dlC").onclick = () => download("content.js", content, "text/javascript");
+  const di=$("#dlI"); if(di) di.onclick = () => download("index.html", stamped, "text/html");
+  box.scrollIntoView({behavior:"smooth", block:"start"});
+}
+</script>
+</body>
+</html>

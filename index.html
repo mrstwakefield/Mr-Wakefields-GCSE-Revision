@@ -46,7 +46,7 @@ if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link")
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap"></noscript>
-<link rel="stylesheet" href="styles.css?v=1510e9219b">
+<link rel="stylesheet" href="styles.css?v=319baa54a4">
 </head>
 <body>
 <a class="hub-link" href="https://arodker.github.io/history-revision/">← Revision hub</a>
@@ -171,7 +171,7 @@ if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link")
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="toasts" aria-live="polite"></div>
 
-<script src="content.js?v=54a5d917b0"></script>
+<script src="content.js?v=82f169ee1a"></script>
 <script src="card-data.js?v=d0d4ef2b97"></script>
 <script>
 const DATA = window.FOUNT_CARDS;   // from content.js
@@ -416,6 +416,8 @@ function genRM(rng=Math.random, kind){ if(rmPart()) return RMGEN[pickR(RM_BAG.fi
 EXAM.forEach(([q,opt,wrong,a],i)=>DATA.push({q, a, opt, wrong, t:"Exam skills", id:6001+i}));
 // one-line 'why' explanations for tricky cards (shown after answering)
 DATA.forEach(d=>{ if(WHY[d.id]) d.why=WHY[d.id]; });
+// explanations changed in the card editor (content.js) win; a blank one switches the explanation off
+DATA.forEach(d=>{ const w=(window.FOUNT_WHY_EDIT||{})[d.id]; if(w==null) return; if(w.trim()) d.why=w; else { delete d.why; d.noWhy=1; } });
 // hand-written wrong options for cards where the automatic ones were too easy
 DATA.forEach(d=>{ if(MC_FIX[d.id] && !d.wrong) d.wrong=MC_FIX[d.id]; });
 
@@ -497,32 +499,92 @@ function fmtAnswer(a,id){
   }
   return "<p style='margin:0'>"+esc(a)+"</p>";
 }
+/* ================= 📅 SCHOOL CALENDAR: every school date the site uses =================
+   Nothing here HAS to be edited. When a year isn't listed, the site works the date out from the usual
+   pattern (written next to each list). To fix a date, add or change it here. Dates are "YYYY-MM-DD".
+   · A "school year" runs September to August and is named by the year it starts: 2026 = Sept 2026 to Aug 2027.
+   · A "class" is named by the summer it sits the GCSE: the class of 2027 is in Year 11 in 2026-27,
+     and the class of 2028 is in Year 10. Students move up a year by themselves on 1 September. */
+const CAL = {
+  // GCSE exams [Paper 1, Paper 2], by class. If not listed: Paper 1 on the second Monday in May, Paper 2 a week later.
+  exams:    { 2027: ["2027-05-10", "2027-05-17"] },
+  // Year 11 mocks [Paper 1, Paper 2], by class. If not listed: the first two Fridays of December in Year 11.
+  mocks:    { 2027: ["2026-12-04", "2026-12-11"] },
+  // Year 10 Perception test (in class), by class. If not listed: the third Tuesday of December in Year 10.
+  y10test:  { 2028: "2026-12-15" },
+  // GCSE results day, by class. If not listed: the third Thursday in August.
+  results:  { 2027: "2027-08-19", 2028: "2028-08-17", 2029: "2029-08-16" },
+  // School holidays [first day off, last day off], by school year. Days missed in these don't break streaks.
+  // If a year isn't listed: October half term (the week of the last Monday in October), Christmas (from 20 Dec, or the
+  // Friday before if that is a Saturday, Sunday or Monday, to the first Sunday of January), February half term (the week of the third Monday),
+  // Easter (the day before Easter Sunday to two weeks after), May half term (the week of the late May bank holiday)
+  // and summer (22 July to 31 August).
+  holidays: { 2026: [["2026-12-18","2027-01-03"],["2027-02-13","2027-02-21"],["2027-03-27","2027-04-11"],["2027-05-29","2027-06-06"],["2027-07-22","2027-08-31"]] },
+  // Terms [[autumn], [spring], [summer]], by school year, for the end-of-term report card.
+  // If not listed: autumn from 1 Sept to the Christmas holiday, spring to the Easter holiday, summer to the summer holiday.
+  terms:    { 2026: [["2026-09-01","2026-12-17"],["2027-01-04","2027-03-26"],["2027-04-12","2027-07-21"]] },
+};
+const calYmd = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const calAdd = (s,n) => { const d=new Date(s+"T12:00:00"); d.setDate(d.getDate()+n); return calYmd(d); };
+const ayOf = s => +s.slice(0,4) - (+s.slice(5,7) < 9 ? 1 : 0);   // the school year a date is in
+const AY_NOW = ayOf(calYmd(new Date()));
+const ayDate = (md, ay=AY_NOW) => (+md.slice(0,2) >= 9 ? ay : ay+1) + "-" + md;   // "MM-DD" in a school year
+const nthDow = (y, m, dow, n) => { const d=new Date(y, m-1, 1, 12); d.setDate(1 + (dow-d.getDay()+7)%7 + (n-1)*7); return calYmd(d); };   // e.g. 2nd Monday (dow 1) of May
+const lastDow = (y, m, dow) => { const d=new Date(y, m, 0, 12); d.setDate(d.getDate() - (d.getDay()-dow+7)%7); return calYmd(d); };
+const onOrBefore = (s, dow) => { const d=new Date(s+"T12:00:00"); return calAdd(s, -((d.getDay()-dow+7)%7)); };
+const onOrAfter = (s, dow) => { const d=new Date(s+"T12:00:00"); return calAdd(s, (dow-d.getDay()+7)%7); };
+function easterDay(y){ const a=y%19, b=Math.floor(y/100), c=y%100, d=Math.floor(b/4), e=b%4, f=Math.floor((b+8)/25), g=Math.floor((b-f+1)/3),
+  h=(19*a+b-d-g+15)%30, i=Math.floor(c/4), k=c%4, l=(32+2*e+2*i-h-k)%7, m=Math.floor((a+11*h+22*l)/451), mo=Math.floor((h+l-7*m+114)/31), da=(h+l-7*m+114)%31+1;
+  return y+"-"+String(mo).padStart(2,"0")+"-"+String(da).padStart(2,"0"); }
+const calExams = c => CAL.exams[c] || (p1 => [p1, calAdd(p1,7)])(nthDow(c,5,1,2));
+const calMocks = c => CAL.mocks[c] || [nthDow(c-1,12,5,1), nthDow(c-1,12,5,2)];
+const calY10Test = c => CAL.y10test[c] || nthDow(c-2,12,2,3);
+const calResults = c => CAL.results[c] || nthDow(c,8,4,3);
+function calHolsAuto(ay){ const e=easterDay(ay+1), half=s=>[s, calAdd(s,8)];
+  return { oct:half(calAdd(lastDow(ay,10,1),-2)), xmas:[[0,1,6].includes(new Date(ay+"-12-20T12:00:00").getDay()) ? onOrBefore(ay+"-12-20",5) : ay+"-12-20", onOrAfter((ay+1)+"-01-01",0)], feb:half(calAdd(nthDow(ay+1,2,1,3),-2)),
+    easter:[calAdd(e,-1), calAdd(e,14)], may:half(calAdd(lastDow(ay+1,5,1),-2)), summer:[(ay+1)+"-07-22", (ay+1)+"-08-31"] }; }
+const calHolidays = ay => CAL.holidays[ay] || (h => [h.oct, h.xmas, h.feb, h.easter, h.may, h.summer])(calHolsAuto(ay));
+const calTerms = ay => CAL.terms[ay] || (h => [[ay+"-09-01", calAdd(h.xmas[0],-1)], [calAdd(h.xmas[1],1), calAdd(h.easter[0],-1)], [calAdd(h.easter[1],1), calAdd(h.summer[0],-1)]])(calHolsAuto(ay));
+const CAL_FIRST_YEAR = 2026;   // the site started in the 2026-27 school year
+const calYears = to => { const a=[]; for(let y=CAL_FIRST_YEAR; y<=Math.max(CAL_FIRST_YEAR,to); y++) a.push(y); return a; };
+/* ---- year groups move up by themselves: a save remembers its class (exam summer), not just "Year 10" ---- */
+const cohortOf = (y, ay=AY_NOW) => y==="y10" ? ay+2 : ay+1;
+const yearOfCohort = c => c >= AY_NOW+2 ? "y10" : "y11";   // a class that has left keeps Year 11 (for results day and graduation)
+// older saves only say "y10"/"y11": they picked it in the school year of their first answer
+const saveCohort = g => !g || !/^y1[01]$/.test(g.year) ? 0 : +g.cohort || cohortOf(g.year, ayOf(Object.keys(g.hist||{}).sort()[0] || g.last || calYmd(new Date())));
+
 /* ---- year groups: which topics are in the GAMES for each year (flashcards always have every topic) ---- */
-// Edit dates here (YYYY-MM-DD). A topic joins that year's games on its date. "never" = not this year.
+// Edit dates here ("MM-DD": the same date every school year). A topic joins that year's games on its date. NEVER = not this year.
 const NEVER = "9999-12-31";
 const SCHEDULE = {
-  y11: { "Language, thought & communication":"2027-03-01" },
-  y10: { "Perception":"2026-12-01", "Social influence":"2027-02-28", "RM":"2026-09-01",
-         "Brain & neuropsychology":"2027-03-16", "Psychological problems":"2027-06-01",
+  y11: { "Language, thought & communication":"03-01" },
+  y10: { "Perception":"12-01", "Social influence":"02-28", "RM":"09-01",
+         "Brain & neuropsychology":"03-16", "Psychological problems":"06-01",
          "Development":NEVER, "Language, thought & communication":NEVER },
 };
 const STAGE_GRACE_DAYS = 14;   // a topic that joins the games starts counting towards stages this many days later
-const YEAR = (()=>{ const q=(location.search+location.hash).match(/(^|[?&#])y(10|11)\b/i); if(q) return "y"+q[2];
-  try{ const s=JSON.parse(localStorage.getItem("rr-psych-gcse-v1")||"null"); if(s && s.g && /^y1[01]$/.test(s.g.year)) return s.g.year; }catch(e){} return null; })();
+const SAVED_COHORT = (()=>{ try{ const s=JSON.parse(localStorage.getItem("rr-psych-gcse-v1")||"null"); return saveCohort(s && s.g); }catch(e){ return 0; } })();
+// a saved year wins (it moves up each September); the ?y10 / ?y11 in the address is only for a first visit
+const YEAR = (()=>{ if(SAVED_COHORT) return yearOfCohort(SAVED_COHORT); const q=(location.search+location.hash).match(/(^|[?&#])y(10|11)\b/i); return q ? "y"+q[2] : null; })();
 const YR = YEAR || "y11";
+const COHORT = SAVED_COHORT || cohortOf(YR);   // this student's exam summer (a teacher sees this year's Year 11)
+const Y11_CLASS = YR==="y11" ? COHORT : AY_NOW+1, Y10_CLASS = YR==="y10" ? COHORT : AY_NOW+2;
+document.documentElement.style.setProperty("--class-of", JSON.stringify(" · "+COHORT));   // the "Class of" themes show this student's exam year
 const YEAR_NAME = y => y==="y10" ? "Year 10" : "Year 11";
 const dstr = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const unlockDate = (y,k) => DEMO ? "" : ((SCHEDULE[y]||{})[k] || "");
+const schedDate = v => !v || v===NEVER || v.length!==5 ? (v||"") : ayDate(v);
+const schedOf = y => Object.entries(SCHEDULE[y]||{}).map(([k,v])=>[k, schedDate(v)]);
+const unlockDate = (y,k) => DEMO ? "" : schedDate((SCHEDULE[y]||{})[k]);
 const plusDays = (s,n) => { const d=new Date(s+"T12:00:00"); d.setDate(d.getDate()+n); return dstr(d); };
 // Year 10 have only been taught part of research methods so far (the Memory and Perception booklets).
 // RM is in their games now, but only those parts; the rest joins on this date. RM counts towards stages from then too.
-const RM_Y10_UNTIL = "2027-02-28";
+const RM_Y10_UNTIL = ayDate("02-28");
 const STAGE_FROM = { y10: { "RM": RM_Y10_UNTIL } };
 const stageFromDate = (y,k) => { const o=!DEMO && (STAGE_FROM[y]||{})[k]; if(o) return plusDays(o, STAGE_GRACE_DAYS); const u=unlockDate(y,k); return !u ? "" : u===NEVER ? NEVER : plusDays(u, STAGE_GRACE_DAYS); };
 const taughtFor = (y,k,d) => (d||dstr(new Date())) >= unlockDate(y,k);
 const NOT_YET = new Set(TOPICS.map(t=>t.key).filter(k=>!taughtFor(YR,k)));
 const taught = k => !NOT_YET.has(k);
-const nextUnlocks = () => Object.entries(SCHEDULE[YR]||{}).filter(([k,d])=>d!==NEVER && d>dstr(new Date())).sort((a,b)=>a[1]<b[1]?-1:1);
+const nextUnlocks = () => schedOf(YR).filter(([k,d])=>d!==NEVER && d>dstr(new Date())).sort((a,b)=>a[1]<b[1]?-1:1);
 // game content that isn't tagged by topic: work out its topic from study names and key ideas
 const TOPIC_NAMES = [
   ["Language, thought & communication", /von frisch|\byuki\b|fisher \(touch\)|brown and lenneberg|\bzuni\b|\bekman\b|emoticon|sapir|whorf|waggle|round dance|\bbees?\b|darwin|language determines|links to language/i],
@@ -563,7 +625,7 @@ const RM_LATER_ELSEWHERE = new RegExp("self-selection|survey on|random sampl|opp
   + "\\bbps\\b|informed consent|right to withdraw|protection from harm|confidentiality|debrief|"
   + "structured interview|interviewer bias|questionnaire|likert|quantitative|qualitative|primary data|secondary data|"
   + "standard deviation|median|histogram|bar chart|significant figure|standard form|pilot study|peer review|coefficient|covert|overt|inter-observer|behavioural categor|longitudinal|cross-sectional", "i");
-const HOLDS = [{y:"y10", until:"2026-12-04", t:"Perception",
+const HOLDS = [{y:"y10", until:ayDate("12-04"), t:"Perception",
   re:/gilchrist|nesberg|sanford|bruner and goodman|motivation|\bhung(?:er|ry)\b|food[- ]deprived|without food|\bcoins?\b/i, names:/gilchrist|nesberg|sanford|bruner and goodman/i},
   {y:"y10", until:RM_Y10_UNTIL, t:"RM", re:RM_LATER, names:RM_LATER_ELSEWHERE}];
 const rmPartial = () => YR==="y10" && !DEMO && dstr(new Date()) < RM_Y10_UNTIL;
@@ -1489,9 +1551,8 @@ function addXP(n, el, label){
   if(el!==false) floater(label||("+"+n+" XP"), el, n>=40?"big":"");
   renderHud();
 }
-// School holidays (first day, last day). Days missed in these don't break streaks.
-// Best guesses: check them against the school calendar and edit here.
-const HOLIDAYS = [["2026-12-18","2027-01-03"],["2027-02-13","2027-02-21"],["2027-03-27","2027-04-11"],["2027-05-29","2027-06-06"]];
+// School holidays (first day, last day): edit them in the SCHOOL CALENDAR near the top. Days missed in these don't break streaks.
+const HOLIDAYS = calYears(AY_NOW+1).flatMap(calHolidays);
 const isHoliday = d => HOLIDAYS.some(([a,b])=>d>=a && d<=b);
 /* One-off fix: from 5 to 10 Dec 2026 a bug broke the site for anyone using a Halloween, Bonfire or Christmas theme, so some streaks broke.
    Rebuild the streak from the daily answer counts, treating those days (and school holidays) as protected. Runs once per student, until the end of January. */
@@ -1749,10 +1810,10 @@ const THEMES = [
   // year-group themes: only that year can unlock them
   {k:"y10sensory", name:"Sensory Register", lvl:7, year:"y10", sw:["#EAF7FF","#0B2A3D","#1FA2E0"]},
   {k:"y10sensorimotor", name:"Sensorimotor Stage", lvl:23, year:"y10", sw:["#FFF6E0","#2B1F0E","#E8442E"]},
-  {k:"y10class", name:"Class of 2028", lvl:33, year:"y10", sw:["#0D2B2E","#E8F4F2","#5FD3C2"]},
+  {k:"y10class", name:"Class of "+(YEAR?COHORT:Y10_CLASS), lvl:33, year:"y10", sw:["#0D2B2E","#E8F4F2","#5FD3C2"]},
   {k:"y11ltm", name:"Long-Term Memory", lvl:7, year:"y11", sw:["#15142E","#ECEBFF","#8C7CFF"]},
   {k:"y11formal", name:"Formal Operational", lvl:23, year:"y11", sw:["#F3F0F7","#241A33","#6B3FA0"]},
-  {k:"y11class", name:"Class of 2027", lvl:33, year:"y11", sw:["#0F1A33","#F3EEDC","#E2B53E"]},
+  {k:"y11class", name:"Class of "+(YEAR?COHORT:Y11_CLASS), lvl:33, year:"y11", sw:["#0F1A33","#F3EEDC","#E2B53E"]},
   // pet themes: unlocked along with each pet
   {k:"petbee", name:"🐝 Waggle Dance", lvl:0, pet:"bee", sw:["#FFF6D6","#3A2A08","#F2B21B"]},
   {k:"petteddy", name:"🧸 Naughty Teddy", lvl:0, pet:"teddy", sw:["#F8EDE0","#3B2414","#B9824F"]},
@@ -1813,7 +1874,7 @@ const SEALS = {
   fool:    {text:"Play the Daily 10 on 1 April",            prog:()=>[Object.entries(G.daily||{}).some(([d,v])=>d.slice(5)==="04-01"&&v&&v.done)?1:0,1]},
 };
 const sealDone = k => { const s=SEALS[k]; if(!s) return true; const [a,b]=s.prog(); return a>=b; };
-const themeMine = th => !th.year || DEMO || th.year===YR;
+const themeMine = th => !th.year || DEMO || th.year===YR || (th.year==="y10" && G.wasY10);   // Year 10 themes stay yours after you move up
 const trialOn = th => !!(G.trial && G.trial.k===th.k && Date.now()<G.trial.until);
 const inSeason = () => { const md=today().slice(5); return md>="12-11" || md<="01-05"; };
 const SANTA_GOAL = 250;
@@ -1876,7 +1937,7 @@ document.addEventListener("keydown", e=>{ if(e.target.closest && e.target.closes
 function themeMarkSync(){
   let m=document.getElementById("themeMark"); const t=document.querySelector(".h1t");
   let e=""; if(t && !TEACHER){ for(const [el,ps] of [[t,"::after"],[t,"::before"],[t.closest("h1"),"::before"],[t.closest("h1"),"::after"]]){ if(!el) continue; const c=getComputedStyle(el,ps).content; if(c && c!=="none" && c!=="normal"){ e=c.replace(/^["']|["']$/g,"").trim(); if(e) break; } } }
-  if(e.startsWith("·")) e="🎓";   // Class of 2027 / 2028
+  if(e.startsWith("·")) e="🎓";   // Class of …
   const show=!!e && FXQ.off && !document.querySelector(".pv-bell");
   if(!m){ if(!show) return; m=document.createElement("div"); m.id="themeMark"; m.setAttribute("aria-hidden","true"); document.body.appendChild(m); }
   if(m.textContent!==e) m.textContent=e; m.classList.toggle("on", show);
@@ -2408,14 +2469,18 @@ const optsHTML = d => d.wrong && /^which/i.test(d.q) ? `<ol class="optlist">${mc
 /* ---- key-term gap fills (built from "What is X?" definitions) ---- */
 const TERMS = (()=>{
   const res=[/^What (?:is|are) (?:an? |the )?(.+?)\?$/i, /^Key term: what is meant by '(.+?)'\?$/i], out=[], seen=new Set();
-  DATA.forEach(d=>{
+  // the official key-term cards come first, so their definitions win
+  const isKT = d => /^Key term: /.test(d.q);
+  [...DATA.filter(isKT), ...DATA.filter(d=>!isKT(d))].forEach(d=>{
     if(d.id>=5000) return;
     let term=null; for(const r of res){ const m=d.q.match(r); if(m){ term=m[1]; break; } }
     if(!term) return;
     term=term.replace(/^['"]|['"]$/g,"").trim();
+    if(isKT(d)){ if(term.replace(/\s*\(.*?\)\s*/g," ").trim().split(/\s+/).length>4) return; }
+    else {
     if(term.split(/\s+/).length>4 || /\d|^(one|two|three|four|five|the difference|formula|capacity|duration|encoding of|role|aim|purpose|meant|main|key|strength|weakness)\b/i.test(term)) return;
     if(/\b(name|named|names|for|used|responsible|explanation|in|of|studies|study)\b/i.test(term)) return;
-    if(/^(very|mainly|unlimited|limited|about|around|up to|\d)/i.test(d.a) || d.a.length<20) return;
+    if(/^(very|mainly|unlimited|limited|about|around|up to|\d)/i.test(d.a) || d.a.length<20) return; }
     const k=term.toLowerCase(); if(seen.has(k)) return; seen.add(k);
     const main=term.replace(/\s*\(.*?\)\s*/g," ").trim(), paren=(term.match(/\((.*?)\)/)||[])[1];
     const alts=[main, term, paren, main.replace(/^\S+'s\s+/,"")].filter(Boolean);
@@ -2521,7 +2586,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=66046ce822"); add("extras.js?v=e82daab80e", true); }
+  add("content-extra.js?v=efeba885ad"); add("extras.js?v=a4555019f4", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }
@@ -3887,7 +3952,7 @@ function rmNewToast(){ if(!rmNewOn() || G.rmNew===RM_Y10_UNTIL) return; G.rmNew=
   setTimeout(()=>toast("🔬","More research methods in your games!",`Now in: ${RM_NEW_LIST}. RM Maths is unlocked too.`,true), 900); }
 
 /* ---- Year 11 post-mock review: rate each topic, then the site queues the ones that cost marks. Stays on this device. ---- */
-const MREV_END = "2027-01-31";
+const MREV_END = (Y11_CLASS)+"-01-31";
 const MREV_GOAL = [0, 20, 40];   // answers on a topic to clear it: some marks lost, lots of marks lost
 const mrevOn = () => YR!=="y10" && !DEMO && !TEACHER && today()>MOCK_END && today()<=MREV_END;
 const mrevTopics = () => MOCK_TOPICS.filter(k=>k!=="Exam skills");
@@ -4642,7 +4707,7 @@ $("#backupLink").onclick=()=>{ goTab("trophies","save"); setTimeout(()=>$("#save
 
 /* ================= SHARED: mock dates ================= */
 const MOCK_TOPICS = TOPICS.map(t=>t.key).filter(k=>k!=="Language, thought & communication");
-const MOCK_END = "2026-12-11";
+const MOCK_END = calMocks(Y11_CLASS)[1];
 const mockPeriod = () => YR!=="y10" && today() <= MOCK_END;
 const liveStreak = () => { const t=today(); return (G.last===t || (G.last && dayNum(t)-dayNum(G.last)===1)) ? G.streak : 0; };
 function weakData(){
@@ -4760,7 +4825,7 @@ function tMain(){
   let remembered=null; try{ remembered=localStorage.getItem(TKEY); }catch(e){}
   $("#teacherApp").innerHTML=`<div class="t-wrap">
     <div class="t-top"><h1 class="t-h">🎓 Teacher tools</h1><span class="spacer"></span>
-      <button class="btn" id="tProj">📽️ Projector mode</button><button class="btn ghost" id="tDoNow">🎯 Do now</button><a class="btn ghost" href="linkcards.html" target="_blank" rel="noopener" id="tCards">🖨️ Link cards</a><a class="btn ghost" href="./?demo" target="_blank" rel="noopener" id="tDemo">🎓 Demo (all unlocked)</a><a class="btn ghost" href="./?play" target="_blank" rel="noopener" id="tPlay">🍎 Play (not tracked)</a><button class="btn ghost" id="tPrint">🖨️ Print</button><button class="btn ghost" id="tLockBtn">🔒 Lock</button></div>
+      <button class="btn" id="tProj">📽️ Projector mode</button><button class="btn ghost" id="tDoNow">🎯 Do now</button><a class="btn ghost" href="linkcards.html" target="_blank" rel="noopener" id="tCards">🖨️ Link cards</a><a class="btn ghost" href="editor.html" target="_blank" rel="noopener" id="tEdit">✏️ Edit cards</a><a class="btn ghost" href="./?demo" target="_blank" rel="noopener" id="tDemo">🎓 Demo (all unlocked)</a><a class="btn ghost" href="./?play" target="_blank" rel="noopener" id="tPlay">🍎 Play (not tracked)</a><button class="btn ghost" id="tPrint">🖨️ Print</button><button class="btn ghost" id="tLockBtn">🔒 Lock</button></div>
     <div class="box t-noprint"><h3>Paste progress codes <small>Students copy theirs from the Save tab</small></h3>
       <textarea id="tIn" placeholder="Paste one or many codes here. They can be mixed in with other text, e.g. copied from a Google Classroom thread."></textarea>
       <div class="card-actions"><button class="btn" id="tAdd">Add codes</button><button class="btn ghost" id="tClear">Clear all</button>
@@ -5168,18 +5233,18 @@ function wireReport(){
 
 
 /* ================= TODAY'S PLAN + EXAM COUNTDOWN ================= */
-// Exam dates (edit here). Mocks leave out Language, thought & communication.
+// Exam dates: edit them in the SCHOOL CALENDAR near the top. Mocks leave out Language, thought & communication.
 const EXAMS = [
-  {d:"2026-12-04", name:"Paper 1 mock", mock:true, year:"y11"},
-  {d:"2026-12-11", name:"Paper 2 mock", mock:true, year:"y11"},
-  {d:"2026-12-15", name:"Perception test", year:"y10", topic:"Perception", sub:"in class"},
-  {d:"2027-05-10", year:"y11", name:"Paper 1 exam", sub:"Cognition and behaviour, afternoon"},
-  {d:"2027-05-17", year:"y11", name:"Paper 2 exam", sub:"Social context and behaviour, afternoon"},
+  {d:calMocks(Y11_CLASS)[0], name:"Paper 1 mock", mock:true, year:"y11"},
+  {d:calMocks(Y11_CLASS)[1], name:"Paper 2 mock", mock:true, year:"y11"},
+  {d:calY10Test(Y10_CLASS), name:"Perception test", year:"y10", topic:"Perception", sub:"in class"},
+  {d:calExams(Y11_CLASS)[0], year:"y11", name:"Paper 1 exam", sub:"Cognition and behaviour, afternoon"},
+  {d:calExams(Y11_CLASS)[1], year:"y11", name:"Paper 2 exam", sub:"Social context and behaviour, afternoon"},
 ];
 
 /* ================= 🎯 PACE: how many new cards a day to know them all in time — edit the target date here =================
    Worked out on this device from the save. Nothing is uploaded. */
-const PACE_BY = "2027-04-30";   // know every card by this date, leaving time for pure review before Paper 1
+const PACE_BY = calAdd(calExams(Y11_CLASS)[0], -10);   // know every card by this date (10 days before Paper 1), leaving time for pure review
 const paceDays = from => Math.max(1, dayNum(PACE_BY)-dayNum(from)+1);        // days left, counting the start day
 const pacePer = (left, from) => Math.ceil(Math.max(0,left)/paceDays(from));
 const paceKnown = () => DATA.filter(d=>store.p[d.id]==="k").length;
@@ -5751,13 +5816,10 @@ function openCert(id){
   sfx("badge");
 }
 
-/* ================= END-OF-TERM REPORT CARD — edit term dates here =================
+/* ================= END-OF-TERM REPORT CARD (term dates are in the SCHOOL CALENDAR near the top) =================
    Everything is worked out on this device from the save. Nothing is uploaded. */
-const SCHOOL_TERMS = [
-  {id:"aut26", name:"Autumn term 2026", from:"2026-09-01", to:"2026-12-17"},
-  {id:"spr27", name:"Spring term 2027", from:"2027-01-04", to:"2027-03-26"},
-  {id:"sum27", name:"Summer term 2027", from:"2027-04-12", to:"2027-07-21"},
-];
+const SCHOOL_TERMS = calYears(AY_NOW).flatMap(ay => calTerms(ay).map(([from,to],i)=>{ const y=i?ay+1:ay;
+  return {id:["aut","spr","sum"][i]+String(y).slice(2), name:["Autumn","Spring","Summer"][i]+" term "+y, from, to}; }));
 // the term to report on: the one we're in, or the one that has just finished (during the holiday)
 function termNow(){ const t=today(); return SCHOOL_TERMS.find(x=>t>=x.from && t<=x.to) || SCHOOL_TERMS.filter(x=>x.to<t).pop() || SCHOOL_TERMS[0]; }
 // "ready" from the last week of term until the next term starts
@@ -5967,10 +6029,10 @@ const EVENTS = [
   {id:"halloween", from:"10-25", to:"10-31", mult:2, scope:"boss", banner:"🎃 Halloween Boss Rush: 2× XP in boss battles"},
   {id:"bonfire",   from:"11-04", to:"11-06", mult:2, topics:["Memory"], banner:"🎆 Remember, remember: 2× XP on Memory for Bonfire Night"},
   {id:"advent",    from:"12-01", to:"12-24", gold:2, banner:"🎄 Advent: golden cards are twice as common"},
-  {id:"mock",      from:"2026-11-20", to:"2026-12-11", year:"y11", mult:1.5, topics:MOCK_TOPICS, banner:"🎯 Mock countdown: 1.5× XP on mock topics"},
-  {id:"perctest",  from:"2026-12-08", to:"2026-12-15", year:"y10", mult:1.5, topics:["Perception"], banner:"👁️ Perception test countdown: 1.5× XP on Perception"},
+  {id:"mock",      from:calAdd(calMocks(Y11_CLASS)[0],-14), to:calMocks(Y11_CLASS)[1], year:"y11", mult:1.5, topics:MOCK_TOPICS, banner:"🎯 Mock countdown: 1.5× XP on mock topics"},
+  {id:"perctest",  from:calAdd(calY10Test(Y10_CLASS),-7), to:calY10Test(Y10_CLASS), year:"y10", mult:1.5, topics:["Perception"], banner:"👁️ Perception test countdown: 1.5× XP on Perception"},
   {id:"newyear",   from:"01-01", to:"01-07", mult:1.5, banner:"🎆 New Year resolution week: 1.5× XP on everything"},
-  {id:"final",     from:"2027-04-10", to:"2027-05-09", mult:1.5, banner:"🏁 Final countdown to Paper 1: 1.5× XP on everything"},
+  {id:"final",     from:calAdd(calExams(Y11_CLASS)[0],-30), to:calAdd(calExams(Y11_CLASS)[0],-1), mult:1.5, banner:"🏁 Final countdown to Paper 1: 1.5× XP on everything"},
 ];
 { const bw=calWeeks("brain").find(w=>w[1]>=today()); if(bw) EVENTS.push({id:"brainweek", from:bw[0], to:bw[1], mult:2, topics:["Brain & neuropsychology"], banner:"🧠 Brain Awareness Week: 2× XP on Brain & neuropsychology"}); }
 function eventActive(e, d=new Date()){
@@ -6131,7 +6193,7 @@ function weekHomeOpen(){ const txt=weekSummary(), el=document.createElement("div
 document.addEventListener("click", e=>{ if(e.target.closest && e.target.closest("#wkHome")) weekHomeOpen(); });
 /* ---- Time capsule: a note to future you, locked on this device until results day ---- */
 const CAP_MAX = 600;
-const capOpenDay = () => YR==="y11" ? "2027-08-19" : "2028-08-17";
+const capOpenDay = () => calResults(COHORT);
 function capsuleHTML(){ if(TEACHER) return ""; const C=G.capsule, od=capOpenDay(), t=today(), left=dayNum(od)-dayNum(t), ready=left<=0 || DEMO;
   if(!C || !C.note) return `<div class="box cap"><h3>⏳ Time capsule <small>optional</small></h3><p class="muted">Write a note to future you. It gets sealed and stays locked until results day (${niceDate(od)}). Only you will ever read it: it stays on this device.</p>
     <p class="muted cap-ideas">Ideas: how you feel about the exams right now · what you're hoping for · what you'll do this summer · a message to cheer yourself on</p>
@@ -6315,8 +6377,8 @@ function cdAuto(){ if(TEACHER) return; G.flags=G.flags||{};
   if(cdOpen() && !G.flags.cdAuto){ G.flags.cdAuto=today(); G.cdPrev=G.skin||""; G.skin="countdown"; save(); applySkin();
     setTimeout(()=>toast("⏳","Final Countdown is on","Calm colours and a daily countdown until your exams. Change it any time in Progress → Themes.",true),1600); }
   else if(!cdOpen() && G.flags.cdAuto && G.skin==="countdown" && today()>(cdPapers().slice(-1)[0]||"")){ G.skin=G.cdPrev||""; save(); applySkin(); } }
-/* 🎓 Results Day (Year 11). Best guesses: edit if the date is different. */
-const RESULTS_DAYS=[["2027-08-19","2027-08-22"],["2028-08-17","2028-08-20"],["2029-08-16","2029-08-19"]];
+/* 🎓 Results Day (Year 11): the date is in the SCHOOL CALENDAR near the top. */
+const RESULTS_DAYS=[Y11_CLASS-1, Y11_CLASS].map(c=>{ const r=calResults(c); return [r, calAdd(r,3)]; });
 const resultsNow = () => { const t=today(); return RESULTS_DAYS.some(([a,b])=>t>=a && t<=b); };
 const resultsSoon = () => { const t=today(); return RESULTS_DAYS.some(([a])=>t<a && dayNum(a)-dayNum(t)<=14); };
 function resultsCheck(){ if(TEACHER || YR!=="y11" || !resultsNow()) return; G.flags=G.flags||{}; if(G.flags.results) return; G.flags.results=today(); save();
@@ -6445,7 +6507,7 @@ tapper(document.querySelector(".top h1"), 5, 2500, ()=>{ flag("stan"); foundScro
 tapper($("#hudLvl"), 10, 4000, ()=>{ flag("ring"); setTimeout(()=>foundScroll("ring"),150); });
 function dateEggs(){
   const t=today();
-  if(t==="2026-12-04"||t==="2026-12-11"||(t>"2026-12-11" && Object.keys(G.hist).some(k=>k<"2026-12-04"))) G.flags.survivor=1;
+  { const [m1,m2]=calMocks(Y11_CLASS); if(YR==="y11" && (t===m1||t===m2||(t>m2 && t<=calAdd(m2,60) && Object.keys(G.hist).some(k=>k<m1)))) G.flags.survivor=1; }
   if(t.slice(5)==="04-01") setTimeout(()=>foundScroll("april"),1500);
   if(lvlFor(G.xp)>=99 && !G.scrolls.handover) setTimeout(()=>foundScroll("handover"),1800);
 }
@@ -6529,7 +6591,7 @@ function showYearPicker(){
     <div class="yp-btns"><button class="btn" data-yr="y10">Year 10</button><button class="btn" data-yr="y11">Year 11</button></div>
     <p style="text-align:center;margin:14px 0 0"><a class="linkbtn" href="${esc(location.pathname)}?teacher">🎓 I'm a teacher</a>${YEAR?` · <button class="linkbtn" id="ypX">Cancel</button>`:""}</p></div>`;
   document.body.appendChild(o);
-  o.querySelectorAll("[data-yr]").forEach(b=>b.onclick=()=>{ G.year=b.dataset.yr; save(); location.replace(location.pathname+"?"+b.dataset.yr); });   // year in the address too, so it can't be lost
+  o.querySelectorAll("[data-yr]").forEach(b=>b.onclick=()=>{ G.year=b.dataset.yr; G.cohort=cohortOf(b.dataset.yr); save(); location.replace(location.pathname+"?"+b.dataset.yr); });   // year in the address too, so it can't be lost
   const x=o.querySelector("#ypX"); if(x) x.onclick=()=>o.remove();
   o.querySelector("[data-yr]").focus();
 }
@@ -6544,7 +6606,12 @@ function welcomeCheck(){
 $("#tourLink").onclick=()=>showTour(TOUR);
 $("#yearLink").onclick=()=>showYearPicker();
 { const yn=$("#yearName"); if(yn) yn.textContent=YEAR?YEAR_NAME(YEAR):"Pick your year"; }
-if(YEAR && !TEACHER && !DEMO_ASK && G.year!==YEAR){ G.year=YEAR; save(); }
+if(YR==="y10" && YEAR && !TEACHER && !DEMO_ASK && !G.wasY10){ G.wasY10=1; save(); }
+if(YEAR && !TEACHER && !DEMO_ASK && (G.year!==YEAR || G.cohort!==COHORT)){ const up=G.year==="y10" && YEAR==="y11";
+  if(G.year==="y10" || YEAR==="y10") G.wasY10=1;   // Year 10 themes stay theirs after moving up
+  G.year=YEAR; G.cohort=COHORT; if(up) G.movedUp=AY_NOW; save();
+  if(up && (G.xp>0 || (G.st&&G.st.cards))) setTimeout(()=>showTour([["🎓","Welcome to Year 11!",`<p>You've moved up a year, and all your progress has come with you: your XP, streak, pet and themes.</p><p>${(w=>w.length?`Every topic is in your games now apart from ${w.map(([k,d])=>esc(TMAP[k].name)+" (from "+esc(niceDate(d))+")").join(" and ")}.`:"Every topic is in your games now.")(schedOf("y11").filter(([k,d])=>d && d!==NEVER && !taught(k)))} Your mocks are in December and your GCSE exams start on <b>${esc(niceDate(calExams(COHORT)[0]))}</b>.</p>`]]),900);
+  if(up && /(^|[?&#])y10\b/i.test(location.search+location.hash)) history.replaceState(null,"",location.pathname+"?y11"); }
 { const cur=THEMES.find(t=>t.k===(G.skin||"")); if(cur && !themeMine(cur) && !TEACHER){ G.skin=""; save(); if(typeof applySkin==="function") applySkin(); } }
 
 /* ================= INSTALL AS AN APP (PWA) ================= */
@@ -6599,7 +6666,7 @@ $("#focusBtn").onclick=focusClick; if(G.focus && G.focus.end){ if(Date.now()>=G.
 $("#parentLink").onclick=()=>{ goTab("quiz"); setQuizMode("parent"); $("#parentArea").scrollIntoView({behavior:reduced()?"auto":"smooth"}); };
 if(!TEACHER && /(^|[?&#])parent\b/i.test(location.search+location.hash)){ goTab("quiz"); setQuizMode("parent"); }
 $("#petStrip").onclick=()=>{ goTab("trophies","pet"); };
-if(!TEACHER && !DEMO_ASK){ G.topicsBack=G.topicsBack||{}; Object.entries(SCHEDULE[YR]||{}).filter(([k,d])=>d!==NEVER && taught(k) && dayNum(today())-dayNum(d)<=30 && !G.topicsBack[YR+":"+k]).forEach(([k],i)=>{ G.topicsBack[YR+":"+k]=1; save();
+if(!TEACHER && !DEMO_ASK){ G.topicsBack=G.topicsBack||{}; schedOf(YR).filter(([k,d])=>d && d!==NEVER && taught(k) && dayNum(today())-dayNum(d)<=30 && !G.topicsBack[YR+":"+k]).forEach(([k],i)=>{ G.topicsBack[YR+":"+k]=1; save();
   if(G.xp>0) setTimeout(()=>toast("🔓",`${TMAP[k].name} is in your games now!`,`From ${niceDate(stageFromDate(YR,k))} it counts towards your topic stages, so get revising!`,true),2500+i*1500); }); }
 if(!TEACHER){ petCheck(); nudgeCheck(); welcomeCheck(); }
 requestAnimationFrame(()=>setTimeout(loadExtras, 30));
