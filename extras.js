@@ -4021,34 +4021,59 @@ function sdEnd(quit){ if(arc.phase!=="sd") return; arc.phase="sddone"; track("ga
 /* ---------- 🧩 Weekly Crossword: built from the official key terms, a new grid every Monday ---------- */
 const cw = {g:null};
 function cwWords(){ const seen=new Set();
-  return TERMS.filter(x=>/^[A-Za-z]{4,11}$/.test(x.term) && BY_ID[x.id] && /^Key term: /.test(BY_ID[x.id].q))
-    .filter(x=>{ const k=x.term.toUpperCase(); if(seen.has(k)) return false; seen.add(k); return true; }); }
-function cwBuild(seed){ const rng=rngFrom("cw-"+seed), words=shuffleR(cwWords(), rng), N=15, G2=Array.from({length:N},()=>Array(N).fill("")), placed=[];
-  const inb=(r,c)=>r>=0&&c>=0&&r<N&&c<N, get=(r,c)=>inb(r,c)?G2[r][c]:"";
-  const fits=(w,r,c,d)=>{ const dr=d?1:0, dc=d?0:1;
-    if(get(r-dr,c-dc) || get(r+dr*w.length,c+dc*w.length)) return false;
-    let cross=0; for(let i=0;i<w.length;i++){ const rr=r+dr*i, cc=c+dc*i; if(!inb(rr,cc)) return false; const v=G2[rr][cc];
-      if(v){ if(v!==w[i]) return false; cross++; } else if(get(rr+dc,cc+dr) || get(rr-dc,cc-dr)) return false; }
-    return placed.length===0 || (cross>0 && cross<w.length); };
-  const put=(x,w,r,c,d)=>{ for(let i=0;i<w.length;i++) G2[r+(d?i:0)][c+(d?0:i)]=w[i]; placed.push({x,w,r,c,d}); };
-  for(const x of words){ if(placed.length>=10) break; const w=x.term.toUpperCase(); if(w.length>N) continue;
-    if(!placed.length){ put(x,w,7,Math.floor((N-w.length)/2),0); continue; }
-    const tries=[]; placed.forEach(p=>{ for(let i=0;i<p.w.length;i++) for(let j=0;j<w.length;j++) if(p.w[i]===w[j]){ const d=p.d?0:1, r=p.r+(p.d?i:0)-(d?j:0), c=p.c+(p.d?0:i)-(d?0:j); tries.push([r,c,d]); } });
-    const ok=shuffleR(tries,rng).find(([r,c,d])=>fits(w,r,c,d)); if(ok) put(x,w,...ok); }
+  return TERMS.filter(x=>BY_ID[x.id] && /^Key term: /.test(BY_ID[x.id].q) && /^[A-Za-z][A-Za-z \-]*[A-Za-z]$/.test(x.term))
+    .map(x=>({x, w:x.term.toUpperCase().replace(/[^A-Z]/g,""), en:x.term.split(/[ \-]+/).map(p=>p.length).join(",")}))
+    .filter(o=>o.w.length>=4 && o.w.length<=13 && x2(o.en))
+    .filter(o=>{ if(seen.has(o.w)) return false; seen.add(o.w); return true; })
+    .filter((o,i,a)=>a.filter(z=>taught(BY_ID[z.x.id].t)).length<60 || taught(BY_ID[o.x.id].t));
+  function x2(en){ return en.split(",").length<=3; } }
+/* Lays the words on a 13 × 13 grid. Each word goes where it crosses the most letters already down; the
+   whole thing is tried 40 times and the most tightly woven grid wins. */
+function cwBuild(seed){ const N=13, all=cwWords(); let best=null;
+  for(let attempt=0; attempt<CW_TRIES; attempt++){ const rng=rngFrom("cw-"+seed+"-"+attempt), G2=Array.from({length:N},()=>Array(N).fill("")), placed=[];
+    const inb=(r,c)=>r>=0&&c>=0&&r<N&&c<N, get=(r,c)=>inb(r,c)?G2[r][c]:"";
+    const fits=(w,r,c,d)=>{ const dr=d?1:0, dc=d?0:1;
+      if(get(r-dr,c-dc) || get(r+dr*w.length,c+dc*w.length)) return -1;
+      let cross=0; for(let i=0;i<w.length;i++){ const rr=r+dr*i, cc=c+dc*i; if(!inb(rr,cc)) return -1; const v=G2[rr][cc];
+        if(v){ if(v!==w[i]) return -1; if(placed.some(p=>p.d===d && (d? p.c===cc && rr>=p.r && rr<p.r+p.w.length : p.r===rr && cc>=p.c && cc<p.c+p.w.length))) return -1; cross++; }
+        else if(get(rr+dc,cc+dr) || get(rr-dc,cc-dr)) return -1; }
+      return cross<w.length ? cross : -1; };
+    const put=(o,r,c,d)=>{ for(let i=0;i<o.w.length;i++) G2[r+(d?i:0)][c+(d?0:i)]=o.w[i]; placed.push({x:o.x, w:o.w, en:o.en, r, c, d}); };
+    const words=shuffleR(all, rng), first=words.find(o=>o.w.length>=8 && o.w.length<=N) || words[0];
+    put(first, Math.floor(N/2), Math.floor((N-first.w.length)/2), 0);
+    for(let pass=0; pass<2; pass++) for(const o of words){ if(placed.length>=24) break; if(placed.some(p=>p.w===o.w)) continue;
+      let top=null; for(const p of placed) for(let i=0;i<p.w.length;i++) for(let j=0;j<o.w.length;j++) if(p.w[i]===o.w[j]){
+        const d=p.d?0:1, r=p.r+(p.d?i:0)-(d?j:0), c=p.c+(p.d?0:i)-(d?0:j), k=fits(o.w,r,c,d);
+        if(k>0 && (!top || k>top.k || (k===top.k && rng()<.5))) top={r,c,d,k}; }
+      if(top && (pass===1 || top.k>1 || o.w.length<=8)) put(o, top.r, top.c, top.d); }
+    let cross=0, cells=0; G2.forEach((row,r)=>row.forEach((v,c)=>{ if(!v) return; cells++; if((get(r,c-1)||get(r,c+1)) && (get(r-1,c)||get(r+1,c))) cross++; }));
+    const score=placed.length*10 + cross*4 + cells;
+    if(!best || score>best.score) best={score, G2, placed}; }
+  const {G2, placed}=best;
   let r0=N,c0=N,r1=0,c1=0; placed.forEach(p=>{ r0=Math.min(r0,p.r); c0=Math.min(c0,p.c); r1=Math.max(r1,p.r+(p.d?p.w.length-1:0)); c1=Math.max(c1,p.c+(p.d?0:p.w.length-1)); });
   placed.forEach(p=>{ p.r-=r0; p.c-=c0; });
   const rows=r1-r0+1, cols=c1-c0+1, num={}; let n=0;
   placed.slice().sort((a,b)=>a.r-b.r||a.c-b.c).forEach(p=>{ const k=p.r+","+p.c; if(!num[k]) num[k]=++n; p.n=num[k]; });
   const sol=Array.from({length:rows},(_,r)=>Array.from({length:cols},(_,c)=>G2[r+r0][c+c0]));
-  return {rows, cols, sol, words:placed, num}; }
-function cwState(){ const wk=weekKey(); G.cw=G.cw&&G.cw.wk===wk?G.cw:{wk, f:{}, done:false, hints:0}; return G.cw; }
+  // 🔎 the mystery word: circle squares whose letters can be unscrambled into one more key term
+  const hr=rngFrom("cwh-"+seed), cells=[]; sol.forEach((row,r)=>row.forEach((v,c)=>{ if(v) cells.push([r,c,v]); }));
+  let hidden=null;
+  for(const o of shuffleR(all.filter(o=>!/,/.test(o.en) && o.w.length>=5 && o.w.length<=7 && !placed.some(p=>p.w===o.w)), hr)){
+    const used=new Set(), pick=[]; for(const ch of o.w){ const opts=shuffleR(cells.filter(([r,c,v])=>v===ch && !used.has(r+","+c)), hr); if(!opts.length) break; used.add(opts[0][0]+","+opts[0][1]); pick.push(opts[0][0]+","+opts[0][1]); }
+    if(pick.length===o.w.length){ hidden={w:o.w, x:o.x, en:o.en, cells:pick}; break; } }
+  return {rows, cols, sol, words:placed, num, hidden}; }
+var CW_TRIES=40;
+const cwClue = p => { let d=p.x.def.replace(/\.$/,""); p.x.term.split(/[ \-]+/).filter(w=>w.length>3).forEach(w=>{ d=d.replace(new RegExp("\\b"+w.replace(/[^a-z]/gi,"")+"(s|es)?\\b","gi"),"_____"); }); return d; };
+function cwState(){ const wk=weekKey()+"/2"; G.cw=G.cw&&G.cw.wk===wk?G.cw:{wk, f:{}, done:false, hints:0}; return G.cw; }
 function cwStart(){ anPlay("crossword"); clearInterval(arc.timer); arc.phase="cw"; arc.mode="crossword"; cw.g=cwBuild(weekKey()); cw.dir=0; cw.cur=null; cwRender(); arcToTop(); }
 function cwRender(){ const g=cw.g, S=cwState(), cell=Math.max(22,Math.min(36,Math.floor((Math.min(window.innerWidth,760)-60)/g.cols)));
-  const clue=d=>g.words.filter(p=>p.d===d).sort((a,b)=>a.n-b.n).map(p=>`<li data-cwc="${p.r},${p.c},${p.d}" class="${cwSolved(p)?"ok":""}"><b>${p.n}</b> ${esc(p.x.def.replace(/\.$/,""))} <span class="muted">(${p.w.length})</span></li>`).join("");
-  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🧩 Weekly Crossword</span><span class="spacer"></span><span class="pill">${S.done?"✅ Solved":"Week of "+esc(niceDate(S.wk))}</span></div>
+  const clue=d=>g.words.filter(p=>p.d===d).sort((a,b)=>a.n-b.n).map(p=>`<li data-cwc="${p.r},${p.c},${p.d}" class="${cwSolved(p)?"ok":""}"><b>${p.n}</b> ${esc(cwClue(p))} <span class="muted">(${p.en})</span></li>`).join("");
+  $("#arcArea").innerHTML=`<div class="arc-top"><span class="big">🧩 Weekly Crossword</span><span class="spacer"></span><span class="pill">${S.done?"✅ Solved":"Week of "+esc(niceDate(S.wk.slice(0,10)))}</span></div>
     <p class="arc-note" style="margin:0 0 8px">Every answer is an official key term. Tap a square and type. A new crossword every Monday${S.done?"":"; finish it for 30 Squeaks Bucks"}.</p>
-    <div class="cw-wrap"><div class="cw-grid" style="--n:${g.cols};--cs:${cell}px">${g.sol.map((row,r)=>row.map((v,c)=>v?`<label class="cw-cell"><input data-cw="${r},${c}" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="Row ${r+1}, column ${c+1}" value="${esc(S.f[r+","+c]||"")}" ${S.done?"disabled":""}>${g.num[r+","+c]?`<i>${g.num[r+","+c]}</i>`:""}</label>`:`<span class="cw-x"></span>`).join("")).join("")}</div>
+    <div class="cw-wrap"><div class="cw-grid" style="--n:${g.cols};--cs:${cell}px">${g.sol.map((row,r)=>row.map((v,c)=>v?`<label class="cw-cell ${g.hidden&&g.hidden.cells.includes(r+","+c)?"shade":""}"><input data-cw="${r},${c}" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="Row ${r+1}, column ${c+1}" value="${esc(S.f[r+","+c]||"")}" ${S.done?"disabled":""}>${g.num[r+","+c]?`<i>${g.num[r+","+c]}</i>`:""}</label>`:`<span class="cw-x"></span>`).join("")).join("")}</div>
       <div class="cw-clues"><h4>Across</h4><ol>${clue(0)}</ol><h4>Down</h4><ol>${clue(1)}</ol></div></div>
+    ${g.hidden?`<div class="cw-mystery ${S.hw?"ok":""}"><b>🔎 Mystery word</b> The ${g.hidden.w.length} circled squares unscramble to one more key term: <i>${esc(cwClue({x:g.hidden.x}))}</i> <span class="muted">(${g.hidden.en})</span>
+      ${S.hw?`<p class="cw-ok">✅ ${esc(g.hidden.x.term)}</p>`:`<div class="cw-hw"><input id="cwHw" maxlength="14" autocomplete="off" aria-label="Mystery word" placeholder="Type it here"><button class="btn ghost" id="cwHwGo">Check</button></div><div id="cwHwFb" class="muted"></div>`}</div>`:""}
     ${S.done?`<div class="who-end"><p class="score" style="font-size:28px">✅ Crossword solved!</p><p class="muted">Come back on Monday for a new one.</p><button class="btn" id="arcMenu">Arcade menu</button></div>`
       :`<div class="card-actions"><button class="btn ghost" id="cwCheck">✔️ Check</button><button class="btn ghost" id="cwHint">💡 Reveal a letter</button><button class="btn ghost" id="cwGive">🏳️ Show the answers</button></div><div id="cwFb" class="gapfb" aria-live="polite"></div>`}
     ${funQuit()}`;
@@ -4059,6 +4084,10 @@ function cwRender(){ const g=cw.g, S=cwState(), cell=Math.max(22,Math.min(36,Mat
     inp.onkeydown=e=>{ if(e.key==="Backspace" && !inp.value){ cwMove(-1); e.preventDefault(); } else if(/^Arrow/.test(e.key)){ const [r,c]=cw.cur||[0,0], m={ArrowRight:[0,1],ArrowLeft:[0,-1],ArrowDown:[1,0],ArrowUp:[-1,0]}[e.key]; cw.dir=m[0]?1:0; cwFocus(r+m[0],c+m[1]); e.preventDefault(); } };
   });
   document.querySelectorAll("[data-cwc]").forEach(li=>li.onclick=()=>{ const [r,c,d]=li.dataset.cwc.split(",").map(Number); cw.dir=d; cwFocus(r,c); });
+  const hw=$("#cwHwGo"); if(hw) hw.onclick=()=>{ const v=($("#cwHw").value||"").toUpperCase().replace(/[^A-Z]/g,"");
+    if(v===g.hidden.w){ S.hw=1; addCoins(10); addXP(15,false); sfx("badge"); save(); cwRender(); toast("🔎","Mystery word solved! +10 Squeaks Bucks",g.hidden.x.term); }
+    else { $("#cwHwFb").textContent=v?"Not quite. Use only the circled letters.":"Type the word first."; sfx("no"); } };
+  if($("#cwHw")) $("#cwHw").onkeydown=e=>{ if(e.key==="Enter") hw.click(); };
   const ck=$("#cwCheck"); if(ck) ck.onclick=()=>{ let bad=0; document.querySelectorAll("[data-cw]").forEach(i=>{ const [r,c]=i.dataset.cw.split(",").map(Number); if(i.value && i.value!==g.sol[r][c]){ i.classList.add("bad"); bad++; } }); $("#cwFb").innerHTML=bad?`<span style="color:var(--warn)">${bad} letter${bad===1?" is":"s are"} wrong (in red).</span>`:`<span style="color:var(--good)">No wrong letters so far ✓</span>`; };
   const hn=$("#cwHint"); if(hn) hn.onclick=()=>{ const empty=[...document.querySelectorAll("[data-cw]")].filter(i=>{ const [r,c]=i.dataset.cw.split(",").map(Number); return i.value!==g.sol[r][c]; });
     const pick=(cw.cur && empty.find(i=>i.dataset.cw===cw.cur.join(",")))||empty[0]; if(!pick) return; const [r,c]=pick.dataset.cw.split(",").map(Number); pick.value=g.sol[r][c]; S.f[pick.dataset.cw]=g.sol[r][c]; S.hints++; pick.classList.add("hinted"); save(); cwDone(); };

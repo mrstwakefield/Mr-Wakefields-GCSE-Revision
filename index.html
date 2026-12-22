@@ -46,7 +46,7 @@ if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link")
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap"></noscript>
-<link rel="stylesheet" href="styles.css?v=8a3f9d3229">
+<link rel="stylesheet" href="styles.css?v=9bd394a2ac">
 </head>
 <body>
 <a class="hub-link" href="https://arodker.github.io/history-revision/">← Revision hub</a>
@@ -1859,6 +1859,10 @@ const THEMES = [
   {k:"necker", name:"🎲 Necker Cube", lvl:1, secret:true, hush:true, flag:"necker", sw:["#0C1B2E","#DDEBFF","#5AB0FF"]},
   {k:"bday", name:"🎂 Birthday Party", lvl:1, secret:true, hush:true, bday:true, sw:["#FFF4FB","#3A1A33","#FF5FA2"]},
   {k:"retromrw", name:"📼 Retro Mr W", lvl:1, secret:true, hush:true, flag:"retromrw", sw:["#008080","#000000","#C0C0C0"]},
+  {k:"d80s", name:"🕹️ Mr W in the 80s", lvl:1, secret:true, hush:true, flag:"d80s", sw:["#1A0B2E","#FF2E97","#2DE2E6"]},
+  {k:"d90s", name:"📟 Mr W in the 90s", lvl:1, secret:true, hush:true, flag:"d90s", sw:["#FFFDF5","#7B2FF7","#00C2A8"]},
+  {k:"d00s", name:"💿 Mr W in the 00s", lvl:1, secret:true, hush:true, flag:"d00s", sw:["#DDEFFF","#0A3D7A","#39B5FF"]},
+  {k:"d10s", name:"🤳 Mr W in the 2010s", lvl:1, secret:true, hush:true, flag:"d10s", sw:["#FFF1EE","#2D2A32","#F7A1B5"]},
   {k:"missjones", name:"✏️ Miss Jones", lvl:1, secret:true, hush:true, flag:"missjones", sw:["#FBF7EC","#E0352B","#1F2A44"]},
   {k:"fool", name:"🃏 Deception", note:"Research methods: an ethical issue (fine for an April Fool)", lvl:1, secret:true, scroll:"april", sw:["#FFF6FB","#2B1A3A","#FF4FA3"]},
   // bonus themes: hidden until found, one for every topic (plus two for everyone). bonusCheck() unlocks them
@@ -2180,10 +2184,18 @@ Object.assign(THEME_FX, {
   valentine:{start(el){ festiveFX(el,{rise:["💗","💌","💘","🦆","💗"], riseMs:2000}); }},
   results:{start(el){ fireworksFX(el); festiveFX(el,{rise:["🎓","🎉","⭐","🏆"], riseMs:2200}); }},
   bday:{start(el){ festiveFX(el,{hang:"🎈", rise:["🎈","🎂","🎉","🎁","🧁"], riseMs:1700}); }},
-  retromrw:{start(el){ const n=String(1000+(G.st.cards||0)).padStart(7,"0");
+  d80s:{start(el){ el.insertAdjacentHTML("beforeend",'<div class="e80-sun"></div><div class="e80-grid"></div>'); eraButton(); fxEvery(2600, ()=>fxRise(el, pick(["📼","🕹️","📻","🎧","💾"]), Math.round(rnd(20,32)), rnd(13,18).toFixed(1))); }},
+  d90s:{start(el){ eraButton(); fxEvery(2200, ()=>fxRise(el, pick(["📟","💿","🛹","🎮","📼","🌀"]), Math.round(rnd(20,32)), rnd(13,18).toFixed(1)));
+    fxExtra('<div class="e90-pet"><span>🐀</span><i>♥ ♥ ♥</i></div>'); }},
+  d00s:{start(el){ eraButton(); fxEvery(1800, ()=>fxRise(el, pick(["📱","💿","📀","✨","🎵"]), Math.round(rnd(18,30)), rnd(12,18).toFixed(1))); }},
+  d10s:{start(el){ eraButton(); fxEvery(1900, ()=>{ const d=document.createElement("span"); d.className="e10-tag"; d.textContent=pick(["#revision","#nofilter","#squeaks","#studygram","#psych","#goals","#blessed","#selfcare","#tbt","❤️ 1.2k","🔔 3 new"]);
+      d.style.cssText=`left:${rnd(2,80).toFixed(0)}vw;top:${rnd(12,85).toFixed(0)}vh`; el.appendChild(d); setTimeout(()=>d.remove(),5200); }); }},
+  retromrw:{start(el){ eraButton(); const n=String(1000+(G.st.cards||0)).padStart(7,"0");
     fxExtra(`<div class="retro-marq"><span>★ Welcome to Mr W's Home Page! ★ You are visitor no. ${n} ★ Best viewed at 800 × 600 in Netscape Navigator ★ 🚧 This page is under construction 🚧 ★ Sign my guestbook! ★</span></div>`); }},
 });
 const FX={kind:null, el:null, timer:null, timers:[], extra:[], cleanup:[]};
+function eraButton(){ const i=ERAS.findIndex(e=>e.k===G.skin), nx=ERAS[(i+1)%ERAS.length], lab={retromrw:"the 80s",d80s:"the 90s",d90s:"the 00s",d00s:"the 2010s",d10s:"1999"}[G.skin]||"";
+  const b=fxExtra(`<button class="era-tm" title="Time machine">⏳ <span>To ${lab}</span></button>`); b.removeAttribute("aria-hidden"); b.setAttribute("aria-label","Time machine: travel to "+lab); b.onclick=eraNext; }
 function fxStop(){ cancelAnimationFrame(FX.raf); const S=THEME_FX[FX.kind]; if(S && S.stop) S.stop(); FX.timers.forEach(t=>{ clearInterval(t); clearTimeout(t); }); FX.timers=[]; FX.extra.forEach(e=>e.remove()); FX.extra=[]; FX.cleanup.forEach(f=>f()); FX.cleanup=[]; clearInterval(FX.timer); FX.timer=null; clearInterval(FX.stamp); FX.stamp=null; document.querySelectorAll('.wm-stamp').forEach(e=>e.remove()); if(FX.el) FX.el.remove(); FX.el=null; FX.kind=null; fountStop(); }
 function fxStart(kind){
   fxStop(); if(TEACHER || (reduced() && kind!=="fount")) return;   // the fountains draw a still picture for reduced motion
@@ -2607,7 +2619,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=efeba885ad"); add("extras.js?v=319350b79f", true); }
+  add("content-extra.js?v=efeba885ad"); add("extras.js?v=da9b0f07fd", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }
@@ -4709,7 +4721,7 @@ function renderTrophies(){
   document.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{ G.bfilter=b.dataset.bf; save(); renderTrophies(); });
   document.querySelectorAll(".theme").forEach(b=>b.onclick=()=>{ G.skin=b.dataset.skin; track("theme_change", G.skin||"classic"); G.skinsTried[G.skin||"classic"]=1; save(); applySkin(); checkBadges(); renderTrophies();
     if(G.skin==="placebo") setTimeout(()=>toast("💊","Placebo is on","You feel faster already, don't you? (Nothing changed. That's the point.)",true),300);
-    if(G.skin==="retromrw") dialUp(); });
+    eraSound(G.skin); });
   if(tp==="save"){ wireSave(); wireReport(); }
   if(tp==="progress") pgWire();
   if(tp==="pet"){ wirePet(); pgWire(); }
@@ -6412,7 +6424,7 @@ function bonusCheck(){ if(TEACHER || DEMO) return; G.flags=G.flags||{};
 function bonusFound(k){ if(TEACHER) return; const th=THEMES.find(t=>t.k===k); if(!th) return; G.flags=G.flags||{}; if(G.flags[th.flag]) return; G.flags[th.flag]=today(); save();
   setTimeout(()=>{ toast("🤫",`Secret theme found: ${th.name}`,th.note+". Switch it on in Progress → Themes.",true); sfx("badge"); },500); }
 function foundHush(k, title, text){ if(TEACHER || document.querySelector(".scroll-overlay")) return; G.flags=G.flags||{}; const first=!G.flags[k]; if(first){ G.flags[k]=today(); save(); }
-  showScroll({id:k, hush:true, title, text}, first); if(k==="retromrw") dialUp(); }
+  showScroll({id:k, hush:true, title, text}, first); eraSound(k); }
 /* 🙂 Pareidolia: five little faces hidden around the site */
 const FACE_SVG={
   1:'<rect x="2" y="2" width="20" height="20" rx="5"/><rect x="7" y="7" width="2.4" height="6" rx="1" class="f"/><rect x="14.6" y="7" width="2.4" height="6" rx="1" class="f"/><circle cx="12" cy="17" r="1.8" class="f"/>',
@@ -6460,6 +6472,26 @@ function dialUp(){ if(!G.sound) return; try{
 /* 🎲 Necker Cube: tap the site title exactly 3 times (5 taps is a different secret) */
 { let n=0, tm=0; const h=document.querySelector(".top h1"); if(h) h.addEventListener("click",()=>{ n++; clearTimeout(tm); tm=setTimeout(()=>{ if(n===3) foundHush("necker","🎲 You flipped the cube!","Three taps and the Necker Cube theme is yours. Stare at a Necker cube and it flips between two shapes, because your brain can't decide which face is at the front. Same picture, two perceptions. Switch it on in Progress → Themes."); n=0; },900); }); }
 { let ts=[]; const b=$("#soundBtn"); if(b) b.addEventListener("click",()=>{ const now=Date.now(); ts=ts.filter(x=>now-x<3500); ts.push(now); if(ts.length>=6){ ts=[]; foundRetro(); } }); }
+/* ⏳ The time machine: Retro Mr W and four decade themes. Each has a time machine button that jumps to the next
+   decade (and unlocks it). Typing the decade's name works too. Each one has its own sound when it's found or picked. */
+const ERAS=[
+  {k:"retromrw", word:"dialup"},
+  {k:"d80s", word:"eighties", title:"🕹️ Welcome to the 1980s", text:"Whirr… clunk… the time machine lands in 1980! Neon, synths, a sunset grid and a cassette Walkman. In 1980s psychology: Latané's research on social loafing had just come out (1979), and Tulving was about to put memory under a PET scanner (1989). Switch it on in Progress → Themes."},
+  {k:"d90s", word:"nineties", title:"📟 Welcome to the 1990s", text:"Beep beep! You've landed in the 1990s: squiggles, pagers, skateboards and a digital pet that needs feeding. In 1990s psychology: Loftus and Pickrell showed people could 'remember' being lost in a shopping mall that never happened (1995). Switch it on in Progress → Themes."},
+  {k:"d00s", word:"noughties", title:"💿 Welcome to the 2000s", text:"Ring ring! It's the 2000s: shiny gel buttons, flip phones and burning a CD of your favourite songs. In 2000s psychology: Yuki compared how Japanese and American students read emoticons (2007). Switch it on in Progress → Themes."},
+  {k:"d10s", word:"twentytens", title:"🤳 Welcome to the 2010s", text:"Ding! New notification: it's the 2010s. Flat design, pastel pink, selfies and hashtags. In 2010s psychology: Wiles and colleagues showed that adding CBT to antidepressants helped far more people (2013). Switch it on in Progress → Themes."},
+];
+function eraFound(k){ if(k==="retromrw") return foundRetro(); const e=ERAS.find(x=>x.k===k); if(e) foundHush(k, e.title, e.text); }
+function eraNext(){ const i=ERAS.findIndex(e=>e.k===G.skin), n=ERAS[(i+1)%ERAS.length].k; G.flags=G.flags||{}; const first=!G.flags[n];
+  if(first) eraFound(n); else eraSound(n);
+  G.skin=n; G.skinsTried=G.skinsTried||{}; G.skinsTried[n]=1; save(); applySkin(); track("theme_change", n); }
+function eraSound(k){ if(!G.sound) return; try{
+  if(k==="retromrw") return dialUp();
+  if(k==="d80s") [220,277,330,440,330,277,247,311,370,494].forEach((f,i)=>{ tone(f,.14,"sawtooth",i*.11,.04); tone(f/2,.14,"square",i*.11,.02); });
+  if(k==="d90s") [[1320,0],[1320,.16],[1760,.32],[0,0],[1046,.62],[1320,.74],[1568,.86]].forEach(([f,t])=>{ if(f) tone(f,.1,"square",t,.035); });
+  if(k==="d00s") [659,587,370,415,554,494,294,330,494,440,277,330,440].forEach((f,i)=>tone(f*2,.12,"square",i*.13,.03));
+  if(k==="d10s"){ tone(1568,.18,"sine",0,.06); tone(2093,.3,"sine",.12,.05); tone(2637,.15,"sine",.24,.02); }
+}catch(e){} }
 function foundRetro(){ foundHush("retromrw","📼 Welcome to 1999","Connecting… kssshhhh… You've found Retro Mr W: a home page straight from the days of dial-up internet, floppy disks and waiting ten minutes for one picture to load. Switch it on in Progress → Themes. Best viewed at 800 × 600."); }
 /* ✏️ Miss Jones (from the A level site): make a typo anywhere you type to unlock a theme full of them.
    Typos only go in the site's own labels, never in questions, answers, options or explanations. */
@@ -6565,6 +6597,7 @@ document.addEventListener("keydown",e=>{
   else if(ends([..."stan"])) foundScroll("stan");
   else if(ends([..."romeo"]) && DEN_OPEN) foundRomeo();
   else if(ends([..."dialup"])) foundRetro();
+  else if(ERAS.some(e=>ends([...e.word]))) eraFound(ERAS.find(e=>ends([...e.word])).k);
   else if(MJ_MISS.some(w=>keyBuf.join("").endsWith(w.replace(/ /g,"")))) foundMissJones();
 });
 const tapper=(el, n, ms, fn)=>{ if(!el) return; let ts=[]; el.addEventListener("click",()=>{ const now=Date.now(); ts=ts.filter(x=>now-x<ms); ts.push(now); if(ts.length>=n){ ts=[]; fn(); } }); };
