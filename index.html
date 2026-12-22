@@ -46,7 +46,7 @@ if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link")
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap"></noscript>
-<link rel="stylesheet" href="styles.css?v=e4762304a1">
+<link rel="stylesheet" href="styles.css?v=764abad812">
 </head>
 <body>
 <a class="hub-link" href="https://arodker.github.io/history-revision/">← Revision hub</a>
@@ -3701,6 +3701,7 @@ function denWire(){
   const wg=$("#denWishGo"); if(wg) wg.onclick=()=>{ const w=denInit().wish, it=w && DEN_ITEMS.find(x=>x.id===w.id); if(it) denOpen(denSlotFor(it)); };
   const sn=$("#denSnap"); if(sn) sn.onclick=denSnap;
   const tb=$("#denTricksB"), tr=$("#denTricks"); if(tb && tr){ tb.onclick=()=>{ tr.hidden=!tr.hidden; tb.setAttribute("aria-expanded", String(!tr.hidden)); }; tr.querySelectorAll("[data-dtrick]").forEach(b=>b.onclick=()=>denDoTrick(b.dataset.dtrick, true)); }
+  const pw=$("#petWard"); if(pw) pw.onclick=wardrobeOpen;
   const go=$("#denGo"); if(go) go.onclick=()=>{ DEN_OPEN=!DEN_OPEN; const box=document.querySelector(".den-box");
     if(DEN_OPEN && !box){ document.querySelector(".pet-box").insertAdjacentHTML("afterend", denHTML()); denWire(); document.querySelector(".den-box").scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); setTimeout(()=>{ if(DEN_OPEN && Math.random()<.5) denGuestVisit(); }, 4000);
       if(xmasNow() && G.sleighSeen!==today()){ G.sleighSeen=today(); setTimeout(()=>{ if(DEN_OPEN) denSleigh(); }, 2500); } }
@@ -4484,17 +4485,22 @@ function petPickerHTML(){
 function petBoxHTML(){
   const p=petInit(), P=petOf(), st=petStage(), mood=petMood(), n=petAnswers(petKind()), S=petStagesFor(petKind()), next=S[st+1];
   const td=(G.hist||{})[today()]||0, treats=Math.min(3,Math.floor(td/10));
-  return `<div class="box pet-box"><button class="pet-art" id="petArt" type="button" aria-label="Tap ${esc(p.name)} to make ${P.pr[0]} dance">${petSVG(st,mood,220)}</button>
+  const hu=HUNGER[hunger()], nAcc=G.acc?G.acc.own.length:0, known=tricksKnown(), nextT=TRICKS.find(t=>!t[5] && (G.st.right||0)<t[0]);
+  return `<div class="box pet-box"><div class="pet-stage"><button class="pet-art" id="petArt" type="button" aria-label="Tap ${esc(p.name)} to make ${P.pr[0]} dance">${petSVG(st,mood,220)}</button><span class="pet-tap">👆 Tap to make ${P.pr[0]} dance</span></div>
     <div class="pet-info"><h3 style="margin:0">${P.icon} <span id="petName">${esc(p.name)}</span> ${p.kind==="rat"?"":'<button class="linkbtn" id="petRename" style="font-size:14px">Rename</button>'}</h3>
-      <p class="muted" style="margin:2px 0 8px">${esc(P.title)} · ${esc(petStageName(st))}${next?` · ${next[0]-n} more answers to become a ${esc(petStageName(st+1).toLowerCase())}`:" · fully grown legend 🎓"}</p>
+      <p class="muted" style="margin:2px 0 6px;font-size:14px">${esc(P.title)} · ${esc(petStageName(st))}${next?` · ${next[0]-n} answers to ${esc(petStageName(st+1).toLowerCase())}`:" · fully grown legend 🎓"}</p>
       ${next?`<div class="xpbar" style="margin-bottom:10px"><i style="width:${(n-S[st][0])/(next[0]-S[st][0])*100}%"></i></div>`:""}
-      <p class="pet-msg">${petLine(mood)}</p>
-      <p class="muted" style="margin:2px 0 4px;font-size:13px">👆 Tap ${esc(p.name)} to make ${P.pr[0]} dance</p>
-      <p class="muted" style="margin:6px 0 0;font-size:15px">${P.treat[1]} today: ${P.treat[0].repeat(treats)}${`<span style='opacity:.25'>${P.treat[0]}</span>`.repeat(3-treats)} <span style="font-size:13px">(one for every 10 answers)</span></p>
-      <p class="muted" style="margin:4px 0 0;font-size:14px">${HUNGER[hunger()][0]} Tummy: <b style="color:var(--ink)">${HUNGER[hunger()][1]}</b>${cheeseLeft()?` · give ${P.pr[0]} ${P.treat[0]} ${cheeseLeft()} in the den`:hunger()!=="full"?" · answer 10 questions to earn a treat":""}</p>
-      <p style="margin:10px 0 0"><button class="btn den-go" id="denGo">${DEN_OPEN?"🏠 Close the den":"🏠 Visit the den"}</button> <span class="muted" style="font-size:13px"><i class=sbk aria-hidden=true></i> ${G.coins||0} Squeaks Bucks to spend on furniture</span></p>
-      <div class="acc-pick"><b>Accessories</b> ${G.acc&&G.acc.own.length?accButtons():`<span class="muted" style="font-size:13px">Win them from the daily 🎁 mystery box (play the Daily 10 first)</span>`}<span class="muted" style="font-size:13px"> ${G.acc?G.acc.own.length:0}/${ACCS.length} collected${G.acc&&G.acc.own.includes("ny"+NY_NEXT())?"":` · 🥳 revise between 31 Dec and 7 Jan for the ${NY_NEXT()} glasses`}</span></div></div>
-    ${trickRowHTML()}
+      <p class="pet-msg pet-say">${petLine(mood)}</p>
+      <div class="pet-stats">
+        <div class="pet-stat"><span class="ps-k">${esc(P.treat[1])} today</span><span class="ps-v">${P.treat[0].repeat(treats)}${`<span style='opacity:.25'>${P.treat[0]}</span>`.repeat(3-treats)}</span><small>1 per 10 answers</small></div>
+        <div class="pet-stat"><span class="ps-k">Tummy</span><span class="ps-v">${hu[0]} ${hu[1]}</span><small>${cheeseLeft()?`Feed ${P.pr[0]} in the den`:hunger()!=="full"?"Answer 10 to earn a treat":"Happy and full"}</small></div>
+        <div class="pet-stat"><span class="ps-k">Squeaks Bucks</span><span class="ps-v"><i class=sbk aria-hidden=true></i> ${G.coins||0}</span><small>For the den and wardrobe</small></div>
+      </div>
+      <div class="pet-btns"><button class="btn den-go" id="denGo">${DEN_OPEN?"🏠 Close the den":"🏠 Visit the den"}</button><button class="btn ghost" id="petWard">👕 Wardrobe</button></div></div>
+    <div class="pet-panels">
+      <div class="pet-panel acc-pick"><b>👕 Wearing</b> ${nAcc?accButtons():`<span class="muted" style="font-size:13px">Nothing yet: buy outfits in the wardrobe, or win them from the daily 🎁 mystery box.</span>`}</div>
+      <div class="pet-panel trick-row"><b>🎓 Tricks</b> ${known.map(t=>`<button class="trick-b" data-trick="${t[1]}">${t[3]} ${esc(t[2])}</button>`).join("")}<span class="muted trick-next">${nextT?`🔒 Next: ${esc(nextT[2])} at ${nextT[0]} right (${G.st.right||0} so far)`:"All tricks learned! 🏆"}</span>${PET_TRICK[petKind()] && !petTrickGot(petKind()) ? `<span class="muted trick-next">🔒 ${esc(petShort())}'s own trick: ${esc(PET_TRICK[petKind()][0])} after ${PET_TRICK_N} right together (${petTrickN(petKind())} so far)</span>`:""}</div>
+    </div>
     ${petPickerHTML()}</div>`;
 }
 const NAME_BLOCK = (()=>{ try{ return JSON.parse(atob("W1siZnVjayIsICJmdWsiLCAiZmNrIiwgInNoaXQiLCAiY3VudCIsICJiaXRjaCIsICJiYXN0YXJkIiwgIndhbmsiLCAidHdhdCIsICJwdXNzeSIsICJzbHV0IiwgIndob3JlIiwgIm5pZ2ciLCAibmlnZ2EiLCAiZmFnZyIsICJmYWdnb3QiLCAicmV0YXJkIiwgInJhcGUiLCAicmFwaXN0IiwgInBvcm4iLCAicGVuaXMiLCAidmFnaW5hIiwgImRpbGRvIiwgImJvbGxvY2siLCAiYmVsbGVuZCIsICJ0b3NzZXIiLCAibm9uY2UiLCAic3Bhc3RpYyIsICJuYXppIiwgImhpdGxlciIsICJqaXp6IiwgImJ1a2tha2UiLCAiY2xpdCIsICJzaGFnIiwgImJ1Z2dlciIsICJtaW5nZSIsICJrbm9iIiwgIm1vdGhlcmYiLCAic2gxdCIsICJwYWVkbyIsICJwZWRvIiwgImluY2VsIiwgImhvcm55IiwgImJvb2IiLCAidGVzdGljbGUiLCAic2Nyb3QiLCAiZGlja2hlYWQiLCAiY29ja3N1Y2siLCAiYXJzZWhvbGUiLCAiYXNzaG9sZSIsICJ3YW5rZXIiLCAibWlsZiIsICJvbmx5ZmFucyIsICJreXMiLCAia2lsbHlvdXJzZWxmIiwgInN1aWNpZGUiLCAiY29vbiIsICJjaGluayIsICJnb29rIiwgImtpa2UiLCAid29nIiwgInRyYW5ueSIsICJkeWtlIiwgImhvbW8iLCAic21lZ21hIiwgInNtZWciLCAic3B1bmsiLCAibnVkZSIsICJibG93am9iIiwgImhhbmRqb2IiLCAiZmFubnkiLCAidGVzdGljIiwgInNwZXJtIiwgIm9yZ2FzbSIsICJib25lciJdLCBbImRpY2siLCAiY29jayIsICJhcnNlIiwgImFzcyIsICJ0aXQiLCAidGl0cyIsICJ0aXR0eSIsICJjdW0iLCAic2V4IiwgInNleHkiLCAiYW5hbCIsICJhbnVzIiwgInBvbyIsICJwb29wIiwgInBlZSIsICJwaXNzIiwgInByaWNrIiwgImNyYXAiLCAic2xhZyIsICJza2FuayIsICJob2UiLCAiaG8iLCAic3BheiIsICJwYWtpIiwgImdheSIsICJsZXNibyIsICJidXR0IiwgImJ1bSIsICJiYWxscyIsICJudXQiLCAibnV0cyIsICJmYXJ0IiwgInR1cmQiLCAiZGFtbiIsICJoZWxsIiwgIndpbGx5IiwgIndlZSIsICJiaiIsICJkayIsICJzdGZ1IiwgInd0ZiIsICJmdSIsICJmbWwiLCAibG1mYW8iLCAiaG9yZSIsICJ0aG90IiwgInNpbXAiLCAiZHVtYiIsICJpZGlvdCIsICJzdHVwaWQiLCAidWdseSIsICJmYXQiLCAibG9zZXIiLCAibW9yb24iLCAic3Vja3MiLCAic21lbGx5IiwgInN0aW5reSIsICJraWxsIiwgImRpZSIsICJkZWFkIiwgIm11cmRlciIsICJndW4iLCAiYm9tYiIsICJkcnVncyIsICJ3ZWVkIiwgImNyYWNrIiwgIm5vYiIsICJmYWciLCAibmlnIiwgImZhcCIsICJzZW1lbiJdXQ==")); }catch(e){ return [[],[]]; } })();
