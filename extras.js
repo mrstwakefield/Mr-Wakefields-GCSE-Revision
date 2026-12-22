@@ -1282,7 +1282,7 @@ function dgDoneOne(){
 function dgFinish(){
   if(arc.phase!=="diag") return; arc.phase="dgdone"; track("game_finish", `diagram: ${dg.score}/${dg.max}${dg.quit?" (ended early)":""}`);
   const pct=dg.max?Math.round(dg.score/dg.max*100):0, best=!dg.one && pct>(G.st.dgBest||0); if(best) G.st.dgBest=pct;
-  const fin=!dg.quit && dg.score>0; dg.quit=false; const bonus=((fin?10:0)+dg.score*2)*gotdMult(); dg.xp+=bonus; addXP(bonus,false); if(best&&dg.score>0) sfx("lvl");
+  const fin=!dg.quit && dg.score>0; if(fin && dg.score===dg.max && typeof bonusFound==="function") bonusFound("bmuller"); dg.quit=false; const bonus=((fin?10:0)+dg.score*2)*gotdMult(); dg.xp+=bonus; addXP(bonus,false); if(best&&dg.score>0) sfx("lvl");
   checkBadges(); save();
   const seen=new Set(), miss=dg.log.filter(l=>{ const k=l.x.k+l.want; if(seen.has(k)) return false; seen.add(k); return true; });
   $("#arcArea").innerHTML=`<div class="empty">${best&&dg.score>0?'<div class="newbest">🏆 NEW PERSONAL BEST</div>':""}<h3>🏷️ Label the Diagram over</h3><p class="score">${dg.score}/${dg.max}</p><p class="muted">+${dg.xp} XP</p>
@@ -1424,7 +1424,7 @@ function nxTdee(s, btn){
 function nxFinish(){
   if(arc.phase!=="nx") return; arc.phase="nxdone"; track("game_finish", `${nx.kind}: ${nx.score}/${nx.max}${nx.quit?" (ended early)":""}`);
   const k=nx.kind, m=MODES[k], key=NX_BEST[k], best=nx.score>(G.st[key]||0); if(best) G.st[key]=nx.score;
-  const fin=!nx.quit && nx.score>0; nx.quit=false; const bonus=((fin?10:0)+nx.score*2)*(NX_EXAM[k]?2:1)*gotdMult(); nx.xp+=bonus; addXP(bonus,false);
+  const fin=!nx.quit && nx.score>0; if(k==="hilo" && fin && nx.score===nx.max && typeof bonusFound==="function") bonusFound("bames"); nx.quit=false; const bonus=((fin?10:0)+nx.score*2)*(NX_EXAM[k]?2:1)*gotdMult(); nx.xp+=bonus; addXP(bonus,false);
   if(best&&nx.score>0){ confetti(150); sfx("lvl"); }
   checkBadges(); save();
   const missed=nx.log.filter(x=>!x.ok);

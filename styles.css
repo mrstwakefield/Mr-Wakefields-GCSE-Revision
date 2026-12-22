@@ -2603,3 +2603,122 @@ body.fx-tickpad{padding-bottom:32px}
 html[data-calm] *,html[data-calm] *::before,html[data-calm] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html[data-calm] #fx,html[data-calm] #evbar,html[data-calm] .combo,html[data-calm] #cdStrip,html[data-calm] .floater,html[data-calm] #wheelPill,html[data-calm] .fx-layer{display:none!important}
 html[data-calm] #calmBtn{background:var(--good-bg);box-shadow:inset 0 0 0 2px var(--good)}
+
+/* ===== ✨ bonus themes (hidden until found) ===== */
+/* shared: fixed decoration layers sit behind everything */
+:root:is([data-skin="bsmoke"],[data-skin="bsubway"],[data-skin="bmountains"],[data-skin="bmuller"],[data-skin="bames"],[data-skin="bqanik"],[data-skin="bpenfield"],[data-skin="bserotonin"],[data-skin="bseven"],[data-skin="bscatter"],[data-skin="bglossary"],[data-skin="bfresh"]) body::before,:root:is([data-skin="bsmoke"],[data-skin="bsubway"],[data-skin="bmountains"],[data-skin="bmuller"],[data-skin="bames"],[data-skin="bqanik"],[data-skin="bpenfield"],[data-skin="bserotonin"],[data-skin="bseven"],[data-skin="bscatter"],[data-skin="bglossary"],[data-skin="bfresh"]) body::after{pointer-events:none}
+
+/* 🌫️ Smoke-Filled Room: smoke drifts up from under the door */
+:root[data-skin="bsmoke"]{--paper:#DADDE2;--card:rgba(246,247,249,.92);--ink:#1F242C;--muted:#555E6B;--line:#B9C0CA;--soft:#E9ECF0;--good:#2E7D5B;--good-bg:#DCEFE5;--warn:#B4472B;--warn-bg:#F7E2DA}
+:root[data-skin="bsmoke"] body{background:linear-gradient(180deg,#C9CED6,#E7E9ED 60%,#D3D7DD)}
+:root[data-skin="bsmoke"] body::before{content:"";position:fixed;inset:-20% -10% 0;z-index:-1;background:radial-gradient(closest-side at 15% 85%,rgba(105,112,124,.6),transparent),radial-gradient(closest-side at 55% 95%,rgba(95,102,114,.55),transparent),radial-gradient(closest-side at 88% 78%,rgba(110,116,128,.55),transparent),radial-gradient(closest-side at 35% 55%,rgba(125,131,142,.4),transparent),radial-gradient(closest-side at 75% 40%,rgba(125,131,142,.3),transparent);filter:blur(18px);animation:bSmoke 14s ease-in-out infinite alternate}
+@keyframes bSmoke{0%{transform:translateY(12%) scale(1)}50%{transform:translateY(0) scale(1.08) rotate(1deg)}100%{transform:translateY(-10%) scale(1.15) rotate(-1deg)}}
+:root[data-skin="bsmoke"] h1::before{content:"🌫️ "}
+:root[data-skin="bsmoke"] .hud{box-shadow:0 0 0 3px rgba(94,107,125,.18),0 10px 40px rgba(60,66,76,.25)}
+
+/* 🚇 Subway Carriage: map lines across the top and a train that passes now and then */
+:root[data-skin="bsubway"]{--paper:#0E1830;--card:rgba(22,34,62,.94);--ink:#EEF2FA;--muted:#A9B5CF;--line:rgba(255,199,44,.3);--soft:rgba(32,46,80,.9);--good:#4CD07D;--good-bg:#163A28;--warn:#FF7A6B;--warn-bg:#3E1B1B;color-scheme:dark}
+:root[data-skin="bsubway"] body{background:linear-gradient(180deg,#FFC72C 0 6px,#E4002B 6px 12px,#0039A6 12px 18px,#00933C 18px 24px,#0E1830 24px)}
+:root[data-skin="bsubway"] body::after{content:"🚇";position:fixed;top:26px;left:-60px;font-size:30px;z-index:-1;animation:bTrain 11s linear infinite}
+@keyframes bTrain{0%{transform:translateX(0)}35%,100%{transform:translateX(calc(100vw + 120px))}}
+:root[data-skin="bsubway"] .h1t{color:#FFC72C}
+:root[data-skin="bsubway"] .btn{background:#FFC72C;color:#0E1830;border-color:#FFC72C}
+:root[data-skin="bsubway"] .btn.ghost{background:transparent;color:#FFC72C}
+:root[data-skin="bsubway"] .box{border-left:6px solid #0039A6}
+
+/* ⛰️ Three Mountains: three peaks, and the sun moves round them like the doll's viewpoints */
+:root[data-skin="bmountains"]{--paper:#E6F1FB;--card:rgba(255,255,255,.9);--ink:#18304A;--muted:#4F6378;--line:#C3D6E8;--soft:#F1F7FC;--good:#2F7A45;--good-bg:#DDF0E2;--warn:#B8452B;--warn-bg:#F8E3DB}
+:root[data-skin="bmountains"] body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath d='M0 300 L230 90 L330 160 L520 20 L700 170 L820 110 L1200 300Z' fill='%237FA6C6'/%3E%3Cpath d='M450 300 L520 20 L590 120 L640 300Z' fill='%23fff' opacity='.55'/%3E%3Cpath d='M0 300 L300 170 L520 260 L760 150 L1200 300Z' fill='%234F8A5B'/%3E%3C/svg%3E") bottom/100% 34vh no-repeat fixed,linear-gradient(180deg,#BFDDF5,#E6F1FB 55%)}
+:root[data-skin="bmountains"] body::before{content:"";position:fixed;left:50%;top:60vh;width:70px;height:70px;margin-left:-35px;border-radius:50%;background:radial-gradient(circle,#FFE58A,#FFB84D 60%,transparent 70%);z-index:-1;transform-origin:35px -40vh;animation:bSun 30s linear infinite;filter:drop-shadow(0 0 22px #FFD36B)}
+@keyframes bSun{from{transform:rotate(-70deg)}to{transform:rotate(290deg)}}
+:root[data-skin="bmountains"] h1::before{content:"⛰️ "}
+
+/* ↔️ Müller-Lyer: arrow fins everywhere, and the two lines under the title "change" length */
+:root[data-skin="bmuller"]{--paper:#FFFFFF;--card:#FFFFFF;--ink:#111111;--muted:#4A4A4A;--line:#111111;--soft:#F3F3F3;--good:#1C7C3A;--good-bg:#E2F4E7;--warn:#C1272D;--warn-bg:#FBE3E3}
+:root[data-skin="bmuller"] body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cg stroke='%23000' stroke-width='2' fill='none' opacity='.08'%3E%3Cpath d='M20 15h80M20 15l10-8M20 15l10 8M100 15l-10-8M100 15l-10 8'/%3E%3Cpath d='M20 45h80M20 45l-10-8M20 45l-10 8M100 45l10-8M100 45l10 8'/%3E%3C/g%3E%3C/svg%3E") #fff}
+:root[data-skin="bmuller"] .box{border:2px solid #111;box-shadow:6px 6px 0 #111}
+:root[data-skin="bmuller"] h1{position:relative}
+:root[data-skin="bmuller"] h1::after{content:"";display:block;height:22px;max-width:260px;margin-top:6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 22'%3E%3Cg stroke='%23E63946' stroke-width='3' fill='none' stroke-linecap='round'%3E%3Cpath d='M40 11h180'/%3E%3Cpath d='M40 11l14-9M40 11l14 9M220 11l-14-9M220 11l-14 9'%3E%3Canimate attributeName='d' dur='3s' repeatCount='indefinite' values='M40 11l14-9M40 11l14 9M220 11l-14-9M220 11l-14 9;M40 11l-14-9M40 11l-14 9M220 11l14-9M220 11l14 9;M40 11l14-9M40 11l14 9M220 11l-14-9M220 11l-14 9'/%3E%3C/path%3E%3C/g%3E%3C/svg%3E") left center/contain no-repeat}
+:root[data-skin="bmuller"] .btn{background:#111;color:#fff;border-color:#111}
+:root[data-skin="bmuller"] .btn.ghost{background:#fff;color:#111}
+
+/* 🏠 Ames Room: a slanted chequered floor that tilts back and forth */
+:root[data-skin="bames"]{--paper:#2A1B3D;--card:rgba(50,34,72,.94);--ink:#F7EEDC;--muted:#CDBFD9;--line:rgba(242,165,65,.35);--soft:rgba(64,44,90,.9);--good:#7FE0A0;--good-bg:#1E3B2A;--warn:#FF8C7A;--warn-bg:#47201F;color-scheme:dark}
+:root[data-skin="bames"] body{background:linear-gradient(180deg,#3B2656,#2A1B3D 55%)}
+:root[data-skin="bames"] body::before{content:"";position:fixed;left:-30%;right:-30%;bottom:-25vh;height:60vh;z-index:-1;background:repeating-conic-gradient(#F7EEDC 0 25%,#2A1B3D 0 50%) 0 0/80px 80px;opacity:.22;transform:perspective(500px) rotateX(62deg) skewX(-14deg);animation:bAmes 9s ease-in-out infinite alternate}
+@keyframes bAmes{from{transform:perspective(500px) rotateX(62deg) skewX(-14deg)}to{transform:perspective(500px) rotateX(62deg) skewX(14deg)}}
+:root[data-skin="bames"] .h1t{background:linear-gradient(90deg,#F2A541,#F7EEDC);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;animation:bAmesT 9s ease-in-out infinite alternate;transform-origin:left bottom}
+@keyframes bAmesT{from{transform:scale(.9)}to{transform:scale(1.08)}}
+:root[data-skin="bames"] .btn{background:#F2A541;color:#2A1B3D;border-color:#F2A541}
+:root[data-skin="bames"] .btn.ghost{background:transparent;color:#F2A541}
+
+/* ❄️ Qanik & Aput: snow in the air (qanik) and a snowy ground (aput) */
+:root[data-skin="bqanik"]{--paper:#EAF4FB;--card:rgba(255,255,255,.9);--ink:#12324A;--muted:#4C6A80;--line:#C2DCEC;--soft:#F3F9FD;--good:#1F7A52;--good-bg:#DCF1E6;--warn:#B33A2A;--warn-bg:#F8E1DC}
+:root[data-skin="bqanik"] body{background:linear-gradient(180deg,#CFE6F5,#EAF4FB 70%,#FFFFFF)}
+:root[data-skin="bqanik"] body::before{content:"";position:fixed;inset:0;z-index:-1;background-image:radial-gradient(circle,#fff 2px,transparent 2.5px),radial-gradient(circle,#fff 3px,transparent 3.5px),radial-gradient(circle,rgba(255,255,255,.8) 1.5px,transparent 2px);background-size:90px 90px,160px 160px,60px 60px;animation:bSnow 16s linear infinite;filter:drop-shadow(0 0 2px rgba(63,167,214,.6))}
+@keyframes bSnow{from{background-position:0 0,40px 0,20px 0}to{background-position:90px 720px,-120px 960px,80px 480px}}
+:root[data-skin="bqanik"] body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:7vh;z-index:-1;background:radial-gradient(60% 100% at 20% 100%,#fff 60%,transparent 61%),radial-gradient(50% 90% at 70% 100%,#fff 60%,transparent 61%),linear-gradient(transparent 60%,#fff 60%)}
+:root[data-skin="bqanik"] h1::before{content:"❄️ "}
+
+/* 🗺️ Penfield's Map: a brain map with spots that light up as they're "stimulated" */
+:root[data-skin="bpenfield"]{--paper:#0B0F24;--card:rgba(20,26,56,.93);--ink:#EAF0FF;--muted:#A8B3D6;--line:rgba(255,93,162,.3);--soft:rgba(30,38,76,.9);--good:#5CF2B0;--good-bg:#123A2E;--warn:#FF8A8A;--warn-bg:#3E1A24;color-scheme:dark}
+:root[data-skin="bpenfield"] body{background:radial-gradient(ellipse 60% 45% at 50% 40%,rgba(255,93,162,.10),transparent 70%),repeating-radial-gradient(circle at 50% 40%,transparent 0 38px,rgba(130,150,255,.06) 38px 40px),#0B0F24}
+:root[data-skin="bpenfield"] body::before,:root[data-skin="bpenfield"] body::after{content:"";position:fixed;z-index:-1;width:14px;height:14px;border-radius:50%;background:#FF5DA2;box-shadow:0 0 18px 6px rgba(255,93,162,.7),180px 120px 0 0 #5CF2B0,180px 120px 18px 6px rgba(92,242,176,.6),-220px 200px 0 0 #8FA2FF,-220px 200px 18px 6px rgba(143,162,255,.6);animation:bZap 2.4s ease-in-out infinite}
+:root[data-skin="bpenfield"] body::before{top:22vh;left:18vw}:root[data-skin="bpenfield"] body::after{top:48vh;right:22vw;animation-delay:1.2s}
+@keyframes bZap{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+:root[data-skin="bpenfield"] .h1t{color:#FF5DA2;text-shadow:0 0 14px rgba(255,93,162,.6)}
+:root[data-skin="bpenfield"] .hud{border:1px solid rgba(255,93,162,.6);box-shadow:0 0 24px rgba(255,93,162,.3)}
+:root[data-skin="bpenfield"] .btn{background:linear-gradient(90deg,#FF5DA2,#8FA2FF);color:#0B0F24;border:0}
+:root[data-skin="bpenfield"] .btn.ghost{background:transparent;color:#FF9CC8;border:1px solid #FF5DA2}
+
+/* 🔬 Serotonin Surge: little serotonin molecules float across the synapse */
+:root[data-skin="bserotonin"]{--paper:#FFF8E8;--card:rgba(255,255,255,.92);--ink:#2B2238;--muted:#655A72;--line:#EADDC0;--soft:#FFFBF2;--good:#1E8A74;--good-bg:#DDF3EC;--warn:#B8452B;--warn-bg:#F9E3DA}
+:root[data-skin="bserotonin"] body{background:linear-gradient(90deg,rgba(43,181,160,.16) 0 7%,transparent 7% 93%,rgba(43,181,160,.16) 93%),#FFF8E8}
+:root[data-skin="bserotonin"] body::before{content:"";position:fixed;inset:0;z-index:-1;background-image:radial-gradient(circle,#FFB627 4px,transparent 5px),radial-gradient(circle,#2BB5A0 3px,transparent 4px),radial-gradient(circle,#F25F5C 3px,transparent 4px);background-size:140px 110px,200px 170px,170px 230px;opacity:.55;animation:bSero 12s linear infinite}
+@keyframes bSero{from{background-position:0 0,0 40px,0 80px}to{background-position:560px 30px,600px 10px,680px 120px}}
+:root[data-skin="bserotonin"] .h1t{background:linear-gradient(90deg,#2BB5A0,#FFB627,#F25F5C,#2BB5A0);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bShine 6s linear infinite}
+@keyframes bShine{to{background-position:300% 0}}
+:root[data-skin="bserotonin"] .btn{background:#2BB5A0;border-color:#2BB5A0;color:#fff}
+:root[data-skin="bserotonin"] .btn.ghost{background:transparent;color:#1E8A74}
+
+/* 7️⃣ Magic Number Seven: 7 ± 2 items drift in and out of short-term memory */
+:root[data-skin="bseven"]{--paper:#1C1038;--card:rgba(40,24,76,.93);--ink:#F1EAFF;--muted:#C2B5E2;--line:rgba(255,182,39,.32);--soft:rgba(52,34,94,.9);--good:#6FE3A2;--good-bg:#173A2C;--warn:#FF8F80;--warn-bg:#45202A;color-scheme:dark}
+:root[data-skin="bseven"] body{background:radial-gradient(circle at 80% 10%,rgba(255,182,39,.18),transparent 30%),#1C1038}
+:root[data-skin="bseven"] body::before{content:"7  5  9  3  1  8  4";position:fixed;left:0;right:0;top:38vh;text-align:center;font:900 clamp(60px,12vw,150px)/1 system-ui,sans-serif;letter-spacing:.2em;color:rgba(255,182,39,.07);z-index:-1;white-space:pre;animation:bSeven 8s ease-in-out infinite}
+@keyframes bSeven{0%,100%{letter-spacing:.2em;opacity:.9}50%{letter-spacing:.6em;opacity:.4}}
+:root[data-skin="bseven"] body::after{content:"7 ± 2";position:fixed;right:3vw;bottom:3vh;font:800 22px system-ui,sans-serif;color:#FFB627;z-index:-1;text-shadow:0 0 12px rgba(255,182,39,.6);animation:bPulse 2.8s ease-in-out infinite}
+@keyframes bPulse{50%{transform:scale(1.15)}}
+:root[data-skin="bseven"] .h1t{color:#FFB627}
+:root[data-skin="bseven"] .btn{background:#FFB627;color:#1C1038;border-color:#FFB627}
+:root[data-skin="bseven"] .btn.ghost{background:transparent;color:#FFB627}
+
+/* 📈 Scatter Diagram: graph paper, plotted points and a line of best fit that draws itself */
+:root[data-skin="bscatter"]{--paper:#F7FBFF;--card:rgba(255,255,255,.93);--ink:#14243A;--muted:#4D6077;--line:#C9DAEA;--soft:#EEF5FC;--good:#1F7A4D;--good-bg:#DDF2E6;--warn:#C0392B;--warn-bg:#FBE4DF}
+:root[data-skin="bscatter"] body{background:linear-gradient(rgba(70,130,200,.14) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(70,130,200,.14) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(rgba(70,130,200,.22) 1px,transparent 1px) 0 0/100px 100px,linear-gradient(90deg,rgba(70,130,200,.22) 1px,transparent 1px) 0 0/100px 100px,#F7FBFF}
+:root[data-skin="bscatter"] body::before{content:"";position:fixed;inset:10vh 4vw 6vh;z-index:-1;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='%23E4572E'%3E%3Ccircle cx='30' cy='270' r='5'/%3E%3Ccircle cx='70' cy='240' r='5'/%3E%3Ccircle cx='95' cy='255' r='5'/%3E%3Ccircle cx='130' cy='200' r='5'/%3E%3Ccircle cx='160' cy='215' r='5'/%3E%3Ccircle cx='190' cy='170' r='5'/%3E%3Ccircle cx='230' cy='150' r='5'/%3E%3Ccircle cx='260' cy='160' r='5'/%3E%3Ccircle cx='290' cy='110' r='5'/%3E%3Ccircle cx='330' cy='90' r='5'/%3E%3Ccircle cx='365' cy='50' r='5'/%3E%3C/g%3E%3Cpath d='M20 280 L380 40' stroke='%2314243A' stroke-width='3' stroke-dasharray='440' stroke-dashoffset='440' fill='none'%3E%3Canimate attributeName='stroke-dashoffset' values='440;0;0;440' keyTimes='0;.4;.85;1' dur='6s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E") center/100% 100% no-repeat}
+:root[data-skin="bscatter"] h1::before{content:"📈 "}
+:root[data-skin="bscatter"] .btn{background:#14243A;color:#fff;border-color:#14243A}
+:root[data-skin="bscatter"] .btn.ghost{background:transparent;color:#14243A}
+
+/* 📖 Glossary Guru: an old dictionary, with a drop cap and gold-leaf title */
+:root[data-skin="bglossary"]{--paper:#F6EDD9;--card:rgba(255,250,238,.94);--ink:#3A2A16;--muted:#6E5A3C;--line:#D9C59C;--soft:#FBF4E4;--good:#2F6E3B;--good-bg:#E2EED9;--warn:#9C2F2F;--warn-bg:#F4DEDA}
+:root[data-skin="bglossary"] body{background:radial-gradient(ellipse at center,transparent 55%,rgba(120,80,30,.22)),repeating-linear-gradient(0deg,transparent 0 31px,rgba(156,47,47,.06) 31px 32px),#F6EDD9;font-family:Georgia,"Times New Roman",serif}
+:root[data-skin="bglossary"] .h1t{background:linear-gradient(100deg,#8A6420 0%,#E9C46A 30%,#FFF3C4 40%,#E9C46A 50%,#8A6420 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bShine 5s linear infinite}
+:root[data-skin="bglossary"] .box h3::first-letter{font-size:1.6em;color:#9C2F2F;font-weight:800}
+:root[data-skin="bglossary"] .box{border:1px solid #CDB27A;box-shadow:inset 0 0 0 4px #FBF4E4,inset 0 0 0 5px #D9C59C}
+:root[data-skin="bglossary"] .btn{background:#9C2F2F;border-color:#9C2F2F;color:#FFF6E6}
+:root[data-skin="bglossary"] .btn.ghost{background:transparent;color:#9C2F2F}
+
+/* 🌅 Fresh Start: the sun comes up over a new school year */
+:root[data-skin="bfresh"]{--paper:#FFF1E4;--card:rgba(255,255,255,.9);--ink:#3A1E12;--muted:#7A5444;--line:#F2D2BC;--soft:#FFF7F0;--good:#2E7A46;--good-bg:#DFF1E3;--warn:#B83A26;--warn-bg:#F9E0D8}
+:root[data-skin="bfresh"] body{background:linear-gradient(180deg,#FFD3B0,#FFE9D6 40%,#FFF1E4 70%);background-attachment:fixed}
+:root[data-skin="bfresh"] body::before{content:"";position:fixed;left:50%;bottom:-160px;width:320px;height:320px;margin-left:-160px;border-radius:50%;z-index:-1;background:radial-gradient(circle,#FFE08A 0 40%,#FF9A52 62%,rgba(255,122,69,0) 72%);animation:bRise 10s ease-out infinite alternate}
+@keyframes bRise{from{transform:translateY(60px);opacity:.6}to{transform:translateY(-40px);opacity:1}}
+:root[data-skin="bfresh"] body::after{content:"";position:fixed;left:50%;bottom:-160px;width:900px;height:900px;margin-left:-450px;z-index:-1;border-radius:50%;background:repeating-conic-gradient(rgba(255,170,90,.14) 0 6deg,transparent 6deg 18deg);animation:bRays 60s linear infinite;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
+@keyframes bRays{to{transform:rotate(360deg)}}
+:root[data-skin="bfresh"] h1::before{content:"🌅 "}
+:root[data-skin="bfresh"] .btn{background:#FF7A45;border-color:#FF7A45;color:#fff}
+:root[data-skin="bfresh"] .btn.ghost{background:transparent;color:#C24F1F}
+
+@media (prefers-reduced-motion:reduce){:root:is([data-skin="bsmoke"],[data-skin="bsubway"],[data-skin="bmountains"],[data-skin="bmuller"],[data-skin="bames"],[data-skin="bqanik"],[data-skin="bpenfield"],[data-skin="bserotonin"],[data-skin="bseven"],[data-skin="bscatter"],[data-skin="bglossary"],[data-skin="bfresh"]) body::before,:root:is([data-skin="bsmoke"],[data-skin="bsubway"],[data-skin="bmountains"],[data-skin="bmuller"],[data-skin="bames"],[data-skin="bqanik"],[data-skin="bpenfield"],[data-skin="bserotonin"],[data-skin="bseven"],[data-skin="bscatter"],[data-skin="bglossary"],[data-skin="bfresh"]) body::after,:root:is([data-skin="bsmoke"],[data-skin="bsubway"],[data-skin="bmountains"],[data-skin="bmuller"],[data-skin="bames"],[data-skin="bqanik"],[data-skin="bpenfield"],[data-skin="bserotonin"],[data-skin="bseven"],[data-skin="bscatter"],[data-skin="bglossary"],[data-skin="bfresh"]) .h1t,:root[data-skin="bmuller"] h1::after{animation:none!important}}
+@media (max-width:700px){:root[data-skin="bsubway"] body::after,:root[data-skin="bpenfield"] body::before,:root[data-skin="bpenfield"] body::after,:root[data-skin="bseven"] body::after{display:none}}

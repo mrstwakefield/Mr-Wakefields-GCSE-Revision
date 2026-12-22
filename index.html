@@ -46,7 +46,7 @@ if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link")
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap"></noscript>
-<link rel="stylesheet" href="styles.css?v=319baa54a4">
+<link rel="stylesheet" href="styles.css?v=96673e1024">
 </head>
 <body>
 <a class="hub-link" href="https://arodker.github.io/history-revision/">← Revision hub</a>
@@ -466,7 +466,8 @@ let SAVE_BLOCKED = false;
 function save(){ if(TEACHER || DEMO_ASK || (TPLAY_ASK && !TPLAY) || window.FOUNT_NOSAVE) return;
   const xp=(store.g && +store.g.xp) || 0;
   if(xp < SAVED_XP){ if(!SAVE_BLOCKED){ SAVE_BLOCKED=true; try{ fountReport("Save blocked: "+xp+" < "+SAVED_XP+" XP", "index.html", 0, 0); fountOops(); }catch(e){} } return; }
-  try{ localStorage.setItem(KEY, JSON.stringify(store)); SAVED_XP=xp; }catch(e){} }
+  try{ localStorage.setItem(KEY, JSON.stringify(store)); SAVED_XP=xp; }catch(e){}
+  try{ bonusSoon(); }catch(e){} }
 const status = id => store.p[id] || "";
 function topicPct(id){ const t=BY_ID[id].t, it=DATA.filter(x=>x.t===t); return it.filter(x=>status(x.id)==="k").length/it.length; }
 let lockToast=0;
@@ -1618,6 +1619,7 @@ function answer({ok, el, mode, gold, x2, review, topic, boss, typed, unverified,
   if(!ok && combo===7) G.flags.miller=1;
   if(t==="2026-12-03"||t==="2026-12-10") G.flags.nightbefore=1;
   if(t.slice(5)==="12-25") G.flags.festive=1;
+  if(new Date().getHours()<8 && !TEACHER){ const eb=G.st.early&&G.st.early.d===t ? G.st.early : (G.st.early={d:t,n:0}); eb.n++; if(eb.n>=10) bonusFound("bsubway"); }
   if(topic==="Perception" && !TEACHER){ G.st.percRun = ok && !unverified ? (G.st.percRun||0)+1 : 0; if(G.st.percRun>=10) themeEarn("kanizsa"); }
   if(ok && !unverified){ combo++; try{ fxRight(); }catch(e){} if([50,100,250,500,1000].includes(combo)) track("streak", combo); if(combo>G.st.combo){ G.st.combo=combo; const th=THEMES.find(x=>x.streak===combo); if(th) setTimeout(()=>{ toast("🔥",`${combo.toLocaleString()} right in a row!`,`New theme unlocked: ${th.name}. Switch it on in 🎨 Themes.`,true); confetti(250); sfx("badge"); },400); } } else if(!ok) combo=0;
   const base = unverified ? 4 : (mode==="quiz" ? (ok?15:4) : mode==="arcade" ? (ok?6:1) : (ok?10:3)) * (typed && ok ? 2 : 1);   // unverified: self-marked right but the written answer didn't match   // typed answers earn double
@@ -1859,6 +1861,19 @@ const THEMES = [
   {k:"retromrw", name:"📼 Retro Mr W", lvl:1, secret:true, hush:true, flag:"retromrw", sw:["#008080","#000000","#C0C0C0"]},
   {k:"missjones", name:"✏️ Miss Jones", lvl:1, secret:true, hush:true, flag:"missjones", sw:["#FBF7EC","#E0352B","#1F2A44"]},
   {k:"fool", name:"🃏 Deception", note:"Research methods: an ethical issue (fine for an April Fool)", lvl:1, secret:true, scroll:"april", sw:["#FFF6FB","#2B1A3A","#FF4FA3"]},
+  // bonus themes: hidden until found, one for every topic (plus two for everyone). bonusCheck() unlocks them
+  {k:"bsmoke", name:"🌫️ Smoke-Filled Room", note:"Social influence: Latané and Darley's smoke study. You knew 20 Social influence cards, so you didn't wait for anyone else to react", bonus:true, secret:true, flag:"bsmoke", lvl:0, test:()=>knownIn("Social influence")>=20, sw:["#DADDE2","#1F242C","#5E6B7D"]},
+  {k:"bsubway", name:"🚇 Subway Carriage", note:"Social influence: Piliavin's study on the New York subway. You answered 10 questions before 8am in one day: an early commuter", bonus:true, secret:true, flag:"bsubway", lvl:0, sw:["#0E1830","#EEF2FA","#FFC72C"]},
+  {k:"bmountains", name:"⛰️ Three Mountains", note:"Development: Piaget's three mountains task. You knew every Development key term, so you can see it from every point of view", bonus:true, secret:true, flag:"bmountains", lvl:0, test:()=>ktAll("Development"), sw:["#E6F1FB","#18304A","#4F8A5B"]},
+  {k:"bmuller", name:"↔️ Müller-Lyer", note:"Perception: two lines the same length that never look it. You got full marks in Label the Diagram", bonus:true, secret:true, flag:"bmuller", lvl:0, sw:["#FFFFFF","#111111","#E63946"]},
+  {k:"bames", name:"🏠 Ames Room", note:"Perception: a room built so people seem to grow and shrink. You played a perfect game of Higher or Lower", bonus:true, secret:true, flag:"bames", lvl:0, sw:["#2A1B3D","#F7EEDC","#F2A541"]},
+  {k:"bqanik", name:"❄️ Qanik & Aput", note:"Language: the two Inuit root words for snow (snow falling and snow on the ground). You answered 10 questions in January or February", bonus:true, secret:true, flag:"bqanik", lvl:0, test:()=>janFebN()>=10, sw:["#EAF4FB","#12324A","#3FA7D6"]},
+  {k:"bpenfield", name:"🗺️ Penfield's Map", note:"Brain & neuropsychology: mapping the brain with tiny electrical currents. You beat the Brain & neuropsychology boss", bonus:true, secret:true, flag:"bpenfield", lvl:0, test:()=>!!(G.bosses["Brain & neuropsychology"]||{}).won, sw:["#0B0F24","#EAF0FF","#FF5DA2"]},
+  {k:"bserotonin", name:"🔬 Serotonin Surge", note:"Psychological problems: SSRIs keep more serotonin in the synapse. You knew 25 Psychological problems cards", bonus:true, secret:true, flag:"bserotonin", lvl:0, test:()=>knownIn("Psychological problems")>=25, sw:["#FFF8E8","#2B2238","#2BB5A0"]},
+  {k:"bseven", name:"7️⃣ Magic Number Seven", note:"Memory: short-term memory holds about 7 ± 2 items. You knew 49 Memory cards (that's 7 × 7)", bonus:true, secret:true, flag:"bseven", lvl:0, test:()=>knownIn("Memory")>=49, sw:["#1C1038","#F1EAFF","#FFB627"]},
+  {k:"bscatter", name:"📈 Scatter Diagram", note:"Research methods: a positive correlation, plotted point by point. You got 10/10 in RM Maths", bonus:true, secret:true, flag:"bscatter", lvl:0, test:()=>(G.st.mathsBest||0)>=10, sw:["#F7FBFF","#14243A","#E4572E"]},
+  {k:"bglossary", name:"📖 Glossary Guru", note:"Every topic: you knew every single official key term. All of them!", bonus:true, secret:true, flag:"bglossary", lvl:0, test:()=>ktAll(), sw:["#F6EDD9","#3A2A16","#9C2F2F"]},
+  {k:"bfresh", name:"🌅 Fresh Start", note:"A new school year: you answered 10 questions in the first week back in September", bonus:true, secret:true, flag:"bfresh", lvl:0, test:()=>freshN()>=10, sw:["#FFF1E4","#3A1E12","#FF7A45"]},
 ];
 // scroll themes are found by the scroll, then "sealed" until a piece of revision breaks the seal
 const SEALS = {
@@ -2586,7 +2601,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=efeba885ad"); add("extras.js?v=a4555019f4", true); }
+  add("content-extra.js?v=efeba885ad"); add("extras.js?v=32c80c7ee4", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }
@@ -6127,12 +6142,13 @@ function themesNext(){
 }
 function themesHTML(){
   const mine=THEMES.filter(th=>themeOpen(th)), sealed=THEMES.filter(th=>th.scroll && G.scrolls[th.scroll] && !themeOpen(th)), next=themesNext();
-  const hiddenSecrets=THEMES.filter(th=>th.secret && !th.romeo && !th.hush && !themeOpen(th) && !(th.scroll && G.scrolls[th.scroll])).length;
+  const hiddenSecrets=THEMES.filter(th=>th.secret && !th.romeo && !th.hush && !th.bonus && !themeOpen(th) && !(th.scroll && G.scrolls[th.scroll])).length;
   return `<div class="box"><h3>🎨 Your themes <small>${mine.length} unlocked · tap one to use it</small></h3><div class="themes">${mine.map(themeCard).join("")}</div></div>
     ${sealed.length?`<div class="box"><h3>🔒 Sealed secret themes <small>You found these in secret scrolls. Break the seal to unlock them</small></h3><div class="themes">${sealed.map(themeCard).join("")}</div></div>`:""}
     ${next.length?`<div class="box"><h3>⬆️ Coming up next <small>Level up, keep a daily streak going, or look out for festivals</small></h3><div class="themes">${next.map(themeCard).join("")}</div></div>`:""}
     <p style="text-align:right;margin:0">${faceBtn(2)}</p>
     ${(G.flags||{}).missjones?"":`<p class="muted" style="text-align:center;font-size:15px">🔒 Secret: make a tpyo... I mean typo 😉 Misspell any word when you type.</p>`}
+    ${(n=>n?`<p class="muted" style="text-align:center;font-size:15px">🤫 ${n} bonus theme${n===1?" is":"s are"} still hidden: one for every topic, and a couple for everyone. Keep revising to find them…</p>`:"")(THEMES.filter(th=>th.bonus && !themeOpen(th)).length)}
     ${hiddenSecrets?`<p class="muted" style="text-align:center;font-size:15px">✨ ${hiddenSecrets} more secret theme${hiddenSecrets===1?" is":"s are"} hidden in the 📜 Secret scrolls…</p>`:""}`;
 }
 function sealHTML(t){
@@ -6346,6 +6362,17 @@ document.addEventListener("click", e=>{ const b=e.target.closest && e.target.clo
 function themeEarn(k){ if(TEACHER) return; G.flags=G.flags||{}; if(G.flags[k]) return; G.flags[k]=today(); save();
   const th=THEMES.find(t=>t.k===k); if(!th || th.hush) return;
   setTimeout(()=>{ toast("🎨",`${th.name} unlocked!`,"Switch it on in Progress → Themes.",true); confetti(140,th.sw); sfx("badge"); },500); }
+/* ✨ bonus themes: hidden until found. Checked shortly after each save */
+const knownIn = t => DATA.reduce((n,d)=>n+(d.t===t && d.id<5000 && store.p[d.id]==="k" ? 1 : 0), 0);
+const ktAll = t => { const ks=DATA.filter(d=>/^Key term: /.test(d.q) && (!t || d.t===t)); return ks.length>0 && ks.every(d=>store.p[d.id]==="k"); };
+const janFebN = () => { const y=today().slice(0,4); return Object.entries(G.hist||{}).reduce((n,[d,v])=>n+(d.slice(0,4)===y && /^-0[12]-/.test(d.slice(4,8)) ? +v||0 : 0), 0); };
+const freshN = () => { try{ const a=calTerms(ayOf(today()))[0][0], b=calAdd(a,6); return Object.entries(G.hist||{}).reduce((n,[d,v])=>n+(d>=a && d<=b ? +v||0 : 0), 0); }catch(e){ return 0; } };
+let bonusT=0;
+function bonusSoon(){ clearTimeout(bonusT); bonusT=setTimeout(bonusCheck, 700); }
+function bonusCheck(){ if(TEACHER || DEMO) return; G.flags=G.flags||{};
+  for(const th of THEMES){ if(!th.bonus || !th.test || G.flags[th.flag]) continue; let ok=false; try{ ok=th.test(); }catch(e){} if(ok){ bonusFound(th.k); return; } } }
+function bonusFound(k){ if(TEACHER) return; const th=THEMES.find(t=>t.k===k); if(!th) return; G.flags=G.flags||{}; if(G.flags[th.flag]) return; G.flags[th.flag]=today(); save();
+  setTimeout(()=>{ toast("🤫",`Secret theme found: ${th.name}`,th.note+". Switch it on in Progress → Themes.",true); sfx("badge"); },500); }
 function foundHush(k, title, text){ if(TEACHER || document.querySelector(".scroll-overlay")) return; G.flags=G.flags||{}; const first=!G.flags[k]; if(first){ G.flags[k]=today(); save(); }
   showScroll({id:k, hush:true, title, text}, first); if(k==="retromrw") dialUp(); }
 /* 🙂 Pareidolia: five little faces hidden around the site */
