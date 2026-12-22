@@ -46,7 +46,7 @@ if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link")
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap"></noscript>
-<link rel="stylesheet" href="styles.css?v=9bd394a2ac">
+<link rel="stylesheet" href="styles.css?v=e4762304a1">
 </head>
 <body>
 <a class="hub-link" href="https://arodker.github.io/history-revision/">← Revision hub</a>
@@ -3090,7 +3090,7 @@ function denPlace(el, a){
 }
 setInterval(()=>{ try{ denPetApply(false); }catch(e){} }, 3000);
 /** The accessory buttons (used on the pet box and in the den). */
-const accButtons = () => ["",...G.acc.own].map(a=>`<button class="acc-b ${(G.acc.on||"")===a?"on":""}" data-acc="${a}" aria-pressed="${(G.acc.on||"")===a}" title="${a?esc((ACCS.find(x=>x[0]===a)||["",""])[1]):"None"}">${a==="antlers"?"🦌":a==="gown"?"🎓":a==="rednose"?"🔴":a==="jumper"?"🧶":a==="santahat"?`<svg viewBox="-30 -26 70 42" width="30" height="18" aria-hidden="true">${santaHatSVG(0,0)}</svg>`:/^ny/.test(a)?`<span class="acc-ny">${a.slice(2)}</span>`:a||"✖️"}</button>`).join("");
+const accButtons = () => ["",...G.acc.own].map(a=>`<button class="acc-b ${(G.acc.on||"")===a?"on":""}" data-acc="${a}" aria-pressed="${(G.acc.on||"")===a}" title="${a?esc((ACCS.find(x=>x[0]===a)||WARDROBE.filter(w=>w.k===a).map(w=>[w.k,w.n])[0]||["",""])[1]):"None"}">${/^w_/.test(a)?(WARDROBE.find(w=>w.k===a)||{ic:"👕"}).ic:a==="antlers"?"🦌":a==="gown"?"🎓":a==="rednose"?"🔴":a==="jumper"?"🧶":a==="santahat"?`<svg viewBox="-30 -26 70 42" width="30" height="18" aria-hidden="true">${santaHatSVG(0,0)}</svg>`:/^ny/.test(a)?`<span class="acc-ny">${a.slice(2)}</span>`:a||"✖️"}</button>`).join("");
 /* ---- Feeding: Squeaks gets peckish if you haven't revised, and you feed him the cheese you earn (one per 10 answers, up to 3) ---- */
 const petTreatsToday = () => Math.min(3, Math.floor(((G.hist||{})[today()]||0)/10));
 const cheeseLeft = () => Math.max(0, petTreatsToday() - (G.feed && G.feed.d===today() ? G.feed.n : 0));
@@ -3313,7 +3313,7 @@ function denHTML(){
       <div class="den-shade" aria-hidden="true"></div>
     </div>
     ${denWishHTML()}
-    <div class="den-tools">${(()=>{ const sp=denSpecial(); return sp && !TEACHER ? `<button class="btn ghost den-spec" id="denSpec">🏷️ Half price this week: ${esc(sp.name.replace(/^Poster: /,""))} <s>${sp.price}</s> <b>${denPrice(sp)}</b></button>` : ""; })()}<button class="btn ghost" id="denStyle">🎨 Room style</button><button class="btn ghost" id="denSetsB">📦 Sets ${nSets}/${DEN_SETS.length}</button><button class="btn ghost" id="denSnap">📸 Photo</button>${tricksKnown().length?`<button class="btn ghost" id="denTricksB" aria-expanded="false">🎓 Tricks ${tricksKnown().length}</button>`:""}<span class="den-tummy" id="denTummy"></span></div>
+    <div class="den-tools">${(()=>{ const sp=denSpecial(); return sp && !TEACHER ? `<button class="btn ghost den-spec" id="denSpec">🏷️ Half price this week: ${esc(sp.name.replace(/^Poster: /,""))} <s>${sp.price}</s> <b>${denPrice(sp)}</b></button>` : ""; })()}<button class="btn ghost" id="denStyle">🎨 Room style</button><button class="btn ghost" id="denWard">👕 Wardrobe</button><button class="btn ghost" id="denSetsB">📦 Sets ${nSets}/${DEN_SETS.length}</button><button class="btn ghost" id="denSnap">📸 Photo</button>${tricksKnown().length?`<button class="btn ghost" id="denTricksB" aria-expanded="false">🎓 Tricks ${tricksKnown().length}</button>`:""}<span class="den-tummy" id="denTummy"></span></div>
     <div class="trick-row den-tricks" id="denTricks" hidden>${tricksKnown().map(t=>`<button class="trick-b" data-dtrick="${t[1]}">${t[3]} ${esc(t[2])}</button>`).join("")}</div>
     ${G.acc&&G.acc.own.length?`<div class="acc-pick den-acc"><b>👕 Dress ${esc(G.pet.name)}</b> ${accButtons()}</div>`:""}
     <p class="muted" style="font-size:13px;margin:8px 0 0"><i class=sbk aria-hidden=true></i> Earn Squeaks Bucks: 1 for each right answer (up to 60 a day), 10 for hitting your daily goal, 25 for beating a boss, 30 for escaping the weekly escape room, ${DEN_SET_COINS} for completing a room set, and some mystery boxes.${wheelPlaced()?` 🎡 The wheel turns while you answer questions: 20 minutes in a row earns 5 minutes of double XP on flashcards (${Math.floor(((G.wheel||{}).run||0)/60)}/20 min so far).`:` Tip: buy the 🎡 exercise wheel for the corner. 20 minutes of revision in a row earns double XP!`}${nGuests?` 👋 Visitors so far: ${nGuests}.`:""}</p></div>`;
@@ -3695,7 +3695,7 @@ function denWire(){
     const cork=t.closest("[data-board]"); if(cork){ denWiggle(room, cork, "swing"); setTimeout(denBoardOpen, reduced()?0:350); return; }
     const fa=t.closest("[data-fact]"); if(fa){ const x=DEN_XPOKE[fa.dataset.fact]; if(x) denWiggle(room, fa, x[0], x[1]); denFact(room, fa, denFactFor(fa.dataset.fact)); } }; }
   denTummy();
-  const st=$("#denStyle"); if(st) st.onclick=denStyleOpen;
+  const st=$("#denStyle"); if(st) st.onclick=denStyleOpen; const wb=$("#denWard"); if(wb) wb.onclick=wardrobeOpen;
   const sb=$("#denSetsB"); if(sb) sb.onclick=denSetsOpen;
   const sp=$("#denSpec"); if(sp) sp.onclick=()=>{ const it=denSpecial(); if(it) denOpen(denSlotFor(it)); };
   const wg=$("#denWishGo"); if(wg) wg.onclick=()=>{ const w=denInit().wish, it=w && DEN_ITEMS.find(x=>x.id===w.id); if(it) denOpen(denSlotFor(it)); };
@@ -4467,7 +4467,7 @@ function petSVG(stage, mood, px, kind){
   const cap = !party && stage>=5 && !(accOn && accOn[0]==="head" && !["🎀","🌸"].includes(G.acc.on)) ? `<g><path d="M${hx-24} ${hy} l24 -10 l24 10 l-24 10z" fill="#1E2233"/><rect x="${hx-12}" y="${hy}" width="24" height="9" fill="#1E2233"/><path d="M${hx+24} ${hy} v12" stroke="#E2B53E" stroke-width="2"/><circle cx="${hx+24}" cy="${hy+13}" r="2.5" fill="#E2B53E"/></g>` : "";
   return `<svg class="pet-svg ${mood} pet-${kind}" viewBox="0 0 160 120" width="${px}" height="${px*.75}" role="img" aria-label="Your ${esc(PETS[kind].noun)}, ${esc(petStageName(stage,kind))}, ${mood}">
     <g class="pet-body"><g transform="translate(80 118) scale(${sc}) translate(-80 -118)">
-      ${A.body(stage)}${A.face(mood)}${eyes}${glasses}${A.noMouth?"":petMouth(mx,my,happy)}${bow}${badge}${cap}${accOn && !(party && accOn[0]==="head")?accSVG(a):""}${party?partyHatSVG(hx,hy):""}
+      ${accOn?wardBehind(G.acc.on, a):""}${A.body(stage)}${A.face(mood)}${eyes}${glasses}${A.noMouth?"":petMouth(mx,my,happy)}${bow}${badge}${cap}${accOn && !(party && accOn[0]==="head")?accSVG(a, A, stage):""}${party?partyHatSVG(hx,hy):""}
     </g></g>
     ${sleepy?`<g class="pet-z" fill="#7B8BB8" font-family="var(--display)" font-weight="800"><text x="102" y="42" font-size="15">z</text><text x="114" y="31" font-size="19">Z</text>${mood==="asleep"?'<text x="128" y="22" font-size="22">Z</text>':""}</g>`:""}
     ${mood==="ecstatic"?`<g class="pet-spark" font-size="16"><text x="12" y="24">✨</text><text x="128" y="44">🎉</text></g>`:""}
@@ -5453,9 +5453,9 @@ function weakestTopic(){
 }
 function selectTopics(keys){ store.sel=[...keys]; save(); renderChips(); topicsChanged(); }
 const ACC_POS={"🎩":["head",0,-12,30,0],"👑":["head",0,-9,24,0],"🕶️":["eyes",0,1,30,0],"🎀":["head",17,2,18,20],"🧣":["neck",0,2,28,0],"🎓":["head",0,-8,28,-8],"🌸":["head",-18,3,16,-15],"⭐":["chest",0,0,16,0],
-  "🥽":["eyes",0,0,32,0],"🥼":["body",0,0,38,0],"🧪":["paw",0,-4,22,-25],"🔬":["front",0,0,34,0],"🧬":["float",0,0,22,15],"🧠":["chest",0,0,16,0],"⚗️":["side",0,0,26,0],"🎧":["neck",0,3,24,0],"🧲":["paw",0,-2,22,-35],"📋":["paw",-2,0,24,-10],
+  "🥽":["eyes",0,0,32,0],"🥼":["body",0,0,38,0],"🧪":["paw",0,-4,22,-25],"🔬":["front",0,0,34,0],"🧬":["float",0,0,22,15],"🧠":["chest",0,0,16,0],"⚗️":["side",0,0,26,0],"🎧":["head",0,0,0,0],"🧲":["paw",0,-2,22,-35],"📋":["paw",-2,0,24,-10],
   "🌙":["float",0,0,24,-15],"💡":["float",0,0,24,0],"📖":["paw",0,-2,24,-10],"💚":["chest",0,0,16,0],"💌":["paw",0,-2,22,-10],"🏮":["paw",0,0,24,0],"🕯️":["front",0,0,30,0],"🧧":["paw",0,-2,22,-10],"🕎":["front",0,-4,32,0],"🐣":["front",0,0,28,0],"🌈":["float",0,2,26,0],"🌾":["paw",0,-6,26,-15],"🎃":["head",0,0,0,0],"🎄":["head",0,0,0,0],"🎇":["paw",0,0,0,0],"🍳":["paw",0,0,0,0]};
-const accPos = acc => acc ? (ACC_POS[acc] || (acc==="santahat"||acc==="antlers"||acc==="gown" ? ["head",0,0,0,0] : acc==="rednose" ? ["eyes",0,0,0,0] : acc==="jumper" ? ["body",0,0,0,0] : /^ny\d{4}$/.test(acc) ? ["eyes",0,0,0,0] : null)) : null;
+const accPos = acc => acc ? (ACC_POS[acc] || (/^w_/.test(acc) ? W_POS[(WARDROBE.find(w=>w.k===acc)||{}).at]||null : acc==="santahat"||acc==="antlers"||acc==="gown" ? ["head",0,0,0,0] : acc==="rednose" ? ["eyes",0,0,0,0] : acc==="jumper" ? ["body",0,0,0,0] : /^ny\d{4}$/.test(acc) ? ["eyes",0,0,0,0] : null)) : null;
 /** A drawn Santa hat (no emoji exists), centred at x,y on the pet's head. */
 const santaHatSVG = (x,y,s=1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 4 C-18 -18 4 -30 20 -20 C26 -16 30 -8 32 2 C24 -6 14 -10 8 -6 C14 -2 18 2 20 6 Z" fill="#D62828"/><path d="M-22 4 C-18 -18 4 -30 20 -20" fill="none" stroke="#A61B1B" stroke-width="2" opacity=".5"/><rect x="-26" y="1" width="50" height="11" rx="5.5" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1"/><circle cx="33" cy="4" r="6.5" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1"/></g>`;
 /** A carved pumpkin worn as a hat, and a little Christmas tree hat with baubles. */
@@ -5470,11 +5470,12 @@ const treeHatSVG = (x,y) => `<g transform="translate(${x} ${y+6})"><rect x="-4" 
   ${[[-10,-6,"#E53E3E"],[8,-5,"#4DA8FF"],[0,-12,"#F2C14E"],[-6,-20,"#FF7AE0"],[7,-21,"#E53E3E"],[0,-30,"#4DA8FF"]].map(([a,b,c])=>`<circle cx="${a}" cy="${b}" r="2.6" fill="${c}"/>`).join("")}
   <path d="M0 -51 l2.6 5.4 l5.8 .8 l-4.2 4 l1 5.8 l-5.2 -2.8 l-5.2 2.8 l1 -5.8 l-4.2 -4 l5.8 -.8z" fill="#FFD23F" stroke="#E0A800" stroke-width=".8"/></g>`;
 /** The accessory drawn inside the pet's SVG, placed relative to that animal's head, eyes and neck. */
-function accSVG(a){
+function accSVG(a, A, stage){
   const acc=G.acc&&G.acc.on, P=accPos(acc); if(!P) return "";
   const [ex1,ex2,ey]=a.e, [hx,hy]=a.hd, [nx,ny]=a.nk;
   const at={head:[hx,hy], eyes:[(ex1+ex2)/2,ey], neck:[nx,ny], chest:a.ch||[nx,ny+12], body:[nx+20,ny+16], paw:[nx-24,ny+16], front:[nx-40,108], side:[nx+58,108], float:[hx+38,hy+6]}[P[0]];
   const x=at[0]+P[1], y=at[1]+P[2];
+  const wd=wardSVG(acc, a, A, stage); if(wd) return wd;
   if(acc==="santahat") return `<g class="pet-acc">${santaHatSVG(hx, hy-1, .94)}</g>`;
   if(acc==="🎃") return `<g class="pet-acc">${pumpkinHatSVG(hx, hy)}</g>`;
   if(acc==="🎄") return `<g class="pet-acc">${treeHatSVG(hx, hy)}</g>`;
@@ -5493,6 +5494,92 @@ function accSVG(a){
       <text x="${x-r*2.2}" y="${ey-r-9}" font-size="9" text-anchor="middle" dominant-baseline="central">✨</text><text x="${x+r*2.2}" y="${ey-r-9}" font-size="9" text-anchor="middle" dominant-baseline="central">✨</text></g>`; }
   return `<text class="pet-acc" x="${x}" y="${y}" font-size="${P[3]}" text-anchor="middle" dominant-baseline="central"${P[4]?` transform="rotate(${P[4]} ${x} ${y})"`:""}>${acc}</text>`;
 }
+/* ---- 👕 The wardrobe: drawn outfits (not emoji), fitted to each animal's head, eyes and neck, bought with Squeaks Bucks.
+   Each drawer gets the pet's anchor points; hats are drawn round the head top, glasses round the eyes, clothes from the neck. ---- */
+const WARDROBE=[
+  {k:"w_phones", n:"Headphones", ic:"🎧", p:40, at:"head"}, {k:"w_beanie", n:"Bobble beanie", ic:"🧶", p:35, at:"head"}, {k:"w_cap", n:"Baseball cap", ic:"🧢", p:35, at:"head"},
+  {k:"w_specs", n:"Round glasses", ic:"👓", p:30, at:"eyes"}, {k:"w_bowtie", n:"Spotty bow tie", ic:"🎀", p:25, at:"neck"}, {k:"w_tie", n:"School tie", ic:"👔", p:25, at:"neck"},
+  {k:"w_scarf", n:"Stripy scarf", ic:"🧣", p:35, at:"neck"}, {k:"w_chef", n:"Chef's hat", ic:"👨‍🍳", p:45, at:"head"}, {k:"w_flowers", n:"Flower crown", ic:"🌼", p:50, at:"head"},
+  {k:"w_hoodie", n:"Hoodie", ic:"🧥", p:70, at:"body"}, {k:"w_labcoat", n:"Lab coat", ic:"🥼", p:70, at:"body"}, {k:"w_detective", n:"Detective hat", ic:"🔍", p:60, at:"head"},
+  {k:"w_pirate", n:"Pirate hat", ic:"🏴‍☠️", p:60, at:"head"}, {k:"w_wizard", n:"Wizard hat", ic:"🔮", p:60, at:"head"}, {k:"w_cape", n:"Superhero cape", ic:"🦸", p:80, at:"body"},
+  {k:"w_crown", n:"Royal crown", ic:"👑", p:100, at:"head"}, {k:"w_tophat", n:"Top hat", ic:"🎩", p:45, at:"head"}];
+const W_STAR=(x,y,r,c)=>`<path d="M${x} ${y-r} l${(r*.29).toFixed(1)} ${(r*.6).toFixed(1)} ${(r*.66).toFixed(1)} ${(r*.1).toFixed(1)} -${(r*.48).toFixed(1)} ${(r*.46).toFixed(1)} ${(r*.12).toFixed(1)} ${(r*.66).toFixed(1)} -${(r*.59).toFixed(1)} -${(r*.31).toFixed(1)} -${(r*.59).toFixed(1)} ${(r*.31).toFixed(1)} ${(r*.12).toFixed(1)} -${(r*.66).toFixed(1)} -${(r*.48).toFixed(1)} -${(r*.46).toFixed(1)} ${(r*.66).toFixed(1)} -${(r*.1).toFixed(1)}z" fill="${c}"/>`;
+const W_DRAW={
+  hat:{
+    w_beanie:`<path d="M-20 4 Q-21 -22 0 -23 Q21 -22 20 4 Z" fill="#2E86DE"/><path d="M-12 -18 Q-6 -8 -8 3 M0 -23 V3 M12 -18 Q6 -8 8 3" stroke="#1E6FC0" stroke-width="1.6" fill="none"/><rect x="-22" y="-2" width="44" height="9" rx="4" fill="#1B5FA8"/>${[-16,-10,-4,2,8,14].map(x=>`<path d="M${x} -1 v7" stroke="#2E86DE" stroke-width="2"/>`).join("")}<circle cx="0" cy="-25" r="6.5" fill="#F7F1E3"/><circle cx="-2" cy="-27" r="2" fill="#fff"/>`,
+    w_cap:`<path d="M-18 4 Q-19 -19 0 -19 Q19 -19 18 4 Z" fill="#E74C3C"/><path d="M-6 -18 Q-4 -6 -5 3 M6 -18 Q4 -6 5 3" stroke="#C0392B" stroke-width="1.4" fill="none"/><path d="M8 1 Q30 -3 36 5 Q22 9 6 6 Z" fill="#B03A2E"/><circle cx="0" cy="-19" r="2.4" fill="#B03A2E"/><circle cx="-8" cy="-7" r="4" fill="#fff"/><text x="-8" y="-5.5" font-size="5.5" font-weight="900" text-anchor="middle" fill="#E74C3C" font-family="system-ui">Ψ</text>`,
+    w_chef:`<rect x="-14" y="-7" width="28" height="11" rx="2" fill="#fff" stroke="#D5D9E0"/><path d="M-10 -6 Q-24 -12 -14 -24 Q-10 -34 0 -30 Q10 -36 15 -25 Q25 -14 10 -6 Z" fill="#fff" stroke="#D5D9E0" stroke-width="1.2"/><path d="M-6 -7 v-8 M0 -7 v-10 M6 -7 v-8" stroke="#E4E7EC" stroke-width="1.2"/>`,
+    w_flowers:`<path d="M-20 2 Q0 -10 20 2" stroke="#5B8C3A" stroke-width="2.5" fill="none"/>${[[-20,2,"#FF6FA5"],[-12,-3,"#FFD23F"],[-4,-5,"#9B6BFF"],[4,-5,"#FF8A3D"],[12,-3,"#4FC3F7"],[20,2,"#FF6FA5"]].map(([x,y,c])=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<ellipse rx="2.6" ry="4" fill="${c}" transform="rotate(${a}) translate(0 -3.6)"/>`).join("")}<circle r="2" fill="#FFF3B0"/></g>`).join("")}<path d="M-16 0 l-2 -4 M8 -6 l3 -3" stroke="#5B8C3A" stroke-width="1.6"/>`,
+    w_detective:`<path d="M-19 4 Q-19 -20 0 -20 Q19 -20 19 4 Z" fill="#9C7A4F"/><g stroke="#7A5C36" stroke-width="1" opacity=".8"><path d="M-17 -8 H17 M-18 -1 H18 M-12 -17 H12"/><path d="M-10 -19 V4 M0 -20 V4 M10 -19 V4"/></g><path d="M-19 2 Q-30 4 -32 10 Q-22 10 -16 6 Z M19 2 Q30 4 32 10 Q22 10 16 6 Z" fill="#8A6A40"/><path d="M-4 -20 q-6 -6 -2 -9 q4 2 6 9 q2 -7 6 -9 q4 3 -2 9" fill="#7A5C36"/>`,
+    w_pirate:`<path d="M-30 3 Q-24 -24 0 -17 Q24 -24 30 3 Q0 -5 -30 3 Z" fill="#1E1E24"/><path d="M-30 3 Q0 -5 30 3" stroke="#E2B53E" stroke-width="2" fill="none"/><circle cx="0" cy="-9" r="4.6" fill="#F4F4F4"/><circle cx="-1.6" cy="-9.6" r="1" fill="#1E1E24"/><circle cx="1.6" cy="-9.6" r="1" fill="#1E1E24"/><path d="M-6 -2 L6 -5 M-6 -5 L6 -2" stroke="#F4F4F4" stroke-width="1.6" stroke-linecap="round"/>`,
+    w_wizard:`<path d="M-22 4 L2 -46 Q7 -49 8 -42 L22 4 Z" fill="#4B2C8C"/><path d="M-18 -4 Q0 -10 20 -4 L22 4 L-22 4 Z" fill="#6D45B8"/><ellipse cx="0" cy="4" rx="28" ry="5" fill="#3A1F70"/>${W_STAR(-4,-22,5,"#FFD23F")}${W_STAR(8,-10,3.4,"#FFD23F")}<path d="M3 -34 a4 4 0 1 0 4 5 a3 3 0 1 1 -4 -5z" fill="#FFE98A"/>`,
+    w_crown:`<path d="M-20 4 L-22 -16 L-11 -6 L0 -22 L11 -6 L22 -16 L20 4 Z" fill="#F2C14E" stroke="#B8860B" stroke-width="1.4"/><rect x="-20" y="-1" width="40" height="6" fill="#E0A82E"/><circle cx="0" cy="2" r="2.6" fill="#E53935"/><circle cx="-11" cy="2" r="2" fill="#1E88E5"/><circle cx="11" cy="2" r="2" fill="#43A047"/>${[-22,0,22].map(x=>`<circle cx="${x}" cy="${x?-17:-23}" r="2.4" fill="#FFF3B0"/>`).join("")}`,
+    w_tophat:`<ellipse cx="0" cy="3" rx="24" ry="5.5" fill="#1F1F27"/><path d="M-13 3 L-14 -30 Q0 -34 14 -30 L13 3 Z" fill="#26262F"/><rect x="-13.4" y="-8" width="26.8" height="6" fill="#B23A48"/><path d="M-10 -28 V-10" stroke="#3A3A46" stroke-width="2.4"/>`,
+    w_grad:`<path d="M-8 -2 L8 -2 L8 6 Q0 9 -8 6 Z" fill="#1E2235"/><path d="M0 -12 L22 -4 L0 4 L-22 -4 Z" fill="#2A2F45"/><circle cx="0" cy="-4" r="1.8" fill="#F2C14E"/><path d="M0 -4 L14 0 L14 12" fill="none" stroke="#F2C14E" stroke-width="1.6"/><circle cx="14" cy="13" r="2" fill="#F2C14E"/>`,
+    w_bow:`<g transform="translate(15 1) rotate(18)"><path d="M0 0 L-12 -8 Q-15 0 -12 8 Z M0 0 L12 -8 Q15 0 12 8 Z" fill="#FF5FA2" stroke="#D63F82" stroke-width="1"/><circle r="3.2" fill="#D63F82"/></g>`,
+  },
+  eyes:{
+    w_specs:(d)=>`<g fill="rgba(255,255,255,.25)" stroke="#5B3A1E" stroke-width="2.4"><circle cx="${-d/2}" cy="0" r="8.5"/><circle cx="${d/2}" cy="0" r="8.5"/></g><path d="M${-d/2+8.5} -1 Q0 -5 ${d/2-8.5} -1" stroke="#5B3A1E" stroke-width="2.2" fill="none"/><path d="M${-d/2-6} -5 l3 1.5 M${d/2-6} -5 l3 1.5" stroke="#fff" stroke-width="1.4" opacity=".8"/>`,
+    w_shades:(d)=>`<path d="M${-d/2-11} -6 H${d/2+11}" stroke="#111" stroke-width="2.4"/><g fill="#15151C"><rect x="${-d/2-10}" y="-6" width="20" height="12" rx="5"/><rect x="${d/2-10}" y="-6" width="20" height="12" rx="5"/></g><path d="M${-d/2-6} -3 l5 0 M${d/2-6} -3 l5 0" stroke="#7FD3FF" stroke-width="1.6" opacity=".8"/>`,
+    w_goggles:(d)=>`<path d="M${-d/2-18} 0 H${d/2+18}" stroke="#3A3F4A" stroke-width="5" stroke-linecap="round"/><g fill="rgba(120,220,180,.45)" stroke="#2E7D5B" stroke-width="3"><rect x="${-d/2-10}" y="-8" width="20" height="16" rx="7"/><rect x="${d/2-10}" y="-8" width="20" height="16" rx="7"/></g><path d="M${-d/2-5} -4 l4 0 M${d/2-5} -4 l4 0" stroke="#fff" stroke-width="1.6"/>`,
+  },
+  neck:{
+    w_bowtie:`<path d="M0 0 L-13 -7 Q-15 0 -13 7 Z M0 0 L13 -7 Q15 0 13 7 Z" fill="#C62828"/><circle cx="-8" cy="-2" r="1.3" fill="#fff"/><circle cx="-9" cy="3" r="1.3" fill="#fff"/><circle cx="8" cy="-2" r="1.3" fill="#fff"/><circle cx="9" cy="3" r="1.3" fill="#fff"/><rect x="-3" y="-4" width="6" height="8" rx="2" fill="#8E1B1B"/>`,
+    w_tie:`<path d="M-12 -3 L0 3 L12 -3" stroke="#fff" stroke-width="3" fill="none"/><path d="M-3.5 0 L3.5 0 L2.5 6 L-2.5 6 Z" fill="#1F3A93"/><path d="M-2.5 6 L2.5 6 L6 26 L0 31 L-6 26 Z" fill="#1F3A93"/><path d="M-3.4 11 L4.4 16 M-4.6 19 L5.4 24" stroke="#F2C14E" stroke-width="2.2"/>`,
+    w_scarf:`<path d="M-18 -4 Q0 8 18 -4 L18 4 Q0 16 -18 4 Z" fill="#E53935"/><path d="M8 4 L14 26 L6 27 L2 6 Z" fill="#E53935"/>${[-12,-4,4,12].map(x=>`<path d="M${x} ${x*x/40-2} v8" stroke="#FFFFFF" stroke-width="2.6"/>`).join("")}<path d="M9 12 L13 11 M10 19 L14 18" stroke="#fff" stroke-width="2.6"/><path d="M6 27 l-1 4 M9 27 l0 4 M12 27 l1 4" stroke="#E53935" stroke-width="1.6"/>`,
+  },
+  body:{w_labcoat:1, w_hoodie:1, w_cape:1},
+};
+/* Clothes are cut to the animal's own outline: the cloth fills a box round its middle, and the pet's silhouette is the mask,
+   so the hem, sleeves and shape follow its body. WARD_TORSO = [left, top, right, bottom] of that box, per animal. */
+const WARD_TORSO={rat:[48,74,126,111], bee:[60,78,122,108], teddy:[56,74,106,112], goat:[52,74,134,100], finch:[60,72,122,104], owl:[54,82,106,118],
+  alien:[60,80,102,112], rabbit:[60,80,128,110], goldfish:[78,58,116,100], sheep:[62,70,140,104], nim:[40,72,128,110], kanzi:[40,72,130,112],
+  ghost:[56,78,104,116], kanizsa:[56,88,104,120], hans:[58,60,134,86], snake:[96,72,126,104]};
+const W_SIL=`<filter id="wSil" x="-20%" y="-20%" width="140%" height="140%"><feFlood flood-color="#fff"/><feComposite in2="SourceAlpha" operator="in"/></filter>`;
+let W_ID=0;
+function wardFit(k, a, A, stage, s){ if(k==="w_cape"){ const [nx,ny]=a.nk; return `<g class="pet-acc"><path d="M${nx-11} ${ny-2} Q${nx} ${ny+4} ${nx+11} ${ny-2}" stroke="#9E1B1B" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="${nx-11}" cy="${ny-2}" r="3.6" fill="#F2C14E" stroke="#B8860B"/><circle cx="${nx+11}" cy="${ny-2}" r="3.6" fill="#F2C14E" stroke="#B8860B"/></g>`; }
+  const kind=Object.keys(PET_ART).find(x=>PET_ART[x]===A)||"rat", [x0,y0,x1,y1]=WARD_TORSO[kind]||WARD_TORSO.rat, [nx,ny]=a.nk, id="wm"+(++W_ID), w=x1-x0, h=y1-y0;
+  let cloth="", top="";
+  const shape=`M${x0} ${y1} V${(y0+h*.4).toFixed(1)} Q${x0} ${y0} ${(x0+w*.22).toFixed(1)} ${y0} H${(x1-w*.22).toFixed(1)} Q${x1} ${y0} ${x1} ${(y0+h*.4).toFixed(1)} V${y1} Z`;
+  if(k==="w_labcoat"){
+    cloth=`<path d="${shape}" fill="#FFFFFF"/><path d="${shape}" fill="url(#${id}g)"/><path d="${shape}" fill="none" stroke="#D9DEE6" stroke-width="1.4"/>
+      <path d="M${nx} ${y0+2} V${y1}" stroke="#C9D0DB" stroke-width="1.6"/><path d="M${nx-12} ${y0} L${nx} ${y0+16} L${nx+12} ${y0}" fill="#EEF1F6" stroke="#C9D0DB" stroke-width="1.4"/>
+      ${[0.5,0.75].map(f=>`<circle cx="${nx-3}" cy="${y0+h*f}" r="1.5" fill="#AEB7C6"/>`).join("")}
+      <rect x="${nx+5}" y="${y0+h*.42}" width="10" height="8" rx="1.5" fill="none" stroke="#C9D0DB" stroke-width="1.2"/><path d="M${nx+8} ${y0+h*.42-4} v7" stroke="#1E88E5" stroke-width="2" stroke-linecap="round"/><path d="M${nx+12} ${y0+h*.42-3} v6" stroke="#E53935" stroke-width="2" stroke-linecap="round"/>
+      <rect x="${x0}" y="${y1-4}" width="${w}" height="4" fill="#E4E8EF"/>`;
+    top=`<path d="M${nx-11} ${ny-2} L${nx} ${ny+10} L${nx+11} ${ny-2}" fill="none" stroke="#D9DEE6" stroke-width="3" stroke-linejoin="round"/>`; }
+  if(k==="w_hoodie"){
+    cloth=`<path d="${shape}" fill="#7B5CD6"/><path d="${shape}" fill="url(#${id}g)"/><path d="${shape}" fill="none" stroke="#5B3FB0" stroke-width="1.4"/>
+      <path d="M${nx-12} ${y0+h*.55} H${nx+12} L${nx+9} ${y0+h*.85} H${nx-9} Z" fill="#6A4CC3" stroke="#5B3FB0" stroke-width="1"/>
+      <text x="${nx}" y="${y0+h*.42}" font-size="9" font-weight="900" text-anchor="middle" fill="#FFD23F" font-family="system-ui,sans-serif">Ψ</text>
+      <rect x="${x0}" y="${y1-4}" width="${w}" height="4" fill="#5B3FB0"/>`;
+    top=`<path d="M${nx-15} ${ny-4} Q${nx} ${ny-12} ${nx+15} ${ny-4} Q${nx+10} ${ny+5} ${nx} ${ny+5} Q${nx-10} ${ny+5} ${nx-15} ${ny-4} Z" fill="#6A4CC3"/><path d="M${nx-4} ${ny+3} v10 M${nx+4} ${ny+3} v10" stroke="#F2F2F2" stroke-width="1.4" stroke-linecap="round"/><circle cx="${nx-4}" cy="${ny+14}" r="1.5" fill="#F2F2F2"/><circle cx="${nx+4}" cy="${ny+14}" r="1.5" fill="#F2F2F2"/>`; }
+  const shade=`<linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>`;
+  return `<g class="pet-acc"><defs>${W_SIL}${shade}<mask id="${id}" maskUnits="userSpaceOnUse" x="-40" y="-40" width="260" height="220"><g filter="url(#wSil)">${A.body(stage)}</g></mask></defs><g mask="url(#${id})">${cloth}</g>${top}</g>`; }
+/* the cape hangs behind the pet, so it is drawn before the body */
+function wardBehind(acc, a){ if(acc!=="w_cape") return ""; const [nx,ny]=a.nk, d=nx<80?1:-1;
+  return `<g class="pet-acc pet-cape"><path d="M${nx-10} ${ny-4} Q${nx+d*30} ${ny-2} ${nx+d*58} ${ny+26} Q${nx+d*40} ${ny+30} ${nx+d*20} ${ny+38} Q${nx+d*2} ${ny+30} ${nx-16} ${ny+34} Q${nx-14} ${ny+12} ${nx-10} ${ny-4} Z" fill="#D62828"/><path d="M${nx+d*58} ${ny+26} Q${nx+d*40} ${ny+30} ${nx+d*20} ${ny+38} Q${nx+d*2} ${ny+30} ${nx-16} ${ny+34}" stroke="#9E1B1B" stroke-width="2" fill="none"/>${W_STAR(nx+d*28,ny+16,6,"#F2C14E")}</g>`; }
+// the shop's emoji accessories that are clothes are drawn properly too
+const W_ALIAS={"🎩":"w_tophat","👑":"w_crown","🕶️":"w_shades","🎀":"w_bow","🧣":"w_scarf","🎓":"w_grad","🥽":"w_goggles","🥼":"w_labcoat","🎧":"w_phones"};
+function wardSVG(acc, a, A, stage){ const k=W_ALIAS[acc]||acc; if(!/^w_/.test(k)) return "";
+  const [ex1,ex2,ey]=a.e, [hx,hy]=a.hd, [nx,ny]=a.nk, d=Math.abs(ex2-ex1), s=d>4?Math.max(.8,Math.min(1.35,d/20)):1, mx=(ex1+ex2)/2;
+  if(k==="w_phones"){ const half=d>4?d/2+12*s:14, x1=mx-half, x2=mx+half, yc=ey-1, top=hy-8, cw=8*s, ch=14*s;
+    return `<g class="pet-acc"><path d="M${x1} ${yc} Q${mx} ${top-14*s} ${x2} ${yc}" stroke="#2A2A3A" stroke-width="${3.8*s}" fill="none" stroke-linecap="round"/>`
+      +[x1,x2].map(x=>`<rect x="${x-cw/2}" y="${yc-ch/2}" width="${cw}" height="${ch}" rx="${3.6*s}" fill="#E53935" stroke="#2A2A3A" stroke-width="${1.6*s}"/><rect x="${x-cw/2+1.6*s}" y="${yc-ch/2+2*s}" width="${2*s}" height="${ch-4*s}" rx="1" fill="#FF8A80"/>`).join("")+`</g>`; }
+  if(W_DRAW.hat[k]) return `<g class="pet-acc" transform="translate(${hx} ${hy}) scale(${s})">${W_DRAW.hat[k]}</g>`;
+  if(W_DRAW.eyes[k]) return `<g class="pet-acc" transform="translate(${mx} ${ey})">${W_DRAW.eyes[k](Math.max(d,14))}</g>`;
+  if(W_DRAW.neck[k]) return `<g class="pet-acc" transform="translate(${nx} ${ny}) scale(${s})">${W_DRAW.neck[k]}</g>`;
+  if(W_DRAW.body[k]) return wardFit(k, a, A, stage, s);
+  return ""; }
+const W_POS={head:["head",0,0,0,0], eyes:["eyes",0,0,0,0], neck:["neck",0,0,0,0], body:["body",0,0,0,0]};
+function wardrobeOpen(){ G.acc=G.acc||{own:[], on:""}; const was=G.acc.on, st=petStage();
+  const body=`<p class="muted" style="margin:0 0 6px;font-size:14px">Proper outfits for ${esc(G.pet.name)}, made to fit. Buy once, wear whenever you like.</p><div class="den-shop ward-shop">${WARDROBE.map(w=>{ const own=G.acc.own.includes(w.k), on=G.acc.on===w.k;
+      G.acc.on=w.k; const pic=petSVG(st,"happy",110); G.acc.on=was;
+      return `<button class="den-item ward-item ${on?"on":""}" data-ward="${w.k}" ${!own && G.coins<w.p?"disabled":""}><span class="di-art">${pic}</span><b>${esc(w.n)}</b><small>${on?"✓ Wearing it":own?"Put it on":`<i class=sbk aria-hidden=true></i> ${w.p}`}</small></button>`; }).join("")}</div>`;
+  denSheet(`👕 Wardrobe <small class="muted"><i class=sbk aria-hidden=true></i> ${G.coins} Squeaks Bucks</small>`, body, (el, close)=>{
+    el.querySelectorAll("[data-ward]").forEach(b=>b.onclick=()=>{ const w=WARDROBE.find(x=>x.k===b.dataset.ward);
+      if(!G.acc.own.includes(w.k)){ if(G.coins<w.p) return; G.coins-=w.p; G.acc.own.push(w.k); sfx("badge"); track("wardrobe_buy", w.k); toast("👕",`${w.n} bought!`,`${G.pet.name} is wearing it now.`,true); }
+      G.acc.on=w.k; save(); try{ petHud(); }catch(e){} close(); }); }); }
 const ACCS=[["🎩","Top hat"],["👑","Crown"],["🕶️","Sunglasses"],["🎀","Bow"],["🧣","Scarf"],["🎓","Graduation cap"],["🌸","Flower"],["⭐","Gold star"],
   ["🥽","Safety goggles"],["🥼","Lab coat"],["🧪","Test tube"],["🔬","Microscope"],["🧬","DNA helix"],["🧠","Brain badge"],["⚗️","Chemistry flask"],["🎧","Headphones"],["🧲","Magnet (for fMRI!)"],["📋","Clipboard of results"]];
 /* ---- Holidays: during each one, 10 answers unlock a pet accessory (kept for good) and a festive theme (only during the holiday).
