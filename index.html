@@ -756,7 +756,8 @@ document.querySelectorAll(".tabs [role=tab]").forEach(b=>b.addEventListener("cli
 /* tidy tab bar: the main tabs show, the rest sit behind "More" (remembered per student) */
 function tabsAllSync(){ const t=document.querySelector(".tabs"), m=$("#tabMore"); if(!t || !m) return; t.classList.toggle("all", !!G.tabsAll); m.setAttribute("aria-expanded", G.tabsAll?"true":"false"); m.textContent=G.tabsAll?"Less ▴":"More ▾"; m.setAttribute("aria-label", G.tabsAll?"Show fewer tabs":"Show more tabs"); }
 $("#tabMore").onclick=()=>{ G.tabsAll=!G.tabsAll; save(); track("tabs_more", G.tabsAll?"open":"close"); tabsAllSync(); };
-setTimeout(()=>{ try{ tabsAllSync(); }catch(e){} }, 0);
+document.querySelector(".tabs").addEventListener("click", e=>{ const b=e.target.closest("[role=tab]"); if(b && G.tabsAll && b.classList.contains("tab-x")){ G.tabsAll=false; save(); setTimeout(tabsAllSync,0); } });
+setTimeout(()=>{ try{ if(G.tabsAll){ G.tabsAll=false; save(); } tabsAllSync(); }catch(e){} }, 0);   // tabs start folded on every visit; More opens them for now
 
 /* ---------- flashcards ---------- */
 let filter="all", deck=[], pos=0, flipped=false, sessionRes={}, golds=new Set(), deckXP=0, deckBest=0, deckCombo=0;
