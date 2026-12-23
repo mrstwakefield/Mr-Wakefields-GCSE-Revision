@@ -46,9 +46,9 @@ if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link")
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap"></noscript>
-<link rel="stylesheet" href="styles.css?v=3d40e50be6">
+<link rel="stylesheet" href="styles.css?v=1cc5a5ae78">
 </head>
-<body>
+<body data-tab="cards">
 <a class="hub-link" href="https://arodker.github.io/history-revision/">← Revision hub</a>
 <div class="wrap">
   <div class="demobar" id="demobar" hidden></div>
@@ -80,7 +80,7 @@ if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link")
   <div class="pace" id="pace" hidden></div>
 
   <div class="tabs"><div class="tabs-list" role="tablist" aria-label="Revision mode">
-    <button role="tab" aria-selected="true" data-tab="cards" id="tab-cards" aria-controls="p-cards">Flashcards</button>
+    <button role="tab" aria-selected="true" data-tab="cards" id="tab-cards" aria-controls="p-cards"><span class="tab-ic">🗂️ </span>Flashcards</button>
     <button role="tab" aria-selected="false" data-tab="quiz" id="tab-quiz" aria-controls="p-quiz">Quiz</button>
     <button role="tab" aria-selected="false" data-tab="arcade" id="tab-arcade" aria-controls="p-arcade">🕹️ Arcade</button>
     <button role="tab" aria-selected="false" data-tab="browse" id="tab-browse" class="tab-x" aria-controls="p-browse">Browse</button>
@@ -89,7 +89,7 @@ if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link")
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="weak" id="tab-weak" class="tab-x" aria-controls="p-trophies">🎯 Weak spots</button>
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="badges" id="tab-badges" class="tab-x" aria-controls="p-trophies">🏅 Badges</button>
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="bingo" id="tab-bingo" class="tab-x" aria-controls="p-trophies">🎱 Weekly bingo</button>
-    <button role="tab" aria-selected="false" data-tab="trophies" data-tp="cards" id="tab-cards" class="tab-x" aria-controls="p-trophies">🃏 Trading cards</button>
+    <button role="tab" aria-selected="false" data-tab="trophies" data-tp="cards" id="tab-tcards" class="tab-x" aria-controls="p-trophies">🎴 Trading cards</button>
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="scrolls" id="tab-scrolls" class="tab-x" aria-controls="p-trophies">📜 Secret scrolls</button>
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="looks" id="tab-looks" class="tab-x" aria-controls="p-trophies">🎨 Themes</button>
     <button role="tab" aria-selected="false" data-tab="trophies" data-tp="save" id="tab-save" aria-controls="p-trophies">💾 Save</button>
@@ -120,7 +120,7 @@ if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link")
       </div>
       <span class="spacer"></span>
       <div class="seg" role="group" aria-label="Card mode"><button aria-pressed="true" data-cm="mc">🔘 Multiple choice</button><button aria-pressed="false" data-cm="gap">🔤 Gap fill <span class="x2">2× XP</span></button><button aria-pressed="false" data-cm="flip">✍️ Type it <span class="x2">2× XP</span></button></div>
-      <button class="btn ghost" id="shuffleBtn" style="padding:8px 14px">Shuffle a new deck</button><button class="btn ghost" id="printBtn" style="padding:8px 14px" title="Print paper flashcards">🖨️ Print cards</button>
+      <span class="card-tools"><button class="btn ghost" id="shuffleBtn" title="Shuffle a new deck">🔀 Shuffle</button><button class="btn ghost" id="printBtn" title="Print paper flashcards">🖨️ Print</button></span>
     </div>
     <div id="cardArea"></div>
   </section>
@@ -741,7 +741,7 @@ function goTab(name, tp){ if((name==="cards"||name==="quiz") && typeof rfNudge==
   if(tab==="arcade" && name!=="arcade" && arc.phase==="play"){ arc.quit=true; arcFinish(); }
   if(tab==="arcade" && name!=="arcade" && arc.phase==="sleigh" && sl){ sl.quit=true; sleighEnd(); }
   if(name!==tab) resetCombo();
-  tab=name;
+  tab=name; document.body.dataset.tab=tab;
   const tpNow=G.tpage||"progress";
   document.querySelectorAll(".tabs [role=tab]").forEach(x=>{ const on=x.dataset.tab===tab && (!x.dataset.tp || x.dataset.tp===tpNow); x.setAttribute("aria-selected", on); if(on && x.scrollIntoView && x.parentElement.scrollWidth>x.parentElement.clientWidth) x.parentElement.scrollTo({left:x.offsetLeft-x.parentElement.clientWidth/2+x.offsetWidth/2, behavior:"smooth"}); });
   document.querySelectorAll(".panel").forEach(p=>p.hidden = p.id!=="p-"+tab);
@@ -1669,7 +1669,7 @@ function onKnown(id, prevPct){
 /* ---- badges ---- */
 const BADGES = [
   ["fullhouse","🎱","Full house","Finish a whole weekly revision bingo card",()=>(G.st.bingoFull||0)>0],
-  ["tc5","🃏","Card collector","Collect 5 psychologist trading cards",()=>{ try{ return TC.filter(c=>tcGot(c[0])).length>=5; }catch(e){ return false; } }],
+  ["tc5","🎴","Card collector","Collect 5 psychologist trading cards",()=>{ try{ return TC.filter(c=>tcGot(c[0])).length>=5; }catch(e){ return false; } }],
   ["first","🌱","First steps","Answer your first question",()=>G.st.cards>=1],
   ["c100","📚","Century","Answer 100 questions",()=>G.st.cards>=100],
   ["c1000","🏛️","Thousand club","Answer 1,000 questions",()=>G.st.cards>=1000],
@@ -4749,7 +4749,7 @@ function tcCheck(id){ if(TEACHER) return; const d=BY_ID[id]; if(!d) return; G.tc
   TC.forEach(c=>{ if(!G.tc[c[0]] && c[2].test(d.q+" "+d.a) && tcGot(c[0])){ G.tc[c[0]]=today(); save(); setTimeout(()=>{ toast(c[5],`New trading card: ${c[1]}!`,`You know every card about ${c[1]}. Find it in More → Trading cards.`,true); sfx("badge"); }, 600); } }); }
 function tcPortrait(c){ const col=(TMAP[c[3]]||{c:"#666"}).c; return `<svg viewBox="0 0 100 80" class="tc-face" aria-hidden="true"><rect width="100" height="80" fill="${col}"/><circle cx="50" cy="80" r="44" fill="rgba(255,255,255,.18)"/><circle cx="50" cy="30" r="15" fill="rgba(255,255,255,.9)"/><path d="M22 80 Q24 52 50 50 Q76 52 78 80 Z" fill="rgba(255,255,255,.9)"/><text x="82" y="22" font-size="18" text-anchor="middle">${c[5]}</text></svg>`; }
 function tcHTML(){ G.tc=G.tc||{}; const got=TC.filter(c=>tcGot(c[0])).length;
-  return `<div class="box"><h2 style="margin:0 0 4px">🃏 Psychologist trading cards</h2><p class="muted" style="margin:0 0 10px">Know every flashcard about a researcher to collect their card. ${got}/${TC.length} collected.</p>
+  return `<div class="box"><h2 style="margin:0 0 4px">🎴 Psychologist trading cards</h2><p class="muted" style="margin:0 0 10px">Know every flashcard about a researcher to collect their card. ${got}/${TC.length} collected.</p>
     <div class="tc-grid">${TC.filter(c=>taught(c[3])||tcGot(c[0])).map(c=>{ const [h,n]=tcProg(c[0]), on=n>0&&h>=n, [rk,rl]=tcRare(n), col=(TMAP[c[3]]||{c:"#666"}).c;
       return on ? `<div class="tc-card tc-${rk}" style="--c:${col}"><div class="tc-top"><b>${esc(c[1])}</b><span>${c[4]||""}</span></div>${tcPortrait(c)}<div class="tc-body"><span class="tc-tp">${esc(shortName(c[3]))}</span><p>${esc(c[6])}</p><span class="tc-rk">${rl}</span></div></div>`
         : `<div class="tc-card tc-locked" style="--c:${col}"><div class="tc-top"><b>${esc(c[1])}</b></div><div class="tc-q">?</div><div class="tc-body"><span class="tc-tp">${esc(shortName(c[3]))}</span><p>Know all ${n} cards about ${esc(c[1])}.</p><div class="xpbar"><i style="width:${n?h/n*100:0}%"></i></div><span class="tc-rk">${h}/${n} · ${rl}</span></div></div>`; }).join("")}</div></div>`; }
@@ -6024,7 +6024,7 @@ function renderPlan(){
     setTimeout(()=>{ toast("🗒️",`Today's plan complete! +${PLAN_BONUS} XP`,"See you tomorrow."); confetti(160); sfx("badge"); addXP(PLAN_BONUS,false); checkBadges(); save(); },600); }
   el.innerHTML=`<button class="plan-go" id="planGo"><span class="pg-ic" aria-hidden="true">${go.ic}</span><span><b>${go.h}</b><small>${go.s}</small></span></button>
     <div class="plan-count">${count}</div>
-    <div class="plan-tasks"><b class="plan-h">Today's plan</b>${tasks.map(x=>`<button class="task ${x.done?"done":""}" id="${x.id}" ${x.done&&x.id==="planDaily"?"disabled":""}><span class="tick">${x.done?"✅":"⬜"}</span><span>${x.txt}</span></button>`).join("")}
+    <div class="plan-tasks"><b class="plan-h">Today's plan</b>${tasks.slice().sort((a,b)=>a.done-b.done).map(x=>`<button class="task ${x.done?"done":""}" id="${x.id}" ${x.done&&x.id==="planDaily"?"disabled":""}><span class="tick">${x.done?"✅":"⬜"}</span><span>${x.txt}</span></button>`).join("")}
     <span class="plan-bonus ${all?"got":""}">${all?`✓ +${PLAN_BONUS} XP earned`:`All 3 = +${PLAN_BONUS} XP`}</span></div>
     ${(()=>{ const wd=weekDays(), wa=weekActive(), fd=fadingTopic(), out=[luckHTML()];
       { const pc=pcToday(); if(pc) out.push(`<button class="nudge-card nc-pc" data-pc="${pc.k}"><span class="nc-ic">✉️</span><span><b>A postcard from ${esc(G.pet.name)}!</b><small>${(G.pc.seen||{})[today()]?"Read it again":"From "+esc(pc.place)}</small></span></button>`); }
