@@ -3037,3 +3037,23 @@ body:not([data-tab="cards"]):not([data-tab="quiz"]) #rfNudge{display:none}
   #p-cards .bar-row .seg{max-width:100%}
 }
 @media (min-width:561px){h1{font-size:clamp(30px,3.2vw,38px)}h1 span:not(.h1t){margin-top:6px}.top{margin-bottom:14px}.plan{margin-bottom:12px}.tabs{margin-bottom:12px}.topics{margin-bottom:14px}}
+/* pace box: one line, details on request */
+.pace-more summary{cursor:pointer;font-size:12.5px;color:var(--muted);text-decoration:underline;width:max-content;list-style:none}
+.pace-more summary::-webkit-details-marker{display:none}
+.pace-more[open] summary{margin-bottom:3px}
+.pace-more{display:flex;flex-direction:column;gap:3px}
+.pace-more:not([open]) > :not(summary){display:none}
+.pace-in{padding:10px 14px}
+@media (max-width:560px){.pace-in{flex-wrap:wrap}.pace-in .pace-go{flex:1 1 100%}}
+/* stats bar: keep the buttons on one row at middling widths */
+@media (min-width:561px) and (max-width:900px){.hud{flex-wrap:nowrap;gap:8px}.xpbox{min-width:0;flex:1 1 120px}.hud .hud-stat{flex:none}.hud .iconbtn{flex:none;width:38px;min-width:38px;padding:0}}
+/* card filters: each row stays one line and scrolls sideways if it needs to; tools sit beside the mode switch */
+#p-cards .bar-row{flex-wrap:wrap}
+#p-cards .bar-row > .spacer{flex-basis:100%;height:0}
+#p-cards .bar-row .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+#p-cards .bar-row .seg::-webkit-scrollbar{display:none}
+#p-cards .bar-row .seg button{white-space:nowrap;flex:none}
+/* plan + today's new cards read as one card */
+#plan:has(+ #pace:not([hidden])){border-bottom-left-radius:0;border-bottom-right-radius:0;margin-bottom:0;border-bottom-style:dashed}
+#plan + #pace:not([hidden]){margin:0 0 14px}
+#plan + #pace .pace-in{border-top:0;border-top-left-radius:0;border-top-right-radius:0}
