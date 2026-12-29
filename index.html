@@ -46,7 +46,7 @@ if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link")
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap"></noscript>
-<link rel="stylesheet" href="styles.css?v=313fb68f5c">
+<link rel="stylesheet" href="styles.css?v=4c1a95a1a9">
 </head>
 <body data-tab="cards">
 <a class="hub-link" href="https://arodker.github.io/history-revision/">← Revision hub</a>
@@ -1805,6 +1805,7 @@ const THEMES = [
   {k:"eot", name:"🎄 School's Out for Christmas", note:"End of term: answer 10 questions on any day in the last week before the Christmas holidays to unlock it. Yours to keep!", eot:1, lvl:0, sw:["#8E1B1B","#FFF6E8","#F7C948"]},
   {k:"xmas", name:"🎄 Christmas Cosy", note:"Seasonal: answer 10 questions between 11 and 26 December to unlock it", hol:"christmas", lvl:0, sw:["#1E3A2B","#FFF6E8","#FFC857"]},
   {k:"pancake", name:"🥞 Pancake Day", note:"Seasonal: answer 10 questions on Pancake Day (Sunday to Shrove Tuesday) to unlock it", hol:"pancake", lvl:0, sw:["#FFF6DD","#3A2A12","#E39B17"]},
+  {k:"newyear", name:"🎆 New Year", note:"Seasonal: answer 10 questions between 31 December and 7 January to unlock it", hol:"newyear", lvl:0, sw:["#0B0F2E","#F4F1FF","#F2C14E"]},
   {k:"bonfire", name:"🎆 Bonfire Night", note:"Seasonal: answer 10 questions in Bonfire Night week (1 to 7 November) to unlock it", hol:"bonfire", lvl:0, sw:["#0F1430","#FFF1DE","#FF8A1E"]},
   {k:"halloween", name:"🎃 Spooky Season", note:"Seasonal: answer 10 questions in Halloween week to unlock it", hol:"halloween", lvl:0, sw:["#1A1020","#FFEFD6","#FF9F1C"]},
   {k:"habit", name:"🌱 Habit Formed", note:"7 days in a row: practice strengthens the connections between neurons (Hebb)", days:7, lvl:0, sw:["#EAF7EE","#12301F","#1E8A4C"]},
@@ -2162,6 +2163,7 @@ Object.assign(THEME_FX, {
   holi:{start(el){ festiveFX(el,{powder:["#FF4FA3","#FFD23F","#2EC4B6","#7B5BE0","#FF7A00","#2E86FF"]}); }},
   vaisakhi:{start(el){ festiveFX(el,{rise:["🌼","🌾","🌼","🌻"], riseMs:2000, sparkle:"#F2A900"}); }},
   pancake:{start(el){ festiveFX(el,{rise:["🥞","🍋","🍯","🍓","🥞","🍫"], riseMs:2000}); }},
+  newyear:{start(el){ fireworksFX(el); festiveFX(el,{sparkle:"#F2C14E", rise:["🎉","✨","🥳","🎈","⭐"], riseMs:2600}); }},
   bonfire:{start(el){ fireworksFX(el); festiveFX(el,{rise:["✨","🎇","✨","🔥"], riseMs:2400}); }},
   halloween:{start(el){ festiveFX(el,{moon:"🌕", float:["🎃",7], rise:["🦇","🦇","👻","🦇","🕸️"], riseMs:2200}); }},
   eot:{start(el){ festiveFX(el,{snow:110, lights:true, rise:["🎒","📚","✏️","🎁","⭐","🎄","🎉"], riseMs:2000}); }},
@@ -3981,6 +3983,7 @@ function nyOpen(){
 function nyCardHTML(){ const out=[]; const md=mdNow(), y=+today().slice(0,4);
   if(nyReviewOn()) out.push(`<button class="nudge-card nc-ny" id="nyGo"><span class="nc-ic">🎆</span><span><b>Your ${nyReviewYear()} on the Fount</b><small>See your year in numbers and set a goal for ${nyReviewYear()+1}</small></span></button>`);
   if(md.startsWith("01-") && G.nyg && G.nyg.y===y){ const wa=weekActive(); out.push(`<div class="nudge-card nc-ny"><span class="nc-ic">🎯</span><span><b>Your ${y} goal: ${esc(G.nyg.text)}</b><small>This week: ${wa}/${G.nyg.days} days revised${wa>=G.nyg.days?" ✅ On track!":""}</small></span></div>`); }
+  if(nyReviewOn() && !TEACHER && !(G.capsule && G.capsule.note)) out.push(`<button class="nudge-card nc-ny" id="nyCap"><span class="nc-ic">⏳</span><span><b>Write to future you</b><small>A New Year note, sealed in your time capsule until results day</small></span></button>`);
   return out.join(""); }
 
 /* ---- Year 10: the rest of research methods joins their games ---- */
@@ -5600,7 +5603,7 @@ function weakestTopic(){
 function selectTopics(keys){ store.sel=[...keys]; save(); renderChips(); topicsChanged(); }
 const ACC_POS={"🎩":["head",0,-12,30,0],"👑":["head",0,-9,24,0],"🕶️":["eyes",0,1,30,0],"🎀":["head",17,2,18,20],"🧣":["neck",0,2,28,0],"🎓":["head",0,-8,28,-8],"🌸":["head",-18,3,16,-15],"⭐":["chest",0,0,16,0],
   "🥽":["eyes",0,0,32,0],"🥼":["body",0,0,38,0],"🧪":["paw",0,-4,22,-25],"🔬":["front",0,0,34,0],"🧬":["float",0,0,22,15],"🧠":["chest",0,0,16,0],"⚗️":["side",0,0,26,0],"🎧":["head",0,0,0,0],"🧲":["paw",0,-2,22,-35],"📋":["paw",-2,0,24,-10],
-  "🌙":["float",0,0,24,-15],"💡":["float",0,0,24,0],"📖":["paw",0,-2,24,-10],"💚":["chest",0,0,16,0],"💌":["paw",0,-2,22,-10],"🏮":["paw",0,0,24,0],"🕯️":["front",0,0,30,0],"🧧":["paw",0,-2,22,-10],"🕎":["front",0,-4,32,0],"🐣":["front",0,0,28,0],"🌈":["float",0,2,26,0],"🌾":["paw",0,-6,26,-15],"🎃":["head",0,0,0,0],"🎄":["head",0,0,0,0],"🎇":["paw",0,0,0,0],"🍳":["paw",0,0,0,0]};
+  "🌙":["float",0,0,24,-15],"💡":["float",0,0,24,0],"📖":["paw",0,-2,24,-10],"💚":["chest",0,0,16,0],"💌":["paw",0,-2,22,-10],"🏮":["paw",0,0,24,0],"🕯️":["front",0,0,30,0],"🧧":["paw",0,-2,22,-10],"🎉":["paw",0,-2,24,-12],"🕎":["front",0,-4,32,0],"🐣":["front",0,0,28,0],"🌈":["float",0,2,26,0],"🌾":["paw",0,-6,26,-15],"🎃":["head",0,0,0,0],"🎄":["head",0,0,0,0],"🎇":["paw",0,0,0,0],"🍳":["paw",0,0,0,0]};
 const accPos = acc => acc ? (ACC_POS[acc] || (/^w_/.test(acc) ? W_POS[(WARDROBE.find(w=>w.k===acc)||{}).at]||null : acc==="santahat"||acc==="antlers"||acc==="gown" ? ["head",0,0,0,0] : acc==="rednose" ? ["eyes",0,0,0,0] : acc==="jumper" ? ["body",0,0,0,0] : /^ny\d{4}$/.test(acc) ? ["eyes",0,0,0,0] : null)) : null;
 /** A drawn Santa hat (no emoji exists), centred at x,y on the pet's head. */
 const santaHatSVG = (x,y,s=1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 4 C-18 -18 4 -30 20 -20 C26 -16 30 -8 32 2 C24 -6 14 -10 8 -6 C14 -2 18 2 20 6 Z" fill="#D62828"/><path d="M-22 4 C-18 -18 4 -30 20 -20" fill="none" stroke="#A61B1B" stroke-width="2" opacity=".5"/><rect x="-26" y="1" width="50" height="11" rx="5.5" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1"/><circle cx="33" cy="4" r="6.5" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1"/></g>`;
@@ -5746,6 +5749,7 @@ const HOLS = [
   {id:"vaisakhi", name:"Vaisakhi", greet:"Happy Vaisakhi 🌾", acc:["🌾","Wheat sheaf"], theme:"vaisakhi", yearly:["04-12","04-16"]},
   {id:"halloween", name:"Halloween", greet:"Happy Halloween 🎃", acc:["🎃","Pumpkin"], theme:"halloween", yearly:["10-24","10-31"]},
   {id:"bonfire", name:"Bonfire Night", greet:"Remember, remember the 5th of November 🎆", acc:["🎇","Sparkler"], theme:"bonfire", yearly:["11-01","11-07"]},
+  {id:"newyear", name:"New Year", greet:"Happy New Year 🎆", acc:["🎉","Party popper"], theme:"newyear", win:[["2026-12-31","2027-01-07"],["2027-12-31","2028-01-07"],["2028-12-31","2029-01-07"],["2029-12-31","2030-01-07"],["2030-12-31","2031-01-07"]]},
   {id:"christmas", name:"Christmas", greet:"Merry Christmas 🎄", acc:["🎄","Christmas tree"], theme:"xmas", yearly:["12-11","12-26"]},
 ];
 /* Awareness days that move each year. Best guesses from the usual pattern: check them and edit calWeeks if a date is different. */
@@ -6065,6 +6069,7 @@ function renderPlan(){
   const ptm=$("#planTTMake"); if(ptm) ptm.onclick=ttOpen;
   const adg=$("#advGo"); if(adg) adg.onclick=advOpen;
   const nyg=$("#nyGo"); if(nyg) nyg.onclick=nyOpen;
+  const nyc=$("#nyCap"); if(nyc) nyc.onclick=()=>{ goTab("trophies","pet"); setTimeout(()=>{ const c=document.querySelector(".box.cap"); if(c){ c.scrollIntoView({behavior:reduced()?"auto":"smooth", block:"center"}); const f=c.querySelector("textarea,input"); if(f) f.focus({preventScroll:true}); } }, 250); };
   wmhdWire(); mrevWire(); rmNewToast();
   const pm=$("#planMore"); if(pm) pm.onclick=()=>{ G.moreOpen=!(G.moreOpen===true); save(); const r=$("#planRest"), o=G.moreOpen; r.hidden=!o; pm.setAttribute("aria-expanded",o); pm.textContent=o?"Hide extras ▴":`✨ ${r.children.length} more for today ▾`; };
   const rmg=$("#rmNewGo"); if(rmg) rmg.onclick=()=>{ selectTopics(["RM"]); goTab("arcade"); };

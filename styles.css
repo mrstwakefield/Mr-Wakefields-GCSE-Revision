@@ -3071,3 +3071,8 @@ body:not([data-tab="cards"]):not([data-tab="quiz"]) #rfNudge{display:none}
   .plan>.plan-count>span{flex:0 1 auto}
   .pace-in{padding:10px 14px;gap:14px}
 }
+/* 🎆 New Year theme: a midnight sky with gold */
+:root[data-skin="newyear"]{--paper:#0B0F2E;--card:#141A44;--ink:#F4F1FF;--muted:#B9B5E0;--line:#2B3270;--soft:#1B2156;--good:#7CF29A;--good-bg:#12402A;--warn:#FFB86B;--warn-bg:#3A2410;--accent:#F2C14E;color-scheme:dark}
+:root[data-skin="newyear"] body{background:radial-gradient(ellipse at 50% -10%,#2A2A78 0%,#0B0F2E 60%) fixed}
+:root[data-skin="newyear"] .h1t::after{content:" 🎆"}
+:root[data-skin="newyear"] .hud,:root[data-skin="newyear"] .tabs{border-top:3px solid #F2C14E}
