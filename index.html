@@ -6541,7 +6541,33 @@ const PC_PLACES=[
   ["toronto","Toronto, Canada","🍁","#D62828","Tulving scanned brains here to show episodic and semantic memories light up different areas."],
   ["sweden","Sweden","👯","#0E7490","Kendler used Sweden's huge register of twins to estimate how much genes affect depression."],
   ["indiana","Indiana University, USA","🔢","#9A3412","Peterson and Peterson showed short-term memories fade within about 18 seconds without rehearsal."],
-  ["seattle","Seattle, USA","🚗","#475569","Loftus and Palmer showed that the word 'smashed' made people remember a faster crash."]];
+  ["seattle","Seattle, USA","🚗","#475569","Loftus and Palmer showed that the word 'smashed' made people remember a faster crash."],
+  ["munich","Munich, Germany","🐝","#1F6FB2","Von Frisch worked out here that honeybees do a waggle dance to tell the hive where food is. He won a Nobel Prize for it in 1973."],
+  ["hokkaido","Hokkaido, Japan","🙂","#C2185B","Yuki (2007) found people in Japan look more at the eyes to read emotion, while people in the USA look more at the mouth."],
+  ["downhouse","Down House, Kent","🐒","#5D7B3A","Darwin wrote The Expression of the Emotions (1872) here, arguing that facial expressions are inborn and shared with other animals."],
+  ["montreal","Montreal, Canada","⚡","#B23A48","Penfield gently stimulated patients' brains during surgery here. Touching the temporal lobe could bring back vivid memories."],
+  ["mcgill","McGill University, Canada","🔗","#8E1B1B","Hebb wrote here in 1949 that neurons that fire together wire together: practice builds stronger connections in the brain."],
+  ["southafrica","South Africa","🐘","#C77D1A","Hudson (1960) showed that people from different cultures read depth cues in pictures differently, so depth perception is partly learned."],
+  ["philadelphia","Philadelphia, USA","🧩","#2E5E8C","Beck developed cognitive therapy here, based on the negative triad: negative thoughts about yourself, the world and the future."],
+  ["bristol","Bristol, England","💊","#2A7F62","Wiles et al. (2013) ran a big UK trial from here: adding CBT to antidepressants helped more people with depression than tablets alone."],
+  ["berkeley","Berkeley, California","📋","#1C3F94","Adorno and his team wrote The Authoritarian Personality here in 1950 and created the F-scale to measure it."],
+  ["ohio","Ohio State University, USA","📣","#BB0000","Latané, Williams and Harkins (1979) found people clapped and shouted less hard in groups: social loafing."],
+  ["virginia","University of Virginia, USA","📚","#E57200","Willingham argues here that matching teaching to 'learning styles' doesn't improve learning: what matters is the best way to teach the content."],
+  ["copenhagen","Copenhagen, Denmark","🏺","#C8102E","Rubin drew his famous vase in 1915: you see a vase or two faces, but never both at once. A classic figure-ground illusion."],
+  ["trieste","Trieste, Italy","🔺","#0F5D8C","Kanizsa drew his triangle here in 1955: the brain sees a bright white triangle that isn't actually there."],
+  ["frankfurt","Frankfurt, Germany","💡","#6A3D9A","Wertheimer showed here in 1912 that two lights flashing one after the other look like one light moving: the start of Gestalt psychology."],
+  ["berlin","Berlin, Germany","📉","#4B4B4B","Ebbinghaus tested his own memory of nonsense syllables here and drew the first forgetting curve in 1885."],
+  ["dartmouth","Dartmouth College, USA","🚪","#00693E","Ames built his famous room here in 1946: a person in one corner looks like a giant and in the other like a tiny dwarf."],
+  ["oklahoma","Robbers Cave, Oklahoma","🏕️","#7A4E2D","Sherif (1954) split boys at a summer camp into two groups. Competition caused conflict, and working together on shared goals reduced it."],
+  ["cavendish","Cavendish, Vermont","🚂","#6B4F3A","In 1848 an iron rod went through railway worker Phineas Gage's frontal lobe here. He survived, but his personality changed."],
+  ["hartford","Hartford, Connecticut","🧠","#3A5A78","In 1953 surgery here removed parts of patient HM's brain. He could no longer form new long-term memories, but his short-term memory worked."],
+  ["pasadena","Caltech, Pasadena","🔀","#FF6C0C","Sperry studied split-brain patients here and showed the two halves of the brain do different jobs. He won a Nobel Prize in 1981."],
+  ["columbia","Columbia University, New York","💨","#1D4F91","Latané and Darley (1968) filled a room with smoke: people alone reported it far more often than people sitting with others who did nothing."],
+  ["brooklyn","Brooklyn, New York","👮","#2B3A67","Bickman (1974) found people in the street were far more likely to obey someone dressed as a guard than someone in everyday clothes."],
+  ["png","Papua New Guinea","😮","#2E7D32","Ekman showed photos of faces to the Fore people here, who had seen few outsiders. They recognised the same basic emotions."],
+  ["oxford","Oxford, England","👀","#002147","Argyle studied non-verbal communication here, like eye contact, posture and personal space."],
+  ["baltimore","Baltimore, USA","👁️","#002D72","Hubel and Wiesel began recording single brain cells in cats here, finding cells that respond to lines at particular angles."],
+  ];
 /* ---- 🖼️ Postcard pictures: a little drawn scene of each place (300 × 200), Squeaks is added on top ---- */
 const pcR=(x,y,w,h,f,o="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
 const pcP=(pts,f,o="")=>`<polygon points="${pts}" fill="${f}" ${o}/>`;
@@ -6570,16 +6596,57 @@ const PC_SCENE={
   indiana:["#8EC5F2","#E5F3FF","#D9B54A", pcR(180,98,70,64,"#B0352A")+pcP("174,98 215,66 256,98","#7A2018")+`<path d="M198 162 v-36 h34 v36 M198 126 l34 36 M232 126 l-34 36" stroke="#fff" stroke-width="3" fill="none"/>`+pcR(0,150,300,50,"#D9B54A")+Array.from({length:14},(_,i)=>`<path d="M${10+i*20} 190 v-44" stroke="#6E9A2E" stroke-width="3"/><ellipse cx="${14+i*20}" cy="${156}" rx="4" ry="9" fill="#E6C34A"/>`).join("")],
   seattle:["#8EC5F2","#E3F2FF","#7CA86A", pcMtn("150,160 230,64 310,160","#B9C3CF")+pcR(10,116,28,46,"#6F7D8C")+pcR(42,128,22,34,"#7E8B99")+pcR(96,120,26,42,"#6F7D8C")+`<path d="M74 162 L80 70 M86 162 L80 70" stroke="#C8CCD2" stroke-width="4"/>`+`<ellipse cx="80" cy="66" rx="22" ry="5" fill="#9AA3AD"/>`+pcR(70,58,20,6,"#C8CCD2")+pcR(79,40,2,18,"#C8CCD2")+pcR(0,160,300,40,"#7CA86A")]
 };
+
+/* ---- more postcard pictures, built from simple parts ---- */
+const pcHall=(x,y,w,h,wall,roof,win="#7DA3C8")=>pcR(x,y,w,h,wall)+pcP(`${x-6},${y} ${x+w/2},${y-h*.42} ${x+w+6},${y}`,roof)+pcWin(x+8,y+10,Math.max(1,Math.floor((w-10)/22)),Math.max(1,Math.floor((h-24)/26)),22,26,10,14,win)+pcR(x+w/2-7,y+h-22,14,22,"#4A3B28");
+const pcCols=(x,y,w,h,wall)=>pcR(x,y,w,h,wall)+pcP(`${x-8},${y} ${x+w/2},${y-26} ${x+w+8},${y}`,wall,'opacity=".9"')+Array.from({length:6},(_,i)=>pcR(x+6+i*(w-16)/5,y+8,7,h-8,"#FFFFFF",'opacity=".75"')).join("")+pcR(x-8,y+h,w+16,6,"#CFC6B4");
+const pcCity=(cols,base=162)=>[[10,58],[40,86],[66,48],[98,74],[130,96],[160,60],[188,82],[214,54],[240,90],[268,66]].map(([x,h],i)=>pcR(x,base-h,26,h,cols[i%cols.length])+pcWin(x+5,base-h+8,2,Math.floor(h/18),9,18,5,8,"#FFE9A8")).join("");
+const pcSea=(y=118,c="#2F86C4")=>pcR(0,y,300,44,c)+`<path d="M20 ${y+16} q10 -6 20 0 t20 0 M150 ${y+28} q10 -6 20 0 t20 0 M230 ${y+12} q10 -6 20 0 t20 0" stroke="#BFE3F7" stroke-width="2" fill="none"/>`;
+const pcHills=(c1="#6FAE5A",c2="#4F8F44")=>`<path d="M0 130 Q60 92 130 126 T300 112 V162 H0Z" fill="${c1}"/><path d="M0 146 Q80 118 170 144 T300 136 V162 H0Z" fill="${c2}"/>`;
+const pcTree=(x,y=150,r=16,c="#3E8E41")=>pcR(x-3,y,6,14,"#6B4A2A")+pcC(x,y-r*.4,r,c);
+const pcIcon=(ic,x=246,y=62,sz=34)=>`<text x="${x}" y="${y}" font-size="${sz}" text-anchor="middle" dominant-baseline="central">${ic}</text>`;
+Object.assign(PC_SCENE,{
+  munich:["#8EC8F5","#E4F4FF","#8BC34A", pcR(70,90,150,72,"#F2E6CF")+pcR(90,40,24,122,"#C9A56B")+pcR(176,40,24,122,"#C9A56B")+`<ellipse cx="102" cy="40" rx="14" ry="10" fill="#4E8A4A"/><ellipse cx="188" cy="40" rx="14" ry="10" fill="#4E8A4A"/>`+pcWin(124,100,2,2,26,26,12,16,"#7DA3C8")+[40,60,250,270].map(x=>pcC(x,150,6,["#F2C14E","#FF7FA8"][x%2?1:0])).join("")+pcIcon("🐝",40,70,26)],
+  hokkaido:["#B9DDF7","#F2FAFF","#F4F6FA", pcMtn("0,150 70,70 150,150","#8FA6BF")+pcMtn("110,150 200,58 300,150","#7D93AD")+pcR(0,148,300,14,"#F4F6FA")+pcR(110,112,80,40,"#B23A3A")+pcP("102,112 150,88 198,112","#5A2A2A")+pcIcon("🙂",250,120,30)],
+  downhouse:["#A9D3F0","#EEF7FF","#7CB342", pcR(70,92,160,70,"#EDE3CF")+pcP("62,92 150,62 238,92","#7A6A5A")+pcWin(84,104,5,2,28,28,14,16,"#6E86A8")+pcR(142,132,16,30,"#4A3B28")+pcTree(36,140,20)+pcTree(268,140,22,"#4F8F44")+pcIcon("🐒",262,58,26)],
+  montreal:["#9CC7EE","#E5F2FF","#6E9A5A", pcHills("#7AA65E","#5E8C4A")+pcCity(["#7E8B99","#6F7D8C","#8C99A6"],150)+pcR(130,50,40,100,"#B8A584")+pcP("126,50 150,26 174,50","#8C7A5C")+pcIcon("⚡",250,50,28)],
+  mcgill:["#A6CDEE","#EAF4FF","#7CB342", pcHall(60,90,180,72,"#C8BBA0","#7E7058")+pcR(142,42,16,48,"#B8AB90")+pcP("138,42 150,26 162,42","#7E7058")+pcTree(30)+pcTree(272)],
+  southafrica:["#FFC27A","#FFE9C8","#D9B068", `<path d="M0 120 L70 96 H230 L300 118 V162 H0Z" fill="#8A6E4B"/>`+pcR(70,92,160,6,"#7A5E3B")+`<path d="M60 162 q20 -40 46 -44 M240 162 q-14 -30 -36 -36" stroke="#6B4A2A" stroke-width="4" fill="none"/><ellipse cx="210" cy="122" rx="30" ry="7" fill="#4E7A3A"/>`+pcIcon("🐘",90,136,30)],
+  philadelphia:["#9FC6EC","#E6F2FF","#9CB07A", pcR(100,60,100,102,"#B0533C")+pcWin(112,72,4,3,22,26,10,16,"#FFF4DC")+pcR(138,22,24,40,"#E8E0CE")+pcP("134,22 150,4 166,22","#5E7E5E")+pcTree(40)+pcTree(260)+pcIcon("🧩",60,60,24)],
+  bristol:["#9ED0F2","#E8F5FF","#7CB342", pcHills()+`<path d="M30 112 Q150 70 270 112" stroke="#B0B6BE" stroke-width="5" fill="none"/>`+[30,270].map(x=>pcR(x-6,104,12,40,"#A8A196")).join("")+Array.from({length:9},(_,i)=>`<path d="M${54+i*24} ${100-Math.sin((i+1)/10*Math.PI)*24} V112" stroke="#B0B6BE" stroke-width="2"/>`).join("")+pcR(0,112,300,4,"#B0B6BE")+pcIcon("💊",250,50,24)],
+  berkeley:["#FFC48A","#FFEAD2","#E2C58E", pcR(138,34,24,128,"#EFE6D2")+pcP("134,34 150,14 166,34","#5E6E7E")+pcC(150,52,7,"#FFFFFF",'stroke="#5A4A3A" stroke-width="2"')+pcHall(30,104,90,58,"#EFE6D2","#9E8A6A")+pcHall(184,104,90,58,"#EFE6D2","#9E8A6A")],
+  ohio:["#9CC7EE","#E5F2FF","#5DA548", `<ellipse cx="150" cy="128" rx="128" ry="34" fill="#BB0000"/><ellipse cx="150" cy="128" rx="104" ry="22" fill="#5DA548"/>`+Array.from({length:7},(_,i)=>`<path d="M${70+i*26} 118 v20" stroke="#FFFFFF" stroke-width="2"/>`).join("")+pcIcon("📣",150,66,30)],
+  virginia:["#A8D2F2","#ECF6FF","#7CB342", pcCols(96,96,108,62,"#F4EEE2")+`<path d="M96 96 Q150 46 204 96Z" fill="#F4EEE2"/>`+pcHall(14,118,66,44,"#B5533C","#6B3A2A","#F4EEE2")+pcHall(220,118,66,44,"#B5533C","#6B3A2A","#F4EEE2")],
+  copenhagen:["#9CCDF3","#E7F5FF","#5A8FC8", pcSea(124,"#3B7DC0")+[["#E4573D",20],["#F2C14E",58],["#3E8EC4",96],["#7CC08A",134],["#F28A5E",172],["#D9534F",210],["#F2C14E",248]].map(([f,x])=>pcR(x,72,36,52,f)+pcP(`${x},72 ${x+18},56 ${x+36},72`,"#7A3A2A")+pcWin(x+6,80,2,2,14,18,8,10,"#FFF6E6")).join("")+pcIcon("🏺",150,150,22)],
+  trieste:["#8FCBF5","#E6F6FF","#3E86C6", pcSea(120,"#2F7FC0")+pcR(40,84,220,36,"#EFE6D2")+pcWin(52,92,9,1,24,0,12,18,"#7DA3C8")+`<path d="M100 66 l26 44 h-52z M200 66 l26 44 h-52z" fill="none"/>`+pcP("150,30 176,74 124,74","#FFFFFF",'opacity=".9"')+[[150,30],[176,74],[124,74]].map(([x,y])=>pcC(x,y,10,"#222")).join("")],
+  frankfurt:["#2A2F5A","#5A6496","#3E4A6A", pcCity(["#3B4466","#2F3858","#46507A"],162)+[[80,40],[110,40]].map(([x,y],i)=>pcC(x,y,8,"#FFE38A",`opacity="${i?1:.45}"`)).join("")+`<path d="M90 40 h12" stroke="#FFE38A" stroke-width="2" stroke-dasharray="3 3"/>`+pcIcon("💡",240,46,24)],
+  berlin:["#A9C7E6","#EDF4FB","#8E9A7A", pcR(80,88,140,74,"#D8CDB4")+Array.from({length:6},(_,i)=>pcR(88+i*24,96,10,66,"#F0E8D6")).join("")+pcR(76,80,148,12,"#C9BD9F")+pcR(132,56,36,24,"#9C8E70")+`<path d="M24 60 Q60 140 120 150 T280 160" stroke="#E0533D" stroke-width="3" fill="none"/>`+pcIcon("📉",256,52,24)],
+  dartmouth:["#A6CDEE","#EAF4FF","#4F8F44", pcR(0,120,300,42,"#4F8F44")+pcHall(80,88,140,74,"#FFFFFF","#3A3A3A","#2B4A6A")+pcR(144,40,12,50,"#FFFFFF")+pcP("140,40 150,22 160,40","#3A3A3A")+pcTree(36,140,20,"#00693E")+pcTree(266,140,20,"#00693E")],
+  oklahoma:["#FFC48A","#FFE7C8","#C9A46A", pcHills("#C79A5A","#A97F45")+[[70,"#3E86C6"],[210,"#D9534F"]].map(([x,c])=>pcP(`${x-30},150 ${x},104 ${x+30},150`,c)+pcP(`${x-6},150 ${x},132 ${x+6},150`,"#3A2A1A")).join("")+`<path d="M140 156 l10 -16 l10 16z" fill="#FF8A1E"/>`+pcIcon("🏕️",150,60,24)],
+  cavendish:["#A8D0F0","#ECF6FF","#6E9A5A", pcHills("#6E9E5A","#557F45")+pcR(0,142,300,6,"#7A6A5A")+Array.from({length:15},(_,i)=>pcR(i*20+4,140,4,10,"#5A4A3A")).join("")+pcR(40,112,70,30,"#2B2B2B",'rx="4"')+pcR(96,98,18,44,"#2B2B2B")+pcC(56,146,8,"#444")+pcC(92,146,8,"#444")+pcR(100,86,8,14,"#2B2B2B")+pcIcon("🚂",240,60,26)],
+  hartford:["#A6CDEE","#EAF4FF","#7CB342", pcR(110,48,80,114,"#D9CFBC")+pcP("106,48 150,22 194,48","#B8862E")+pcWin(122,60,3,4,20,24,10,14,"#6E86A8")+pcHall(26,108,74,54,"#C8BBA0","#7E7058")+pcHall(200,108,74,54,"#C8BBA0","#7E7058")],
+  pasadena:["#FFC27A","#FFE8C8","#E6CF9C", pcR(60,96,180,66,"#F2E2C4")+Array.from({length:7},(_,i)=>`<path d="M${74+i*24} 162 v-40 a10 10 0 0 1 20 0 v40" fill="#D9C29A"/>`).join("")+pcR(56,90,188,8,"#C0392B")+pcPalm(30)+pcPalm(266)],
+  columbia:["#A3C8EC","#E8F3FF","#9AA79A", pcCols(80,92,140,62,"#EFE8D8")+`<path d="M110 92 Q150 40 190 92Z" fill="#8FA3A0"/>`+Array.from({length:5},(_,i)=>pcC(130+i*12,70-i*6,8+i*2,"#D0D4DA",'opacity=".75"')).join("")],
+  brooklyn:["#9CC7EE","#E5F2FF","#5A7A9A", pcSea(124,"#3A6E9E")+pcR(60,48,14,80,"#8A7A66")+pcR(226,48,14,80,"#8A7A66")+`<path d="M60 52 Q150 120 240 52 M60 52 L0 120 M240 52 L300 120" stroke="#5A5A5A" stroke-width="2.5" fill="none"/>`+pcR(0,112,300,6,"#6A6A6A")+pcIcon("👮",150,74,26)],
+  png:["#8FD3F0","#E4F7FF","#2E7D32", pcHills("#3E8E41","#2E7030")+pcMtn("40,120 120,50 200,120","#4F7A4F",false)+pcPalm(240)+pcR(60,124,46,30,"#A07A4A")+pcP("54,124 83,100 112,124","#7A5A30")+pcIcon("😮",160,148,22)],
+  oxford:["#B3D1EE","#EEF5FC","#7CB342", pcR(0,120,300,42,"#7CB342")+pcC(150,90,44,"#D8C9A6")+pcR(106,90,88,72,"#D8C9A6")+pcC(150,48,14,"#BFA97E")+pcR(147,22,6,14,"#BFA97E")+pcWin(116,104,4,2,20,24,10,14,"#6E86A8")+[30,64,236,270].map(x=>pcR(x,72,6,90,"#CDBF9E")+pcP(`${x-2},72 ${x+3},56 ${x+8},72`,"#CDBF9E")).join("")],
+  baltimore:["#9CC7EE","#E5F2FF","#7CA86A", pcR(90,60,120,102,"#B5533C")+pcWin(102,72,5,3,20,26,10,16,"#FFF4DC")+pcR(134,28,32,34,"#EFE6D2")+pcC(150,24,14,"#3E6A8A")+pcIcon("👁️",250,60,26)],
+});
 function pcScene(k){ const s=PC_SCENE[k]; if(!s) return ""; const [a,b,g,art]=s;
   return `<svg class="pc-art" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="pcs-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
     <rect width="300" height="200" fill="url(#pcs-${k})"/>${pcR(0,160,300,40,g)}${art}</svg>`; }
 const PC_BY=Object.fromEntries(PC_PLACES.map(p=>[p[0],{k:p[0],place:p[1],ic:p[2],c:p[3],fact:p[4]}]));
 function pcMigrate(){ const P=G.pc; if(!P) return; const swap=o=>{ if(o && o.altenberg!=null){ if(o.oban==null) o.oban=o.altenberg; delete o.altenberg; } }; swap(P.got); if(P.d) Object.keys(P.d).forEach(t=>{ if(P.d[t]==="altenberg") P.d[t]="oban"; }); }
+/** Day number within the summer holiday (0 = first day), or null outside it. */
+function pcSummerDay(t){ const h=HOLIDAYS.find(([a,b])=>t>=a && t<=b && a.slice(5,7)==="07"); return h ? dayNum(t)-dayNum(h[0]) : null; }
 function pcToday(){ if(TEACHER || !isHoliday(today())) return null; G.pc=G.pc||{got:{}, d:{}, seen:{}}; pcMigrate(); const t=today();
-  if(!G.pc.d[t]){ const order=shuffleR(PC_PLACES.map(p=>p[0]), rngFrom("pc"+t.slice(0,7))), fresh=order.filter(k=>!G.pc.got[k]); const k=(fresh[0]||order[0]); G.pc.d[t]=k; if(!G.pc.got[k]) G.pc.got[k]=t; save(); }
+  if(!G.pc.d[t]){ let k; const sm=pcSummerDay(t);
+    if(sm!=null){ const order=shuffleR(PC_PLACES.map(p=>p[0]), rngFrom("pcsummer"+t.slice(0,4))); k=order[sm%order.length]; }   // summer: Squeaks' grand tour, a different place every day
+    else { const order=shuffleR(PC_PLACES.map(p=>p[0]), rngFrom("pc"+t.slice(0,7))), fresh=order.filter(x=>!G.pc.got[x]); k=(fresh[0]||order[0]); }
+    G.pc.d[t]=k; if(!G.pc.got[k]) G.pc.got[k]=t; save(); }
   return PC_BY[G.pc.d[t]]; }
 function pcAlbumHTML(){ if(TEACHER) return ""; pcMigrate(); const got=Object.keys((G.pc||{}).got||{}).filter(k=>PC_BY[k]); if(!got.length && !isHoliday(today())) return "";
-  return `<div class="box pc-album"><h3>✉️ Postcards from ${esc(G.pet.name)} <small>${got.length} of ${PC_PLACES.length} places · a new one each day of the school holidays</small></h3>
+  return `<div class="box pc-album"><h3>✉️ Postcards from ${esc(G.pet.name)} <small>${got.length} of ${PC_PLACES.length} places · a new one each day of the school holidays, and a different place every day of the summer</small></h3>
     ${got.length?`<div class="pc-grid">${got.map(k=>{ const p=PC_BY[k]; return `<button class="pc-thumb" data-pc="${k}" aria-label="Postcard from ${esc(p.place)}">${pcScene(k)}<span class="pc-tl">${esc(p.place)}</span><span class="pc-tsq">${petSVG(petStage("rat"),"happy",40,"rat")}</span></button>`; }).join("")}</div>`:`<p class="muted" style="margin:0">Visit on a holiday day for ${esc(G.pet.name)}'s first postcard.</p>`}</div>`; }
 function openPostcard(k){ const p=PC_BY[k]; if(!p) return; G.pc=G.pc||{got:{},d:{},seen:{}}; G.pc.seen=G.pc.seen||{}; if(G.pc.d[today()]===k) G.pc.seen[today()]=1; save(); track("postcard", k);
   const P=petOf(), o=document.createElement("div"); o.className="overlay pc-overlay";
