@@ -3044,7 +3044,7 @@ body:not([data-tab="cards"]):not([data-tab="quiz"]) #rfNudge{display:none}
 .pace-more{display:flex;flex-direction:column;gap:3px}
 .pace-more:not([open]) > :not(summary){display:none}
 .pace-in{padding:10px 14px}
-@media (max-width:560px){.pace-in{flex-wrap:wrap}.pace-in .pace-go{margin-left:56px}}
+@media (max-width:560px){.pace-in{flex-wrap:wrap}.pace-in>div{flex:1 1 calc(100% - 60px)}.pace-in .pace-go{margin-left:56px;max-width:calc(100% - 56px)}}
 /* stats bar: keep the buttons on one row at middling widths */
 @media (min-width:561px) and (max-width:900px){.hud{flex-wrap:nowrap;gap:8px}.xpbox{min-width:0;flex:1 1 120px}.hud .hud-stat{flex:none}.hud .iconbtn{flex:none;width:38px;min-width:38px;padding:0}}
 /* card filters: each row stays one line and scrolls sideways if it needs to; tools sit beside the mode switch */
