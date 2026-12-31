@@ -3080,15 +3080,24 @@ body:not([data-tab="cards"]):not([data-tab="quiz"]) #rfNudge{display:none}
 
 /* ===== 🛂 Squeaks' passport ===== */
 .pp-btn{margin:0 0 10px;padding:7px 14px;font-size:14px}.pp-btn small{color:var(--muted);font-weight:600;margin-left:4px}
-.pp-sheet{max-width:560px}
-.pp-book{border-radius:12px;overflow:hidden;min-height:250px;display:flex}
-.pp-cover{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:20px;background:linear-gradient(160deg,#6E1423,#4A0D18);color:#F2C14E;text-align:center;border-radius:12px;box-shadow:inset 0 0 0 3px rgba(242,193,78,.35)}
-.pp-crest{width:120px;height:120px;overflow:hidden;border-radius:50%;border:3px solid #F2C14E;display:grid;place-items:center;background:rgba(242,193,78,.1)}
-.pp-cover b{font:800 26px var(--display),serif;letter-spacing:.2em;margin-top:6px}.pp-cover span{font-weight:700;font-size:16px}.pp-cover small{opacity:.85}.pp-cover em{font-style:normal;margin-top:8px;font-size:13px;color:#FFE7A8}
-.pp-page{flex:1;display:grid;grid-template-columns:1fr 1fr;background:repeating-linear-gradient(0deg,#FBF6E9 0 22px,#F4EDDA 22px 23px);color:#3A2E12;border-radius:12px;box-shadow:inset 0 0 0 1px #E2D6B6}
-.pp-left{display:grid;place-items:center;border-right:2px dashed #D9CBA4;padding:10px}
-.pp-stamp{width:min(100%,180px);height:auto}
-.pp-right{padding:16px 14px}.pp-right h4{margin:0 0 2px;font:800 20px var(--display),serif}.pp-right .muted{color:#7A6A44}
-.pp-right ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}.pp-right .linkbtn{color:#3A2E12;text-align:left;font-size:14px}
-.pp-blank{font:900 60px var(--display),serif;color:#D9CBA4}
-@media (max-width:480px){.pp-page{grid-template-columns:1fr}.pp-left{border-right:0;border-bottom:2px dashed #D9CBA4}}
+.pp-ov{overflow-y:auto;align-items:flex-start}
+.pp-sheet{max-width:560px;background:linear-gradient(#FBF7EC,#F2EBD8);color:#2A2230;margin:auto 0}
+.pp-id{display:flex;gap:16px;align-items:center;background:#fff;border:2.5px solid #8C2A3A;border-radius:14px;padding:12px}
+.pp-photo{flex:0 0 auto;width:104px;height:104px;border-radius:10px;background:#E1E8F2;display:grid;place-items:center;overflow:hidden}.pp-photo svg{margin:-14px 0 0 -8px}
+.pp-id small{display:block;letter-spacing:.06em;color:#5A5560;font-size:12.5px;line-height:1.6}
+.pp-id h3{margin:2px 0 4px;font:800 23px var(--display),system-ui,sans-serif;color:#1C1A24}
+.pp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 10px;padding:12px;border-radius:12px;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(150,130,90,.13) 23px 24px),rgba(233,223,196,.4)}
+.pp-st{aspect-ratio:1/1.05;border:2.5px dashed var(--ink,#B9AF98);border-radius:14px;background:rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;color:var(--ink);font:inherit;cursor:pointer;text-align:center;transition:transform .15s}
+button.pp-st:hover,button.pp-st:focus-visible{transform:rotate(0) scale(1.06)!important}
+.pp-st .pp-ic{font-size:30px;line-height:1.15}
+.pp-st b{font:800 15px/1.1 var(--display),system-ui,sans-serif;letter-spacing:.02em;margin:3px 0 2px;overflow-wrap:anywhere}
+.pp-st small{font-weight:700;font-size:11.5px;line-height:1.35}
+.pp-q{--ink:#C3B89C;color:#B9AF98;font:800 30px var(--display),system-ui,sans-serif;cursor:default}
+.ppt-note{font-size:13.5px;margin:0 0 10px}
+.ppt-foot{text-align:center}.ppt-foot .btn{min-width:120px}
+@media (max-width:520px){.pp-grid{grid-template-columns:repeat(3,1fr);gap:9px;padding:9px}.pp-st b{font-size:12.5px}.pp-st .pp-ic{font-size:24px}.pp-photo{width:78px;height:78px}.pp-id h3{font-size:19px}.pp-id small{font-size:11px}}
+/* 👃 nose boop */
+.pet-nose-hit{cursor:pointer}
+.pet-svg.booped{animation:petBoop .6s ease;transform-origin:50% 90%}
+@keyframes petBoop{0%{transform:none}18%{transform:scale(1.08,.86)}36%{transform:scale(.94,1.08) rotate(-3deg)}54%{transform:scale(1.03,.97) rotate(3deg)}72%{transform:rotate(-1.5deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.pet-svg.booped{animation:none}}

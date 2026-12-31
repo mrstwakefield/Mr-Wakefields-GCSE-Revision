@@ -46,7 +46,7 @@ if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link")
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap"></noscript>
-<link rel="stylesheet" href="styles.css?v=1b8de05588">
+<link rel="stylesheet" href="styles.css?v=f3d3afe362">
 </head>
 <body data-tab="cards">
 <a class="hub-link" href="https://arodker.github.io/history-revision/">← Revision hub</a>
@@ -1438,6 +1438,7 @@ function sfx(k){
   else if(k==="badge") [784,1175,1568].forEach((f,i)=>tone(f,.25,"sine",i*.08));
   else if(k==="gold") [1047,1319,1568,2093].forEach((f,i)=>tone(f,.2,"sine",i*.06,.05));
   else if(k==="tick") tone(880,.05,"square",0,.02);
+  else if(k==="boop"){ tone(1200,.06,"sine",0,.05); tone(1600,.07,"sine",.05,.04); }
   else if(k==="squeak"){ tone(1900,.07,"sine",0,.035); tone(2400,.06,"sine",.08,.03); }
   else if(k==="chomp"){ tone(200,.05,"square",0,.025); tone(160,.05,"square",.14,.025); tone(190,.05,"square",.28,.02); }
   else if(k==="snore"){ tone(110,.5,"sawtooth",0,.018); tone(85,.6,"sawtooth",.6,.015); }
@@ -1730,6 +1731,7 @@ const BADGES = [
   ["gold1","✨","Lucky find","Get a golden card right",()=>G.st.gold>=1, "Not all cards are created equal…"],
   ["gold10","<i class=sbk aria-hidden=true></i>","Treasure hunter","Get 10 golden cards right",()=>G.st.gold>=10, "…and some people collect them"],
   ["weekend","🛋️","Weekend warrior","Revise on a Saturday or Sunday",()=>[0,6].includes(new Date().getDay()) && G.st.cards>0, "Saturday? Sunday? Still here."],
+  ["boop","👃","Boop champion","Boop your pet's nose 10 times in one day",()=>(G.st.boopBest||0)>=10, "Professional nose-booper. Very prestigious."],
   ["lark","🐦","Early bird","Revise before 7am",()=>new Date().getHours()<7 && G.st.cards>0, "The early bird catches the… mark scheme"],
   ["miller","🧠","Miller's magic number","End a run of correct answers at exactly 7",()=>!!G.flags.miller, "7 ± 2"],
   ["shock450","⚡","Shockingly precise","Score exactly 450 in a Blitz game",()=>!!G.flags.shock450, "How high did the dial go?"],
@@ -4501,6 +4503,7 @@ function petSVG(stage, mood, px, kind){
   return `<svg class="pet-svg ${mood} pet-${kind}" viewBox="0 0 160 120" width="${px}" height="${px*.75}" role="img" aria-label="Your ${esc(PETS[kind].noun)}, ${esc(petStageName(stage,kind))}, ${mood}">
     <g class="pet-body"><g transform="translate(80 118) scale(${sc}) translate(-80 -118)">
       ${accOn?wardBehind(G.acc.on, a):""}${A.body(stage)}${A.face(mood)}${eyes}${glasses}${A.noMouth?"":bed?petYawn(mx,my):petMouth(mx,my,happy)}${bow}${badge}${cap}${accOn && !(party && accOn[0]==="head")?accSVG(a, A, stage):""}${party?partyHatSVG(hx,hy):""}${seasonSVG(ssn, kind, a, A, stage)}
+      ${mainPet && px>=150 && !A.noMouth && !TEACHER ? `<circle class="pet-nose-hit" cx="${mx}" cy="${(ey+my)/2+1}" r="10" fill="#FFFFFF" fill-opacity="0"/>` : ""}
     </g></g>
     ${sleepy?`<g class="pet-z" fill="#7B8BB8" font-family="var(--display)" font-weight="800"><text x="102" y="42" font-size="15">z</text><text x="114" y="31" font-size="19">Z</text>${mood==="asleep"?'<text x="128" y="22" font-size="22">Z</text>':""}</g>`:""}
     ${mood==="ecstatic"?`<g class="pet-spark" font-size="16"><text x="12" y="24">✨</text><text x="128" y="44">🎉</text></g>`:""}
@@ -4549,8 +4552,17 @@ function cleanName(raw){
   return n;
 }
 const PET_SAYS = {ghost:"Wooo… was it a canoe or a boat? The story keeps changing! 👻", kanizsa:"Can you see me? I'm not really here, you know. 🔺", goldfish:"Blub blub! 3-second memory? I remember you from last week! 🐠", sheep:"Baa… everyone else said line A, so… line A? 🐑", rat:"Squeak squeak! 🧀", bee:"Waggle waggle! 🌼", teddy:"Hehe, I messed up your counters!", goat:"Baa! Mind the cliff!", finch:"Tweet tweet! 🌾", owl:"Hoot! Know thyself. 🦉", alien:"Ooh, a chair! It affords sitting! 💺", rabbit:"Same result again! So reliable! 🥕", snake:"Ssstart and end of the list are my favourite! 🐍", nim:"Me… banana… give! (Grammar? Never heard of it.) 🍌", kanzi:"*taps the lexigram for grapes* 🍇", hans:"Tap, tap, tap… is it 3? Your face says it's 3! 🐴"};
-function petTapDance(){
-  const art=$("#petArt"); if(!art) return; const svg=art.querySelector(".pet-svg"), m=petMood(), asleep=m==="sleepy"||m==="asleep";
+/* 👃 boop his nose: he scrunches up and giggles. 10 boops in a day = a badge */
+const BOOP_SAYS=["Hehe! That tickles!","Boop! 🐽","*giggles* Again!","Eep! My nose!","Hee hee hee!","You found my boop button!","*scrunches nose* 😆","Boop received. Brain activated! 🧠","Squeak! 😊","My nose is not a buzzer! …Okay it is."];
+function petBoop(art){ const svg=art.querySelector(".pet-svg"); if(svg){ svg.classList.remove("booped"); void svg.getBoundingClientRect(); svg.classList.add("booped"); setTimeout(()=>svg.classList.remove("booped"),700); }
+  const t=today(); G.st.boop = G.st.boop && G.st.boop.d===t ? G.st.boop : {d:t,n:0}; G.st.boop.n++; G.st.boopBest=Math.max(G.st.boopBest||0, G.st.boop.n);
+  const old=art.querySelector(".pet-bubble"); if(old) old.remove();
+  const bub=document.createElement("span"); bub.className="pet-bubble"; bub.setAttribute("aria-live","polite");
+  bub.textContent = G.st.boop.n===10 ? "10 boops! You're the Boop Champion! 🏆" : BOOP_SAYS[(G.st.boop.n-1+((G.st.petTaps||0)%3))%BOOP_SAYS.length]; art.appendChild(bub); setTimeout(()=>bub.remove(),1800);
+  if(typeof sfx==="function") sfx("boop"); save(); try{ checkBadges(); }catch(e){} }
+function petTapDance(e){
+  const art=$("#petArt"); if(!art) return;
+  if(e && e.target && e.target.closest && e.target.closest(".pet-nose-hit")){ const mm=petMood(); if(mm!=="asleep" && mm!=="sleepy" && !bedNow()) return petBoop(art); } const svg=art.querySelector(".pet-svg"), m=petMood(), asleep=m==="sleepy"||m==="asleep";
   if(svg){ svg.classList.remove("tapdance","tapsnooze"); void svg.getBoundingClientRect(); svg.classList.add(asleep?"tapsnooze":"tapdance"); setTimeout(()=>svg.classList.remove("tapdance","tapsnooze"),1300); }
   const old=art.querySelector(".pet-bubble"); if(old) old.remove();
   const bub=document.createElement("span"); bub.className="pet-bubble"; bub.setAttribute("aria-live","polite");
@@ -6688,37 +6700,26 @@ function pcToday(){ if(TEACHER || !isHoliday(today())) return null; G.pc=G.pc||{
 
 /* ---- 🛂 Squeaks' passport: a stamp for every country his postcards come from ---- */
 const PC_COUNTRY={yale:"USA",stanford:"USA",swarthmore:"USA",cornell:"USA",harvard:"USA",subway:"USA",indiana:"USA",seattle:"USA",philadelphia:"USA",berkeley:"USA",ohio:"USA",virginia:"USA",dartmouth:"USA",hartford:"USA",columbia:"USA",bridgeport:"USA",nyu:"USA",pacificnw:"USA",richmond:"USA",storrs:"USA",
-  cambridge:"United Kingdom",edinburgh:"United Kingdom",oban:"United Kingdom",downhouse:"United Kingdom",bristol:"United Kingdom",geneva:"Switzerland",paris:"France",strasbourg:"France",breslau:"Poland",
+  cambridge:"England",edinburgh:"Scotland",oban:"Scotland",downhouse:"England",bristol:"England",geneva:"Switzerland",paris:"France",strasbourg:"France",breslau:"Poland",
   toronto:"Canada",montreal:"Canada",mcgill:"Canada",sweden:"Sweden",munich:"Germany",hokkaido:"Japan",southafrica:"South Africa",copenhagen:"Denmark",trieste:"Italy",png:"Papua New Guinea",brunnwinkl:"Austria",galapagos:"Ecuador"};
-const PP_INK={"USA":"#1F4E9C","United Kingdom":"#B0213A","Switzerland":"#C8102E","France":"#2B3F8C","Poland":"#B5223B","Canada":"#C1272D","Sweden":"#0B5FA5","Germany":"#3A3A3A","Japan":"#B7282E","South Africa":"#00754A","Denmark":"#A6192E","Italy":"#00813D","Papua New Guinea":"#9C2B1F","Austria":"#B52234","Ecuador":"#1D5FA8"};
+const PP_INK={"USA":"#2E7D32","England":"#7E3FA8","Scotland":"#1F6FB2","Switzerland":"#C8102E","France":"#D2551E","Poland":"#B5223B","Canada":"#B71C1C","Sweden":"#0B6FB8","Germany":"#4A4A4A","Japan":"#C2185B","South Africa":"#00897B","Denmark":"#A6192E","Italy":"#43A047","Papua New Guinea":"#8D4E1F","Austria":"#D32F2F","Ecuador":"#00838F"};
 const ppCountries = () => [...new Set(PC_PLACES.map(p=>PC_COUNTRY[p[0]]).filter(Boolean))];
 function ppStamps(){ const got=(G.pc||{}).got||{}, by={};
   Object.entries(got).forEach(([k,d])=>{ const c=PC_COUNTRY[k]; if(!c || !PC_BY[k]) return; (by[c]=by[c]||{c, d, ks:[]}); by[c].ks.push(k); if(d<by[c].d) by[c].d=d; });
   return Object.values(by).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0); }
-function ppStampSVG(st, i){ const ink=PP_INK[st.c]||"#7A2E2E", shape=i%4, rot=((i*37)%17)-8, ic=PC_BY[st.ks[0]].ic, nm=st.c.toUpperCase(), fs=nm.length>12?9:11;
-  const frame = shape===0 ? `<circle cx="80" cy="60" r="52" fill="none" stroke="${ink}" stroke-width="4"/><circle cx="80" cy="60" r="44" fill="none" stroke="${ink}" stroke-width="1.5"/>`
-    : shape===1 ? `<rect x="14" y="14" width="132" height="92" rx="10" fill="none" stroke="${ink}" stroke-width="4"/><rect x="21" y="21" width="118" height="78" rx="6" fill="none" stroke="${ink}" stroke-width="1.5" stroke-dasharray="4 3"/>`
-    : shape===2 ? `<ellipse cx="80" cy="60" rx="66" ry="46" fill="none" stroke="${ink}" stroke-width="4"/><ellipse cx="80" cy="60" rx="58" ry="38" fill="none" stroke="${ink}" stroke-width="1.5"/>`
-    : `<polygon points="44,12 116,12 148,44 148,76 116,108 44,108 12,76 12,44" fill="none" stroke="${ink}" stroke-width="4"/>`;
-  return `<svg class="pp-stamp" viewBox="0 0 160 120" style="transform:rotate(${rot}deg)" aria-hidden="true"><g opacity=".88">${frame}
-    <text x="80" y="38" text-anchor="middle" font-size="${fs}" font-weight="800" letter-spacing="1.5" fill="${ink}" font-family="Arial,sans-serif">${esc(nm)}</text>
-    <text x="80" y="66" text-anchor="middle" font-size="24" dominant-baseline="central">${ic}</text>
-    <text x="80" y="92" text-anchor="middle" font-size="9.5" font-weight="700" fill="${ink}" font-family="'Courier New',monospace">${esc(niceDate(st.d).toUpperCase())}</text></g></svg>`; }
-function ppOpen(){ const S=ppStamps(), all=ppCountries(), o=document.createElement("div"); o.className="rep-ov pp-ov"; let pg=0;
-  const pages = () => 1 + S.length + (S.length<all.length?1:0);
-  const page = n => {
-    if(n===0) return `<div class="pp-cover"><div class="pp-crest">${petSVG(petStage("rat"),"happy",150,"rat")}</div><b>PASSPORT</b><span>Professor Squeaks</span><small>Psychologist · Traveller · Cheese expert</small><em>${S.length} of ${all.length} countries stamped</em></div>`;
-    if(n<=S.length){ const st=S[n-1];
-      return `<div class="pp-page"><div class="pp-left">${ppStampSVG(st, n-1)}</div><div class="pp-right"><h4>${esc(st.c)}</h4><p class="muted">First visited ${niceDate(st.d)}</p><ul>${st.ks.map(k=>`<li><button class="linkbtn" data-ppc="${k}">${PC_BY[k].ic} ${esc(PC_BY[k].place)}</button></li>`).join("")}</ul></div></div>`; }
-    const left=all.filter(c=>!S.some(x=>x.c===c));
-    return `<div class="pp-page pp-empty"><div class="pp-left"><span class="pp-blank">?</span></div><div class="pp-right"><h4>Pages left to fill</h4><p class="muted">${left.length} more countr${left.length===1?"y":"ies"} to visit. New postcards arrive every day of the school holidays.</p></div></div>`; };
-  const draw = () => { o.innerHTML=`<div class="rep-sheet pp-sheet" role="dialog" aria-modal="true" aria-label="Squeaks' passport"><div class="pp-book">${page(pg)}</div>
-    <div class="rep-foot"><button class="btn ghost" id="ppPrev" ${pg?"":"disabled"}>‹ Back</button><span class="muted">Page ${pg+1} of ${pages()}</span><button class="btn ghost" id="ppNext" ${pg<pages()-1?"":"disabled"}>Next ›</button><button class="btn" id="ppX">Close</button></div></div>`;
-    o.querySelector("#ppPrev").onclick=()=>{ pg=Math.max(0,pg-1); draw(); sfx("tick"); };
-    o.querySelector("#ppNext").onclick=()=>{ pg=Math.min(pages()-1,pg+1); draw(); sfx("tick"); };
-    o.querySelector("#ppX").onclick=()=>o.remove();
-    o.querySelectorAll("[data-ppc]").forEach(b=>b.onclick=()=>{ o.remove(); openPostcard(b.dataset.ppc); }); };
-  o.onclick=e=>{ if(e.target===o) o.remove(); }; document.body.appendChild(o); draw(); track("passport", String(S.length)); }
+function ppOpen(){ const S=ppStamps(), all=ppCountries(), o=document.createElement("div"); o.className="rep-ov pp-ov";
+  const nIn = c => PC_PLACES.filter(p=>PC_COUNTRY[p[0]]===c).length;
+  const stamp = (st,i) => { const ink=PP_INK[st.c]||"#7A2E2E", rot=[-5,3,-2,4,-3,5,-4,2][i%8], last=st.ks[st.ks.length-1];
+    return `<button class="pp-st" type="button" data-ppc="${last}" style="--ink:${ink};transform:rotate(${rot}deg)" title="${esc(st.ks.map(k=>PC_BY[k].place).join(" · "))}" aria-label="${esc(st.c)} stamp: ${st.ks.length} of ${nIn(st.c)} places. Open the postcard">
+      <span class="pp-ic" aria-hidden="true">${PC_BY[st.ks[0]].ic}</span><b>${esc(st.c.toUpperCase())}</b><small>${niceDate(st.d)}</small><small>${st.ks.length}/${nIn(st.c)} place${nIn(st.c)===1?"":"s"}</small></button>`; };
+  o.innerHTML=`<div class="rep-sheet pp-sheet" role="dialog" aria-modal="true" aria-label="Squeaks' passport">
+    <div class="pp-id"><div class="pp-photo">${petSVG(petStage("rat"),"happy",140,"rat")}</div><div><small>PASSPORT · PASSEPORT</small><h3>Professor Squeaks</h3><small>OCCUPATION: TRAVELLING PSYCHOLOGIST</small><small>${S.length} OF ${all.length} COUNTRIES VISITED</small></div></div>
+    <div class="pp-grid">${S.map(stamp).join("")}${all.slice(S.length).map(()=>`<span class="pp-st pp-q" aria-hidden="true">?</span>`).join("")}</div>
+    <p class="muted ppt-note">A new stamp for each country Professor Squeaks sends a postcard from in the holidays. Tap a stamp to see the postcard.</p>
+    <div class="ppt-foot"><button class="btn" id="ppX">Close</button></div></div>`;
+  o.querySelector("#ppX").onclick=()=>o.remove();
+  o.querySelectorAll("[data-ppc]").forEach(b=>b.onclick=()=>{ o.remove(); openPostcard(b.dataset.ppc); });
+  o.onclick=e=>{ if(e.target===o) o.remove(); }; document.body.appendChild(o); setTimeout(()=>o.querySelector("#ppX").focus(),50); track("passport", String(S.length)); }
 document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("#ppGo"); if(b){ e.preventDefault(); ppOpen(); } });
 function pcAlbumHTML(){ if(TEACHER) return ""; pcMigrate(); const got=Object.keys((G.pc||{}).got||{}).filter(k=>PC_BY[k]); if(!got.length && !isHoliday(today())) return "";
   return `<div class="box pc-album"><h3>✉️ Postcards from ${esc(G.pet.name)} <small>${got.length} of ${PC_PLACES.length} places · a new one each day of the school holidays, and a different place every day of the summer</small></h3>
