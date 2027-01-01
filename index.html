@@ -46,7 +46,7 @@ if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link")
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap"></noscript>
-<link rel="stylesheet" href="styles.css?v=f3d3afe362">
+<link rel="stylesheet" href="styles.css?v=75ad45ef62">
 </head>
 <body data-tab="cards">
 <a class="hub-link" href="https://arodker.github.io/history-revision/">← Revision hub</a>
@@ -128,8 +128,9 @@ if(/Windows/i.test(navigator.userAgent)){ const l=document.createElement("link")
 
   <!-- QUIZ -->
   <section class="panel" id="p-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
-    <div class="bar-row"><div class="seg" role="group" aria-label="Quiz type"><button aria-pressed="true" data-qm="quick">⚡ Quick quiz</button><button aria-pressed="false" data-qm="ext">✍️ 9-mark practice <span class="x2">2× XP</span></button><button aria-pressed="false" data-qm="frame">🧱 Structure practice</button><button aria-pressed="false" data-qm="skills">🧩 Exam skills <span class="x2">2× XP</span></button><button aria-pressed="false" data-qm="mock">📝 Mock papers</button><button aria-pressed="false" data-qm="parent">👪 Parent mode</button></div></div>
+    <div class="bar-row"><div class="seg" role="group" aria-label="Quiz type"><button aria-pressed="true" data-qm="quick">⚡ Quick quiz</button><button aria-pressed="false" data-qm="blurt">🧠 Blurt it</button><button aria-pressed="false" data-qm="ext">✍️ 9-mark practice <span class="x2">2× XP</span></button><button aria-pressed="false" data-qm="frame">🧱 Structure practice</button><button aria-pressed="false" data-qm="skills">🧩 Exam skills <span class="x2">2× XP</span></button><button aria-pressed="false" data-qm="mock">📝 Mock papers</button><button aria-pressed="false" data-qm="parent">👪 Parent mode</button></div></div>
     <div id="quizArea"></div>
+    <div id="blurtArea" hidden></div>
     <div id="extArea" hidden></div>
     <div id="frameArea" hidden></div>
     <div id="skillArea" hidden></div>
@@ -909,6 +910,7 @@ function newDeck(){ MC_DONE={}; if(filter==="mine"){ deck=[]; pos=0; return rend
   if(filter==="due") p=p.filter(d=>isDue(d.id));
   if(filter==="mistakes"){ const ok=unlockedNow(); p=DATA.filter(d=>G.mistakes[d.id]!==undefined && ok(d)); }
   if(cardMode==="gap") p=p.filter(d=>TERM_BY_ID[d.id] || typeMaths(d));
+  if(typeof RAG_ONLY!=="undefined" && RAG_ONLY){ const only=RAG_ONLY; RAG_ONLY=null; const q=p.filter(d=>only.has(d.id)); if(q.length) p=q; }
   deck=shuffle(p).map(d=>d.id); pos=0; flipped=false; sessionRes={}; deckXP=0; deckBest=0; deckCombo=0;
   golds=new Set(deck.filter(()=>Math.random()<0.07*goldMult())); renderCard();
 }
@@ -1732,6 +1734,7 @@ const BADGES = [
   ["gold10","<i class=sbk aria-hidden=true></i>","Treasure hunter","Get 10 golden cards right",()=>G.st.gold>=10, "…and some people collect them"],
   ["weekend","🛋️","Weekend warrior","Revise on a Saturday or Sunday",()=>[0,6].includes(new Date().getDay()) && G.st.cards>0, "Saturday? Sunday? Still here."],
   ["boop","👃","Boop champion","Boop your pet's nose 10 times in one day",()=>(G.st.boopBest||0)>=10, "Professional nose-booper. Very prestigious."],
+  ["blurt","🧠","Brain dump","Blurt 5 topics from memory",()=>(G.st.blurts||0)>=5, "Free recall: the revision method psychologists rate most."],
   ["lark","🐦","Early bird","Revise before 7am",()=>new Date().getHours()<7 && G.st.cards>0, "The early bird catches the… mark scheme"],
   ["miller","🧠","Miller's magic number","End a run of correct answers at exactly 7",()=>!!G.flags.miller, "7 ± 2"],
   ["shock450","⚡","Shockingly precise","Score exactly 450 in a Blitz game",()=>!!G.flags.shock450, "How high did the dial go?"],
@@ -2579,6 +2582,7 @@ const MODES = {
   cmd:{icon:"🗣️", name:"Command Words", c:"#9A6324", hot:"2× XP", desc:"Outline or describe? Explain or evaluate? 10 quick questions on what each exam command word wants, so you write the right thing."},
 duel:{icon:"🤝", name:"Challenge a Friend", c:"#2563EB", desc:"Make a code for 10 questions and send it to a friend, or paste theirs. Same questions, compare scores. No accounts."},
 examiner:{icon:"📝", name:"Be the Examiner", c:"#9A6324", hot:"2× XP", desc:"Read a student's answer and the mark scheme, then give it a mark. 3 points for spot on, 1 for one mark out. 5 answers."},
+  evald:{icon:"⚖️", name:"Evaluation Drill", c:"#9A6324", hot:"2× XP", desc:"Which one really is a strength (or weakness) of this study? Dodge the traps: description dressed up as evaluation, and the right point about the wrong study. 8 rounds."},
   tdee:{icon:"🧱", name:"TDEE Builder", c:"#9A6324", hot:"2× XP", desc:"Build an evaluation paragraph in the right order: Term, Define, Evidence, Explain. Watch out for sentences that don't belong."},
   synoptic:{icon:"🔗", name:"Synoptic Links", c:"#9A6324", hot:"2× XP", desc:"Year 11: link ideas across topics, ready for the synoptic 9-mark questions. 6 rounds."},
   order:{icon:"🔢", name:"Put it in Order", c:"#9A6324", hot:"2× XP", desc:"Tap the steps in the right order: synaptic transmission, MSM, CBT, sampling, AMRC, TDEE and more. 6 rounds."},
@@ -2630,7 +2634,7 @@ function extrasStub(n, a){ if(EXTRAS_OK && window[n] && !window[n].__stub) retur
 function extrasWait(fn){ if(EXTRAS_OK) return fn(); EXTRAS_Q.push(fn); loadExtras(); }
 function loadExtras(){ if(loadExtras.on) return; loadExtras.on=1;
   const add=(src, last)=>{ const sc=document.createElement("script"); sc.src=src; sc.async=false; if(last){ sc.onload=extrasReady; sc.onerror=()=>{ loadExtras.on=0; setTimeout(loadExtras, 4000); }; } document.body.appendChild(sc); };
-  add("content-extra.js?v=efeba885ad"); add("extras.js?v=da9b0f07fd", true); }
+  add("content-extra.js?v=efeba885ad"); add("extras.js?v=b6c7f6fb97", true); }
 function extrasReady(){ if(EXTRAS_OK) return; EXTRAS_OK=true; const q=EXTRAS_Q.splice(0); q.forEach(fn=>{ try{ fn(); }catch(e){ console.error(e); } });
   try{ if(tab==="arcade") renderArcade(); if(tab==="trophies") renderTrophies(); renderPlan(); }catch(e){} }
 function bestLabel(...a){ return extrasStub("bestLabel", a); }
@@ -2753,7 +2757,71 @@ function renderParent(...a){ return extrasStub("renderParent", a); }
 function pmRate(...a){ return extrasStub("pmRate", a); }
 function modeLock(...a){ return extrasStub("modeLock", a); }
 [bestLabel,renderArcade,fmtTime,untilMidnight,shareText,streamItem,startBoss,arcToTop,startArc,arcNewQ,arcTick,logResult,arcPick,arcAdvance,blanksHTML,gapHint,gapCheck,gapDone,arcFinish,gmStart,gmTop,gmRender,gmPick,gmOrder,gmFinish,mtStart,mtMenu,mtTick,mtRender,mtPick,mtFinish,swStart,swMenu,swTick,swRender,swPick,swFinish,wsStart,wsNew,wsRender,wsPick,wsFinish,nxStart,nxTop,nxOpts,nxRender,nxNext,nxPick,nxTdee,nxFinish,labMenu,labShell,labWire,labDone,labStart,labMurdock,labDigits,labMuller,labBruner,psyToday,psyState,psyMarks,rareRound,rarePrompts,rareScores,rareScoresFor,rareMatch,rareState,rareStart,rareGauge,rareRender,rareSubmit,rareFinish,rareShare,escWeek,escRoom,escState,escStart,escRender,escMsg,escTry,escSolve,escShareText,plSlots,plCards,seeded,plState,plSlotHTML,plJudge,plModelFor,renderEssayPlan,plSummaryHTML,extList,renderExt,extModelHTML,extOpen,extTick,skStimHTML,skProgress,renderSkills,renderFrame,skRerender,renderSkillsBind,skItemHTML,skClaim,mockBuild,mockCur,mockDef,renderMocks,mockTick,mockQHTML,mockScore,mockResults,mockResultsHTML,pmPickTopics,pmBuild,renderParent,pmRate,modeLock].forEach(fn=>fn.__stub=1);
+
+/* ---------- 🧠 Blurt it: free recall. Pick a topic, write everything you remember, then see the key points you missed ---------- */
+const BL={ph:"menu", t:null, txt:"", end:0, tm:null, cards:[], got:{}, secs:180};
+const BL_STOP=new Set("that this with from they their there these those have been were what when which where would could should about into than then them also more most some such only very other because between each does done many much make made over under while after before being both same just like will your you're its it's the and for are was not but can".split(" "));
+const blKeys = a => [...new Set(String(a).toLowerCase().replace(/<[^>]+>/g," ").match(/[a-z][a-z'-]{3,}/g)||[])].filter(w=>!BL_STOP.has(w));
+const blTerm = q => { const m=String(q).match(/meant by '([^']+)'|^what (?:is|are) (?:an? |the )?([^?]{3,40})\?$|^what does '?([^'?]{3,30})'? mean\?$/i); return m ? (m[1]||m[2]||m[3]).toLowerCase().replace(/[–-]/g," ").trim() : ""; };
+function blHit(card, txt){ const K=blKeys(card.a); if(!K.length) return false; const T=" "+txt.toLowerCase().replace(/[–-]/g," ").replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ")+" ";
+  const has=w=>T.includes(" "+w.slice(0, Math.min(w.length, 5))), n=K.filter(has).length, term=blTerm(card.q);
+  if(term){ const tw=term.split(" ").filter(w=>w.length>2); if(!tw.every(has)) return false; return n >= Math.max(1, Math.ceil(K.length/5)); }
+  return n >= Math.max(1, Math.ceil(K.length*.5)); }
+function blPool(k){ return DATA.filter(d=>d.t===k && !d.sc && d.id<5000 && d.q && typeof d.a==="string" && d.a.length>=6 && d.a.length<=170 && !heldItem(d.t, d.q+" "+d.a) && blKeys(d.a).length); }
+function blPick(k){ // favour the core ideas: key terms and "What is…?" definitions, then cards you've met
+  const sc=d=>(/^key term/i.test(d.q)?3:0)+(/^what (is|are|does) /i.test(d.q)?2:0)+(/\(\d{4}\)|give a (strength|weakness)/i.test(d.q)?-1:0)+(store.p[d.id]?1:0)+Math.random()*2.5;
+  const out=[], seen=new Set(); for(const [,d] of blPool(k).map(d=>[sc(d),d]).sort((a,b)=>b[0]-a[0])){ const t=blTerm(d.q)||("#"+d.id); if(seen.has(t)) continue; seen.add(t); out.push(d); if(out.length>=10) break; }
+  return out; }
+function renderBlurt(){ const a=$("#blurtArea"); if(!a) return; clearInterval(BL.tm); G.blurt=G.blurt||{};
+  if(BL.ph==="menu"){ const tops=TOPICS.filter(t=>t.key!=="Exam skills" && taught(t.key) && blPool(t.key).length>=10);
+    a.innerHTML=`<div class="box bl-box"><h3>🧠 Blurt it <small>free recall, one of the best ways to revise</small></h3>
+      <p class="muted" style="margin:0 0 10px">Pick a topic. Write <b>everything</b> you can remember, in any order: terms, studies, numbers, evaluation. No peeking! Then the site shows 10 key points from the topic, ticks the ones you remembered, and sends the ones you missed back to you as comeback cards.</p>
+      <div class="bl-time" role="group" aria-label="Time limit">${[[120,"2 min"],[180,"3 min"],[300,"5 min"],[0,"No timer"]].map(([v,l])=>`<button class="bl-chip ${BL.secs===v?"on":""}" data-bls="${v}" aria-pressed="${BL.secs===v}">⏱️ ${l}</button>`).join("")}</div>
+      <div class="bl-tops">${tops.map(t=>{ const h=G.blurt[t.key]; return `<button class="bl-top" data-blt="${esc(t.key)}" style="--c:${t.c}"><b>${esc(t.name)}</b><small>${h?`Last time: ${h.n}/10 · ${niceDate(h.d)}`:"Not tried yet"}</small></button>`; }).join("")||'<p class="muted">Topics appear here once you\'ve been taught them.</p>'}</div></div>`;
+    a.querySelectorAll("[data-bls]").forEach(b=>b.onclick=()=>{ BL.secs=+b.dataset.bls; renderBlurt(); });
+    a.querySelectorAll("[data-blt]").forEach(b=>b.onclick=()=>{ Object.assign(BL,{ph:"write", t:b.dataset.blt, txt:"", end:BL.secs?Date.now()+BL.secs*1000:0}); anPlay("blurt"); renderBlurt(); });
+    return; }
+  const T=TMAP[BL.t];
+  if(BL.ph==="write"){
+    a.innerHTML=`<div class="box bl-box" style="--c:${T.c}"><div class="bl-head"><h3>🧠 ${esc(T.name)}</h3><span class="spacer"></span><span class="bl-clock" id="blClock" aria-live="off">${BL.end?"":"No timer"}</span></div>
+      <p class="muted" style="margin:0 0 8px">Everything you remember about <b>${esc(T.name)}</b>. Don't worry about spelling or order. Keep going until the time runs out!</p>
+      <textarea id="blTa" class="bl-ta" rows="12" spellcheck="false" aria-label="Write everything you remember about ${esc(T.name)}" placeholder="e.g. key terms, what they mean, studies and what they found, strengths and weaknesses…">${esc(BL.txt)}</textarea>
+      <div class="bl-foot"><span class="muted" id="blWords">0 words</span><span class="spacer"></span><button class="linkbtn" id="blQuit">Cancel</button><button class="btn" id="blDone">I'm done: check it</button></div></div>`;
+    const ta=$("#blTa"), wc=()=>{ BL.txt=ta.value; const n=(ta.value.match(/\S+/g)||[]).length; $("#blWords").textContent=`${n} word${n===1?"":"s"}`; };
+    ta.oninput=wc; wc(); ta.focus({preventScroll:true});
+    const tick=()=>{ if(!BL.end) return; const left=Math.max(0, Math.round((BL.end-Date.now())/1000)), el=$("#blClock"); if(!el){ clearInterval(BL.tm); return; }
+      el.textContent=`⏱️ ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`; el.classList.toggle("low", left<=20);
+      if(!left){ clearInterval(BL.tm); blCheck(); } };
+    tick(); if(BL.end) BL.tm=setInterval(tick, 500);
+    $("#blQuit").onclick=()=>{ BL.ph="menu"; renderBlurt(); };
+    $("#blDone").onclick=blCheck; return; }
+  if(BL.ph==="check"){ const n=Object.values(BL.got).filter(Boolean).length;
+    a.innerHTML=`<div class="box bl-box" style="--c:${T.c}"><h3>🧠 ${esc(T.name)}: how did you do?</h3>
+      <p class="muted" style="margin:0 0 8px">Here are 10 key points from the topic. ✅ means your writing seems to cover it. The checking is automatic, so it can be wrong: tick or untick to match what you really wrote.</p>
+      <div class="bl-list">${BL.cards.map(c=>`<label class="bl-item ${BL.got[c.id]?"on":""}"><input type="checkbox" data-blc="${c.id}" ${BL.got[c.id]?"checked":""}><span><b>${esc(c.q)}</b><small>${esc(c.a)}</small></span></label>`).join("")}</div>
+      <details class="bl-mine"><summary>What you wrote</summary><p>${esc(BL.txt)||'<i class="muted">(nothing)</i>'}</p></details>
+      <div class="bl-foot"><b id="blScore">${n}/10 remembered</b><span class="spacer"></span><button class="btn" id="blSave">Save: send the missed ones back to me</button></div></div>`;
+    a.querySelectorAll("[data-blc]").forEach(b=>b.onchange=()=>{ BL.got[b.dataset.blc]=b.checked; b.closest(".bl-item").classList.toggle("on", b.checked); $("#blScore").textContent=`${Object.values(BL.got).filter(Boolean).length}/10 remembered`; });
+    $("#blSave").onclick=blSave; return; }
+  if(BL.ph==="done"){ const n=BL.cards.filter(c=>BL.got[c.id]).length, miss=BL.cards.filter(c=>!BL.got[c.id]);
+    a.innerHTML=`<div class="box bl-box" style="--c:${T.c}"><h3>🧠 ${esc(T.name)}: ${n}/10</h3>
+      <p>${n>=9?"Brilliant recall! 🌟":n>=6?"Good work: most of it is in there. 💪":n>=3?"A solid start. Blurting gets easier every time you do it. 🌱":"That's fine: blurting is hard, and that's why it works. 🧠"} ${miss.length?`The ${miss.length} you missed will come back as <b>comeback cards</b> tomorrow, then after 3 and 7 days.`:""}</p>
+      <p class="muted" style="margin:0 0 10px">Tip: blurt the same topic again in a few days and see if your score goes up.</p>
+      <div class="bl-foot"><button class="btn ghost" id="blMenu">Blurt another topic</button><button class="btn" id="blAgain">Try ${esc(T.name)} again</button></div></div>`;
+    $("#blMenu").onclick=()=>{ BL.ph="menu"; renderBlurt(); };
+    $("#blAgain").onclick=()=>{ Object.assign(BL,{ph:"write", txt:"", end:BL.secs?Date.now()+BL.secs*1000:0}); renderBlurt(); }; }
+}
+function blCheck(){ clearInterval(BL.tm); const ta=$("#blTa"); if(ta) BL.txt=ta.value;
+  BL.cards=blPick(BL.t); BL.got={}; BL.cards.forEach(c=>BL.got[c.id]=blHit(c, BL.txt)); BL.ph="check"; renderBlurt(); $("#blurtArea").scrollIntoView({block:"start", behavior:"smooth"}); }
+function blSave(){ const T=BL.t, n=BL.cards.filter(c=>BL.got[c.id]).length, words=(BL.txt.match(/\S+/g)||[]).length;
+  BL.cards.filter(c=>!BL.got[c.id]).forEach(c=>{ try{ srsWrong(c.id, false); }catch(e){} });
+  const prev=G.blurt[T]; G.blurt[T]={d:today(), n, best:Math.max(n, (prev&&prev.best)||0)};
+  G.st.blurts=(G.st.blurts||0)+1;
+  if(words>=15 && !(prev && prev.d===today())) addXP(n*3+10, $("#blSave"), "Blurt");
+  save(); try{ checkBadges(); }catch(e){} track("blurt", T+":"+n); BL.ph="done"; renderBlurt(); }
 function setQuizMode(m){
+  { const ba=$("#blurtArea"); if(ba) ba.hidden=m!=="blurt"; if(m!=="blurt") clearInterval(BL.tm); }
+  if(m==="blurt"){ document.querySelectorAll("[data-qm]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.qm===m)); ["#quizArea","#extArea","#frameArea","#skillArea","#mockArea","#parentArea"].forEach(sel=>{ const e=$(sel); if(e) e.hidden=true; }); renderBlurt(); return; }
   if(m!=="quick" && !EXTRAS_OK){ document.querySelectorAll("[data-qm]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.qm===m)); const A={ext:"#extArea",frame:"#frameArea",skills:"#skillArea",mock:"#mockArea",parent:"#parentArea"}; ["#quizArea",...Object.values(A)].forEach(sel=>{ const el=$(sel); if(el) el.hidden = sel!==A[m]; }); extrasLoading(A[m]); extrasWait(()=>setQuizMode(m)); return; }
   document.querySelectorAll("[data-qm]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.qm===m));
   $("#quizArea").hidden = m!=="quick"; $("#extArea").hidden = m!=="ext"; $("#frameArea").hidden = m!=="frame"; $("#skillArea").hidden = m!=="skills"; $("#mockArea").hidden = m!=="mock"; $("#parentArea").hidden = m!=="parent";
@@ -4907,7 +4975,7 @@ function renderTrophies(){
   if(tp==="save"){ wireSave(); wireReport(); }
   if(tp==="progress") pgWire();
   if(tp==="pet"){ wirePet(); pgWire(); }
-  if(tp==="weak"){ explainListWire(); const mg=$("#msGo"); if(mg) mg.onclick=openMistakes; const wg=$("#wrGo"); if(wg) wg.onclick=()=>{ selectTopics(TOPICS.map(x=>x.key)); goTab("cards"); setFilter("due"); }; }
+  if(tp==="weak"){ explainListWire(); ragWire(); const mg=$("#msGo"); if(mg) mg.onclick=openMistakes; const wg=$("#wrGo"); if(wg) wg.onclick=()=>{ selectTopics(TOPICS.map(x=>x.key)); goTab("cards"); setFilter("due"); }; }
   document.querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>openCert(b.dataset.cert));
   document.querySelectorAll("[data-rc]").forEach(b=>b.onclick=openTermReport);
   document.querySelectorAll("[data-scroll]").forEach(b=>b.onclick=()=>showScroll(SECRET_SCROLLS.find(s=>s.id===b.dataset.scroll), false));
@@ -4939,11 +5007,85 @@ function weakData(){
 function comebackHTML(){ const W=G.wr||{}, ids=Object.keys(W).filter(id=>BY_ID[id]); if(!ids.length && !G.st.comebacks) return "";
   const due=ids.filter(wrDue).length, nxt=ids.map(id=>W[id].d).filter(d=>d>today()).sort()[0];
   return `<p class="sk-watch" style="margin:8px 0 0">🔁 <b>Comeback cards:</b> ${ids.length?`${ids.length} card${ids.length>1?"s":""} you got wrong will come back after 1, 3 and 7 days. ${due?`<b>${due} due today</b> <button class="btn" id="wrGo" style="padding:4px 12px;margin-left:4px">Do them</button>`:nxt?`Next one: ${niceDate(nxt)}.`:""}`:"None waiting."}${G.st.comebacks?` ${G.st.comebacks} mastered so far.`:""}</p>`; }
+
+/* ---------- 🚦 Topic checklist: every topic split into its main areas (headings written for this site),
+   each turned red / amber / green automatically from the cards you know ---------- */
+const RAG_AREAS={
+ "Memory":[["Murdock and the serial position effect",/murdock|serial position|primacy|recency/i],
+  ["Bartlett and reconstructive memory",/bartlett|false memor|loftus|pickrell|suggestion|repress|reconstruct|schema|war of the ghosts|effort after meaning|confabul|rationalis|flattening|sharpening|levelling|serial reproduction|repeated reproduction/i],
+  ["The multi-store model (sensory, STM, LTM)",/multi-?store|sensory (register|memory|store)|short[- ]term|long[- ]term|\bSTM\b|\bLTM\b|capacity|duration|rehears|chunk|atkinson|shiffrin|clive wearing|\bHM\b|baddeley|digit span|miller|bahrick|peterson/i],
+  ["Factors affecting memory: interference and context",/interference|context|proactive|retroactive|cue-dependent|forgetting|state-dependent|mcgeoch|trigger|\bcue/i],
+  ["Types of memory: episodic, semantic, procedural",/episodic|procedural|declarative|semantic memory|types? of (long-term )?memory/i],
+  ["Processes: encoding, storage, retrieval",/encod|storage|retriev|recall|recognition|acoustic|visual|semantic/i]],
+ "Perception":[["Sensation vs perception",/sensation|what is perception|senses|make sense/i],
+  ["Visual cues and constancies",/visual cue|constanc|depth|monocular|binocular|retinal disparity|convergence|height in plane|relative size|occlusion|linear perspective|texture gradient|superimposition|motion parallax/i],
+  ["Visual illusions",/illusion|ames|müller|muller|ponzo|rubin|kanizsa|ambiguous|fiction|size constancy|misinterpret/i],
+  ["Gibson's direct theory",/gibson|direct (theory|perception)|bottom[- ]up|affordance|optic (flow|array)|visual cliff|walk/i],
+  ["Gregory's constructivist theory",/gregory|constructiv|top[- ]down|inference|hypothes/i],
+  ["Perceptual set: factors and studies",/perceptual set|perceptual defence|mcginnies|pleasant|expectation|motivation|emotion|culture|bruner|minturn|gilchrist|nesberg|hudson|split[- ]style|set\b/i]],
+ "Development":[["Brain development",/brain develop|decasper|spence|enriched|animal stud|autonomic|lobe|rubella|womb|baby|neural tube|brain ?stem|thalamus|cerebellum|cortex|nature|nurture|prenatal|gestation|foetal|fetal/i],
+  ["Piaget's stage theory",/cognitive development|policem|piaget|sensorimotor|pre-?operational|concrete|formal operational|object permanence|egocentri|conservation|assimilation|accommodation|schema|three mountains|hughes|mcgarrigle|donaldson|naughty teddy/i],
+  ["Dweck's mindset theory",/dweck|self-e|mindset|fixed|growth|praise/i],
+  ["Willingham's learning theory",/willingham|factual knowledge|practice|meta-?cognit|learning styles|retrieval practice/i],
+  ["Effects of learning on development",/education|teach|school|learn/i]],
+ "RM":[["Ethics",/ethic|consent|deception|debrief|withdraw|confidential|protection|harm|BPS/i],
+  ["Maths skills: data, averages, graphs",/mean|median|mode|range|percent|ratio|fraction|decimal|significant fig|standard form|estimate|graph|chart|histogram|scatter|normal distribution|correlat|table|calculat|data|quantitative|qualitative|primary|secondary|order of magnitude/i],
+  ["Aims, hypotheses and variables",/\baim\b|what is psychology|hypothes|variable|\bIV\b|\bDV\b|operationali|extraneous|confound|control/i],
+  ["Experimental designs",/independent groups|repeated measures|matched pairs|counterbalanc|order effect|random allocation|design/i],
+  ["Sampling",/sampl|population|generalis|bias|volunteer|opportunity|random|systematic|stratified/i],
+  ["Types of experiment and other methods",/likert|longitudinal|cross-sectional|confederate|laboratory|lab\b|demand char|anomal|behavioural categor|question|field|natural experiment|quasi|interview|questionnaire|observation|case stud|correlation|method|pilot|standardis|reliab|valid/i]],
+ "Social influence":[["Conformity and Asch",/conform|asch|majority|unanimity|task difficulty|informational|normative|lines?\b/i],
+  ["Obedience and Milgram",/obedien|milgram|volt|moral strain|authority|agentic|autonomous|legitima|proximity|shock|uniform/i],
+  ["Bystander effect and Piliavin",/bystander|latan|darley|smoke|cane|drunk|levine|cramer|social loafing|piliavin|diffusion|helping|kitty genovese|subway|cost|reward|emergency/i],
+  ["Crowds, collective behaviour and deindividuation",/crowd|collective|deindividua|anonymity|riot|pro-?social|anti-?social|zimbardo|hood/i],
+  ["Personality and situational factors",/social influence|adorno|f-scale|personality|locus of control|authoritarian|rotter|situational|dispositional|self-esteem|morality|culture|group size|expertise/i]],
+ "Language, thought & communication":[["Language and thought: Piaget and Sapir-Whorf",/egocentric speech|cromer|elaborated|restricted|bernstein|sapir|whorf|linguistic|relativ|piaget|language (depend|affect|shape)|thought|colour|boas|brown|lenneberg|inuit|snow/i],
+  ["Animal communication and von Frisch",/animal|bee|frisch|waggle|round dance|survival|territory|food|reproduct|signal/i],
+  ["Human vs animal communication",/what is language|verbal communication|human (language|communication)|displacement|plan ahead|talk about|creativ/i],
+  ["Non-verbal communication: eye contact, body language, personal space",/adams|kleck|postural echo|hall\b|contact culture|sommer|non-?verbal|eye contact|body language|posture|gesture|touch|personal space|proxemic|facial|expression|yuki|emoticon|fisher|collett|darwin|ekman|open|closed|sweat|status|gender/i],
+  ["Explanations of non-verbal behaviour",/serviceable habit|widening the eyes|adaptive|evolution|innate|learned|learning|social learning|nature|nurture|universal|born|blind/i]],
+ "Brain & neuropsychology":[["Nervous system and fight or flight",/nervous system|stressor|central|peripheral|somatic|autonomic|sympathetic|parasympathetic|fight or flight|adrenaline|james[- ]lange|emotion/i],
+  ["Neurons and synapses",/neuron|cell body|synap|neurotransmitter|sensory neuron|relay|motor neuron|dendrite|axon|myelin|receptor|excitat|inhibit|hebb|neuronal growth|cell assembl/i],
+  ["Brain structure and localisation",/lobe|frontal|temporal|parietal|occipital|cerebellum|localis|hemispher|motor area|somatosensory|visual area|auditory area|language area|broca|wernicke|penfield|interpretive cortex/i],
+  ["Cognitive neuroscience and scanning",/neuroscience|engram|lashley|cognitive psychology|posterior cortex|scan|fMRI|\bPET\b|CT|tulving|gold|brain damage|neurological|stroke|tumour/i]],
+ "Psychological problems":[["Mental health: incidence and stigma",/mental health|jahoda|self-actualis|modern living|social care|walsh|isolation|incidence|stigma|social change|prevalen|wellbeing|well-being/i],
+  ["Depression: symptoms and diagnosis",/mania|depress|unipolar|bipolar|ICD|diagnos|symptom|sadness|suicid/i],
+  ["Explaining and treating depression",/catastroph|holistic|negative triad|self-schema|attribution|serotonin|SSRI|antidepress|CBT|cognitive|negative schema|beck|ellis|ABC|biological|neurotransmitter|therap|wiles|thought diar/i],
+  ["Addiction: explanations and treatments",/vicarious|classical conditioning|extinction|self-help|addict|dependen|substance|tolerance|withdrawal|kaij|twin|genetic|peer|social learning|aversion|self-management|kendler|nicotine|alcohol/i]]};
+function ragData(){ const out=[];
+  TOPICS.filter(t=>RAG_AREAS[t.key]).forEach(t=>{ const areas=RAG_AREAS[t.key], rows=areas.map(a=>({name:a[0], ids:[]})), other={name:"Other key ideas", ids:[]};
+    DATA.filter(d=>d.t===t.key && d.q && !d.sc && d.id<5000 && !heldItem(d.t, d.q+" "+(d.a||""))).forEach(d=>{ const tx=d.q+" "+(typeof d.a==="string"?d.a:""); const i=areas.findIndex(a=>a[1].test(tx)); (i<0?other:rows[i]).ids.push(d.id); });
+    if(other.ids.length) rows.push(other);
+    rows.forEach(r=>{ r.n=r.ids.length; r.k=r.ids.filter(id=>store.p[id]==="k").length; r.seen=r.ids.filter(id=>store.p[id]).length; r.pct=r.n?Math.round(r.k/r.n*100):0;
+      r.c = !r.n ? "na" : !r.seen ? "grey" : r.pct>=80 ? "green" : r.pct>=40 ? "amber" : "red"; });
+    out.push({t, rows:rows.filter(r=>r.n), taught:taught(t.key)}); });
+  return out; }
+const RAG_L={green:["","Confident"],amber:["","Getting there"],red:["","Needs work"],grey:["","Not started"]};
+const ragDot = c => `<i class="rag-dot rd-${c}" aria-hidden="true"></i>`;
+function ragHTML(print){ const D=ragData(); let tally={green:0,amber:0,red:0,grey:0}; D.forEach(T=>T.rows.forEach(r=>tally[r.c]!==undefined&&tally[r.c]++));
+  const body=D.map(T=>`<div class="rag-topic" style="--c:${T.t.c}"><h4>${esc(T.t.name)}${T.taught?"":' <small class="muted">(not taught yet)</small>'}</h4><ul>${T.rows.map(r=>`<li class="rag-${r.c}" title="${RAG_L[r.c][1]}">${ragDot(r.c)}<span class="rag-n">${esc(r.name)}</span><span class="rag-p">${r.k}/${r.n} known</span>${print?'<span class="rag-tick" aria-hidden="true"></span>':`<button class="linkbtn rag-go" data-rag="${esc(T.t.key)}|${D.indexOf(T)}|${T.rows.indexOf(r)}" aria-label="Revise ${esc(r.name)}">Revise</button>`}<span class="rag-vh">${RAG_L[r.c][1]}</span></li>`).join("")}</ul></div>`).join("");
+  const sum=`<span class="rag-sum">${["green","amber","red","grey"].map(c=>`<b>${ragDot(c)} ${tally[c]}</b>`).join(" ")}</span>`;
+  const inner=`<p class="muted" style="margin:0 0 8px">Each area of the course turns green as you learn its cards: ${ragDot("red")} under 40% known · ${ragDot("amber")} 40–79% · ${ragDot("green")} 80%+ · ${ragDot("grey")} not started.</p>
+    ${print?"":`<p style="margin:0 0 10px"><button class="btn ghost" id="ragPrint" style="padding:6px 14px">🖨️ Print checklist</button></p>`}<div class="rag-grid">${body}</div>`;
+  if(print) return `<div class="box rag-box"><h3>🚦 Topic checklist ${sum}</h3>${inner}</div>`;
+  return `<details class="box rag-box" data-pgo="rag" ${(G.pgo||{}).rag?"open":""}><summary><b>🚦 Topic checklist</b> ${sum}<small class="muted rag-open">every area of the course</small></summary>${inner}</details>`; }
+function ragPrint(){ const ov=document.createElement("div"); ov.className="overlay rag-overlay";
+  ov.innerHTML=`<div class="rag-tools"><button class="btn good" id="ragP">🖨️ Print / save PDF</button><button class="btn ghost" id="ragC">Close</button></div><div class="rag-sheet"><h2>${esc((G.name||"My"))}${G.name?"'s":""} psychology checklist <small>${niceDate(today())}</small></h2>${ragHTML(true)}<p class="muted" style="font-size:12px">Tick the box when you feel confident, whatever colour it is.</p></div>`;
+  document.body.appendChild(ov); ov.scrollTop=0;
+  const close=()=>{ ov.remove(); document.body.classList.remove("printing-rag"); };
+  $("#ragC").onclick=close; ov.onclick=e=>{ if(e.target===ov) close(); };
+  $("#ragP").onclick=()=>{ document.body.classList.add("printing-rag"); track("rag_print",""); window.print(); setTimeout(()=>document.body.classList.remove("printing-rag"),500); }; }
+function ragWire(){ const p=$("#ragPrint"); if(p) p.onclick=ragPrint; try{ pgWire(); }catch(e){}
+  document.querySelectorAll("[data-rag]").forEach(b=>b.onclick=()=>{ const [k,ti,ri]=b.dataset.rag.split("|"), r=ragData()[+ti].rows[+ri]; if(!r) return;
+    if(stageInfo().locked.has(k)){ toast("⏸️","This topic is paused",`You're ahead on ${TMAP[k].name}! It comes back once your other topics catch up (topic stages).`,true); return; }
+    const ids=new Set(r.ids.filter(id=>store.p[id]!=="k")); if(!ids.size){ toast("✅","All known!",`You know every card in ${r.name}.`,true); return; }
+    selectTopics([k]); goTab("cards"); RAG_ONLY=ids; setFilter("all"); toast("🚦",r.name,`${ids.size} card${ids.size>1?"s":""} to learn in this area.`,true); }); }
+var RAG_ONLY=null;
 function weakHTML(){
   const W=weakData().sort((a,b)=>a.strength-b.strength), pct=(a,b)=>b?Math.round(a/b*100):0;
   const lab=s=>s<40?["Weak spot","#C2410C"]:s<70?["Getting there","#B7791F"]:["Strong","#1C8A5E"];
   const weakest=W.filter(w=>w.seen&&w.strength<70).slice(0,3);
-  return `<div class="box"><h3>🎯 Weak spots <small>Every topic, weakest first</small></h3>
+  return ragHTML()+`<div class="box"><h3>🎯 Weak spots <small>Every topic, weakest first</small></h3>
     <p class="muted" style="margin:0 0 6px">Strength combines how many cards you know, your accuracy (once you've answered 10+ questions on a topic) and your latest mock paper score.</p>
     ${weakest.length?`<p class="sk-watch" style="margin:8px 0 0"><b>Focus on next:</b> ${weakest.map(w=>esc(w.t.name)).join(", ")}.</p>`:""}${comebackHTML()}
     <p style="margin:10px 0 0"><button class="btn ghost" id="msGo">🖨️ Printable mistakes sheet${msItems().length?` (${msItems().length})`:""}</button></p></div>
